@@ -24,6 +24,7 @@ def bedrock(game, title, versions, play):
     e = {}
     for r, kind in (("BP", "behavior"), ("RP", "resource")):
         src = f"{game}_Addon/{game}_{r}"; e.update(folder(src, f"{kind}_packs/{game}_{r}/")); h = json.loads(e[f"{kind}_packs/{game}_{r}/manifest.json"])["header"]
+        open(os.path.join(OUT, f"{game}_{r}.zip"), "wb").write(pack(folder(src, f"{game}_{r}/")))       # one pack by itself, to upload and unzip in a panel like Crafty
         e[f"worlds/Bedrock level/world_{kind}_packs.json"] = json.dumps([{"pack_id": h["uuid"], "version": h["version"]}], indent=2) + "\n"
     save(f"{game}_Bedrock_Server", e, f"""
 {title} for Bedrock Dedicated Server {versions}
