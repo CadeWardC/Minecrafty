@@ -54,6 +54,7 @@ public class PlayW {
     if("skillcar".equals(System.getProperty("scn"))){ runSkillCar(); return; }
     if("speed".equals(System.getProperty("scn"))){ join("Bot"); T(5); as("Bot","gamemode creative"); long t0=System.nanoTime(); load(1000,1000,1255,1255); say("256 chunks in "+(System.nanoTime()-t0)/100000000L/10.+"s, "+Runtime.getRuntime().availableProcessors()+" cores"); return; }
     if("world".equals(System.getProperty("scn"))){ runWorld(); return; }
+    if("camera".equals(System.getProperty("scn"))){ runCamera(); return; }
     if(List.of("bike","buggy","muscle","truck","van","armored","heli","chopper","plane","cargo").contains(System.getProperty("scn"))){ for(String l:L) if(l.startsWith("car\t")){ String[] a=l.split("\t"); Map<String,Double> m=new HashMap<>(); for(String q:a[2].split(",")) m.put(q.split(":")[0],Double.parseDouble(q.split(":")[1])); ST.put(a[1],m); } if(ST.get(System.getProperty("scn")).containsKey("climb")||ST.get(System.getProperty("scn")).containsKey("stall")) runAir(); else runCars(); return; }
     join("Bot"); cmd("forceload add -16 -16 31 31"); ok(until(600,()->{ for(int x=-16;x<32;x+=16) for(int z=-16;z<32;z+=16) if(!S.overworld().hasChunkAt(new BlockPos(x,100,z))) return false; return true; }),"area loaded"); cmd("fill -8 99 -8 12 99 12 minecraft:stone"); cmd("fill -8 100 -8 12 108 12 minecraft:air"); cmd("tp Bot 0 100 0"); cmd("difficulty normal"); T(5);
     ok(chat.stream().anyMatch(c->c.contains("Wasteland")),"welcome message "+chat);
@@ -243,6 +244,16 @@ public class PlayW {
   static void face(float yaw,float pitch){ on(()->{ p("Bot").setYRot(yaw); p("Bot").setXRot(pitch); return 0; }); }
   static void climb(double to){ keys("Bot","_"); until(400,()->hy()>=to); keys("Bot",""); T(20); }
   static double lag(){ return on(()->{ double w=0; for(String t:new String[]{"wl.body","wl.trunk","wl.seat"}) for(Entity e:tagged(t)) w=Math.max(w,e.position().distanceTo(hull().position())); return Math.max(w,p("Bot").position().distanceTo(hull().position())); }); }
+  // how far away the view from behind is. 4 is normal
+  static double cam(){ return on(()->p("Bot").getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.CAMERA_DISTANCE)); }
+  static void runCamera() throws Exception { join("Bot"); T(3); cmd("forceload add -16 -32 47 191"); ok(until(900,()->{ for(int z=-32;z<192;z+=16) for(int x=-16;x<48;x+=16) if(!S.overworld().hasChunkAt(new BlockPos(x,100,z))) return false; return true; }),"area loaded"); cmd("gamerule spawn_mobs false"); cmd("time set noon"); cmd("difficulty normal"); cmd("scoreboard players set #horde wl.v 9999");
+    ok(cam()==4,"on foot: "+cam()); Object[] Z={"bike",0, "buggy",0, "muscle",0, "truck",0, "van",2, "armored",2, "heli",4, "chopper",7, "plane",4, "cargo",10}; int tank=900000;
+    for(int i=0;i<Z.length;i+=2){ String k=(String)Z[i]; int z=(Integer)Z[i+1]; start(k,tank); ok(rides("Bot")&&cam()==4+z,k+": sitting in it "+cam()+", want "+(4+z)); out(); T(2); ok(!rides("Bot")&&cam()==4,k+": after getting out "+cam()); }
+    start("chopper",tank); climb(125); double in=cam(); out(); T(2); ok(in==11&&!rides("Bot")&&cam()==4,"jumping out in the air: "+in+" > "+cam());
+    start("heli",tank); quit("Bot"); T(5); join("Bot"); T(6); ok(!rides("Bot")&&cam()==4,"leaving the game in the seat and coming back: "+cam());
+    start("cargo",tank); in=cam(); cmd("kill Bot"); T(12); ok(in==14&&!rides("Bot")&&php()>0&&cam()==4,"dying in the seat: "+in+" > "+cam());
+    start("cargo",tank); cmd("kill @e[type=!player]"); T(6); ok(!rides("Bot")&&cam()==4,"the plane is gone: "+cam());
+    start("cargo",tank); out(); start("bike",tank); ok(cam()==4,"from the big plane onto the bike: "+cam()); out(); }
   static void runAir() throws Exception { join("Bot"); T(3); cmd("forceload add -16 -32 47 191"); ok(until(900,()->{ for(int z=-32;z<192;z+=16) for(int x=-16;x<48;x+=16) if(!S.overworld().hasChunkAt(new BlockPos(x,100,z))) return false; return true; }),"area loaded"); T(10); cmd("gamerule spawn_mobs false"); cmd("time set noon"); cmd("gamerule advance_time false"); cmd("weather clear"); cmd("difficulty normal"); cmd("scoreboard players set #horde wl.v 9999"); cmd("gamerule natural_health_regeneration false");
     String k=System.getProperty("scn"); var m=ST.get(k); int max=m.get("max").intValue(), full=m.get("hp").intValue(), seats=m.get("seats").intValue(), can=m.get("can").intValue()*1000, tank=can*m.get("cans").intValue();
     start(k,0); ok(tagged("wl.car").size()==1&&tagged("wl.body").size()==1&&tagged("wl.seat").size()==seats&&tagged("wl.trunk").size()==m.get("trunks")&&rides("Bot"),k+" placed and you are in it: "+seats+" seats, "+tagged("wl.trunk").size()+" trunks"); String hint=lastBar(); ok(hint.contains("Space"),"it says how to fly: "+hint); keys("Bot","w_"); T(70); ok(hy()<100.05&&spd()==0&&lastBar().contains("Out of fuel"),"no fuel, no flying: "+wear()); keys("Bot","");
