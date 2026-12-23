@@ -32,6 +32,17 @@ Friends who arrive later join with `/trigger bw.menu set 1`, or by clicking the 
 
 Other commands: `/bw:lobby` (brings everyone in), `/bw:join`, `/bw:leave`, `/bw:start`, `/bw:reset`.
 
+## Put it on a server
+
+| Server | Unzip this into the server's folder |
+|---|---|
+| Java | [`BedWars_Java_Server.zip`](docs/download/BedWars_Java_Server.zip) |
+| Bedrock Dedicated Server | [`BedWars_Bedrock_Server.zip`](docs/download/BedWars_Bedrock_Server.zip) |
+
+Each zip has a text file with the few lines to set in `server.properties`. Both need a new world.
+For a Realm or a rented Bedrock server, create the world with the add-on on your own device and upload it.
+After changing a pack, run `python tools/server_zips.py` to make the zips again.
+
 ## Play
 
 - **Mode:** Free for All, or teams of 2, 3 or 4.

@@ -39,6 +39,17 @@ For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screa
 To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_cars`, `/wl:kit_air` and `/wl:kit_skills`.
 For zombies: `/summon wl:tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/wl:horde`.
 
+## Put it on a server
+
+| Server | Unzip this into the server's folder |
+|---|---|
+| Java | [`Wasteland_Java_Server.zip`](docs/download/Wasteland_Java_Server.zip) |
+| Bedrock Dedicated Server | [`Wasteland_Bedrock_Server.zip`](docs/download/Wasteland_Bedrock_Server.zip) |
+
+Each zip has a text file with the few lines to set in `server.properties`. Both need a new world.
+For a Realm or a rented Bedrock server, create the world with the add-on on your own device and upload it.
+After changing a pack, run `python tools/server_zips.py` to make the zips again.
+
 ## Module 1: how it works
 
 **Steel**, either way:
