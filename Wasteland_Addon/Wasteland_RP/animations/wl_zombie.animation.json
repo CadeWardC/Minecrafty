@@ -1,7 +1,7 @@
 {
   "format_version": "1.8.0",
   "animations": {
-    "animation.wl_zombie.move": {
+    "animation.wl_zombie.look": {
       "loop": true,
       "bones": {
         "head": {
@@ -10,7 +10,12 @@
             "query.target_y_rotation",
             0
           ]
-        },
+        }
+      }
+    },
+    "animation.wl_zombie.walk": {
+      "loop": true,
+      "bones": {
         "rightLeg": {
           "rotation": [
             "math.cos(query.modified_distance_moved * 38.17) * 57.3 * math.min(query.modified_move_speed, 1.0)",
@@ -24,19 +29,24 @@
             0,
             0
           ]
-        },
+        }
+      }
+    },
+    "animation.wl_zombie.arms": {
+      "loop": true,
+      "bones": {
         "rightArm": {
           "rotation": [
             "-80 + math.sin(query.life_time * 80) * 3 - math.sin(variable.attack_time * 180) * 45",
             0,
-            "+ 3"
+            3
           ]
         },
         "leftArm": {
           "rotation": [
             "-80 - math.sin(query.life_time * 80) * 3 - math.sin(variable.attack_time * 180) * 45",
             0,
-            "- 3"
+            -3
           ]
         }
       }

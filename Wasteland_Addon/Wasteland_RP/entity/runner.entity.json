@@ -13,11 +13,15 @@
         "default": "geometry.wl_zombie"
       },
       "animations": {
-        "move": "animation.wl_zombie.move"
+        "look": "animation.wl_zombie.look",
+        "walk": "animation.wl_zombie.walk",
+        "arms": "animation.wl_zombie.arms"
       },
       "scripts": {
         "animate": [
-          "move"
+          "look",
+          "walk",
+          "arms"
         ]
       },
       "render_controllers": [
