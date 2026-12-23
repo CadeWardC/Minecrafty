@@ -3,7 +3,7 @@ import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
 import { makeGun } from "./guns.js";
 import { gain } from "./skills.js";
-import { randomKind } from "./undead.js";
+import { randomKind, room } from "./undead.js";
 
 const attempt = f => { try { return f(); } catch { /* the place unloaded or the thing is gone */ } };
 const roll = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -40,7 +40,7 @@ export const spotComponent = {
     const dim = block.dimension, at = block.bottomCenter();
     if (!dim.getPlayers({ location: at, maxDistance: NEAR, closest: 1 }).length) return;
     const what = WORLD.spots[block.permutation.getState("wl:kind")];
-    if (what === "zombie" && world.getDifficulty() === "Peaceful") return;
+    if (what === "zombie" && (world.getDifficulty() === "Peaceful" || room(dim) <= 0)) return;       // it waits until there is room
     block.setPermutation(BlockPermutation.resolve("minecraft:air"));
     if (what === "zombie") { dim.spawnEntity(randomKind(), at).triggerEvent("wl:stay"); return; }
     const car = dim.spawnEntity("wl:" + what, at);
@@ -48,7 +48,17 @@ export const spotComponent = {
   },
 };
 
+/** Forgets barrels that are due again anyway, so the save file doesn't grow for ever. */
+export function* tidy() {
+  const old = Math.max(...Object.values(WORLD.restock));
+  for (const id of world.getDynamicPropertyIds()) {
+    if (/^wl:c-?\d/.test(id) && clock - world.getDynamicProperty(id) >= old) world.setDynamicProperty(id);
+    yield;
+  }
+}
+
 export function startWorld() {
+  system.runInterval(() => system.runJob(tidy()), 12000);
   world.afterEvents.worldLoad.subscribe(() => { clock += world.getDynamicProperty("wl:clock") ?? 0; });
   system.runInterval(() => { clock += 100; world.setDynamicProperty("wl:clock", clock); }, 100);
   world.beforeEvents.playerInteractWithBlock.subscribe(({ block, player, isFirstEvent, itemStack }) => {

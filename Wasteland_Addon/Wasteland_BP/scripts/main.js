@@ -6,6 +6,7 @@ import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
 import { barricadeComponent, startDefense, trapComponent, turretComponent } from "./defense.js";
 import { startGuns } from "./guns.js";
+import { startRoster } from "./roster.js";
 import { setAll, showSkills, startSkills } from "./skills.js";
 import { SKILL_RULES } from "./config.js";
 import { startHorde, startUndead } from "./undead.js";
@@ -60,6 +61,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   player.sendMessage("§7You get better at what you do. See your skills any time with §e/wl:skills§7. If you die, they start over.");
 });
 
+startRoster();
 startDrops();
 startGuns();
 startUndead();

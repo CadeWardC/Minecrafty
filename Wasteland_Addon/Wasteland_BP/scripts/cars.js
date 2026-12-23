@@ -1,6 +1,7 @@
 import { ButtonState, EquipmentSlot, InputButton, ItemStack, system, world } from "@minecraft/server";
 import { CARS, CAR_RULES as R, GUNS, MOBS, SKILL_RULES } from "./config.js";
 import { hurt } from "./guns.js";
+import { all } from "./roster.js";
 import { gain, perk, tail } from "./skills.js";
 import { count, give, take } from "./util.js";
 
@@ -98,7 +99,7 @@ function half() {
     if (health(c) <= CARS[c.typeId].hp / 4) attempt(() => c.dimension.spawnParticle(health(c) <= 0 ? "minecraft:campfire_smoke_particle" : "minecraft:basic_smoke_particle", { x: a.x, y: a.y + 1.3, z: a.z }));
   });
 }
-export function each(f, families = ["wl_car"]) { for (const dim of new Set(world.getAllPlayers().map(p => p.dimension))) for (const c of dim.getEntities({ families })) attempt(() => f(c)); }
+export function each(f, family = "wl_car") { for (const c of all(family)) attempt(() => f(c)); }
 
 // ---- using things on it ----
 const used = new Map();

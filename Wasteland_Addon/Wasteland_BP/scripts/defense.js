@@ -1,6 +1,7 @@
 import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { DEVICES, RULES, SKILL_RULES } from "./config.js";
 import { hurt } from "./guns.js";
+import { due } from "./roster.js";
 import { gain, lucky } from "./skills.js";
 import { count, take } from "./util.js";
 
@@ -131,9 +132,7 @@ function aim(t) {
 }
 
 export function startDefense() {
-  system.runInterval(() => {
-    for (const dim of new Set(world.getAllPlayers().map(p => p.dimension))) for (const t of dim.getEntities({ families: ["wl_turret"] })) attempt(() => aim(t));
-  }, 10);
+  system.runInterval(() => { for (const t of due("wl_turret")) attempt(() => aim(t)); }, 1);
   world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     if (e.target.typeId !== "wl:turret") return;
     e.cancel = true;

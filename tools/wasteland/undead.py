@@ -18,7 +18,8 @@ SPIT = dict(low=4, high=22, wait=9, damage=2)            # distances in blocks, 
 ROCK = dict(low=7, high=24, wait=14, damage=8, dig=16)
 BLAST = dict(near=10, far=5, mobs=24, dig=14)
 SCREAM = dict(range=20, windup=5, wait=80, calls=6)
-HORDE = dict(low=600, high=1200, size=(10, 18), distance=40)      # seconds between hordes
+HORDE = dict(low=600, high=1200, size=(10, 18), distance=40, share=4)      # seconds between hordes. Bedrock: one horde for every 4 players online
+LIMIT = dict(near=60, all=250)                            # Bedrock: hordes, screamers and ruins add no more zombies than this around one player and in the world
 CHASE = 90                                                # half seconds a zombie keeps after you once it loses sight
 # hits a block takes: soft = glass, leaves and wool, wood = also dirt and sand, hard = metal and deepslate, anything else is stone
 TOUGH = dict(soft=4, wood=12, stone=24, hard=48)

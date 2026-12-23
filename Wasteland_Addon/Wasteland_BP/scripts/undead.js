@@ -1,8 +1,9 @@
-import { EntityDamageCause, GameMode, ItemStack, system, world } from "@minecraft/server";
+import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
 import { CAR_RULES, DEVICES, MOBS, RULES } from "./config.js";
 import { damageCar } from "./cars.js";
 import { hurt } from "./guns.js";
 import { hitBarricade, stepOnTraps } from "./defense.js";
+import { all, due, fair, playersNear } from "./roster.js";
 
 // Zombies think twice a second. They only break blocks while they are after a player and stuck.
 const mind = new Map();        // entity id -> what it remembers
@@ -12,8 +13,6 @@ const attempt = (f, fallback) => { try { return f(); } catch { return fallback; 
 const roll = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const add = (a, x, y, z) => ({ x: a.x + x, y: a.y + y, z: a.z + z });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-export const fair = p => { const m = p.getGameMode(); return m !== GameMode.Creative && m !== GameMode.Spectator; };
-const playersNear = (dim, at, r) => dim.getPlayers({ location: at, maxDistance: r }).filter(fair);
 
 // ---- blocks ----
 const HOLDS = /^minecraft:(obsidian|bedrock|barrier|allow|deny|border_block|invisible_bedrock|.*command_block|structure_block|structure_void|jigsaw|end_portal.*|end_gateway|portal|light_block.*|moving_block|reinforced_deepslate|unknown)$/;
@@ -157,7 +156,7 @@ function think(e) {
   m.seen = system.currentTick;
   if (m.wait > 0) m.wait--;
   if (m.chase > 0 && --m.chase === 0) { m.hunting = false; e.triggerEvent("wl:calm_down"); return; }
-  const target = e.dimension.getPlayers({ location: e.location, maxDistance: m.hunting ? 64 : 40 }).filter(fair).sort((a, b) => dist(a.location, e.location) - dist(b.location, e.location))[0];
+  const target = playersNear(e.dimension, e.location, m.hunting ? 64 : 40)[0];
   if (!target) return;
   // seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works
   if (m.chase <= RULES.chase - 10 && sees(e, target)) hunt(e, RULES.chase);
@@ -168,11 +167,13 @@ function think(e) {
   m.at = here;
 }
 
+/** Every tick a tenth of the zombies think and check for traps. */
+function some() {
+  for (const e of due("wl_undead")) attempt(() => think(e));
+  for (const e of due("monster")) attempt(() => stepOnTraps(e));
+}
+
 function half() {
-  for (const dim of new Set(world.getAllPlayers().map(p => p.dimension))) {
-    for (const e of dim.getEntities({ families: ["wl_undead"] })) attempt(() => think(e));
-    for (const e of dim.getEntities({ families: ["monster"] })) attempt(() => stepOnTraps(e));
-  }
   burnPools();
   const now = system.currentTick;
   if (now % 200 < 10) {
@@ -190,10 +191,14 @@ export function randomKind() {
 // With a simulation distance of 4 the game removes monsters more than 44 blocks away at once, so nobody may arrive further out than this
 const REACH = 42;
 
+/** How many more zombies fit, here and in the whole world, before it gets too much for the server. */
+export const room = (dim, at) => Math.min(RULES.limit.near - (at ? all("wl_undead").filter(e => e.dimension.id === dim.id && dist(e.location, at) < 64).length : 0), RULES.limit.all - all("wl_undead").length);
+
 /** Brings n zombies in from a random side and points them at the player. Returns how many found ground to stand on. */
 export function gather(p, n, far) {
   const a = Math.random() * Math.PI * 2, me = p.location, dim = p.dimension;
   let came = 0;
+  n = Math.min(n, room(dim, me));
   for (let i = 0; i < n; i++) attempt(() => {
     let top;
     for (let r = Math.min(far, REACH - 8); r >= 10; r -= 4) {                        // closer if hills or valleys put it out of reach
@@ -220,10 +225,19 @@ export function second() {
   if (!targets.length || world.getDifficulty() === "Peaceful") return;
   const left = (world.getDynamicProperty("wl:horde") ?? roll(RULES.horde.low, RULES.horde.high)) - 1;
   world.setDynamicProperty("wl:horde", left > 0 ? left : roll(RULES.horde.low, RULES.horde.high));
-  if (left <= 0) startHorde(targets[roll(0, targets.length - 1)]);
+  if (left > 0) return;
+  // one horde for every few players, but never two at the same base
+  const picked = [];
+  for (let n = Math.ceil(targets.length / RULES.horde.share); n > 0 && targets.length; n--) {
+    const [p] = targets.splice(roll(0, targets.length - 1), 1);
+    if (picked.some(at => dist(at, p.location) < 96)) { n++; continue; }
+    picked.push(p.location);
+    startHorde(p);
+  }
 }
 
 export function startUndead() {
+  system.runInterval(some, 1);
   system.runInterval(half, 10);
   system.runInterval(flyShots, 1);
   system.runInterval(() => attempt(second), 20);

@@ -176,7 +176,7 @@ function jumped(c, s, people) {
 const driverHint = (c, s, p) => riders(c)[0]?.id === p.id && !s.people.some(q => q.id === p.id);
 
 export function startFlying() {
-  system.runInterval(() => each(fly, ["wl_air"]), 1);
+  system.runInterval(() => each(fly, "wl_air"), 1);
   system.runInterval(() => {
     for (const p of chutes) if (!p.isValid) chutes.delete(p); else if (p.isOnGround || p.isInWater || p.getComponent("minecraft:riding")) { chutes.delete(p); attempt(() => p.removeEffect("slow_falling")); }
   }, 4);

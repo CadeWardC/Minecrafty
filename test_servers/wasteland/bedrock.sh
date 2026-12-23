@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"; python ../../tools/wasteland/build_bedrock.py || exit 2; R=../../Wasteland_Addon; i=0
 for s in ${@:-base guns}; do D=run_bedrock_$s; i=$((i+1))
 # Windows asks about its firewall once for every folder a server runs in, so new ones are only made with NEW=1
-if [ ! -d $D ] && [ -z "$NEW" ]; then echo "no folder $D. Use an existing one, or NEW=1 (brings up a firewall question)"; exit 3; fi
+if [ ! -d $D ] && [ -z "$NEW" ] && [ "$(uname)" != Linux ]; then echo "no folder $D. Use an existing one, or NEW=1 (brings up a firewall question)"; exit 3; fi
 if [ ! -d $D ]; then cp -r ../bedrock $D; rm -rf $D/behavior_packs/BedWars_BP $D/resource_packs/BedWars_RP; fi
 rm -rf $D/worlds $D/behavior_packs/Wasteland_BP $D/resource_packs/Wasteland_RP $D/out.txt; cp -r ../bedrock/worlds $D/worlds; rm -rf "$D/worlds/Bedrock level/db"; cp -r $R/Wasteland_BP $D/behavior_packs/; cp -r $R/Wasteland_RP $D/resource_packs/
 [ ${s%2} = world ] || rm -rf $D/behavior_packs/Wasteland_BP/{biomes,feature_rules,worldgen}
@@ -24,7 +24,7 @@ for r,n,s,i in CRAFT.values():
 c=dict(table=T,smelt=[[a,b[0]] for a,b in SMELT.items()],names={k:name(k) for k in [*ITEMS,*VANILLA,*GUNS,*DEVICES,*CARS]})
 open(B+'scripts/test.js','w',encoding='utf8').write(open('bedrock_test.js',encoding='utf8').read().replace('__CASES__',json.dumps(c)).replace('__SCN__',sys.argv[2])); open(B+'scripts/main.js','a').write('\nimport "./test.js";\n')
 P
-(cd $D; { for k in $(seq 105); do sleep 1; grep -q "T RESULT" out.txt 2>/dev/null && break; done; echo stop; sleep 2; } | timeout 125 ./bedrock_server.exe > out.txt 2>&1) & done; wait
+(cd $D; { for k in $(seq $((${LIMIT:-125}-20))); do sleep 1; grep -q "T RESULT" out.txt 2>/dev/null && break; done; echo stop; sleep 2; } | LD_LIBRARY_PATH=. timeout ${LIMIT:-125} ./bedrock_server$([ "$(uname)" = Linux ] || echo .exe) > out.txt 2>&1) & done; wait
 for q in world world2; do [ -n "$(echo " ${*} " | grep " $q ")" ] && grep -qa "T MAP" run_bedrock_$q/out.txt && python - $q <<'P'
 import re,json,sys; sys.path.insert(0,'../../tools/wasteland'); from PIL import Image; import world as W
 t=open(f'run_bedrock_{sys.argv[1]}/out.txt',encoding='utf8',errors='replace').read(); rows=re.findall(r'T MAP (.*)',t); key={v:k for k,v in json.loads(re.search(r'T KEY (.*)',t)[1]).items()}
