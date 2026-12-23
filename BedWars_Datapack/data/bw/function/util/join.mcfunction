@@ -1,0 +1,16 @@
+execute if score @s bw.team matches 1 run team join bw1 @s
+execute if score @s bw.team matches 2 run team join bw2 @s
+execute if score @s bw.team matches 3 run team join bw3 @s
+execute if score @s bw.team matches 4 run team join bw4 @s
+execute if score @s bw.team matches 5 run team join bw5 @s
+execute if score @s bw.team matches 6 run team join bw6 @s
+execute if score @s bw.team matches 7 run team join bw7 @s
+execute if score @s bw.team matches 8 run team join bw8 @s
+execute if score @s bw.team matches 9 run team join bw9 @s
+execute if score @s bw.team matches 10 run team join bw10 @s
+execute if score @s bw.team matches 11 run team join bw11 @s
+execute if score @s bw.team matches 12 run team join bw12 @s
+execute if score @s bw.team matches 13 run team join bw13 @s
+execute if score @s bw.team matches 14 run team join bw14 @s
+execute if score @s bw.team matches 15 run team join bw15 @s
+execute if score @s bw.team matches 16 run team join bw16 @s

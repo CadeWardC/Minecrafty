@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:armored",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/armored"
+      },
+      "geometry": {
+        "default": "geometry.wl_armored"
+      },
+      "animations": {
+        "roll": "animation.wl_car.roll"
+      },
+      "scripts": {
+        "animate": [
+          "roll"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

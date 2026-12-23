@@ -1,0 +1,239 @@
+import { EntityDamageCause, GameMode, ItemStack, system, world } from "@minecraft/server";
+import { CAR_RULES, DEVICES, MOBS, RULES } from "./config.js";
+import { damageCar } from "./cars.js";
+import { hurt } from "./guns.js";
+import { hitBarricade, stepOnTraps } from "./defense.js";
+
+// Zombies think twice a second. They only break blocks while they are after a player and stuck.
+const mind = new Map();        // entity id -> what it remembers
+const cracks = new Map();      // damaged blocks, forgotten after 10 seconds
+const shots = [], pools = [];
+const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
+const roll = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const add = (a, x, y, z) => ({ x: a.x + x, y: a.y + y, z: a.z + z });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+export const fair = p => { const m = p.getGameMode(); return m !== GameMode.Creative && m !== GameMode.Spectator; };
+const playersNear = (dim, at, r) => dim.getPlayers({ location: at, maxDistance: r }).filter(fair);
+
+// ---- blocks ----
+const HOLDS = /^minecraft:(obsidian|bedrock|barrier|allow|deny|border_block|invisible_bedrock|.*command_block|structure_block|structure_void|jigsaw|end_portal.*|end_gateway|portal|light_block.*|moving_block|reinforced_deepslate|unknown)$/;
+const THROUGH = /torch|_carpet$|sapling|flower|tulip|orchid|allium|bluet|daisy|lily|dandelion|poppy|grass$|^minecraft:.*(fern|vine|ladder|rail|button|pressure_plate|sign|banner|redstone_wire|trip_wire|tripwire_hook|web|lever|reeds|_mushroom|snow_layer|deadbush|seagrass|kelp|fire|crop|wheat|carrots|potatoes|beetroot|_roots$|sprouts)$/;
+const SOFT = /leaves|wool$|glass|^minecraft:(.*ice|iron_bars|hay_block|.*bed|snow|sponge|scaffolding|cactus|melon_block|.*pumpkin|glowstone|sea_lantern|slime|honey_block|bamboo)$/;
+const HARD = /deepslate|^minecraft:(iron_block|iron_door|iron_trapdoor|.*anvil|ancient_debris|netherite_block|diamond_block|emerald_block|gold_block|.*copper(_block)?)$/;
+export const passable = b => b.isAir || b.isLiquid || !!DEVICES[b.typeId]?.floor || THROUGH.test(b.typeId);
+const toughness = b => RULES.tough[HARD.test(b.typeId) || b.hasTag("minecraft:iron_tier_destructible") || b.hasTag("minecraft:diamond_tier_destructible") ? "hard" : SOFT.test(b.typeId) ? "soft"
+  : b.hasTag("minecraft:is_axe_item_destructible") || b.hasTag("minecraft:is_shovel_item_destructible") || b.hasTag("wood") || b.hasTag("dirt") || b.hasTag("sand") ? "wood" : "stone"];
+
+/** Hits the block at a place. Returns true if there was something to hit. */
+function dig(dim, at, power) {
+  const b = attempt(() => dim.getBlock(at));
+  if (!b || passable(b) || HOLDS.test(b.typeId)) return false;
+  const c = b.center(), l = b.location, wood = DEVICES[b.typeId];
+  dim.playSound("mob.zombie.wood", c, { volume: 0.5, pitch: 0.8 });
+  if (wood) { hitBarricade(b, power); return true; }
+  const key = `${dim.id},${l.x},${l.y},${l.z}`, crack = cracks.get(key)?.type === b.typeId ? cracks.get(key) : { type: b.typeId, damage: 0 };
+  crack.damage += power;
+  crack.at = system.currentTick;
+  if (crack.damage < toughness(b)) {
+    cracks.set(key, crack);
+    attempt(() => dim.spawnParticle("minecraft:basic_smoke_particle", c));
+    return true;
+  }
+  cracks.delete(key);
+  dim.runCommand(`setblock ${l.x} ${l.y} ${l.z} air destroy`);
+  return true;
+}
+
+/** Works out which block is in the way: up, down or straight on, then a little to each side. */
+function digWay(e, prey, power) {
+  const a = e.location, b = prey.location, dim = e.dimension, tank = e.typeId === "wl:tank", yaw = Math.atan2(b.z - a.z, b.x - a.x), reach = tank ? 1.1 : 0.9;
+  const at = (turn, up, r = reach) => add(a, Math.cos(yaw + turn) * r, up + 0.1, Math.sin(yaw + turn) * r);
+  const spots = [];
+  if (b.y - a.y >= 1.5) spots.push(at(0, 2, 0), at(0, 2), at(0, 1));
+  if (b.y - a.y <= -1.5 && Math.hypot(b.x - a.x, b.z - a.z) < 1.6) spots.push(add(a, 0, -0.5, 0));
+  for (const turn of [0, 0.87, -0.87]) for (const up of tank ? [3, 2, 1, 0] : [1, 0]) spots.push(at(turn, up));
+  if (e.typeId === "wl:bomber") return spots.some(s => { const k = attempt(() => dim.getBlock(s)); return k && !passable(k) && !HOLDS.test(k.typeId); }) && light(e);
+  return spots.some(s => dig(dim, s, power));
+}
+
+// ---- special moves ----
+function sees(e, p) {
+  const a = e.getHeadLocation(), b = p.getHeadLocation(), d = dist(a, b);
+  if (d < 1) return true;
+  return !attempt(() => e.dimension.getBlockFromRay(a, { x: (b.x - a.x) / d, y: (b.y - a.y) / d, z: (b.z - a.z) / d }, { maxDistance: d - 0.5, includePassableBlocks: false, includeLiquidBlocks: false }));
+}
+
+function launch(e, p, kind) {
+  const from = add(e.getHeadLocation(), 0, -0.3, 0), to = kind === "wl:spit" ? p.location : p.getHeadLocation(), d = dist(from, to);
+  const it = e.dimension.spawnEntity(kind, from);
+  shots.push({ it, kind, dim: e.dimension, at: from, dir: { x: (to.x - from.x) / d, y: (to.y - from.y) / d, z: (to.z - from.z) / d }, left: 40 });
+}
+
+function flyShots() {
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i], next = add(s.at, s.dir.x * 0.9, s.dir.y * 0.9, s.dir.z * 0.9);
+    const wall = attempt(() => s.dim.getBlockFromRay(s.at, s.dir, { maxDistance: 0.9, includePassableBlocks: false }));
+    if (--s.left > 0 && !wall && !playersNear(s.dim, add(next, 0, -0.9, 0), 1.3).length) { s.at = next; attempt(() => s.it.teleport(next)); continue; }
+    shots.splice(i, 1);
+    attempt(() => s.it.remove());
+    if (s.kind === "wl:spit") {
+      s.dim.playSound("block.slime.break", s.at, { volume: 1, pitch: 0.7 });
+      let at = s.at;
+      for (let n = 0; n < 6 && attempt(() => passable(s.dim.getBlock(add(at, 0, -0.6, 0))), false); n++) at = add(at, 0, -1, 0);
+      at = { x: at.x, y: Math.floor(at.y - 0.6) + 1, z: at.z };
+      pools.push({ it: attempt(() => s.dim.spawnEntity("wl:pool", at)), dim: s.dim, at, left: 12 });
+    } else {
+      s.dim.playSound("random.explode", s.at, { volume: 0.6, pitch: 1.5 });
+      attempt(() => s.dim.spawnParticle("minecraft:large_explosion", s.at));
+      for (const p of playersNear(s.dim, add(next, 0, -0.9, 0), 2)) p.applyDamage(RULES.rock.damage, { cause: EntityDamageCause.fallingBlock });
+      if (wall && world.gameRules.mobGriefing) dig(s.dim, wall.block.location, RULES.rock.dig);
+    }
+  }
+}
+
+function burnPools() {
+  for (let i = pools.length - 1; i >= 0; i--) {
+    const a = pools[i];
+    if (--a.left <= 0) { attempt(() => a.it.remove()); pools.splice(i, 1); continue; }
+    for (const p of playersNear(a.dim, a.at, 2.6)) p.applyDamage(RULES.spit.damage, { cause: EntityDamageCause.contact });
+  }
+}
+
+function light(e) {
+  const m = mind.get(e.id);
+  if (!m || m.fuse) return true;
+  m.fuse = true;
+  e.dimension.playSound("random.fuse", e.location, { volume: 1.5, pitch: 0.7 });
+  system.runTimeout(() => {
+    if (!e.isValid || !(e.getComponent("minecraft:health")?.currentValue > 0)) return;
+    const at = e.location, dim = e.dimension;
+    if (world.gameRules.mobGriefing) for (let x = -1; x <= 1; x++) for (let y = -1; y <= 2; y++) for (let z = -1; z <= 1; z++) dig(dim, add(at, x, y + 0.1, z), RULES.blast.dig);
+    e.kill();          // dying is what sets off the blast
+  }, 18);
+  return true;
+}
+
+function blast(dim, at) {
+  attempt(() => dim.spawnParticle("minecraft:huge_explosion_emitter", add(at, 0, 1, 0)));
+  dim.playSound("random.explode", at, { volume: 3, pitch: 0.9 });
+  for (const p of playersNear(dim, at, 4.5)) p.applyDamage(dist(p.location, at) < 2.8 ? RULES.blast.near : RULES.blast.far, { cause: EntityDamageCause.entityExplosion });
+  for (const e of dim.getEntities({ location: at, maxDistance: 4, families: ["monster"] })) attempt(() => { if (e.getComponent("minecraft:health").currentValue > 0) hurt(e, RULES.blast.mobs); });
+  for (const c of dim.getEntities({ location: at, maxDistance: 4, families: ["wl_car"] })) attempt(() => damageCar(c, CAR_RULES.hits.blast));
+}
+
+const MOVES = {
+  "wl:spitter": (e, p, m, d) => { const r = RULES.spit; if (m.wait <= 0 && d >= r.low && d <= r.high && sees(e, p)) { m.wait = r.wait; e.dimension.playSound("mob.llama.spit", e.location, { volume: 1.5, pitch: 0.6 }); launch(e, p, "wl:spit"); } },
+  "wl:tank": (e, p, m, d) => { const r = RULES.rock; if (m.wait <= 0 && d >= r.low && d <= r.high && sees(e, p)) { m.wait = r.wait; e.dimension.playSound("mob.irongolem.throw", e.location, { volume: 1.5, pitch: 0.6 }); launch(e, p, "wl:rock"); } },
+  "wl:bomber": (e, p, m, d) => { if (d < 2.2) light(e); },
+  "wl:screamer": (e, p, m, d) => {
+    const r = RULES.scream;
+    if (m.screaming) {
+      attempt(() => e.dimension.spawnParticle("minecraft:sonic_explosion", e.getHeadLocation()));
+      if (m.wait > 0) return;
+      m.screaming = false;
+      m.wait = r.wait;
+      for (const z of e.dimension.getEntities({ location: e.location, maxDistance: 48, families: ["wl_undead"] })) hunt(z, RULES.chase);
+      gather(p, r.calls, 16);
+    } else if (m.wait <= 0 && d <= r.range) {
+      m.screaming = true;
+      m.wait = r.windup;
+      e.dimension.playSound("wl.scream", e.location, { volume: 3 });
+      e.addEffect("slowness", 60, { amplifier: 6, showParticles: false });
+    }
+  },
+};
+
+// ---- thinking ----
+export function hunt(e, time) {
+  const m = mind.get(e.id) ?? { chase: 0, wait: 0, at: e.location };
+  mind.set(e.id, m);
+  if (!m.hunting) { m.hunting = true; attempt(() => e.triggerEvent("wl:hunt")); }
+  m.chase = Math.max(m.chase, time);
+}
+
+function think(e) {
+  let m = mind.get(e.id);
+  if (!m) mind.set(e.id, m = { chase: 0, wait: 0, at: e.location });
+  m.seen = system.currentTick;
+  if (m.wait > 0) m.wait--;
+  if (m.chase > 0 && --m.chase === 0) { m.hunting = false; e.triggerEvent("wl:calm_down"); return; }
+  const target = e.dimension.getPlayers({ location: e.location, maxDistance: m.hunting ? 64 : 40 }).filter(fair).sort((a, b) => dist(a.location, e.location) - dist(b.location, e.location))[0];
+  if (!target) return;
+  // seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works
+  if (m.chase <= RULES.chase - 10 && sees(e, target)) hunt(e, RULES.chase);
+  if (m.chase <= 0) return;
+  const here = e.location, d = dist(here, target.location);
+  MOVES[e.typeId]?.(e, target, m, d);
+  if (dist(here, m.at) < 0.35 && world.gameRules.mobGriefing) digWay(e, target, MOBS[e.typeId].dig);
+  m.at = here;
+}
+
+function half() {
+  for (const dim of new Set(world.getAllPlayers().map(p => p.dimension))) {
+    for (const e of dim.getEntities({ families: ["wl_undead"] })) attempt(() => think(e));
+    for (const e of dim.getEntities({ families: ["monster"] })) attempt(() => stepOnTraps(e));
+  }
+  burnPools();
+  const now = system.currentTick;
+  if (now % 200 < 10) {
+    for (const [k, c] of cracks) if (now - c.at > 200) cracks.delete(k);
+    for (const [k, m] of mind) if (now - (m.seen ?? now) > 1200) mind.delete(k);
+  }
+}
+
+// ---- hordes ----
+export function randomKind() {
+  let n = roll(1, 1000);
+  for (const [id, m] of Object.entries(MOBS)) if ((n -= m.weight) <= 0) return id;
+}
+
+// With a simulation distance of 4 the game removes monsters more than 44 blocks away at once, so nobody may arrive further out than this
+const REACH = 42;
+
+/** Brings n zombies in from a random side and points them at the player. Returns how many found ground to stand on. */
+export function gather(p, n, far) {
+  const a = Math.random() * Math.PI * 2, me = p.location, dim = p.dimension;
+  let came = 0;
+  for (let i = 0; i < n; i++) attempt(() => {
+    let top;
+    for (let r = Math.min(far, REACH - 8); r >= 10; r -= 4) {                        // closer if hills or valleys put it out of reach
+      const x = me.x + Math.cos(a) * r + Math.random() * 14 - 7, z = me.z + Math.sin(a) * r + Math.random() * 14 - 7;
+      top = dim.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) });
+      if (top && !top.isLiquid && dist(top.location, me) < REACH) break;
+      top = undefined;
+    }
+    if (!top) return;
+    const e = dim.spawnEntity(randomKind(), { x: top.location.x + 0.5, y: top.location.y + 1, z: top.location.z + 0.5 });
+    came++;
+    system.runTimeout(() => attempt(() => hunt(e, RULES.chase * 2)), 2);
+  });
+  return came;
+}
+
+export function startHorde(p) {
+  for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 80 })) { q.playSound("wl.horde"); q.sendMessage("§4You hear a horde coming."); }
+  return gather(p, roll(...RULES.horde.size), RULES.horde.distance);
+}
+
+export function second() {
+  const targets = world.getDimension("overworld").getPlayers().filter(fair);
+  if (!targets.length || world.getDifficulty() === "Peaceful") return;
+  const left = (world.getDynamicProperty("wl:horde") ?? roll(RULES.horde.low, RULES.horde.high)) - 1;
+  world.setDynamicProperty("wl:horde", left > 0 ? left : roll(RULES.horde.low, RULES.horde.high));
+  if (left <= 0) startHorde(targets[roll(0, targets.length - 1)]);
+}
+
+export function startUndead() {
+  system.runInterval(half, 10);
+  system.runInterval(flyShots, 1);
+  system.runInterval(() => attempt(second), 20);
+  world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (attempt(() => entity.typeId) === "wl:tank") entity.dimension.playSound("wl.roar", entity.location, { volume: 3 }); });
+  world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
+    const m = attempt(() => MOBS[e.typeId]);
+    if (!m) return;
+    const at = e.location, dim = e.dimension;
+    mind.delete(e.id);
+    if (e.typeId === "wl:bomber") blast(dim, at);
+    if (world.gameRules.doMobLoot) for (const l of m.loot) if (Math.random() < l.chance) dim.spawnItem(new ItemStack(l.item, roll(l.min, l.max)), at);
+  });
+}

@@ -1,0 +1,27 @@
+{
+ "values": [
+  "air",
+  "cave_air",
+  "void_air",
+  "water",
+  "lava",
+  "fire",
+  "soul_fire",
+  "red_bed",
+  "blue_bed",
+  "lime_bed",
+  "yellow_bed",
+  "light_blue_bed",
+  "white_bed",
+  "pink_bed",
+  "gray_bed",
+  "orange_bed",
+  "purple_bed",
+  "green_bed",
+  "cyan_bed",
+  "brown_bed",
+  "light_gray_bed",
+  "magenta_bed",
+  "black_bed"
+ ]
+}

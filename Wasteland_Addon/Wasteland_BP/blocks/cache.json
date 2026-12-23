@@ -1,0 +1,37 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "wl:cache",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "wl:kind": {
+          "values": {
+            "min": 0,
+            "max": 10
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.wl:cache.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "wl_floor",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:loot": "loot_tables/wl/empty.json",
+      "minecraft:map_color": "#8a8a8a"
+    }
+  }
+}

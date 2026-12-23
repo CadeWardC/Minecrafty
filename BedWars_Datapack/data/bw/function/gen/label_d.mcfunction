@@ -1,0 +1,1 @@
+$data modify entity @s text set value ["",{text:"Tier $(t)\n",color:"yellow"},{text:"Diamond\n",color:"aqua",bold:true},{text:"Spawns in ",color:"yellow"},{text:"$(s)",color:"red"},{text:" seconds",color:"yellow"}]

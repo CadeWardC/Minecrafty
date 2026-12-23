@@ -1,0 +1,8 @@
+execute unless block ~ ~ ~ #minecraft:replaceable run return run summon minecraft:item ~ ~ ~ {PickupDelay:5,Item:{"id": "minecraft:bat_spawn_egg", "count": 1, "components": {"minecraft:item_name": {"text": "Barbed Wire"}, "minecraft:item_model": "wl:wire", "minecraft:lore": [{"text": "Slows and cuts zombies", "color": "gray", "italic": false}], "minecraft:rarity": "common", "minecraft:custom_data": {"wl": "wire"}, "minecraft:max_stack_size": 64, "minecraft:entity_data": {"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_wire"]}}}}
+execute if block ~ ~-1 ~ #minecraft:replaceable run return run summon minecraft:item ~ ~ ~ {PickupDelay:5,Item:{"id": "minecraft:bat_spawn_egg", "count": 1, "components": {"minecraft:item_name": {"text": "Barbed Wire"}, "minecraft:item_model": "wl:wire", "minecraft:lore": [{"text": "Slows and cuts zombies", "color": "gray", "italic": false}], "minecraft:rarity": "common", "minecraft:custom_data": {"wl": "wire"}, "minecraft:max_stack_size": 64, "minecraft:entity_data": {"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_wire"]}}}}
+setblock ~ ~ ~ minecraft:gray_carpet
+summon minecraft:item_display ~ ~.5 ~ {Tags:["wl.dev","wl.d_wire","wl.new"],item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:wire"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,.004f,0f],scale:[1.004f,1.004f,1.004f]}}
+scoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.hp 160
+scoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.pw 0
+tag @e[type=minecraft:item_display,tag=wl.new,distance=..1] remove wl.new
+playsound minecraft:block.anvil.place block @a ~ ~ ~ .4 1.6

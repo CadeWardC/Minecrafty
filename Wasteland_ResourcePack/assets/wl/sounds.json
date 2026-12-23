@@ -1,0 +1,140 @@
+{
+  "pistol": {
+    "subtitle": "subtitles.wl.pistol",
+    "sounds": [
+      "wl:pistol"
+    ]
+  },
+  "magnum": {
+    "subtitle": "subtitles.wl.magnum",
+    "sounds": [
+      "wl:magnum"
+    ]
+  },
+  "smg": {
+    "subtitle": "subtitles.wl.smg",
+    "sounds": [
+      "wl:smg"
+    ]
+  },
+  "pump": {
+    "subtitle": "subtitles.wl.pump",
+    "sounds": [
+      "wl:pump"
+    ]
+  },
+  "auto_shotgun": {
+    "subtitle": "subtitles.wl.auto_shotgun",
+    "sounds": [
+      "wl:auto_shotgun"
+    ]
+  },
+  "rifle": {
+    "subtitle": "subtitles.wl.rifle",
+    "sounds": [
+      "wl:rifle"
+    ]
+  },
+  "hunting": {
+    "subtitle": "subtitles.wl.hunting",
+    "sounds": [
+      "wl:hunting"
+    ]
+  },
+  "lmg": {
+    "subtitle": "subtitles.wl.lmg",
+    "sounds": [
+      "wl:lmg"
+    ]
+  },
+  "dry": {
+    "subtitle": "subtitles.wl.dry",
+    "sounds": [
+      "wl:dry"
+    ]
+  },
+  "reload_start": {
+    "subtitle": "subtitles.wl.reload_start",
+    "sounds": [
+      "wl:reload_start"
+    ]
+  },
+  "reload_end": {
+    "subtitle": "subtitles.wl.reload_end",
+    "sounds": [
+      "wl:reload_end"
+    ]
+  },
+  "shell": {
+    "subtitle": "subtitles.wl.shell",
+    "sounds": [
+      "wl:shell"
+    ]
+  },
+  "hit": {
+    "subtitle": "subtitles.wl.hit",
+    "sounds": [
+      "wl:hit"
+    ]
+  },
+  "scream": {
+    "subtitle": "subtitles.wl.scream",
+    "sounds": [
+      "wl:scream"
+    ]
+  },
+  "roar": {
+    "subtitle": "subtitles.wl.roar",
+    "sounds": [
+      "wl:roar"
+    ]
+  },
+  "horde": {
+    "subtitle": "subtitles.wl.horde",
+    "sounds": [
+      "wl:horde"
+    ]
+  },
+  "turret": {
+    "subtitle": "subtitles.wl.turret",
+    "sounds": [
+      "wl:turret"
+    ]
+  },
+  "heli": {
+    "subtitle": "subtitles.wl.heli",
+    "sounds": [
+      "wl:heli"
+    ]
+  },
+  "prop": {
+    "subtitle": "subtitles.wl.prop",
+    "sounds": [
+      "wl:prop"
+    ]
+  },
+  "boom": {
+    "subtitle": "subtitles.wl.boom",
+    "sounds": [
+      "wl:boom"
+    ]
+  },
+  "engine": {
+    "subtitle": "subtitles.wl.engine",
+    "sounds": [
+      "wl:engine"
+    ]
+  },
+  "crash": {
+    "subtitle": "subtitles.wl.crash",
+    "sounds": [
+      "wl:crash"
+    ]
+  },
+  "ram": {
+    "subtitle": "subtitles.wl.ram",
+    "sounds": [
+      "wl:ram"
+    ]
+  }
+}

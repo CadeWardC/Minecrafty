@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "wl": "repair_kit"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:dev/repair"
+  }
+}

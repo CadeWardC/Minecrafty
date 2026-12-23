@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "gun": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:gun/use"
+  }
+}

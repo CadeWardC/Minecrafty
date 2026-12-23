@@ -1,0 +1,16 @@
+execute if score @s bw.pref matches 1 if score #n bw.v matches 1.. if score #c1 bw.v < #ts bw.v run return run function bw:start/set {t:1}
+execute if score @s bw.pref matches 2 if score #n bw.v matches 2.. if score #c2 bw.v < #ts bw.v run return run function bw:start/set {t:2}
+execute if score @s bw.pref matches 3 if score #n bw.v matches 3.. if score #c3 bw.v < #ts bw.v run return run function bw:start/set {t:3}
+execute if score @s bw.pref matches 4 if score #n bw.v matches 4.. if score #c4 bw.v < #ts bw.v run return run function bw:start/set {t:4}
+execute if score @s bw.pref matches 5 if score #n bw.v matches 5.. if score #c5 bw.v < #ts bw.v run return run function bw:start/set {t:5}
+execute if score @s bw.pref matches 6 if score #n bw.v matches 6.. if score #c6 bw.v < #ts bw.v run return run function bw:start/set {t:6}
+execute if score @s bw.pref matches 7 if score #n bw.v matches 7.. if score #c7 bw.v < #ts bw.v run return run function bw:start/set {t:7}
+execute if score @s bw.pref matches 8 if score #n bw.v matches 8.. if score #c8 bw.v < #ts bw.v run return run function bw:start/set {t:8}
+execute if score @s bw.pref matches 9 if score #n bw.v matches 9.. if score #c9 bw.v < #ts bw.v run return run function bw:start/set {t:9}
+execute if score @s bw.pref matches 10 if score #n bw.v matches 10.. if score #c10 bw.v < #ts bw.v run return run function bw:start/set {t:10}
+execute if score @s bw.pref matches 11 if score #n bw.v matches 11.. if score #c11 bw.v < #ts bw.v run return run function bw:start/set {t:11}
+execute if score @s bw.pref matches 12 if score #n bw.v matches 12.. if score #c12 bw.v < #ts bw.v run return run function bw:start/set {t:12}
+execute if score @s bw.pref matches 13 if score #n bw.v matches 13.. if score #c13 bw.v < #ts bw.v run return run function bw:start/set {t:13}
+execute if score @s bw.pref matches 14 if score #n bw.v matches 14.. if score #c14 bw.v < #ts bw.v run return run function bw:start/set {t:14}
+execute if score @s bw.pref matches 15 if score #n bw.v matches 15.. if score #c15 bw.v < #ts bw.v run return run function bw:start/set {t:15}
+execute if score @s bw.pref matches 16 if score #n bw.v matches 16.. if score #c16 bw.v < #ts bw.v run return run function bw:start/set {t:16}

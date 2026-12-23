@@ -1,0 +1,1 @@
+$clear @s diamond $(n)

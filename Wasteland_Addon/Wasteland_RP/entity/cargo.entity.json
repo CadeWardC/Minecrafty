@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:cargo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/cargo"
+      },
+      "geometry": {
+        "default": "geometry.wl_cargo"
+      },
+      "animations": {
+        "roll": "animation.wl_car.roll",
+        "fly": "animation.wl_car.fly_cargo"
+      },
+      "scripts": {
+        "animate": [
+          "roll",
+          "fly"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

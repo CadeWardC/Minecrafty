@@ -1,0 +1,387 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_relic",
+          "weight": 18,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Scrap Metal"
+                },
+                "minecraft:item_model": "wl:scrap",
+                "minecraft:lore": [
+                  {
+                    "text": "Rusty, but it melts",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "scrap"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_otherside",
+          "weight": 16,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Steel Ingot"
+                },
+                "minecraft:item_model": "wl:steel",
+                "minecraft:lore": [
+                  {
+                    "text": "Guns, cars and walls start here",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "steel"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 14,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Fuel Can"
+                },
+                "minecraft:item_model": "wl:fuel_can",
+                "minecraft:lore": [
+                  {
+                    "text": "Fuel for vehicles",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "fuel_can"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_creator_music_box",
+          "weight": 8,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Empty Fuel Can"
+                },
+                "minecraft:item_model": "wl:empty_can",
+                "minecraft:lore": [
+                  {
+                    "text": "Fill it with biodiesel or crude oil",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "empty_can"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 14,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:consumable": {
+                  "consume_seconds": 1,
+                  "animation": "none",
+                  "sound": "minecraft:block.anvil.hit",
+                  "has_consume_particles": false
+                },
+                "minecraft:item_name": {
+                  "text": "Repair Kit"
+                },
+                "minecraft:item_model": "wl:repair_kit",
+                "minecraft:lore": [
+                  {
+                    "text": "Repairs barricades, turrets and vehicles",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "repair_kit"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 9,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Wing Panel"
+                },
+                "minecraft:item_model": "wl:wing",
+                "minecraft:lore": [
+                  {
+                    "text": "Aircraft part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "wing"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 6,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Propeller"
+                },
+                "minecraft:item_model": "wl:propeller",
+                "minecraft:lore": [
+                  {
+                    "text": "Aircraft part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "propeller"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Rotor Blades"
+                },
+                "minecraft:item_model": "wl:rotor",
+                "minecraft:lore": [
+                  {
+                    "text": "Aircraft part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "rotor"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 6,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Engine"
+                },
+                "minecraft:item_model": "wl:engine",
+                "minecraft:lore": [
+                  {
+                    "text": "Vehicle part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "engine"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 6,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Car Battery"
+                },
+                "minecraft:item_model": "wl:battery",
+                "minecraft:lore": [
+                  {
+                    "text": "Vehicle part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "battery"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Rifle Ammo"
+                },
+                "minecraft:item_model": "wl:ammo_rifle",
+                "minecraft:lore": [
+                  {
+                    "text": "Assault rifle, hunting rifle and LMG",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "ammo_rifle"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 20
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

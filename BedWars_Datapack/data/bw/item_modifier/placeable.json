@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:set_components",
+ "function": "minecraft:set_components",
+ "components": {
+  "minecraft:can_break": {
+   "blocks": "#bw:breakable"
+  },
+  "minecraft:can_place_on": {
+   "blocks": "#bw:solid"
+  },
+  "minecraft:tooltip_display": {
+   "hidden_components": [
+    "minecraft:can_break",
+    "minecraft:can_place_on",
+    "minecraft:unbreakable",
+    "minecraft:dyed_color"
+   ]
+  }
+ }
+}

@@ -1,0 +1,149 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wl_car.roll": {
+      "loop": true,
+      "bones": {
+        "wheel0": {
+          "rotation": [
+            "query.modified_distance_moved * 160",
+            0,
+            0
+          ]
+        },
+        "wheel1": {
+          "rotation": [
+            "query.modified_distance_moved * 160",
+            0,
+            0
+          ]
+        },
+        "wheel2": {
+          "rotation": [
+            "query.modified_distance_moved * 160",
+            0,
+            0
+          ]
+        },
+        "wheel3": {
+          "rotation": [
+            "query.modified_distance_moved * 160",
+            0,
+            0
+          ]
+        },
+        "wheel4": {
+          "rotation": [
+            "query.modified_distance_moved * 160",
+            0,
+            0
+          ]
+        },
+        "wheel5": {
+          "rotation": [
+            "query.modified_distance_moved * 160",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.wl_car.fly_heli": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "query.property('wl:pitch')",
+            0,
+            "-query.property('wl:roll')"
+          ]
+        },
+        "blade0": {
+          "rotation": [
+            0,
+            "query.property('wl:on') * math.mod(query.life_time * 1300, 360)",
+            0
+          ]
+        },
+        "blade1": {
+          "rotation": [
+            "query.property('wl:on') * math.mod(query.life_time * 1700, 360)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.wl_car.fly_chopper": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "query.property('wl:pitch')",
+            0,
+            "-query.property('wl:roll')"
+          ]
+        },
+        "blade0": {
+          "rotation": [
+            0,
+            "query.property('wl:on') * math.mod(query.life_time * 1300, 360)",
+            0
+          ]
+        },
+        "blade1": {
+          "rotation": [
+            "query.property('wl:on') * math.mod(query.life_time * 1700, 360)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.wl_car.fly_plane": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "query.property('wl:pitch')",
+            0,
+            "-query.property('wl:roll')"
+          ]
+        },
+        "blade0": {
+          "rotation": [
+            0,
+            0,
+            "query.property('wl:on') * math.mod(query.life_time * 1700, 360)"
+          ]
+        }
+      }
+    },
+    "animation.wl_car.fly_cargo": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "query.property('wl:pitch')",
+            0,
+            "-query.property('wl:roll')"
+          ]
+        },
+        "blade0": {
+          "rotation": [
+            0,
+            0,
+            "query.property('wl:on') * math.mod(query.life_time * 1700, 360)"
+          ]
+        },
+        "blade1": {
+          "rotation": [
+            0,
+            0,
+            "query.property('wl:on') * math.mod(query.life_time * 1700, 360)"
+          ]
+        }
+      }
+    }
+  }
+}

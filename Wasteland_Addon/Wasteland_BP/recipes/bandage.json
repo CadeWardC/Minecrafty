@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "wl:bandage"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:string",
+        "count": 2
+      },
+      {
+        "item": "minecraft:paper",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "wl:bandage",
+      "count": 2
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

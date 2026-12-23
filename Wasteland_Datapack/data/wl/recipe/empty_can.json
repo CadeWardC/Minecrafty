@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside"
+  },
+  "result": {
+    "id": "minecraft:music_disc_creator_music_box",
+    "count": 2,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Empty Fuel Can"
+      },
+      "minecraft:item_model": "wl:empty_can",
+      "minecraft:lore": [
+        {
+          "text": "Fill it with biodiesel or crude oil",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "empty_can"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  }
+}

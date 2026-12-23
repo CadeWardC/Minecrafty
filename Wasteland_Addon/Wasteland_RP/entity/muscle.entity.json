@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:muscle",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/muscle"
+      },
+      "geometry": {
+        "default": "geometry.wl_muscle"
+      },
+      "animations": {
+        "roll": "animation.wl_car.roll"
+      },
+      "scripts": {
+        "animate": [
+          "roll"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

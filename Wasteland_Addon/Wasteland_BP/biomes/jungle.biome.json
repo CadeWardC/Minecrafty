@@ -1,0 +1,92 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:biome": {
+    "description": {
+      "identifier": "minecraft:jungle"
+    },
+    "components": {
+      "minecraft:multinoise_generation_rules": {
+        "target_temperature": 0.4,
+        "target_humidity": 0.0,
+        "target_altitude": 0.0,
+        "target_weirdness": 0.0,
+        "weight": 0.0
+      },
+      "minecraft:overworld_height": {
+        "noise_type": "default"
+      },
+      "minecraft:overworld_generation_rules": {
+        "hills_transformation": "minecraft:jungle_hills",
+        "mutate_transformation": "minecraft:jungle_mutated",
+        "generate_for_climates": [
+          [
+            "medium",
+            1
+          ]
+        ]
+      },
+      "minecraft:climate": {
+        "downfall": 0.0,
+        "snow_accumulation": [
+          0.0,
+          0.0
+        ],
+        "temperature": 2.0
+      },
+      "minecraft:surface_builder": {
+        "builder": {
+          "type": "minecraft:overworld",
+          "sea_floor_depth": 3,
+          "sea_floor_material": "minecraft:gravel",
+          "foundation_material": "minecraft:stone",
+          "mid_material": "minecraft:sand",
+          "top_material": "minecraft:sand",
+          "sea_material": "minecraft:sand"
+        }
+      },
+      "minecraft:surface_material_adjustments": {
+        "adjustments": [
+          {
+            "materials": {
+              "top_material": "minecraft:coarse_dirt"
+            },
+            "noise_frequency_scale": 0.0625,
+            "noise_range": [
+              0.6,
+              1.0
+            ]
+          },
+          {
+            "materials": {
+              "top_material": "minecraft:gravel"
+            },
+            "noise_frequency_scale": 0.006,
+            "noise_range": [
+              -0.016,
+              0.016
+            ]
+          },
+          {
+            "materials": {
+              "top_material": "minecraft:gray_concrete"
+            },
+            "noise_frequency_scale": 0.006,
+            "noise_range": [
+              -0.01,
+              0.01
+            ]
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "overworld",
+          "monster",
+          "animal",
+          "wl_wasteland",
+          "wl_dunes"
+        ]
+      }
+    }
+  }
+}

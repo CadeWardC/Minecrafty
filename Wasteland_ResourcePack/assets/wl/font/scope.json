@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "wl:font/black.png",
+      "height": 116,
+      "ascent": 55,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "\ue001": -1
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/scope.png",
+      "height": 116,
+      "ascent": 55,
+      "chars": [
+        "\ue002"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:steel_blend",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_steel_blend",
+      "minecraft:display_name": {
+        "value": "item.wl:steel_blend"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.40",
+  "wl:gun_bench": {
+    "sound": "metal"
+  },
+  "wl:barricade_wood": {
+    "sound": "wood"
+  },
+  "wl:barricade_steel": {
+    "sound": "metal"
+  },
+  "wl:spikes": {
+    "sound": "metal"
+  },
+  "wl:wire": {
+    "sound": "metal"
+  },
+  "wl:mine": {
+    "sound": "metal"
+  },
+  "wl:cache": {
+    "sound": "stone"
+  },
+  "wl:spot": {
+    "sound": "stone"
+  }
+}

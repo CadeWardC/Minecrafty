@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "minecraft:savanna_plateau"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#d9b777"
+      },
+      "minecraft:fog_appearance": {
+        "fog_identifier": "wl:dunes"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#5d6b46"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#a88d4c"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#8a7440"
+      }
+    }
+  }
+}

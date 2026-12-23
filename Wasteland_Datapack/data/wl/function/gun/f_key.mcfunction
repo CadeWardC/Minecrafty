@@ -1,0 +1,8 @@
+# F put the gun in the other hand: put both hands back as they were
+execute anchored eyes run summon minecraft:item_display ~ ~ ~ {Tags:["wl.hands"]}
+item replace entity @e[type=minecraft:item_display,tag=wl.hands,distance=..3,limit=1] contents from entity @s weapon.mainhand
+item replace entity @s weapon.mainhand from entity @s weapon.offhand
+item replace entity @s weapon.offhand from entity @e[type=minecraft:item_display,tag=wl.hands,distance=..3,limit=1] contents
+kill @e[type=minecraft:item_display,tag=wl.hands,distance=..3]
+function wl:gun/read
+function wl:gun/reload_start

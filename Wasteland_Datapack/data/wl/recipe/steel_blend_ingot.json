@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "#minecraft:coals"
+  ],
+  "result": {
+    "id": "minecraft:music_disc_pigstep",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Steel Blend"
+      },
+      "minecraft:item_model": "wl:steel_blend",
+      "minecraft:lore": [
+        {
+          "text": "Iron and coal. Smelt into steel",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "steel_blend"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  }
+}

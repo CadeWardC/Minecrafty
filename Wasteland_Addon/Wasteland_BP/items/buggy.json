@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:buggy",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_buggy",
+      "minecraft:display_name": {
+        "value": "item.wl:buggy"
+      },
+      "minecraft:max_stack_size": 1,
+      "wl:place_car": {}
+    }
+  }
+}

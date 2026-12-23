@@ -1,0 +1,13 @@
+execute positioned ~-6 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~-5 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~-4 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~-3 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~-2 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~-1 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~0 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~1 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~2 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~3 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~4 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~5 ~ ~ run function bw:use/tnt_scan_z
+execute positioned ~6 ~ ~ run function bw:use/tnt_scan_z

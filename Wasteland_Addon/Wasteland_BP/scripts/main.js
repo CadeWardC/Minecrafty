@@ -1,0 +1,70 @@
+import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
+import { benchComponent } from "./bench.js";
+import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, SCOPES } from "./config.js";
+import { carComponent, startCars } from "./cars.js";
+import { startFlying } from "./fly.js";
+import { startDrops } from "./drops.js";
+import { barricadeComponent, startDefense, trapComponent, turretComponent } from "./defense.js";
+import { startGuns } from "./guns.js";
+import { setAll, showSkills, startSkills } from "./skills.js";
+import { SKILL_RULES } from "./config.js";
+import { startHorde, startUndead } from "./undead.js";
+import { spotComponent, startWorld } from "./world.js";
+import { give } from "./util.js";
+
+IDS.gun_bench = ["wl:gun_bench"];
+const KIT = { gun_bench: 1, steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
+const bare = Object.values(GUNS).filter(g => g.scope === "none");
+const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(g => [g.ammo, 128]), ...Object.keys(SCOPES).map(s => [s, 3])]);
+
+const KIT_DEFENSE = { barricade_wood: 32, barricade_steel: 32, spikes: 16, wire: 16, mine: 16, turret: 4, repair_kit: 8, ammo_pistol: 64, bandage: 8, medkit: 4 };
+
+system.beforeEvents.startup.subscribe(e => {
+  e.blockComponentRegistry.registerCustomComponent("wl:bench", benchComponent);
+  e.blockComponentRegistry.registerCustomComponent("wl:barricade", barricadeComponent);
+  e.blockComponentRegistry.registerCustomComponent("wl:trap", trapComponent);
+  e.blockComponentRegistry.registerCustomComponent("wl:spot", spotComponent);
+  e.itemComponentRegistry.registerCustomComponent("wl:place_turret", turretComponent);
+  e.itemComponentRegistry.registerCustomComponent("wl:place_car", carComponent);
+  const kit = (name, description, items) => e.customCommandRegistry.registerCommand({ name, description, permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true }, origin => {
+    const p = origin.sourceEntity;
+    if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Only players can use this" };
+    system.run(() => { for (const [k, n] of Object.entries(items)) give(p, k, n); });
+    return { status: CustomCommandStatus.Success };
+  });
+  kit("wl:kit", "Testing: a bench and enough material to try everything", KIT);
+  kit("wl:kit_guns", "Testing: every gun, scopes and plenty of ammo", KIT_GUNS);
+  kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
+  kit("wl:kit_cars", "Testing: every car, fuel and repairs", KIT_CARS);
+  kit("wl:kit_air", "Testing: every plane and helicopter, fuel and repairs", KIT_AIR);
+  const mine = (name, description, open, act) => e.customCommandRegistry.registerCommand({ name, description, permissionLevel: open ? CommandPermissionLevel.Any : CommandPermissionLevel.GameDirectors, cheatsRequired: !open }, origin => {
+    const p = origin.sourceEntity;
+    if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Only players can use this" };
+    system.run(() => act(p));
+    return { status: CustomCommandStatus.Success };
+  });
+  mine("wl:skills", "Shows your skills", true, p => showSkills(p).catch(x => console.error("skills: " + x)));
+  mine("wl:kit_skills", "Testing: every skill at the highest level. Dying resets them", false, p => setAll(p, SKILL_RULES.max));
+  e.customCommandRegistry.registerCommand({ name: "wl:horde", description: "Testing: sends a horde at you", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true }, origin => {
+    const p = origin.sourceEntity;
+    if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Only players can use this" };
+    system.run(() => startHorde(p));
+    return { status: CustomCommandStatus.Success };
+  });
+});
+
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (!initialSpawn || player.getDynamicProperty("wl:joined")) return;
+  player.setDynamicProperty("wl:joined", true);
+  player.sendMessage(`§6§lWasteland§r§7: make §fsteel§7 by smelting iron mixed with coal, or bundles of scrap. Then craft a §e${BENCH}§7. Your recipe book has the recipes.`);
+  player.sendMessage("§7You get better at what you do. See your skills any time with §e/wl:skills§7. If you die, they start over.");
+});
+
+startDrops();
+startGuns();
+startUndead();
+startDefense();
+startCars();
+startFlying();
+startSkills();
+startWorld();

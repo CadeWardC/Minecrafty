@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:screamer",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/screamer"
+      },
+      "geometry": {
+        "default": "geometry.wl_zombie"
+      },
+      "animations": {
+        "move": "animation.wl_zombie.move"
+      },
+      "scripts": {
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#262020",
+        "overlay_color": "#d9d3cb"
+      }
+    }
+  }
+}

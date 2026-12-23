@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:crude_oil",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_crude_oil",
+      "minecraft:display_name": {
+        "value": "item.wl:crude_oil"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

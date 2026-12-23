@@ -1,0 +1,24 @@
+# Minecraft's own files, test worlds and logs stay on the PC. Only the test scripts are shared.
+/test_servers/*
+!/test_servers/harness/
+/test_servers/harness/*
+!/test_servers/harness/*.java
+!/test_servers/harness/*.js
+!/test_servers/harness/*.sh
+!/test_servers/harness/expected.txt
+!/test_servers/wasteland/
+/test_servers/wasteland/*
+!/test_servers/wasteland/*.java
+!/test_servers/wasteland/*.js
+!/test_servers/wasteland/*.sh
+!/test_servers/wasteland/*.py
+!/test_servers/wasteland/views.txt
+
+# A copy of finished builds, for playing
+/Wasteland_Playtest/
+
+__pycache__/
+*.pyc
+/.minecraft_versions/
+.env
+.claude/settings.local.json

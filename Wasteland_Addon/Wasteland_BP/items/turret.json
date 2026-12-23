@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:turret",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_turret",
+      "minecraft:display_name": {
+        "value": "item.wl:turret"
+      },
+      "minecraft:max_stack_size": 16,
+      "wl:place_turret": {}
+    }
+  }
+}

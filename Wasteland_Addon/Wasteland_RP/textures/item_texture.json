@@ -1,0 +1,195 @@
+{
+  "resource_pack_name": "wasteland",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "wl_scrap": {
+      "textures": "textures/items/wl/scrap"
+    },
+    "wl_scrap_bundle": {
+      "textures": "textures/items/wl/scrap_bundle"
+    },
+    "wl_steel_blend": {
+      "textures": "textures/items/wl/steel_blend"
+    },
+    "wl_steel": {
+      "textures": "textures/items/wl/steel"
+    },
+    "wl_fat": {
+      "textures": "textures/items/wl/fat"
+    },
+    "wl_empty_can": {
+      "textures": "textures/items/wl/empty_can"
+    },
+    "wl_crude_oil": {
+      "textures": "textures/items/wl/crude_oil"
+    },
+    "wl_fuel_can": {
+      "textures": "textures/items/wl/fuel_can"
+    },
+    "wl_barrel": {
+      "textures": "textures/items/wl/barrel"
+    },
+    "wl_receiver": {
+      "textures": "textures/items/wl/receiver"
+    },
+    "wl_trigger": {
+      "textures": "textures/items/wl/trigger"
+    },
+    "wl_stock": {
+      "textures": "textures/items/wl/stock"
+    },
+    "wl_magazine": {
+      "textures": "textures/items/wl/magazine"
+    },
+    "wl_lens": {
+      "textures": "textures/items/wl/lens"
+    },
+    "wl_red_dot": {
+      "textures": "textures/items/wl/red_dot"
+    },
+    "wl_scope": {
+      "textures": "textures/items/wl/scope"
+    },
+    "wl_sniper": {
+      "textures": "textures/items/wl/sniper"
+    },
+    "wl_ammo_pistol": {
+      "textures": "textures/items/wl/ammo_pistol"
+    },
+    "wl_ammo_magnum": {
+      "textures": "textures/items/wl/ammo_magnum"
+    },
+    "wl_ammo_shell": {
+      "textures": "textures/items/wl/ammo_shell"
+    },
+    "wl_ammo_rifle": {
+      "textures": "textures/items/wl/ammo_rifle"
+    },
+    "wl_bandage": {
+      "textures": "textures/items/wl/bandage"
+    },
+    "wl_medkit": {
+      "textures": "textures/items/wl/medkit"
+    },
+    "wl_engine": {
+      "textures": "textures/items/wl/engine"
+    },
+    "wl_wheel": {
+      "textures": "textures/items/wl/wheel"
+    },
+    "wl_battery": {
+      "textures": "textures/items/wl/battery"
+    },
+    "wl_chassis": {
+      "textures": "textures/items/wl/chassis"
+    },
+    "wl_wing": {
+      "textures": "textures/items/wl/wing"
+    },
+    "wl_propeller": {
+      "textures": "textures/items/wl/propeller"
+    },
+    "wl_rotor": {
+      "textures": "textures/items/wl/rotor"
+    },
+    "wl_repair_kit": {
+      "textures": "textures/items/wl/repair_kit"
+    },
+    "wl_turret": {
+      "textures": "textures/items/wl/turret"
+    },
+    "wl_bike": {
+      "textures": "textures/items/wl/bike"
+    },
+    "wl_buggy": {
+      "textures": "textures/items/wl/buggy"
+    },
+    "wl_muscle": {
+      "textures": "textures/items/wl/muscle"
+    },
+    "wl_truck": {
+      "textures": "textures/items/wl/truck"
+    },
+    "wl_van": {
+      "textures": "textures/items/wl/van"
+    },
+    "wl_armored": {
+      "textures": "textures/items/wl/armored"
+    },
+    "wl_heli": {
+      "textures": "textures/items/wl/heli"
+    },
+    "wl_chopper": {
+      "textures": "textures/items/wl/chopper"
+    },
+    "wl_plane": {
+      "textures": "textures/items/wl/plane"
+    },
+    "wl_cargo": {
+      "textures": "textures/items/wl/cargo"
+    },
+    "wl_pistol": {
+      "textures": "textures/items/wl/pistol"
+    },
+    "wl_pistol_red_dot": {
+      "textures": "textures/items/wl/pistol_red_dot"
+    },
+    "wl_magnum": {
+      "textures": "textures/items/wl/magnum"
+    },
+    "wl_magnum_red_dot": {
+      "textures": "textures/items/wl/magnum_red_dot"
+    },
+    "wl_magnum_scope": {
+      "textures": "textures/items/wl/magnum_scope"
+    },
+    "wl_smg": {
+      "textures": "textures/items/wl/smg"
+    },
+    "wl_smg_red_dot": {
+      "textures": "textures/items/wl/smg_red_dot"
+    },
+    "wl_pump": {
+      "textures": "textures/items/wl/pump"
+    },
+    "wl_pump_red_dot": {
+      "textures": "textures/items/wl/pump_red_dot"
+    },
+    "wl_auto_shotgun": {
+      "textures": "textures/items/wl/auto_shotgun"
+    },
+    "wl_auto_shotgun_red_dot": {
+      "textures": "textures/items/wl/auto_shotgun_red_dot"
+    },
+    "wl_rifle": {
+      "textures": "textures/items/wl/rifle"
+    },
+    "wl_rifle_red_dot": {
+      "textures": "textures/items/wl/rifle_red_dot"
+    },
+    "wl_rifle_scope": {
+      "textures": "textures/items/wl/rifle_scope"
+    },
+    "wl_hunting": {
+      "textures": "textures/items/wl/hunting"
+    },
+    "wl_hunting_red_dot": {
+      "textures": "textures/items/wl/hunting_red_dot"
+    },
+    "wl_hunting_scope": {
+      "textures": "textures/items/wl/hunting_scope"
+    },
+    "wl_hunting_sniper": {
+      "textures": "textures/items/wl/hunting_sniper"
+    },
+    "wl_lmg": {
+      "textures": "textures/items/wl/lmg"
+    },
+    "wl_lmg_red_dot": {
+      "textures": "textures/items/wl/lmg_red_dot"
+    },
+    "wl_lmg_scope": {
+      "textures": "textures/items/wl/lmg_scope"
+    }
+  }
+}

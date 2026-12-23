@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "minecraft:frozen_ocean"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#a39a8d"
+      },
+      "minecraft:fog_appearance": {
+        "fog_identifier": "wl:ash"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#5d6b46"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#7d7458"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#8a7440"
+      }
+    }
+  }
+}

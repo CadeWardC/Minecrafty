@@ -1,0 +1,18 @@
+function wl:bench/count_0
+data modify storage wl:ui d.c0 set value "dark_gray"
+execute if score #barrel wl.v matches 1.. if score #receiver wl.v matches 1.. if score #trigger wl.v matches 1.. if score #magazine wl.v matches 1.. run data modify storage wl:ui d.c0 set value "white"
+data modify storage wl:ui d.c1 set value "dark_gray"
+execute if score #barrel wl.v matches 1.. if score #receiver wl.v matches 1.. if score #trigger wl.v matches 1.. if score #steel wl.v matches 4.. run data modify storage wl:ui d.c1 set value "white"
+data modify storage wl:ui d.c2 set value "dark_gray"
+execute if score #barrel wl.v matches 1.. if score #receiver wl.v matches 1.. if score #trigger wl.v matches 1.. if score #magazine wl.v matches 2.. if score #scrap wl.v matches 4.. run data modify storage wl:ui d.c2 set value "white"
+data modify storage wl:ui d.c3 set value "dark_gray"
+execute if score #barrel wl.v matches 2.. if score #receiver wl.v matches 1.. if score #trigger wl.v matches 1.. if score #stock wl.v matches 1.. run data modify storage wl:ui d.c3 set value "white"
+data modify storage wl:ui d.c4 set value "dark_gray"
+execute if score #barrel wl.v matches 2.. if score #receiver wl.v matches 2.. if score #trigger wl.v matches 1.. if score #stock wl.v matches 1.. if score #magazine wl.v matches 1.. run data modify storage wl:ui d.c4 set value "white"
+data modify storage wl:ui d.c5 set value "dark_gray"
+execute if score #barrel wl.v matches 2.. if score #receiver wl.v matches 2.. if score #trigger wl.v matches 1.. if score #stock wl.v matches 1.. if score #magazine wl.v matches 2.. run data modify storage wl:ui d.c5 set value "white"
+data modify storage wl:ui d.c6 set value "dark_gray"
+execute if score #barrel wl.v matches 3.. if score #receiver wl.v matches 1.. if score #trigger wl.v matches 1.. if score #stock wl.v matches 1.. if score #magazine wl.v matches 1.. run data modify storage wl:ui d.c6 set value "white"
+data modify storage wl:ui d.c7 set value "dark_gray"
+execute if score #barrel wl.v matches 3.. if score #receiver wl.v matches 3.. if score #trigger wl.v matches 1.. if score #stock wl.v matches 1.. if score #magazine wl.v matches 4.. run data modify storage wl:ui d.c7 set value "white"
+function wl:bench/show_0 with storage wl:ui d

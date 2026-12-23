@@ -1,0 +1,164 @@
+"""Zombies and defenses, shared by both editions: numbers, skins, block shapes and sounds."""
+import random
+import numpy as np
+from PIL import Image, ImageDraw
+
+# weight = how often out of 1000: the stronger, the rarer. dig = damage to a block per hit (2 hits a second)
+def Z(name, weight, hp, speed, damage, scale, dig, loot): return dict(name=name, weight=weight, hp=hp, speed=speed, damage=damage, scale=scale, dig=dig, loot=loot)
+MOBS = {
+    "walker":   Z("Walker", 700, 20, .23, 3, 1, 1, [("rotten_flesh", 70, 1, 2), ("scrap", 35, 1, 2)]),
+    "runner":   Z("Runner", 140, 14, .36, 3, .95, 1, [("rotten_flesh", 50, 1, 1), ("scrap", 50, 1, 2)]),
+    "spitter":  Z("Spitter", 60, 18, .22, 2, 1.1, 1, [("bone_meal", 80, 2, 4), ("scrap", 50, 1, 3)]),
+    "bomber":   Z("Bomber", 50, 12, .27, 2, 1.15, 1, [("gunpowder", 100, 2, 4)]),
+    "screamer": Z("Screamer", 35, 16, .25, 2, 1.05, 1, [("redstone", 80, 2, 4), ("scrap", 80, 2, 4)]),
+    "tank":     Z("Tank", 15, 200, .25, 12, 1.6, 8, [("scrap", 100, 8, 12), ("steel", 100, 4, 8)]),
+}
+assert sum(m["weight"] for m in MOBS.values()) == 1000
+SPIT = dict(low=4, high=22, wait=9, damage=2)            # distances in blocks, waits in half seconds
+ROCK = dict(low=7, high=24, wait=14, damage=8, dig=16)
+BLAST = dict(near=10, far=5, mobs=24, dig=14)
+SCREAM = dict(range=20, windup=5, wait=80, calls=6)
+HORDE = dict(low=600, high=1200, size=(10, 18), distance=40)      # seconds between hordes
+CHASE = 90                                                # half seconds a zombie keeps after you once it loses sight
+# hits a block takes: soft = glass, leaves and wool, wood = also dirt and sand, hard = metal and deepslate, anything else is stone
+TOUGH = dict(soft=4, wood=12, stone=24, hard=48)
+
+# ---- defenses: key -> name, health, tooltip. Barricade and turret health is in zombie hits, traps count uses ----
+DEVICES = {
+    "barricade_wood":  dict(name="Wooden Barricade", hp=60, floor=False, java="mangrove_roots", tip="Slows zombies down. Fix it with a Repair Kit"),
+    "barricade_steel": dict(name="Steel Barricade", hp=240, floor=False, java="waxed_copper_grate", tip="Four times as tough as wood"),
+    "spikes":          dict(name="Spike Trap", hp=120, floor=True, java="gray_carpet", tip="Hurts zombies that walk over it"),
+    "wire":            dict(name="Barbed Wire", hp=160, floor=True, java="gray_carpet", tip="Slows and cuts zombies"),
+    "mine":            dict(name="Land Mine", hp=1, floor=True, java="gray_carpet", tip="Blows up once under a zombie. Leaves blocks alone"),
+    "turret":          dict(name="Auto Turret", hp=100, floor=False, java="barrel", tip="Shoots zombies. Open it and put in Pistol Ammo"),
+}
+TRAP = dict(spikes=4, wire=1, mine=30)
+TURRET = dict(damage=4, range=16)
+
+# ---------------------------------------------------------------- skins, classic 64x32 layout (also what Java armour uses)
+PARTS = dict(head=(0, 0, 8, 8, 8), body=(16, 16, 8, 12, 4), arm=(40, 16, 4, 12, 4), leg=(0, 16, 4, 12, 4))   # corner, width, height, depth
+def faces(p):
+    u, v, w, h, d = PARTS[p]
+    return dict(top=(u+d, v, w, d), bottom=(u+d+w, v, w, d), right=(u, v+d, d, h), front=(u+d, v+d, w, h), left=(u+d+w, v+d, d, h), back=(u+2*d+w, v+d, w, h))
+def skin(k):
+    r = random.Random(k); im = Image.new("RGBA", (64, 32)); px = im.load()
+    C = dict(walker=((104, 134, 84), (72, 92, 108), (62, 60, 78)), runner=((150, 128, 112), (150, 40, 36), (44, 46, 54)), spitter=((132, 172, 70), (92, 104, 50), (70, 72, 46)), bomber=((172, 128, 96), (190, 96, 34), (84, 62, 46)),
+             screamer=((206, 200, 196), (220, 214, 206), (188, 182, 176)), tank=((150, 104, 92), (140, 94, 84), (54, 66, 92)))[k]
+    def fill(p, f, y0, y1, c, j=9):
+        u, v, w, h = faces(p)[f]
+        for y in range(y0, min(y1, h)):
+            for x in range(w): n = r.randint(-j, j) - (6 if y == h - 1 else 0); px[u+x, v+y] = tuple(max(0, min(255, q + n)) for q in c) + (255,)
+    def dot(p, f, x, y, c): u, v, w, h = faces(p)[f]; px[u+x, v+y] = c + (255,)
+    dim = lambda c, s: tuple(int(q * s) for q in c)
+    for p, c in (("head", C[0]), ("body", C[1]), ("arm", C[0]), ("leg", C[2])):
+        for f in faces(p): fill(p, f, 0, 99, dim(c, .8 if f in ("bottom", "back") else 1))
+    side = ("front", "back", "left", "right")
+    if k in ("walker", "runner", "bomber"):                                  # sleeves
+        for f in side: fill("arm", f, 0, 9 if k == "runner" else 5, C[1])
+        fill("arm", "top", 0, 4, C[1])
+    for f in side: fill("leg", f, 10, 12, (40, 36, 36))
+    # face: sunken eyes, open mouth
+    eye = dict(walker=(20, 20, 22), runner=(232, 50, 40), spitter=(240, 240, 120), bomber=(255, 190, 60), screamer=(16, 14, 16), tank=(232, 210, 120))[k]
+    for x in (1, 2, 5, 6): dot("head", "front", x, 3, dim(C[0], .55)); dot("head", "front", x, 4, eye)
+    for x in range(2, 6): dot("head", "front", x, 6, (70, 18, 20))
+    if k == "runner":
+        for f in side: fill("head", f, 0, 2 if f == "front" else 8, dim(C[1], .85))      # hood
+        fill("head", "top", 0, 8, dim(C[1], .85))
+        for y in range(12): dot("body", "front", 4, y, (214, 210, 200))
+    if k == "spitter":
+        for y in (5, 6, 7):
+            for x in range(2, 6): dot("head", "front", x, y, (190, 240, 60) if (x + y) % 2 else (120, 180, 30))
+        for y in range(9): dot("body", "front", 2 + (y * 3) % 5, y, (190, 240, 60))
+    if k == "bomber":
+        for f in ("front", "back"):
+            for y in (2, 3, 8, 9): 
+                for x in range(8): dot("body", f, x, y, (236, 200, 60) if (x + y) % 4 < 2 else (34, 32, 32))
+        for x, y in ((2, 5), (5, 6), (3, 6), (4, 5)): dot("body", "front", x, y, (255, 90, 40))
+    if k == "screamer":
+        for f in ("back", "left", "right"): fill("head", f, 0, 8, (40, 34, 34))
+        fill("head", "top", 0, 8, (40, 34, 34)); fill("head", "front", 0, 2, (40, 34, 34))
+        for y in (5, 6, 7):
+            for x in range(2, 6): dot("head", "front", x, y, (60, 8, 12))
+        for x, y in ((1, 5), (6, 5), (1, 6), (6, 6)): dot("head", "front", x, y, (120, 20, 24))
+        for x in range(8): dot("body", "front", x, 9 + x % 3, (120, 24, 26))
+    if k == "tank":
+        for f in ("front", "back"):
+            for x in (3, 4): 
+                for y in range(1, 11): dot("body", f, x, y, dim(C[1], .7))
+            for y in (4, 7): 
+                for x in range(8): dot("body", f, x, y, dim(C[1], .74))
+        for f in side:
+            for x, y in ((1, 2), (2, 3), (1, 6), (2, 7), (1, 8)): dot("arm", f, x, y, (178, 60, 56))
+    if k == "walker":
+        for x, y in ((2, 4), (3, 5), (3, 4), (6, 8), (5, 9)): dot("body", "front", x, y, (110, 26, 26))
+    return im
+
+# ---------------------------------------------------------------- defense textures and shapes (from, to, texture)
+def textures():
+    rnd = random.Random(5); out = {}
+    def base(c, j=6):
+        im = Image.new("RGBA", (16, 16)); p = im.load()
+        for x in range(16):
+            for y in range(16): p[x, y] = tuple(max(0, min(255, q + rnd.randint(-j, j))) for q in c) + (255,)
+        return im, ImageDraw.Draw(im)
+    R = lambda d, a, b, c, e, col: d.rectangle((a, b, c, e), fill=col + (255,))
+    im, d = base((138, 98, 58))
+    for x in (3, 7, 11, 15): R(d, x, 0, x, 15, (72, 48, 28))
+    for y in (2, 11): R(d, 0, y, 15, y + 2, (112, 76, 44)); R(d, 0, y, 15, y, (164, 120, 76)); R(d, 0, y + 3, 15, y + 3, (60, 40, 24))
+    for x in (1, 5, 9, 13): R(d, x, 3, x, 3, (190, 196, 206)); R(d, x, 12, x, 12, (190, 196, 206))
+    out["barricade_wood"] = im
+    im, d = base((108, 118, 132)); R(d, 0, 0, 15, 0, (190, 200, 212)); R(d, 0, 15, 15, 15, (52, 58, 68)); R(d, 0, 0, 0, 15, (150, 160, 176)); R(d, 15, 0, 15, 15, (62, 70, 82))
+    R(d, 2, 7, 13, 8, (62, 70, 82)); R(d, 2, 9, 13, 9, (160, 170, 184))
+    for x in (2, 13):
+        for y in (2, 13): R(d, x, y, x, y, (222, 230, 240)); R(d, x, y + 1, x, y + 1, (52, 58, 68))
+    for x, y in ((5, 4), (6, 4), (10, 12), (9, 5)): R(d, x, y, x, y, (150, 90, 54))
+    out["barricade_steel"] = im
+    im, d = base((70, 74, 84)); R(d, 0, 0, 15, 0, (108, 114, 126)); R(d, 0, 15, 15, 15, (40, 42, 50)); out["dark"] = im
+    im, d = base((176, 186, 200)); R(d, 0, 0, 15, 0, (226, 234, 244)); out["shiny"] = im
+    im, d = base((176, 40, 34)); R(d, 0, 0, 15, 0, (226, 96, 80)); out["red"] = im
+    im, d = base((108, 90, 64)); out["ground"] = im
+    im, d = base((92, 104, 84)); R(d, 0, 0, 15, 0, (150, 164, 136)); R(d, 0, 15, 15, 15, (48, 56, 44)); R(d, 2, 4, 13, 12, (72, 82, 66)); R(d, 4, 6, 11, 6, (206, 170, 70)); R(d, 4, 8, 11, 8, (206, 170, 70)); R(d, 4, 10, 11, 10, (206, 170, 70)); out["crate"] = im
+    return out
+def crack(n):
+    """Cracks growing out from the middle. n = 0 to 9."""
+    r = random.Random(11); im = Image.new("RGBA", (16, 16)); 
+    for arm in range(7):
+        x, y, a = 7.5, 7.5, arm * .9 + r.random() * .6
+        for s in range(12):
+            a += r.uniform(-.7, .7); x += np.cos(a) * .9; y += np.sin(a) * .9; keep = s < 2 + n * 1.1 and arm < 3 + n / 2
+            if keep and 0 <= x < 16 and 0 <= y < 16:
+                im.putpixel((int(x), int(y)), (22, 18, 16, 255))
+                if x + 1 < 16 and im.getpixel((int(x) + 1, int(y)))[3] == 0 and n > 5: im.putpixel((int(x) + 1, int(y)), (46, 38, 34, 255))
+    return im
+FULL = ((0, 0, 0), (16, 16, 16))
+SHAPES = {
+    "barricade_wood": [(*FULL, "barricade_wood")], "barricade_steel": [(*FULL, "barricade_steel")],
+    "spikes": [((0, 0, 0), (16, 1.3, 16), "dark")] + [((x, 1.3, z), (x + 1.4, 7 + (x * 3 + z) % 3, z + 1.4), "shiny") for x in (1.5, 5.3, 9.3, 13.1) for z in (1.5, 5.3, 9.3, 13.1)],
+    "wire": [((0, 0, 0), (16, 1.2, 16), "ground")] + [((0, y, z), (16, y + .6, z + .6), "shiny") for y, z in ((4, 2), (9, 4), (5, 8), (10, 11), (4, 13.4))] + [((x, y, 0), (x + .6, y + .6, 16), "dark") for x, y in ((2, 7), (6, 3.4), (9.4, 10.6), (13.4, 6))]
+            + [((x, 1, z), (x + 1, 12, z + 1), "dark") for x, z in ((0, 0), (15, 0), (0, 15), (15, 15))],
+    "mine": [((0, 0, 0), (16, 1.2, 16), "ground"), ((3, 1.2, 3), (13, 2.6, 13), "dark"), ((6, 2.6, 6), (10, 3.6, 10), "red")],
+    "turret": [(*FULL, "crate")],
+}
+# the part of the turret that turns: gun pointing at low z, turning around the middle, standing on y 0
+TURRET_HEAD = [((6, 0, 6), (10, 3, 10), "dark"), ((4.5, 3, 4), (11.5, 9, 13), "crate"), ((6, 5, -6), (7.4, 6.4, 4), "shiny"), ((8.6, 5, -6), (10, 6.4, 4), "shiny"), ((7.2, 9, 6), (8.8, 10.4, 8), "red")]
+def icon(k):
+    """Flat 16x16 picture for Bedrock menus and the turret item."""
+    t = textures()
+    if k.startswith("barricade"): return t[k]
+    boxes = SHAPES[k] if k != "turret" else [((3, 0, 3), (13, 5, 13), "crate")] + [((a[0], a[1] + 5, a[2]), (b[0], b[1] + 5, b[2]), c) for a, b, c in TURRET_HEAD]
+    im = Image.new("RGBA", (16, 16)); p = im.load()
+    for a, b, c in sorted(boxes, key=lambda q: q[0][0]):                     # seen from the side
+        col = t[c]
+        for z in range(max(0, round(a[2])), min(16, max(round(b[2]), round(a[2]) + 1))):
+            for y in range(max(0, round(a[1])), min(16, max(round(b[1]), round(a[1]) + 1))): p[z, 13 - y if y < 14 else 0] = col.getpixel((z, y))
+    return im
+
+# ---------------------------------------------------------------- sounds
+def sounds():
+    from guns import SR, lp, shot
+    def voice(seed, length, f, rough, air, wob):
+        r = np.random.default_rng(seed); n = int(SR * length); t = np.arange(n) / SR; p = np.cumsum(f(t / length) * (1 + wob * lp(r.normal(size=n), 14) * 12)) / SR * 2 * np.pi
+        x = sum(np.sin(p * k + k) / k ** .7 for k in (1, 2, 3, 4, 5, 7)); x = x * (1 + rough * np.sign(np.sin(p / 2))) + air * (lambda c: c - lp(c, 900))(r.normal(size=n))
+        x = np.tanh(x * 1.1) * np.minimum(1, t / .05) * np.minimum(1, (length - t) / .25); return x / np.abs(x).max() * .85
+    howl = sum(np.pad(voice(30 + i, 2.2, lambda u, b=b: b * (1 + .5 * np.sin(np.pi * u)), .5, .3, .4), (int(SR * d), int(SR * 1.2) - int(SR * d))) for i, (b, d) in enumerate(((150, 0), (118, .3), (182, .6), (96, .9), (134, 1.2))))
+    howl = lp(howl, 1500); return {"scream": voice(20, 2.0, lambda u: 700 + 900 * np.minimum(1, u * 5) - 260 * u, .35, .9, .5), "roar": voice(21, 1.6, lambda u: 78 - 26 * u, .8, .5, .6), "horde": howl / np.abs(howl).max() * .85, "turret": shot(22, .3, .02, 6800, 130, .8, .06)}

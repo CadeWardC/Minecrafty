@@ -1,0 +1,163 @@
+"""Wasteland: the one place for items, prices and recipes. Both editions are built from this file."""
+from guns import GUNS, SCOPES
+from undead import DEVICES
+from cars import CARS
+NS = "wl"
+
+# ---- items: key -> (name, java base item, stack size, tooltip) ----
+# Java has no custom items, so each one is a vanilla item in disguise. Recipes there can only check the base item,
+# so everything used in a crafting table or furnace has a base of its own that vanilla never uses in a recipe.
+ITEMS = {
+    # materials
+    "scrap":        ("Scrap Metal", "music_disc_relic", 64, "Rusty, but it melts"),
+    "scrap_bundle": ("Scrap Bundle", "music_disc_creator", 64, "Smelt into steel"),
+    "steel_blend":  ("Steel Blend", "music_disc_pigstep", 64, "Iron and coal. Smelt into steel"),
+    "steel":        ("Steel Ingot", "music_disc_otherside", 64, "Guns, cars and walls start here"),
+    "fat":          ("Animal Fat", "music_disc_precipice", 64, "Makes biodiesel"),
+    "empty_can":    ("Empty Fuel Can", "music_disc_creator_music_box", 16, "Fill it with biodiesel or crude oil"),
+    "crude_oil":    ("Can of Crude Oil", "music_disc_tears", 16, "Smelt into fuel"),
+    "fuel_can":     ("Fuel Can", "music_disc_5", 16, "Fuel for vehicles"),
+    # gun parts
+    "barrel":       ("Gun Barrel", "music_disc_5", 64, "Gun part"),
+    "receiver":     ("Gun Receiver", "music_disc_5", 64, "Gun part"),
+    "trigger":      ("Trigger Group", "music_disc_5", 64, "Gun part"),
+    "stock":        ("Gun Stock", "music_disc_5", 64, "Gun part"),
+    "magazine":     ("Magazine", "music_disc_5", 64, "Gun part"),
+    "lens":         ("Optic Lens", "music_disc_5", 64, "Scope part"),
+    # scopes, fitted to a gun at the bench
+    **{k: (v["name"], "music_disc_5", 16, v["tip"]) for k, v in SCOPES.items()},
+    # ammo
+    "ammo_pistol":  ("Pistol Ammo", "music_disc_5", 64, "Pistol and SMG"),
+    "ammo_magnum":  ("Magnum Ammo", "music_disc_5", 64, "Magnum"),
+    "ammo_shell":   ("Shotgun Shells", "music_disc_5", 64, "Pump and auto shotgun"),
+    "ammo_rifle":   ("Rifle Ammo", "music_disc_5", 64, "Assault rifle, hunting rifle and LMG"),
+    # medical, found in clinics
+    "bandage":      ("Bandage", "music_disc_5", 16, "Hold right-click to heal 4 hearts"),
+    "medkit":       ("First Aid Kit", "music_disc_5", 4, "Hold right-click to heal 10 hearts"),
+    # vehicle parts
+    "engine":       ("Engine", "music_disc_5", 16, "Vehicle part"),
+    "wheel":        ("Wheel", "music_disc_5", 16, "Vehicle part"),
+    "battery":      ("Car Battery", "music_disc_5", 16, "Vehicle part"),
+    "chassis":      ("Chassis", "music_disc_5", 16, "Vehicle part"),
+    "wing":         ("Wing Panel", "music_disc_5", 16, "Aircraft part"),
+    "propeller":    ("Propeller", "music_disc_5", 16, "Aircraft part"),
+    "rotor":        ("Rotor Blades", "music_disc_5", 16, "Aircraft part"),
+    "repair_kit":   ("Repair Kit", "music_disc_5", 16, "Repairs barricades, turrets and vehicles"),
+}
+# seconds to use, and (effect, strength - 1, ticks). Instant health I is 2 hearts, regeneration II gives back half a heart every 25 ticks
+MEDS = {"bandage": dict(time=1.6, effects=[("instant_health", 0, 1), ("regeneration", 1, 100)]),
+        "medkit":  dict(time=2.8, effects=[("instant_health", 1, 1), ("regeneration", 1, 300)])}
+BENCH = ("Gunsmithing Bench", "Place it, then right-click. Sneak and punch to pick it up")
+
+# ---- vanilla ingredients: key -> (name, java item or tag, bedrock ids) ----
+VANILLA = {
+    "coal":      ("Coal", "#minecraft:coals", ["coal", "charcoal"]),
+    "gunpowder": ("Gunpowder", "minecraft:gunpowder", ["gunpowder"]),
+    "bone_meal": ("Bone Meal", "minecraft:bone_meal", ["bone_meal"]),
+    "flint":     ("Flint", "minecraft:flint", ["flint"]),
+    "paper":     ("Paper", "minecraft:paper", ["paper"]),
+    "copper":    ("Copper Ingot", "minecraft:copper_ingot", ["copper_ingot"]),
+    "redstone":  ("Redstone", "minecraft:redstone", ["redstone"]),
+    "stick":     ("Stick", "minecraft:stick", ["stick"]),
+    "leather":   ("Leather", "minecraft:leather", ["leather"]),
+    "glass":     ("Glass", "minecraft:glass", ["glass"]),
+    "bucket":    ("Bucket", "minecraft:bucket", ["bucket"]),
+    "minecart":  ("Minecart", "minecraft:minecart", ["minecart"]),
+    "iron_door": ("Iron Door", "minecraft:iron_door", ["iron_door"]),
+    "rail":      ("Rail", "minecraft:rail", ["rail"]),
+}
+def name(k): return CARS[k]["name"] if k in CARS else DEVICES[k]["name"] if k in DEVICES else GUNS[k]["name"] if k in GUNS else ITEMS[k][0] if k in ITEMS else VANILLA[k][0]
+
+# ---- gun bench: tab -> [(result, amount, {ingredient: amount})] ----
+TABS = [
+    ("Guns", "dark_aqua", [
+        ("pistol", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "magazine": 1}),
+        ("magnum", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "steel": 4}),
+        ("smg", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "magazine": 2, "scrap": 4}),
+        ("pump", 1, {"barrel": 2, "receiver": 1, "trigger": 1, "stock": 1}),
+        ("auto_shotgun", 1, {"barrel": 2, "receiver": 2, "trigger": 1, "stock": 1, "magazine": 1}),
+        ("rifle", 1, {"barrel": 2, "receiver": 2, "trigger": 1, "stock": 1, "magazine": 2}),
+        ("hunting", 1, {"barrel": 3, "receiver": 1, "trigger": 1, "stock": 1, "magazine": 1}),
+        ("lmg", 1, {"barrel": 3, "receiver": 3, "trigger": 1, "stock": 1, "magazine": 4}),
+    ]),
+    ("Scopes", "light_purple", [
+        ("red_dot", 1, {"steel": 1, "lens": 1, "redstone": 2}),
+        ("scope", 1, {"steel": 2, "lens": 2}),
+        ("sniper", 1, {"steel": 3, "lens": 4}),
+    ]),
+    ("Ammo", "gold", [
+        ("gunpowder", 3, {"coal": 1, "bone_meal": 2, "flint": 1}),
+        ("ammo_pistol", 24, {"steel": 1, "gunpowder": 2}),
+        ("ammo_magnum", 12, {"steel": 1, "gunpowder": 3}),
+        ("ammo_shell", 8, {"scrap": 2, "gunpowder": 2, "paper": 2}),
+        ("ammo_rifle", 20, {"steel": 2, "gunpowder": 3}),
+    ]),
+    ("Gun Parts", "red", [
+        ("barrel", 1, {"steel": 3}),
+        ("receiver", 1, {"steel": 4, "scrap": 2}),
+        ("trigger", 1, {"steel": 1, "scrap": 2}),
+        ("stock", 1, {"stick": 6, "leather": 1}),
+        ("magazine", 1, {"steel": 1, "scrap": 1}),
+        ("lens", 1, {"glass": 2, "copper": 1}),
+    ]),
+    ("Defenses", "blue", [
+        ("barricade_wood", 2, {"stick": 8, "scrap": 2}),
+        ("barricade_steel", 2, {"steel": 3, "scrap": 2}),
+        ("spikes", 2, {"steel": 1, "scrap": 4}),
+        ("wire", 3, {"steel": 1, "scrap": 2}),
+        ("mine", 2, {"steel": 1, "gunpowder": 4, "redstone": 1}),
+        ("turret", 1, {"steel": 8, "barrel": 1, "receiver": 1, "trigger": 1, "redstone": 4}),
+    ]),
+    ("Vehicles", "aqua", [
+        ("bike", 1, {"engine": 1, "wheel": 2, "battery": 1, "steel": 3}),
+        ("buggy", 1, {"chassis": 1, "engine": 1, "wheel": 4, "battery": 1, "steel": 4}),
+        ("muscle", 1, {"chassis": 1, "engine": 2, "wheel": 4, "battery": 1, "steel": 10}),
+        ("truck", 1, {"chassis": 2, "engine": 2, "wheel": 4, "battery": 1, "steel": 16}),
+        ("van", 1, {"chassis": 2, "engine": 1, "wheel": 4, "battery": 1, "steel": 20}),
+        ("armored", 1, {"chassis": 3, "engine": 3, "wheel": 6, "battery": 2, "steel": 48}),
+        ("engine", 1, {"steel": 6, "scrap": 4, "redstone": 2}),
+        ("wheel", 1, {"steel": 1, "leather": 2}),
+        ("battery", 1, {"steel": 1, "copper": 2, "redstone": 2}),
+        ("chassis", 1, {"steel": 8, "scrap": 4}),
+        ("repair_kit", 1, {"steel": 2, "scrap": 3}),
+    ]),
+    ("Aircraft", "yellow", [
+        ("plane", 1, {"chassis": 1, "engine": 1, "propeller": 1, "wing": 2, "wheel": 2, "battery": 1}),
+        ("heli", 1, {"chassis": 1, "engine": 2, "rotor": 1, "battery": 1, "steel": 10}),
+        ("cargo", 1, {"chassis": 3, "engine": 2, "propeller": 2, "wing": 4, "wheel": 3, "battery": 2, "steel": 24}),
+        ("chopper", 1, {"chassis": 2, "engine": 3, "rotor": 2, "battery": 2, "steel": 30}),
+        ("wing", 1, {"steel": 6, "leather": 2, "stick": 4}),
+        ("propeller", 1, {"steel": 5, "scrap": 2}),
+        ("rotor", 1, {"steel": 12, "copper": 4}),
+    ]),
+    # always worth less steel than the iron that went in, so there is no loop
+    ("Salvage", "green", [
+        ("scrap", 2, {"bucket": 1}),
+        ("scrap", 4, {"minecart": 1}),
+        ("scrap", 1, {"iron_door": 1}),
+        ("scrap", 1, {"rail": 4}),
+    ]),
+]
+RECIPES = [(t, r, n, c) for t, (_, _, rs) in enumerate(TABS) for r, n, c in rs]      # index = recipe id
+
+def label(tab, r, n, c):
+    """Button text. Salvage names what goes in, since everything there turns into scrap."""
+    out = name(r) + (f" x{n}" if n > 1 else "")
+    return f"{', '.join(f'{x} {name(k)}' for k, x in c.items())} > {n} Scrap" if TABS[tab][0] == "Salvage" else out
+
+# ---- crafting table: id -> (result, amount, shape or None, ingredients). Single letters are shaped keys ----
+CRAFT = {
+    "scrap_bundle":        ("scrap_bundle", 1, ["SS", "SS"], {"S": "scrap"}),
+    "steel_blend_raw":     ("steel_blend", 1, None, ["raw_iron", "coal"]),
+    "steel_blend_ingot":   ("steel_blend", 1, None, ["iron_ingot", "coal"]),
+    "empty_can":           ("empty_can", 2, [" S ", "S S", "SSS"], {"S": "steel"}),
+    "biodiesel":           ("fuel_can", 1, None, ["fat"] * 4 + ["coal", "empty_can"]),
+    "bandage":             ("bandage", 2, None, ["string", "string", "paper", "paper"]),
+    "gun_bench":           ("gun_bench", 1, ["SSS", "PCP", "P P"], {"S": "steel", "P": "planks", "C": "crafting_table"}),
+}
+# furnace and blast furnace (twice as fast): input -> (output, experience)
+SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5)}
+
+# ---- extra mob drops: mob -> (item, chance %, min, max) ----
+DROPS = {"cow": ("fat", 75, 1, 3), "pig": ("fat", 100, 1, 3), "sheep": ("fat", 60, 1, 2), "chicken": ("fat", 40, 1, 1),
+         "zombie": ("scrap", 35, 1, 2), "husk": ("scrap", 35, 1, 2)}

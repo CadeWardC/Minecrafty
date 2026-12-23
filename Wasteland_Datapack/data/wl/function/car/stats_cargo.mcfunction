@@ -1,0 +1,13 @@
+scoreboard players set #max wl.v 1200
+scoreboard players set #accel wl.v 7
+scoreboard players set #brake wl.v 20
+scoreboard players set #rate wl.v 19
+scoreboard players set #ram wl.v 30
+scoreboard players set #full wl.v 420
+scoreboard players set #weak wl.v 105
+scoreboard players set #tank wl.v 6000000
+scoreboard players set #can wl.v 1200000
+scoreboard players set #soft wl.v 5
+scoreboard players set #up wl.v 0
+scoreboard players set #stall wl.v 560
+scoreboard players set #bank wl.v 1842

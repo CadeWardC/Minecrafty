@@ -1,0 +1,27 @@
+execute in minecraft:overworld if data storage bw:cfg rules{keep_inventory:0} run gamerule keep_inventory false
+execute in minecraft:overworld if data storage bw:cfg rules{keep_inventory:1} run gamerule keep_inventory true
+execute in minecraft:overworld if data storage bw:cfg rules{immediate_respawn:0} run gamerule immediate_respawn false
+execute in minecraft:overworld if data storage bw:cfg rules{immediate_respawn:1} run gamerule immediate_respawn true
+execute in minecraft:overworld if data storage bw:cfg rules{show_death_messages:0} run gamerule show_death_messages false
+execute in minecraft:overworld if data storage bw:cfg rules{show_death_messages:1} run gamerule show_death_messages true
+execute in minecraft:overworld if data storage bw:cfg rules{mob_griefing:0} run gamerule mob_griefing false
+execute in minecraft:overworld if data storage bw:cfg rules{mob_griefing:1} run gamerule mob_griefing true
+execute in minecraft:overworld if data storage bw:cfg rules{natural_health_regeneration:0} run gamerule natural_health_regeneration false
+execute in minecraft:overworld if data storage bw:cfg rules{natural_health_regeneration:1} run gamerule natural_health_regeneration true
+execute in minecraft:overworld if data storage bw:cfg rules{advance_time:0} run gamerule advance_time false
+execute in minecraft:overworld if data storage bw:cfg rules{advance_time:1} run gamerule advance_time true
+execute in minecraft:overworld if data storage bw:cfg rules{block_drops:0} run gamerule block_drops false
+execute in minecraft:overworld if data storage bw:cfg rules{block_drops:1} run gamerule block_drops true
+execute in minecraft:overworld if data storage bw:cfg rules{fall_damage:0} run gamerule fall_damage false
+execute in minecraft:overworld if data storage bw:cfg rules{fall_damage:1} run gamerule fall_damage true
+execute in minecraft:overworld if data storage bw:cfg rules{spawn_phantoms:0} run gamerule spawn_phantoms false
+execute in minecraft:overworld if data storage bw:cfg rules{spawn_phantoms:1} run gamerule spawn_phantoms true
+execute in minecraft:overworld if data storage bw:cfg rules{spawn_wandering_traders:0} run gamerule spawn_wandering_traders false
+execute in minecraft:overworld if data storage bw:cfg rules{spawn_wandering_traders:1} run gamerule spawn_wandering_traders true
+execute in minecraft:overworld if data storage bw:cfg rules{locator_bar:0} run gamerule locator_bar false
+execute in minecraft:overworld if data storage bw:cfg rules{locator_bar:1} run gamerule locator_bar true
+execute in minecraft:overworld if data storage bw:cfg rules{pvp:0} run gamerule pvp false
+execute in minecraft:overworld if data storage bw:cfg rules{pvp:1} run gamerule pvp true
+execute in minecraft:overworld if data storage bw:cfg rules{tnt_explodes:0} run gamerule tnt_explodes false
+execute in minecraft:overworld if data storage bw:cfg rules{tnt_explodes:1} run gamerule tnt_explodes true
+data remove storage bw:cfg rules

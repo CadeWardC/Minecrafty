@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "minecraft:meadow"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#c9ad7c"
+      },
+      "minecraft:fog_appearance": {
+        "fog_identifier": "wl:wastes"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#5d6b46"
+      },
+      "minecraft:grass_appearance": {
+        "color": "#9c8449"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#8a7440"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+execute if entity @s[tag=wl.d_barricade_wood] if score @s wl.hp matches ..0 run return run function wl:dev/gone_barricade_wood
+execute if entity @s[tag=wl.d_barricade_steel] if score @s wl.hp matches ..0 run return run function wl:dev/gone_barricade_steel
+execute if entity @s[tag=wl.d_spikes] if score @s wl.hp matches ..0 run return run function wl:dev/gone_spikes
+execute if entity @s[tag=wl.d_wire] if score @s wl.hp matches ..0 run return run function wl:dev/gone_wire
+execute if entity @s[tag=wl.d_mine] if score @s wl.hp matches ..0 run return run function wl:dev/gone_mine
+execute if entity @s[tag=wl.d_turret] if score @s wl.hp matches ..0 run return run function wl:dev/gone_turret
+execute if entity @s[tag=wl.d_barricade_wood] run function wl:dev/look_barricade_wood
+execute if entity @s[tag=wl.d_barricade_steel] run function wl:dev/look_barricade_steel
+execute if entity @s[tag=wl.d_turret] run function wl:dev/look_turret

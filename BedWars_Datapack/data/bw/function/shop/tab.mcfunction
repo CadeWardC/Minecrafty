@@ -1,0 +1,7 @@
+playsound ui.button.click master @s ~ ~ ~ 0.4
+execute if score #b bw.v matches 1 as @e[type=chest_minecart,tag=bw.cart,distance=..14] unless score @s bw.page matches 9 unless items entity @s container.1 *[custom_data~{bws:1b,id:1}] run scoreboard players set @s bw.page 1
+execute if score #b bw.v matches 2 as @e[type=chest_minecart,tag=bw.cart,distance=..14] unless score @s bw.page matches 9 unless items entity @s container.2 *[custom_data~{bws:1b,id:2}] run scoreboard players set @s bw.page 2
+execute if score #b bw.v matches 3 as @e[type=chest_minecart,tag=bw.cart,distance=..14] unless score @s bw.page matches 9 unless items entity @s container.3 *[custom_data~{bws:1b,id:3}] run scoreboard players set @s bw.page 3
+execute if score #b bw.v matches 4 as @e[type=chest_minecart,tag=bw.cart,distance=..14] unless score @s bw.page matches 9 unless items entity @s container.4 *[custom_data~{bws:1b,id:4}] run scoreboard players set @s bw.page 4
+execute if score #b bw.v matches 5 as @e[type=chest_minecart,tag=bw.cart,distance=..14] unless score @s bw.page matches 9 unless items entity @s container.5 *[custom_data~{bws:1b,id:5}] run scoreboard players set @s bw.page 5
+execute if score #b bw.v matches 6 as @e[type=chest_minecart,tag=bw.cart,distance=..14] unless score @s bw.page matches 9 unless items entity @s container.6 *[custom_data~{bws:1b,id:6}] run scoreboard players set @s bw.page 6

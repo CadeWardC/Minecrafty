@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:empty_can"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " S ",
+      "S S",
+      "SSS"
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:empty_can",
+      "count": 2
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

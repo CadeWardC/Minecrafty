@@ -1,0 +1,68 @@
+{
+  "resource_pack_name": "wasteland",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "wl_gun_bench_top": {
+      "textures": "textures/blocks/wl/gun_bench_top"
+    },
+    "wl_gun_bench_side": {
+      "textures": "textures/blocks/wl/gun_bench_side"
+    },
+    "wl_gun_bench_front": {
+      "textures": "textures/blocks/wl/gun_bench_front"
+    },
+    "wl_gun_bench_metal": {
+      "textures": "textures/blocks/wl/gun_bench_metal"
+    },
+    "wl_gun_bench_brass": {
+      "textures": "textures/blocks/wl/gun_bench_brass"
+    },
+    "wl_barricade_wood": {
+      "textures": "textures/blocks/wl/barricade_wood"
+    },
+    "wl_barricade_steel": {
+      "textures": "textures/blocks/wl/barricade_steel"
+    },
+    "wl_dark": {
+      "textures": "textures/blocks/wl/dark"
+    },
+    "wl_shiny": {
+      "textures": "textures/blocks/wl/shiny"
+    },
+    "wl_red": {
+      "textures": "textures/blocks/wl/red"
+    },
+    "wl_ground": {
+      "textures": "textures/blocks/wl/ground"
+    },
+    "wl_crate": {
+      "textures": "textures/blocks/wl/crate"
+    },
+    "wl_barricade_wood_1": {
+      "textures": "textures/blocks/wl/barricade_wood_1"
+    },
+    "wl_barricade_wood_2": {
+      "textures": "textures/blocks/wl/barricade_wood_2"
+    },
+    "wl_barricade_wood_3": {
+      "textures": "textures/blocks/wl/barricade_wood_3"
+    },
+    "wl_barricade_steel_1": {
+      "textures": "textures/blocks/wl/barricade_steel_1"
+    },
+    "wl_barricade_steel_2": {
+      "textures": "textures/blocks/wl/barricade_steel_2"
+    },
+    "wl_barricade_steel_3": {
+      "textures": "textures/blocks/wl/barricade_steel_3"
+    },
+    "wl_floor": {
+      "textures": "textures/blocks/wl/floor"
+    },
+    "wl_blank": {
+      "textures": "textures/blocks/wl/blank"
+    }
+  }
+}

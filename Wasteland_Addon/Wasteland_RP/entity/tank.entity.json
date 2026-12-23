@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:tank",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/tank"
+      },
+      "geometry": {
+        "default": "geometry.wl_tank"
+      },
+      "animations": {
+        "move": "animation.wl_zombie.move"
+      },
+      "scripts": {
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#9f7165",
+        "overlay_color": "#8d5f55"
+      }
+    }
+  }
+}

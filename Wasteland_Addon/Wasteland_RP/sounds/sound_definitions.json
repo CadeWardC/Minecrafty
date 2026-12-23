@@ -1,0 +1,166 @@
+{
+  "format_version": "1.20.20",
+  "sound_definitions": {
+    "wl.pistol": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/pistol"
+      ]
+    },
+    "wl.magnum": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/magnum"
+      ]
+    },
+    "wl.smg": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/smg"
+      ]
+    },
+    "wl.pump": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/pump"
+      ]
+    },
+    "wl.auto_shotgun": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/auto_shotgun"
+      ]
+    },
+    "wl.rifle": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/rifle"
+      ]
+    },
+    "wl.hunting": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/hunting"
+      ]
+    },
+    "wl.lmg": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/lmg"
+      ]
+    },
+    "wl.dry": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/dry"
+      ]
+    },
+    "wl.reload_start": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/reload_start"
+      ]
+    },
+    "wl.reload_end": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/reload_end"
+      ]
+    },
+    "wl.shell": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/shell"
+      ]
+    },
+    "wl.hit": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/hit"
+      ]
+    },
+    "wl.scream": {
+      "category": "hostile",
+      "max_distance": 48.0,
+      "sounds": [
+        "sounds/wl/scream"
+      ]
+    },
+    "wl.roar": {
+      "category": "hostile",
+      "max_distance": 48.0,
+      "sounds": [
+        "sounds/wl/roar"
+      ]
+    },
+    "wl.horde": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/horde"
+      ]
+    },
+    "wl.turret": {
+      "category": "hostile",
+      "max_distance": 32.0,
+      "sounds": [
+        "sounds/wl/turret"
+      ]
+    },
+    "wl.heli": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/heli"
+      ]
+    },
+    "wl.prop": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/prop"
+      ]
+    },
+    "wl.boom": {
+      "category": "hostile",
+      "max_distance": 96.0,
+      "sounds": [
+        "sounds/wl/boom"
+      ]
+    },
+    "wl.engine": {
+      "category": "hostile",
+      "max_distance": 32.0,
+      "sounds": [
+        "sounds/wl/engine"
+      ]
+    },
+    "wl.crash": {
+      "category": "hostile",
+      "max_distance": 32.0,
+      "sounds": [
+        "sounds/wl/crash"
+      ]
+    },
+    "wl.ram": {
+      "category": "hostile",
+      "max_distance": 24.0,
+      "sounds": [
+        "sounds/wl/ram"
+      ]
+    }
+  }
+}

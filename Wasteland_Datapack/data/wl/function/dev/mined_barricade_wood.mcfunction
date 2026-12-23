@@ -1,0 +1,3 @@
+kill @e[type=minecraft:item,distance=..2,limit=1,sort=nearest,nbt={Item:{id:"minecraft:mangrove_roots"}}]
+summon minecraft:item ~ ~ ~ {PickupDelay:5,Item:{"id": "minecraft:bat_spawn_egg", "count": 1, "components": {"minecraft:item_name": {"text": "Wooden Barricade"}, "minecraft:item_model": "wl:barricade_wood", "minecraft:lore": [{"text": "Slows zombies down. Fix it with a Repair Kit", "color": "gray", "italic": false}], "minecraft:rarity": "common", "minecraft:custom_data": {"wl": "barricade_wood"}, "minecraft:max_stack_size": 64, "minecraft:entity_data": {"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_barricade_wood"]}}}}
+kill @s

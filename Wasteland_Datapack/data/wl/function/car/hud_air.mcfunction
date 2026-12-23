@@ -1,0 +1,1 @@
+$title @a[tag=wl.driver] actionbar [{text:"$(v) km/h",color:"$(sc)"},{text:"    Height ",color:"gray"},{text:"$(y)",color:"white"},{text:"    Fuel ",color:"gray"},{text:"$(f)%",color:"$(fc)"},{text:"    Body ",color:"gray"},{text:"$(h)%",color:"$(hc)"},{"storage":"wl:skill","nbt":"tail","interpret":true}]

@@ -1,0 +1,19 @@
+{
+  "pack": {
+    "description": "Wasteland: co-op survival (26.2 to 26.4.1)",
+    "min_format": [
+      107,
+      1
+    ],
+    "max_format": 129
+  },
+  "overlays": {
+    "entries": [
+      {
+        "directory": "since_26_3",
+        "min_format": 121,
+        "max_format": 129
+      }
+    ]
+  }
+}

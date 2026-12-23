@@ -1,0 +1,92 @@
+"""Builds Wasteland_Addon (Bedrock 1.26.70+). Run: python tools/wasteland/build_bedrock.py"""
+import json, os, shutil, zipfile
+import art, guns
+from data import *
+import skills
+
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "..", "Wasteland_Addon")
+BP, RP = os.path.join(OUT, "Wasteland_BP"), os.path.join(OUT, "Wasteland_RP")
+for d in (BP, RP): shutil.rmtree(d, ignore_errors=True)
+def w(root, path, data):
+    p = os.path.join(root, path); os.makedirs(os.path.dirname(p), exist_ok=True)
+    if hasattr(data, "save"): data.save(p); return
+    open(p, "w", encoding="utf8", newline="\n").write(data if isinstance(data, str) else json.dumps(data, indent=2) + "\n")
+
+F6 = ("north", "south", "east", "west", "up", "down")
+def cube(a, b, tex):
+    s = [b[i] - a[i] for i in range(3)]; size = {"north": (s[0], s[1]), "south": (s[0], s[1]), "east": (s[2], s[1]), "west": (s[2], s[1]), "up": (s[0], s[2]), "down": (s[0], s[2])}
+    return {"origin": [a[0] - 8, a[1], a[2] - 8], "size": s, "uv": {f: {"uv": [0, 0], "uv_size": list(size[f]), "material_instance": tex if isinstance(tex, str) else tex[f]} for f in F6}}
+# ---- items ----
+FMT = "1.21.100"
+for k, (n, _, stack, _) in ITEMS.items():
+    w(BP, f"items/{k}.json", {"format_version": FMT, "minecraft:item": {"description": {"identifier": f"wl:{k}", "menu_category": {"category": "items"}},
+        "components": {"minecraft:icon": f"wl_{k}", "minecraft:display_name": {"value": f"item.wl:{k}"}, "minecraft:max_stack_size": stack}}})
+for k, im in art.items().items(): w(RP, f"textures/items/wl/{k}.png", im)
+
+# ---- guns: one item for every gun and scope ----
+for g, s in guns.variants():
+    v = guns.vid(g, s)
+    w(BP, f"items/{v}.json", {"format_version": FMT, "minecraft:item": {"description": {"identifier": f"wl:{v}", "menu_category": {"category": "equipment" if s == "none" else "none"}},
+        "components": {"minecraft:icon": f"wl_{v}", "minecraft:display_name": {"value": f"item.wl:{v}"}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 1.0}}}})
+    w(RP, f"textures/items/wl/{v}.png", guns.side(guns.shape(g, s)))
+import bedrock_undead; UN3 = bedrock_undead.build(globals())
+import bedrock_cars; UN4 = bedrock_cars.build(globals())
+import bedrock_world; UN5 = bedrock_world.build(globals())
+for U_ in (UN4, UN5): UN3 = {**UN3, **{k: UN3[k] + U_[k] if isinstance(U_[k], list) else {**UN3[k], **U_[k]} for k in U_}}
+ICONS = [*ITEMS, "turret", *CARS, *(guns.vid(g, s) for g, s in guns.variants())]
+w(RP, "textures/item_texture.json", {"resource_pack_name": "wasteland", "texture_name": "atlas.items", "texture_data": {f"wl_{k}": {"textures": f"textures/items/wl/{k}"} for k in ICONS}})
+guns.write_sounds(os.path.join(RP, "sounds/wl"))
+w(RP, "sounds/sound_definitions.json", {"format_version": "1.20.20", "sound_definitions": {f"wl.{k}": {"category": "player", "max_distance": 64.0 if k in GUNS else 16.0, "sounds": [f"sounds/wl/{k}"]} for k in [*GUNS, "dry", "reload_start", "reload_end", "shell", "hit"]} | {f"wl.{k}": {"category": "hostile", "max_distance": d, "sounds": [f"sounds/wl/{k}"]} for k, d in UN3["sounds"].items()}})
+
+# ---- the gun bench: a real custom block here ----
+for k, im in art.bench().items(): w(RP, f"textures/blocks/wl/{k}.png", im)
+w(RP, "textures/terrain_texture.json", {"resource_pack_name": "wasteland", "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4, "texture_data": {f"wl_{k}": {"textures": f"textures/blocks/wl/{k}"} for k in art.bench()} | UN3["terrain"]})
+w(RP, "models/blocks/gun_bench.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{"description": {"identifier": "geometry.wl_gun_bench", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2.5, "visible_bounds_offset": [0, 0.75, 0]},
+    "bones": [{"name": "bench", "pivot": [0, 0, 0], "cubes": [cube((0, 0, 0), (16, 16, 16), {"north": "front", "south": "front", "east": "side", "west": "side", "up": "top", "down": "metal"})] + [cube(*p) for p in art.BENCH_PARTS]}]}]})
+mats = {t: {"texture": f"wl_gun_bench_{t}", "render_method": "opaque"} for t in ("top", "side", "front", "metal", "brass")}
+w(BP, "blocks/gun_bench.json", {"format_version": FMT, "minecraft:block": {
+    "description": {"identifier": "wl:gun_bench", "menu_category": {"category": "items"}, "traits": {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"], "y_rotation_offset": 180}}},
+    "components": {"minecraft:display_name": "tile.wl:gun_bench.name", "minecraft:geometry": "geometry.wl_gun_bench", "minecraft:material_instances": {"*": mats["side"], **mats}, "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.5},
+        "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:map_color": "#5a6470", "wl:bench": {}},
+    "permutations": [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{d}'", "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}} for d, r in (("north", 0), ("west", 90), ("south", 180), ("east", 270))]}})
+w(RP, "blocks.json", {"format_version": "1.21.40", "wl:gun_bench": {"sound": "metal"}, **UN3["blocks"]})
+
+# ---- recipes ----
+def ing(k):
+    if k in ITEMS: return {"item": f"wl:{k}"}
+    return {"coal": {"tag": "minecraft:coals"}, "planks": {"tag": "minecraft:planks"}}.get(k, {"item": "minecraft:" + k})
+def recipe(id, kind, tags, body): w(BP, f"recipes/{id}.json", {"format_version": "1.20.10", f"minecraft:recipe_{kind}": {"description": {"identifier": f"wl:{id}"}, "tags": tags, **body}})
+UN = {"unlock": {"context": "AlwaysUnlocked"}}
+for id, (res, n, shape, i) in CRAFT.items():
+    r = {"item": f"wl:{res}", "count": n}
+    if shape: recipe(id, "shaped", ["crafting_table"], {"pattern": shape, "key": {a: ing(b) for a, b in i.items()}, "result": r, **UN})
+    else: recipe(id, "shapeless", ["crafting_table"], {"ingredients": [{**ing(k), "count": i.count(k)} for k in dict.fromkeys(i)], "result": r, **UN})
+for src, (res, _) in SMELT.items(): recipe(f"{res}_from_{src}", "furnace", ["furnace", "blast_furnace"], {"input": f"wl:{src}", "output": f"wl:{res}"})
+
+# ---- scripts ----
+COL = {"gold": "§6", "red": "§c", "dark_aqua": "§9", "light_purple": "§5", "aqua": "§3", "green": "§2", "blue": "§1", "yellow": "§6"}
+icon = lambda k: f"textures/items/wl/{k}" if k in ITEMS or k in GUNS or k in DEVICES or k in CARS else f"textures/items/{k}"
+SALVAGE = {"bucket": "textures/items/bucket_empty", "minecart": "textures/items/minecart_normal", "iron_door": "textures/items/door_iron", "rail": "textures/blocks/rail_normal"}
+cfg = dict(BENCH=BENCH[0], NAMES={k: name(k) for k in [*ITEMS, *VANILLA, *GUNS, *DEVICES, *CARS]}, IDS={**{k: [f"wl:{k}"] for k in [*ITEMS, *GUNS, *DEVICES, *CARS]}, **{k: ["minecraft:" + x for x in v[2]] for k, v in VANILLA.items()}},
+    TABS=[dict(name=n, color=COL[c], icon=icon(rs[0][0]), recipes=[dict(item=r, n=a, cost=co, label=label(t, r, a, co), icon=SALVAGE.get(next(iter(co)), icon(r)), skill=skills.TAB_SKILL.get(n, "mechanics"), xp=2 * a if n == "Salvage" else skills.craft_xp(co)) for r, a, co in rs]) for t, (n, c, rs) in enumerate(TABS)],
+    SCOPES={k: v["name"] for k, v in guns.SCOPES.items()}, HEADS=[f"wl:{k}" for k in bedrock_undead.MOBS] + ["minecraft:" + x for x in "zombie husk drowned zombie_villager zombie_villager_v2 skeleton stray bogged wither_skeleton villager villager_v2 wandering_trader pillager vindicator evocation_illager witch piglin piglin_brute zombie_pigman".split()],
+    GUNS={f"wl:{guns.vid(g, s)}": dict({k: v for k, v in guns.stats(g, s).items() if k not in ("scopes", "tip")}, base=g, scope=s, tooltip=guns.tooltip(g, s)) for g, s in guns.variants()},
+    DROPS={f"minecraft:{m}": dict(item=k, chance=c / 100, min=a, max=b, byPlayer=k == "scrap") for m, (k, c, a, b) in DROPS.items()}, **UN3["cfg"],
+    SKILLS={k: dict(name=d["name"], color=d["bedrock"], how=d["how"], perks=d["perks"]) for k, d in skills.SKILLS.items()}, SKILL_RULES=dict(max=skills.MAX, need=skills.NEED, xp=skills.XP, ammo=skills.AMMO, names=skills.NAMES))
+w(BP, "scripts/config.js", "// Generated from tools/wasteland/data.py\n" + "\n".join(f"export const {k} = {json.dumps(v, ensure_ascii=False)};" for k, v in cfg.items()) + "\n")
+for f in ("main.js", "bench.js", "drops.js", "guns.js", "undead.js", "defense.js", "cars.js", "fly.js", "skills.js", "world.js", "util.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
+
+# ---- texts and manifests ----
+w(RP, "texts/en_US.lang", "\n".join([f"item.wl:{k}={v[0]}" for k, v in ITEMS.items()] + [f"item.wl:{guns.vid(g, s)}={GUNS[g]['name']}" for g, s in guns.variants()] + [f"tile.wl:gun_bench.name={BENCH[0]}"] + UN3["lang"]) + "\n")
+for r in (BP, RP): w(r, "texts/languages.json", ["en_US"]); w(r, "pack_icon.png", art.icon())
+w(BP, "texts/en_US.lang", "pack.name=Wasteland\n")
+U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 1, 0]
+w(BP, "manifest.json", {"format_version": 2, "header": {"name": "Wasteland (Behavior)", "description": "Co-op wasteland survival", "uuid": U.format(1, 1), "version": V, "min_engine_version": EV},
+    "modules": [{"type": "data", "uuid": U.format(1, 2), "version": V}, {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U.format(1, 3), "version": V}],
+    "dependencies": [{"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}, {"uuid": U.format(2, 1), "version": V}]})
+w(RP, "manifest.json", {"format_version": 2, "header": {"name": "Wasteland (Resources)", "description": "Wasteland models and textures", "uuid": U.format(2, 1), "version": V, "min_engine_version": EV}, "modules": [{"type": "resources", "uuid": U.format(2, 2), "version": V}]})
+with zipfile.ZipFile(os.path.join(OUT, "Wasteland.mcaddon"), "w", zipfile.ZIP_DEFLATED) as z:
+    for r in (BP, RP):
+        for d, _, fs in os.walk(r):
+            for f in fs: z.write(os.path.join(d, f), os.path.relpath(os.path.join(d, f), OUT))
+print("bedrock built:", sum(len(f) for _, _, f in os.walk(OUT)), "files")

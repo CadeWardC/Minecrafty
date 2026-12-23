@@ -1,0 +1,42 @@
+{
+ "description": "Bed Wars explosion",
+ "supported_items": "minecraft:stone",
+ "weight": 1,
+ "max_level": 2,
+ "min_cost": {
+  "base": 1,
+  "per_level_above_first": 0
+ },
+ "max_cost": {
+  "base": 1,
+  "per_level_above_first": 0
+ },
+ "anvil_cost": 1,
+ "slots": [
+  "mainhand"
+ ],
+ "effects": {
+  "minecraft:tick": [
+   {
+    "effect": {
+     "type": "minecraft:explode",
+     "radius": {
+      "type": "minecraft:linear",
+      "base": 3.0,
+      "per_level_above_first": 1.0
+     },
+     "block_interaction": "tnt",
+     "immune_blocks": "#bw:immune",
+     "knockback_multiplier": 1.6,
+     "small_particle": {
+      "type": "minecraft:explosion"
+     },
+     "large_particle": {
+      "type": "minecraft:explosion_emitter"
+     },
+     "sound": "minecraft:entity.generic.explode"
+    }
+   }
+  ]
+ }
+}

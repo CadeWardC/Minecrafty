@@ -1,0 +1,53 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:structure_set": {
+    "description": {
+      "identifier": "wl:sites"
+    },
+    "placement": {
+      "type": "minecraft:random_spread",
+      "salt": 82540117,
+      "separation": 7,
+      "spacing": 16,
+      "spread_type": "linear"
+    },
+    "structures": [
+      {
+        "structure": "wl:city",
+        "weight": 7
+      },
+      {
+        "structure": "wl:town",
+        "weight": 5
+      },
+      {
+        "structure": "wl:farm",
+        "weight": 4
+      },
+      {
+        "structure": "wl:gas_station",
+        "weight": 3
+      },
+      {
+        "structure": "wl:bunker",
+        "weight": 4
+      },
+      {
+        "structure": "wl:oil_rig",
+        "weight": 4
+      },
+      {
+        "structure": "wl:radio_tower",
+        "weight": 2
+      },
+      {
+        "structure": "wl:camp",
+        "weight": 3
+      },
+      {
+        "structure": "wl:airfield",
+        "weight": 4
+      }
+    ]
+  }
+}

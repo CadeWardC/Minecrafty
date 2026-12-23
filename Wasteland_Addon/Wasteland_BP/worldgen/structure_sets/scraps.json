@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:structure_set": {
+    "description": {
+      "identifier": "wl:scraps"
+    },
+    "placement": {
+      "type": "minecraft:random_spread",
+      "salt": 61309284,
+      "separation": 2,
+      "spacing": 5,
+      "spread_type": "linear"
+    },
+    "structures": [
+      {
+        "structure": "wl:scraps",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Wasteland (Behavior)",
+    "description": "Co-op wasteland survival",
+    "uuid": "c41b7e60-3f0a-4d92-9b11-6a7d20e5f1a1",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "c41b7e60-3f0a-4d92-9b11-6a7d20e5f1a2",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "c41b7e60-3f0a-4d92-9b11-6a7d20e5f1a3",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.4.0"
+    },
+    {
+      "uuid": "c41b7e60-3f0a-4d92-9b12-6a7d20e5f1a1",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}

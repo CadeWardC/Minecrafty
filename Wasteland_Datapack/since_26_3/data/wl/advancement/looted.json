@@ -1,0 +1,88 @@
+{
+  "criteria": {
+    "kitchen": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/kitchen"
+      }
+    },
+    "home": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/home"
+      }
+    },
+    "office": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/office"
+      }
+    },
+    "shop": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/shop"
+      }
+    },
+    "medical": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/medical"
+      }
+    },
+    "police": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/police"
+      }
+    },
+    "military": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/military"
+      }
+    },
+    "garage": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/garage"
+      }
+    },
+    "hangar": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/hangar"
+      }
+    },
+    "oil": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/oil"
+      }
+    },
+    "farm": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/farm"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kitchen",
+      "home",
+      "office",
+      "shop",
+      "medical",
+      "police",
+      "military",
+      "garage",
+      "hangar",
+      "oil",
+      "farm"
+    ]
+  ],
+  "rewards": {
+    "function": "wl:world/looted"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:walker",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/walker"
+      },
+      "geometry": {
+        "default": "geometry.wl_zombie"
+      },
+      "animations": {
+        "move": "animation.wl_zombie.move"
+      },
+      "scripts": {
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#648250",
+        "overlay_color": "#495d6d"
+      }
+    }
+  }
+}

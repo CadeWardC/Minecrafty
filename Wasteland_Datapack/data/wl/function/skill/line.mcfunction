@@ -1,0 +1,7 @@
+data modify storage wl:skill tail set value ""
+execute unless score @s wl.show matches 1.. run return 0
+execute if score @s wl.skill matches 1 run function wl:skill/info_gunplay
+execute if score @s wl.skill matches 2 run function wl:skill/info_scavenging
+execute if score @s wl.skill matches 3 run function wl:skill/info_building
+execute if score @s wl.skill matches 4 run function wl:skill/info_driving
+execute if score @s wl.skill matches 5 run function wl:skill/info_mechanics

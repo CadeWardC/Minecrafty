@@ -1,0 +1,13 @@
+{
+ "pack": {
+  "description": "Bed Wars: hides the shop minecarts and names the shop menu",
+  "min_format": [
+   84,
+   0
+  ],
+  "max_format": [
+   200,
+   0
+  ]
+ }
+}

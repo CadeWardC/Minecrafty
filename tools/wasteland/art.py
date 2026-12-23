@@ -1,0 +1,137 @@
+"""Draws every Wasteland texture as 16x16 pixel art. Used by both builders."""
+import random
+from PIL import Image, ImageDraw
+from data import ITEMS
+import guns
+
+STEEL = [(62, 70, 82), (104, 116, 132), (150, 163, 180), (205, 216, 228)]
+RUST = [(74, 40, 26), (124, 66, 38), (168, 96, 54), (206, 138, 84)]
+BRASS = [(110, 74, 24), (176, 128, 44), (222, 178, 74), (250, 226, 142)]
+WOOD = [(64, 40, 22), (100, 66, 38), (138, 94, 56), (170, 122, 78)]
+FAT = [(186, 150, 104), (228, 202, 156), (246, 230, 196), (255, 248, 228)]
+RED = [(92, 18, 18), (160, 32, 30), (206, 56, 46), (238, 112, 92)]
+DARK = [(26, 28, 34), (46, 50, 58), (70, 76, 86), (104, 112, 124)]
+GREEN = [(22, 58, 36), (36, 92, 56), (58, 130, 80), (110, 180, 120)]
+
+def outline(im):
+    out = im.copy(); px, o = im.load(), out.load()
+    for x in range(16):
+        for y in range(16):
+            if px[x, y][3]: continue
+            near = [px[a, b] for a, b in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)) if 0 <= a < 16 and 0 <= b < 16 and px[a, b][3]]
+            if near: o[x, y] = tuple(min(n[i] for n in near) * 2 // 5 for i in range(3)) + (255,)
+    return out
+def item(f):
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    f(lambda x0, y0, x1, y1, c: d.rectangle((x0, y0, x1, y1), c + (255,)), d); return outline(im)
+
+def scrap(r, d):
+    r(3, 8, 9, 12, RUST[1]); r(3, 8, 8, 8, RUST[3]); r(4, 10, 6, 11, RUST[0]); r(7, 3, 12, 7, STEEL[1]); r(7, 3, 12, 3, STEEL[3]); r(9, 5, 10, 6, STEEL[0])
+    r(10, 9, 13, 11, STEEL[2]); r(10, 11, 13, 12, STEEL[1]); r(4, 5, 5, 6, RUST[2]); r(8, 7, 8, 9, RUST[2])
+def scrap_bundle(r, d):
+    r(2, 3, 13, 13, RUST[1]); r(2, 3, 7, 7, STEEL[1]); r(3, 4, 5, 4, STEEL[3]); r(9, 4, 12, 7, RUST[2]); r(3, 10, 6, 12, RUST[2]); r(9, 9, 12, 12, STEEL[1]); r(10, 10, 11, 10, STEEL[2])
+    r(2, 8, 13, 8, BRASS[1]); r(8, 3, 8, 13, BRASS[1]); r(7, 7, 9, 9, BRASS[3])
+def steel_blend(r, d):
+    r(4, 9, 12, 12, DARK[1]); r(5, 6, 11, 9, DARK[2]); r(7, 4, 9, 6, DARK[2])
+    for x, y, c in ((5, 10, RUST[3]), (8, 7, RUST[3]), (10, 10, RUST[2]), (7, 11, STEEL[3]), (8, 5, STEEL[2]), (6, 8, STEEL[2]), (11, 11, STEEL[2]), (9, 9, STEEL[3]), (10, 7, RUST[2])): r(x, y, x, y, c)
+def steel(r, d):
+    d.polygon([(2, 10), (5, 5), (13, 5), (10, 10)], STEEL[2] + (255,)); d.polygon([(2, 10), (10, 10), (10, 12), (2, 12)], STEEL[1] + (255,)); d.polygon([(10, 10), (13, 5), (13, 8), (10, 12)], STEEL[0] + (255,))
+    d.line((5, 6, 11, 6), STEEL[3] + (255,)); r(3, 10, 9, 10, STEEL[3])
+def fat(r, d):
+    r(4, 5, 11, 11, FAT[1]); r(3, 7, 12, 10, FAT[1]); r(5, 4, 9, 6, FAT[2]); r(4, 6, 6, 7, FAT[3]); r(5, 11, 11, 12, FAT[0]); r(9, 8, 11, 9, (226, 150, 132)); r(5, 9, 7, 9, (232, 170, 148))
+def can(body, mark):
+    def f(r, d):
+        r(3, 5, 12, 13, body[1]); r(3, 5, 4, 13, body[2]); r(12, 5, 12, 13, body[0]); r(4, 3, 8, 3, body[2]); r(4, 4, 4, 4, body[1]); r(8, 4, 8, 4, body[1]); r(10, 2, 12, 4, STEEL[1]); r(10, 2, 12, 2, STEEL[3])
+        if mark: r(6, 7, 10, 11, mark[0]); r(7, 8, 9, 10, mark[1]); r(8, 7, 8, 7, mark[1])
+        else: d.line((6, 7, 10, 11), body[0] + (255,)); d.line((10, 7, 6, 11), body[0] + (255,))
+    return f
+def barrel(r, d):
+    for i in range(10): r(3 + i, 12 - i, 4 + i, 13 - i, STEEL[1]); r(3 + i, 11 - i, 3 + i, 12 - i, STEEL[3 if i % 4 == 0 else 2])
+    r(12, 2, 13, 3, DARK[1]); r(3, 11, 5, 13, DARK[2])
+def receiver(r, d):
+    r(2, 5, 13, 9, STEEL[1]); r(2, 5, 13, 5, STEEL[3]); r(7, 6, 11, 7, DARK[1]); r(3, 10, 5, 12, STEEL[0]); r(8, 10, 10, 11, STEEL[0]); r(3, 7, 4, 8, STEEL[2]); r(13, 6, 13, 7, DARK[0])
+def trigger(r, d):
+    r(3, 4, 12, 6, STEEL[1]); r(3, 4, 12, 4, STEEL[3]); d.arc((4, 5, 12, 13), 0, 180, STEEL[2] + (255,)); r(4, 7, 4, 9, STEEL[2]); r(12, 7, 12, 9, STEEL[1]); r(8, 7, 8, 9, BRASS[2]); r(7, 9, 7, 10, BRASS[2])
+def stock(r, d):
+    d.polygon([(2, 6), (6, 5), (13, 4), (13, 7), (8, 8), (5, 12), (2, 12)], WOOD[2] + (255,)); d.line((3, 7, 12, 5), WOOD[3] + (255,)); d.line((3, 10, 5, 9), WOOD[1] + (255,)); r(2, 6, 2, 12, DARK[2])
+def magazine(r, d):
+    d.polygon([(5, 4), (10, 4), (12, 13), (7, 13)], DARK[2] + (255,)); d.line((6, 5, 8, 12), DARK[3] + (255,)); r(5, 3, 10, 3, BRASS[2]); r(5, 2, 9, 2, BRASS[3]); d.line((9, 6, 10, 11), DARK[1] + (255,))
+def lens(r, d):
+    d.ellipse((2, 2, 13, 13), DARK[2] + (255,)); d.ellipse((4, 4, 11, 11), (86, 170, 210, 255)); r(5, 6, 6, 7, (210, 244, 255)); r(7, 5, 7, 5, (210, 244, 255)); r(9, 9, 10, 9, (52, 116, 164))
+def rounds(xs, top, w, tip, case=BRASS):
+    def f(r, d):
+        for x in xs:
+            r(x, top, x + w - 1, 13, case[1]); r(x, top, x, 13, case[2]); r(x, 13, x + w - 1, 13, case[0]); r(x, top - 3, x + w - 1, top - 1, tip[1]); r(x, top - 2, x, top - 1, tip[3])
+            if w > 2: r(x, top - 3, x, top - 3, tip[1]); r(x + 1, top - 4, x + 1, top - 4, tip[2])
+    return f
+def shell(r, d):
+    for x in (3, 9): r(x, 3, x + 3, 9, RED[1]); r(x, 3, x, 9, RED[3]); r(x, 3, x + 3, 3, RED[2]); r(x, 10, x + 3, 13, BRASS[1]); r(x, 10, x, 13, BRASS[3])
+def engine(r, d):
+    r(3, 6, 12, 12, STEEL[1]); r(3, 6, 12, 6, STEEL[3]); r(4, 3, 6, 5, RED[1]); r(9, 3, 11, 5, RED[1]); r(4, 3, 6, 3, RED[3]); r(9, 3, 11, 3, RED[3]); d.ellipse((5, 7, 10, 12), DARK[1] + (255,)); r(7, 9, 8, 10, STEEL[3]); r(13, 8, 13, 10, BRASS[1])
+def wheel(r, d):
+    d.ellipse((1, 1, 14, 14), DARK[1] + (255,)); d.ellipse((4, 4, 11, 11), STEEL[1] + (255,)); r(7, 4, 8, 11, STEEL[2]); r(4, 7, 11, 8, STEEL[2]); r(7, 7, 8, 8, DARK[0])
+    for x, y in ((7, 1), (1, 7), (14, 7), (7, 14), (3, 3), (12, 12), (12, 3), (3, 12)): r(x, y, x, y, DARK[3])
+def battery(r, d):
+    r(2, 5, 13, 12, DARK[2]); r(2, 5, 13, 6, DARK[3]); r(3, 3, 4, 4, RED[2]); r(11, 3, 12, 4, (70, 120, 200)); r(3, 9, 5, 9, RED[3]); r(4, 8, 4, 10, RED[3]); r(10, 9, 12, 9, STEEL[3]); r(7, 8, 8, 11, BRASS[2])
+def chassis(r, d):
+    r(4, 1, 5, 14, STEEL[1]); r(10, 1, 11, 14, STEEL[1]); r(4, 1, 4, 14, STEEL[3])
+    for y in (3, 8, 12): r(2, y, 13, y + 1, STEEL[2] if y == 8 else STEEL[0])
+    r(10, 1, 10, 14, STEEL[2])
+def wing(r, d):
+    d.polygon([(1, 9), (11, 2), (14, 5), (5, 13)], fill=(104, 116, 74, 255)); d.line((1, 9, 11, 2), (150, 162, 112, 255)); d.line((2, 10, 5, 13), STEEL[1] + (255,)); d.line((5, 13, 14, 5), (72, 82, 50, 255)); r(7, 7, 8, 7, STEEL[3]); r(10, 5, 10, 5, STEEL[3]); r(4, 10, 4, 10, STEEL[3])
+def propeller(r, d):
+    d.polygon([(7, 7), (3, 1), (6, 1), (9, 7)], fill=STEEL[1] + (255,)); d.polygon([(6, 8), (9, 14), (12, 14), (9, 8)], fill=STEEL[2] + (255,)); r(4, 1, 5, 2, BRASS[2]); r(10, 13, 11, 14, BRASS[2]); r(6, 6, 9, 9, DARK[2]); r(7, 7, 8, 8, STEEL[3])
+def rotor(r, d):
+    d.line((1, 2, 14, 13), DARK[2] + (255,), 2); d.line((1, 13, 14, 2), DARK[3] + (255,), 2); r(6, 6, 9, 9, STEEL[1]); r(7, 7, 8, 8, STEEL[3]); r(1, 1, 2, 2, RED[2]); r(13, 13, 14, 14, RED[2]); r(1, 13, 2, 14, RED[2]); r(13, 1, 14, 2, RED[2])
+def repair_kit(r, d):
+    r(2, 6, 13, 13, RED[1]); r(2, 6, 13, 6, RED[3]); r(5, 4, 10, 4, DARK[3]); r(5, 5, 5, 5, DARK[3]); r(10, 5, 10, 5, DARK[3]); r(2, 9, 13, 9, RED[0]); d.line((5, 12, 9, 8), STEEL[3] + (255,)); r(9, 7, 10, 8, STEEL[3]); r(7, 9, 8, 10, BRASS[2])
+def bandage(r, d):
+    d.ellipse((2, 4, 11, 13), (232, 224, 206, 255)); d.ellipse((5, 7, 8, 10), (176, 164, 142, 255)); d.arc((3, 5, 10, 12), 0, 300, (204, 194, 172, 255)); r(9, 11, 13, 13, (232, 224, 206)); r(9, 13, 13, 13, (190, 178, 154)); r(4, 5, 6, 5, (250, 246, 236)); r(12, 11, 12, 12, RED[2])
+def medkit(r, d):
+    r(1, 5, 14, 13, (226, 224, 216)); r(1, 5, 14, 5, (250, 249, 244)); r(1, 13, 14, 13, (168, 164, 154)); r(5, 3, 10, 3, DARK[3]); r(5, 4, 5, 4, DARK[3]); r(10, 4, 10, 4, DARK[3]); r(7, 6, 8, 12, RED[2]); r(5, 8, 10, 9, RED[2]); r(7, 6, 7, 6, RED[3])
+ART = dict(scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
+    barrel=barrel, receiver=receiver, trigger=trigger, stock=stock, magazine=magazine, lens=lens, ammo_pistol=rounds((2, 7, 12), 8, 2, RUST), ammo_magnum=rounds((3, 9), 8, 4, STEEL), ammo_shell=shell,
+    ammo_rifle=rounds((2, 7, 12), 5, 2, RUST), engine=engine, wheel=wheel, battery=battery, chassis=chassis, wing=wing, propeller=propeller, rotor=rotor, repair_kit=repair_kit, bandage=bandage, medkit=medkit)
+assert {*ART, *guns.SCOPES} == set(ITEMS)
+def items(): return {**{k: item(f) for k, f in ART.items()}, **{k: guns.side(guns.scope_shape(k, 0, 0)) for k in guns.SCOPES}}
+
+def bench():
+    rnd = random.Random(7); out = {}
+    def base(cols):
+        im = Image.new("RGBA", (16, 16)); p = im.load()
+        for x in range(16):
+            for y in range(16): p[x, y] = tuple(max(0, min(255, c + rnd.randint(-6, 6))) for c in cols[1]) + (255,)
+        return im, ImageDraw.Draw(im)
+    def R(d, x0, y0, x1, y1, c): d.rectangle((x0, y0, x1, y1), c + (255,))
+    im, d = base(STEEL); R(d, 0, 0, 15, 0, STEEL[3]); R(d, 0, 15, 15, 15, STEEL[0]); R(d, 2, 3, 13, 12, GREEN[1])       # top: steel with a cutting mat
+    for i in range(4, 13, 3): R(d, i, 3, i, 12, GREEN[2])
+    for i in range(5, 12, 3): R(d, 2, i, 13, i, GREEN[2])
+    out["top"] = im
+    for n in ("side", "front"):
+        im, d = base(WOOD)
+        for y in (6, 10): R(d, 0, y, 15, y, WOOD[0])
+        R(d, 0, 0, 15, 2, STEEL[1]); R(d, 0, 0, 15, 0, STEEL[3]); R(d, 0, 3, 15, 3, WOOD[0]); R(d, 0, 3, 1, 15, STEEL[0]); R(d, 14, 3, 15, 15, STEEL[0]); R(d, 0, 14, 15, 15, STEEL[0])
+        for x, y in ((0, 1), (15, 1), (0, 14), (15, 14)): R(d, x, y, x, y, STEEL[3])
+        if n == "front":
+            for y in (4, 9): R(d, 3, y, 12, y + 4, WOOD[2]); R(d, 3, y, 12, y, WOOD[3]); R(d, 3, y + 4, 12, y + 4, WOOD[0]); R(d, 6, y + 2, 9, y + 2, BRASS[2])
+        else: d.line((4, 12, 11, 5), STEEL[2] + (255,)); R(d, 10, 4, 12, 6, STEEL[3])
+        out[n] = im
+    im, d = base(DARK); R(d, 0, 0, 15, 1, DARK[3]); out["metal"] = im
+    im, d = base(BRASS); out["brass"] = im
+    return {"gun_bench_" + k: v for k, v in out.items()}
+# bench shape, shared by both editions: (from, to, texture). The big cube has its own faces.
+BENCH_PARTS = [((3, 16, 6), (11, 17.5, 8), "metal"), ((3, 16, 8), (5, 17.2, 11), "metal"), ((12, 16, 3), (14, 19, 5), "metal"), ((12, 16, 11), (13, 18, 12), "brass"), ((10, 16, 11), (11, 18, 12), "brass"), ((8, 16, 11), (9, 18, 12), "brass")]
+
+def icon():
+    im = Image.new("RGBA", (16, 16), (112, 84, 60, 255)); d = ImageDraw.Draw(im); R = lambda a, b, c, e, f: d.rectangle((a, b, c, e), f + (255,))
+    for y in range(9): R(0, y, 15, y, (176 - y * 7, 116 - y * 4, 70 - y))
+    R(1, 4, 4, 11, DARK[1]); R(6, 2, 9, 11, DARK[0]); R(11, 6, 14, 11, DARK[1]); R(9, 2, 9, 3, (150, 100, 62)); R(0, 12, 15, 15, (72, 62, 54)); R(0, 13, 15, 13, DARK[2])
+    for x in (1, 6, 11): R(x, 13, x + 2, 13, BRASS[2])
+    for x, y in ((2, 6), (7, 4), (8, 7), (12, 8)): R(x, y, x, y, BRASS[3])
+    return im.resize((128, 128), Image.NEAREST)
+def sheet(path):
+    a = {**items(), **bench()}; W = 8; s = Image.new("RGBA", (W * 104, (len(a) + W - 1) // W * 104), (139, 139, 139, 255))
+    for i, im in enumerate(a.values()): b = im.convert("RGBA").resize((96, 96), Image.NEAREST); s.paste(b, (i % W * 104 + 4, i // W * 104 + 4), b)
+    s.save(path)
+if __name__ == "__main__":
+    import sys; sheet(sys.argv[1])

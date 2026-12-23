@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:ammo_shell",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_ammo_shell",
+      "minecraft:display_name": {
+        "value": "item.wl:ammo_shell"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

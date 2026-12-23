@@ -1,0 +1,119 @@
+"""Wasteland guns: numbers, 3D shapes and sounds, shared by both editions."""
+import numpy as np
+from PIL import Image
+
+# ---- numbers ----
+# damage is in half hearts per bullet (a zombie has 20), spread in degrees, range in blocks: full damage up to it, half after, gone at twice the range.
+# delay and reload are in ticks (20 per second). shells=True loads one round at a time. pierce = how many bodies a bullet goes through.
+def G(name, ammo, mag, damage, delay, auto, reload, hip, aim, rng, recoil, scopes, pellets=1, shells=False, pierce=1, tip=""):
+    return dict(name=name, ammo=ammo, mag=mag, damage=damage, delay=delay, auto=auto, reload=reload, hip=hip, aim=aim, range=rng, recoil=recoil, scopes=scopes, pellets=pellets, shells=shells, pierce=pierce, tip=tip)
+GUNS = {
+    "pistol":  G("Pistol", "ammo_pistol", 15, 6, 3, False, 28, 2.0, 0.8, 24, 0.8, ["red_dot"], tip="Quick and cheap"),
+    "magnum":  G("Magnum", "ammo_magnum", 8, 16, 8, False, 36, 2.5, 0.6, 36, 3.5, ["red_dot", "scope"], pierce=2, tip="Goes through two bodies"),
+    "smg":     G("SMG", "ammo_pistol", 50, 4, 2, True, 40, 3.5, 1.8, 18, 0.4, ["red_dot"], tip="Fast, best up close"),
+    "pump":    G("Pump Shotgun", "ammo_shell", 8, 4, 17, False, 10, 6.0, 4.5, 10, 3.5, ["red_dot"], pellets=8, shells=True, tip="8 pellets a shell"),
+    "auto_shotgun": G("Auto Shotgun", "ammo_shell", 10, 3, 7, False, 10, 7.0, 5.5, 9, 2.5, ["red_dot"], pellets=8, shells=True, tip="As fast as you can click"),
+    "rifle":   G("Assault Rifle", "ammo_rifle", 40, 7, 3, True, 44, 2.5, 0.9, 40, 0.7, ["red_dot", "scope"], tip="Good at everything"),
+    "hunting": G("Hunting Rifle", "ammo_rifle", 15, 24, 14, False, 52, 4.0, 0.3, 80, 3.5, ["red_dot", "scope", "sniper"], pierce=3, tip="Goes through three bodies"),
+    "lmg":     G("LMG", "ammo_rifle", 100, 6, 2, True, 100, 4.0, 2.0, 36, 0.6, ["red_dot", "scope"], tip="100 rounds, slow to reload"),
+}
+# while aiming: spread, recoil and range are multiplied. zoom = how much closer things look
+SCOPES = {
+    "red_dot": dict(name="Red Dot Sight", spread=0.6, recoil=0.85, range=1.2, zoom=1.3, tip="Fits every gun"),
+    "scope":   dict(name="Rifle Scope", spread=0.35, recoil=0.75, range=1.6, zoom=2, tip="Magnum, rifles and LMG"),
+    "sniper":  dict(name="Sniper Scope", spread=0.1, recoil=0.7, range=2.0, zoom=8, tip="Hunting rifle only"),
+}
+NONE = dict(name="No scope", spread=1, recoil=1, range=1, zoom=1.15)
+def variants():
+    for g, d in GUNS.items():
+        for s in ["none"] + d["scopes"]: yield g, s
+def vid(g, s): return g if s == "none" else f"{g}_{s}"
+def stats(g, s):
+    d, a = GUNS[g], SCOPES.get(s, NONE)
+    return dict(d, aim=d["aim"] * a["spread"], recoil_aim=d["recoil"] * a["recoil"], range_aim=round(d["range"] * a["range"]), zoom=a["zoom"])
+def tooltip(g, s):
+    d = GUNS[g]; L = [d["tip"], f"Damage {d['damage']}" + (f" x{d['pellets']}" if d["pellets"] > 1 else "") + f"   Magazine {d['mag']}"]
+    return L + ([f"Fitted: {SCOPES[s]['name']}"] if s != "none" else [])
+
+# ---- shapes: boxes seen from the side (z0, y0, z1, y1, half width, colour). The muzzle points to low z; the grip sits near z 10, y 5 ----
+PAL = dict(black=(66, 70, 80), dark=(92, 98, 111), metal=(126, 135, 150), steel=(168, 178, 192), light=(206, 215, 226), wood=(158, 104, 62), wood2=(118, 76, 46), olive=(118, 128, 82), brass=(206, 160, 66), red=(214, 44, 36), glass=(96, 168, 206), tan=(156, 134, 98))
+TRIG = [(6.6, 5.6, 9.4, 6.1, .35, "dark"), (6.6, 6.1, 7.1, 7.4, .35, "dark"), (8.1, 6.1, 8.5, 7.4, .2, "steel")]
+SHAPES = {
+ "pistol": [(2, 8.6, 12.6, 11, 1, "metal"), (1.6, 9.2, 2, 10.4, .5, "black"), (3.5, 7.4, 12.2, 8.6, .9, "black"), (9.4, 2.6, 12.4, 7.4, .9, "black"), (9.1, 2, 12.7, 2.6, 1, "dark"), (9.4, 10, 12, 10.6, 1.05, "dark"), (2.5, 11, 3, 11.5, .25, "light"), (11.6, 11, 12.2, 11.5, .6, "black"), *TRIG],
+ "magnum": [(-2, 9, 13.4, 11.4, 1.2, "steel"), (-1, 11.4, 9, 11.8, .5, "metal"), (-2.4, 9.6, -2, 10.8, .55, "black"), (1, 7.6, 13, 9, 1.05, "light"), (9.6, 2, 13.2, 7.6, 1.05, "wood"), (9.3, 1.5, 13.6, 2, 1.1, "metal"), (10, 9.8, 13, 10.8, 1.28, "metal"), (-1.6, 11.8, -1, 12.4, .25, "red"), (12.4, 11.4, 13, 12.1, .6, "black"), *TRIG],
+ "smg": [(1, 7.6, 15, 11.4, 1.3, "dark"), (-2.6, 9, 1, 10.4, .6, "black"), (3, 11.4, 6, 11.9, .5, "steel"), (9.4, 2.6, 12.4, 7.6, 1, "black"), (9.8, -3.4, 12, 2.6, .8, "metal"), (15, 9, 20, 9.8, .4, "metal"), (20, 6, 20.8, 10.4, .9, "metal"), (4, 8.6, 9, 9.6, 1.38, "black"), (0, 11.4, .6, 12.2, .3, "black"), (14, 11.4, 14.6, 12.2, .6, "black"), *TRIG],
+ "pump": [(-12, 10, 6, 11.3, .65, "metal"), (-10, 8.5, 6, 9.7, .65, "dark"), (-5.5, 8, 2, 10, 1.15, "wood"), (-4.5, 8.4, 1, 8.8, 1.22, "wood2"), (5, 7.6, 14, 11.5, 1.1, "dark"), (7, 9.4, 10.4, 10.7, 1.16, "steel"), (13, 6.4, 17, 9.8, .9, "wood"), (17, 5.2, 25, 9.8, 1, "wood"), (25, 5, 25.8, 10, 1.05, "black"), (-11.4, 11.3, -11, 11.9, .25, "brass"), *TRIG],
+ "auto_shotgun": [(-11, 9.9, 4, 11.4, .8, "black"), (-9, 8.2, 4, 9.7, .7, "metal"), (-6, 7.8, 3, 11, 1.2, "black"), (-5, 9.6, 2, 10, 1.27, "metal"), (3, 7.6, 14.5, 11.8, 1.25, "dark"), (6.5, 9.6, 10.5, 10.9, 1.3, "steel"), (9.6, 2.4, 12.4, 7.6, .95, "black"), (14.5, 8.2, 24, 10.8, .9, "black"), (18, 6, 24, 8.2, .9, "black"), (24, 5.6, 24.8, 11, 1, "dark"), (-10.6, 11.4, -10, 12.1, .3, "red"), (12, 11.8, 13, 12.5, .7, "black"), *TRIG],
+ "rifle": [(-13, 9.4, -6, 10.5, .5, "metal"), (-14.4, 9.1, -13, 10.8, .75, "black"), (-6, 8.2, 3, 11.4, 1.15, "black"), (-5, 9.6, 2, 10, 1.22, "metal"), (3, 7.6, 14, 11.6, 1.05, "dark"), (6, 9.8, 9.4, 10.8, 1.1, "metal"), (3.4, 4.4, 6.2, 7.6, .75, "metal"), (2.8, 1.6, 5.6, 4.4, .75, "metal"), (2, -.6, 4.8, 1.6, .75, "metal"), (9.8, 2.6, 12.4, 7.6, .9, "black"), (14, 9, 18, 10.6, .7, "metal"), (18, 5.8, 24, 11, .95, "black"), (-5.6, 11.4, -5, 13, .3, "black"), (12, 11.6, 12.8, 12.8, .6, "black"), *TRIG],
+ "hunting": [(-16, 9.8, 3, 10.9, .5, "metal"), (-16, 9.5, -14.6, 11.2, .65, "black"), (-8, 8, 4, 9.8, 1, "wood"), (3, 9.2, 13, 11.4, .9, "dark"), (4, 7.4, 14, 9.2, 1.05, "wood"), (13, 6.4, 17, 9.2, .9, "wood"), (17, 4.8, 25, 9.6, 1, "wood"), (25, 4.6, 25.8, 9.8, 1.05, "black"), (5, 5.8, 8, 7.4, .7, "dark"), (11, 9.8, 11.8, 10.6, 2.1, "light"), (-8.6, 8.2, -8, 9.6, .8, "wood2"), *[(a + 1.2, b, c + 1.2, d, w, k) for a, b, c, d, w, k in TRIG]],
+ "lmg": [(-15, 9.4, 0, 10.8, .7, "metal"), (-16, 9.1, -15, 11.1, .9, "black"), (-9, 8, 1, 9.2, 1, "olive"), (0, 7.4, 15, 12, 1.4, "olive"), (2, 12, 11, 12.5, 1.1, "dark"), (1.6, 1.4, 7.4, 7.4, 2.1, "olive"), (1.4, 5.4, 7.6, 6, 2.2, "dark"), (9.8, 2.4, 12.4, 7.4, .95, "black"), (15, 7.8, 25, 10.8, 1, "black"), (19, 5.4, 25, 7.8, 1, "black"), (-13, 3, -12.4, 9.4, 1.6, "metal"), (4, 9.6, 8, 10.8, 1.5, "brass"), (-3, 10.8, -2.2, 12.8, .3, "black"), (13, 12, 13.8, 12.9, .6, "black"), *TRIG],
+}
+MOUNT = dict(pistol=(9, 11), magnum=(8, 11.6), smg=(9, 11.4), pump=(9, 11.5), auto_shotgun=(8.5, 11.8), rifle=(8, 11.6), hunting=(8, 11.4), lmg=(7, 12.5))   # where a scope sits (z, y)
+def scope_shape(s, z, y):
+    P = {"red_dot": [(-1.6, 0, 1.6, .6, .7, "black"), (-.8, .6, -.4, 2.9, .9, "black"), (-.7, 1, -.5, 2.6, .92, "glass"), (-.72, 1.7, -.38, 2, .15, "red"), (-1, 2.9, .6, 3.2, .9, "black")],
+         "scope": [(-2.4, 0, -1.6, .8, .6, "dark"), (1.6, 0, 2.4, .8, .6, "dark"), (-3.4, .8, 3.6, 2.2, .7, "black"), (-5, .5, -3.4, 2.5, 1, "black"), (3.6, .6, 5, 2.4, .9, "black"), (-.6, 2.2, .6, 2.9, .5, "metal"), (-.6, 1.1, .6, 1.9, 1.2, "metal"), (-5.05, .8, -4.9, 2.2, .7, "glass"), (4.9, .9, 5.05, 2.1, .6, "glass")],
+         "sniper": [(-3, 0, -2.2, .9, .6, "dark"), (2.2, 0, 3, .9, .6, "dark"), (-4.6, .9, 4.6, 2.4, .75, "black"), (-7.6, .4, -4.6, 2.9, 1.25, "black"), (4.6, .6, 6.6, 2.7, 1.05, "black"), (-.8, 2.4, .8, 3.4, .7, "metal"), (-.8, 1.1, .8, 2.2, 1.5, "metal"), (-7.65, .7, -7.5, 2.6, .95, "glass"), (6.5, .9, 6.65, 2.4, .75, "glass"), (-4.2, 1, -3.8, 2.3, .8, "brass")]}[s]
+    return [(z + a, y + b, z + c, y + d, w, k) for a, b, c, d, w, k in P]
+def shape(g, s):
+    b = SHAPES[g] if s == "none" else [p for p in SHAPES[g] if p[1] < MOUNT[g][1] - .11 or p[3] < MOUNT[g][1] + .3] + scope_shape(s, *MOUNT[g])     # a scope replaces the rear sight
+    return b
+def ends(g): return min(p[0] for p in SHAPES[g]), max(p[2] for p in SHAPES[g])
+
+def palette():
+    """One 32x32 texture: a 4x4 grid of shaded 8x8 swatches."""
+    im = Image.new("RGBA", (32, 32)); r = np.random.default_rng(3)
+    for i, c in enumerate(PAL.values()):
+        for x in range(8):
+            for y in range(8):
+                k = 1.12 if y == 0 else .86 if y == 7 else 1; n = int(r.integers(-4, 5))
+                im.putpixel((i % 4 * 8 + x, i // 4 * 8 + y), tuple(max(0, min(255, int(v * k) + n)) for v in c) + (255,))
+    return im
+def swatch(c): i = list(PAL).index(c); return i % 4 * 8, i // 4 * 8        # pixel corner of an 8x8 swatch
+def side(boxes, size=32, up=8):
+    """Side view as an icon, muzzle to the left and tilted up."""
+    z0, z1 = min(b[0] for b in boxes), max(b[2] for b in boxes); y0, y1 = min(b[1] for b in boxes), max(b[3] for b in boxes); W = max(z1 - z0, (y1 - y0) * 1.1) + 1; S = size * up; k = S / W
+    im = np.zeros((S, S, 4), np.uint8); oy, oz = (y0 + y1) / 2 + W / 2, (z0 + z1) / 2 - W / 2
+    for a, b, c, d, w, col in sorted(boxes, key=lambda b: b[4]):
+        X0, X1, Y0, Y1 = (int(round(v)) for v in ((a - oz) * k, (c - oz) * k, (oy - d) * k, (oy - b) * k)); X1, Y1 = max(X1, X0 + up), max(Y1, Y0 + up); base = np.array(PAL[col]); im[Y0:Y1, X0:X1] = [*base, 255]
+        im[Y0:min(Y0 + up // 2 + 2, Y1), X0:X1] = [*np.minimum(255, base * 1.25 + 14).astype(int), 255]
+    p = Image.fromarray(im).rotate(-28, Image.BICUBIC, expand=True); p = p.crop(p.getbbox()); m = max(p.size); q = Image.new("RGBA", (m, m)); q.paste(p, ((m - p.width) // 2, (m - p.height) // 2)); q = q.resize((size - 2, size - 2), Image.LANCZOS); o = Image.new("RGBA", (size, size)); o.paste(q, (1, 1))
+    a = np.array(o); a[..., 3] = np.where(a[..., 3] > 95, 255, 0); s = a[..., 3] > 0; e = np.zeros_like(s); e[1:] |= s[:-1]; e[:-1] |= s[1:]; e[:, 1:] |= s[:, :-1]; e[:, :-1] |= s[:, 1:]; a[e & ~s] = [14, 15, 18, 255]
+    return Image.fromarray(a)
+
+# ---- sounds, made from filtered noise ----
+SR = 44100
+def lp(x, f):                                         # one-pole low pass with a moving cutoff
+    from scipy.signal import lfilter
+    if np.isscalar(f): a = 1 - np.exp(-2 * np.pi * f / SR); return lfilter([a], [1, a - 1], x)
+    out = np.zeros_like(x); s = 0.
+    for i, (v, c) in enumerate(zip(x, 1 - np.exp(-2 * np.pi * f / SR))): s += c * (v - s); out[i] = s
+    return out
+def shot(seed, length, body, bright, thump, crack, tail):
+    r = np.random.default_rng(seed); n = int(SR * length); t = np.arange(n) / SR
+    x = lp(r.normal(size=n), 250 + bright * np.exp(-t / (body * .8))) * np.exp(-t / body) * 3
+    x += np.sin(2 * np.pi * (thump * t + 28 * (1 - np.exp(-t * 38)) / 38 * 4)) * np.exp(-t / (body * 1.5)) * .9
+    x += (lambda c: (c - lp(c, 2500)) * np.exp(-t / .006) * crack)(r.normal(size=n))
+    x += lp(r.normal(size=n), 700) * np.exp(-t / tail) * (1 - np.exp(-t / .03)) * .7
+    for d, g in ((.043, .28), (.091, .17), (.16, .1)): k = int(d * SR); x[k:] += lp(x[:-k], 1400) * g
+    x = np.tanh(x * 1.6); x *= np.minimum(1, (length - t) / .06); return x / np.abs(x).max() * .92
+def clicks(seed, items, length):
+    r = np.random.default_rng(seed); n = int(SR * length); x = np.zeros(n)
+    for at, f, d, g in items:
+        k = int(at * SR); m = min(n - k, int(SR * .16)); t = np.arange(m) / SR
+        x[k:k+m] += (np.sin(2*np.pi*f*t) * .5 + np.sin(2*np.pi*f*2.73*t) * .35 + np.sin(2*np.pi*f*5.1*t) * .2 + r.normal(size=m) * .8 * np.exp(-t / .004)) * np.exp(-t / d) * g
+    return x / np.abs(x).max() * .7
+def sounds():
+    return {"pistol": shot(1, .55, .035, 6500, 95, .9, .13), "magnum": shot(2, .95, .07, 5200, 62, 1.0, .26), "smg": shot(3, .38, .024, 7200, 118, .9, .08), "pump": shot(4, 1.0, .085, 4200, 52, .7, .27), "auto_shotgun": shot(5, .8, .068, 4800, 60, .8, .2),
+        "rifle": shot(6, .6, .042, 7800, 78, 1.2, .16), "hunting": shot(7, 1.3, .075, 7000, 55, 1.5, .4), "lmg": shot(8, .55, .046, 5600, 68, 1.0, .14),
+        "dry": clicks(9, [(0, 2100, .012, 1)], .12), "reload_start": clicks(10, [(0, 900, .02, .8), (.12, 1500, .014, .6), (.17, 520, .03, .9)], .36), "reload_end": clicks(11, [(0, 700, .02, .9), (.16, 1300, .016, .8), (.24, 950, .022, 1)], .42),
+        "shell": clicks(12, [(0, 1100, .014, .7), (.05, 640, .022, .9)], .2), "hit": clicks(13, [(0, 1750, .018, 1)], .1)}
+def write_sounds(folder, made=None):
+    import io, os, soundfile as sf; os.makedirs(folder, exist_ok=True)
+    for k, x in (made or sounds()).items():
+        b = io.BytesIO(); sf.write(b, x.astype(np.float32), SR, format="OGG", subtype="VORBIS"); open(os.path.join(folder, k + ".ogg"), "wb").write(b.getvalue())
+
+if __name__ == "__main__":
+    import sys
+    V = [(g, s) for g, s in variants()]; W = 7; sh = Image.new("RGBA", (W * 138, (len(V) + W - 1) // W * 138), (139, 139, 139, 255))
+    for i, (g, s) in enumerate(V): im = side(shape(g, s)).resize((128, 128), Image.NEAREST); sh.paste(im, (i % W * 138 + 5, i // W * 138 + 5), im)
+    sh.save(sys.argv[1]); write_sounds(sys.argv[2])

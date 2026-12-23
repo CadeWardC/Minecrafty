@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:spitter",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/spitter"
+      },
+      "geometry": {
+        "default": "geometry.wl_zombie"
+      },
+      "animations": {
+        "move": "animation.wl_zombie.move"
+      },
+      "scripts": {
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#8ab24c",
+        "overlay_color": "#54602a"
+      }
+    }
+  }
+}

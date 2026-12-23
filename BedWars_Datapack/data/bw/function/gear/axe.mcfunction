@@ -1,0 +1,5 @@
+clear @s #minecraft:axes
+execute if score @s bw.axe matches 1 run give @s wooden_axe[enchantments={"minecraft:efficiency":1},unbreakable={},can_break={blocks:"#bw:breakable"},tooltip_display={hidden_components:["minecraft:can_break","minecraft:can_place_on","minecraft:unbreakable","minecraft:dyed_color"]}]
+execute if score @s bw.axe matches 2 run give @s stone_axe[enchantments={"minecraft:efficiency":1},unbreakable={},can_break={blocks:"#bw:breakable"},tooltip_display={hidden_components:["minecraft:can_break","minecraft:can_place_on","minecraft:unbreakable","minecraft:dyed_color"]}]
+execute if score @s bw.axe matches 3 run give @s iron_axe[enchantments={"minecraft:efficiency":2},unbreakable={},can_break={blocks:"#bw:breakable"},tooltip_display={hidden_components:["minecraft:can_break","minecraft:can_place_on","minecraft:unbreakable","minecraft:dyed_color"]}]
+execute if score @s bw.axe matches 4 run give @s diamond_axe[enchantments={"minecraft:efficiency":3},unbreakable={},can_break={blocks:"#bw:breakable"},tooltip_display={hidden_components:["minecraft:can_break","minecraft:can_place_on","minecraft:unbreakable","minecraft:dyed_color"]}]

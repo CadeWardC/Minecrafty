@@ -1,0 +1,8 @@
+kill @s
+scoreboard players set #put wl.v 0
+execute if entity @s[tag=wl.k_barricade_wood] run function wl:dev/put_barricade_wood
+execute if entity @s[tag=wl.k_barricade_steel] run function wl:dev/put_barricade_steel
+execute if entity @s[tag=wl.k_spikes] run function wl:dev/put_spikes
+execute if entity @s[tag=wl.k_wire] run function wl:dev/put_wire
+execute if entity @s[tag=wl.k_mine] run function wl:dev/put_mine
+execute if entity @s[tag=wl.k_turret] run function wl:dev/put_turret

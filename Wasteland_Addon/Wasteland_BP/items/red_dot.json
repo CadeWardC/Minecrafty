@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:red_dot",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_red_dot",
+      "minecraft:display_name": {
+        "value": "item.wl:red_dot"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

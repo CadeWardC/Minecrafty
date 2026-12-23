@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:tank"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:tank"
+      }
+    ]
+  }
+}

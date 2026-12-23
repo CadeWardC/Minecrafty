@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:cargo",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_cargo",
+      "minecraft:display_name": {
+        "value": "item.wl:cargo"
+      },
+      "minecraft:max_stack_size": 1,
+      "wl:place_car": {}
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 7,
+    "salt": 82540117
+  },
+  "structures": [
+    {
+      "structure": "wl:city",
+      "weight": 7
+    },
+    {
+      "structure": "wl:town",
+      "weight": 5
+    },
+    {
+      "structure": "wl:farm",
+      "weight": 4
+    },
+    {
+      "structure": "wl:gas_station",
+      "weight": 3
+    },
+    {
+      "structure": "wl:bunker",
+      "weight": 4
+    },
+    {
+      "structure": "wl:oil_rig",
+      "weight": 4
+    },
+    {
+      "structure": "wl:radio_tower",
+      "weight": 2
+    },
+    {
+      "structure": "wl:camp",
+      "weight": 3
+    },
+    {
+      "structure": "wl:airfield",
+      "weight": 4
+    }
+  ]
+}

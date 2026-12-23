@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "function": "wl:joined",
+    "recipes": [
+      "wl:scrap_bundle",
+      "wl:steel_blend_raw",
+      "wl:steel_blend_ingot",
+      "wl:empty_can",
+      "wl:biodiesel",
+      "wl:bandage",
+      "wl:gun_bench",
+      "wl:steel_smelting_scrap_bundle",
+      "wl:steel_blasting_scrap_bundle",
+      "wl:steel_smelting_steel_blend",
+      "wl:steel_blasting_steel_blend",
+      "wl:fuel_can_smelting_crude_oil",
+      "wl:fuel_can_blasting_crude_oil"
+    ]
+  }
+}

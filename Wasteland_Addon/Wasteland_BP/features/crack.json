@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "wl:crack"
+    },
+    "places_block": [
+      {
+        "block": "minecraft:gravel",
+        "weight": 3
+      },
+      {
+        "block": "minecraft:cobbled_deepslate",
+        "weight": 2
+      },
+      {
+        "block": "minecraft:coarse_dirt",
+        "weight": 1
+      }
+    ],
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false,
+    "may_replace": [
+      "minecraft:gray_concrete"
+    ]
+  }
+}

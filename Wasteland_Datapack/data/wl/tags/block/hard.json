@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#minecraft:needs_iron_tool",
+    "#minecraft:needs_diamond_tool",
+    "#minecraft:anvil",
+    "#minecraft:deepslate_ore_replaceables",
+    "minecraft:iron_block",
+    "minecraft:iron_door",
+    "minecraft:iron_trapdoor",
+    "minecraft:deepslate_bricks",
+    "minecraft:deepslate_tiles",
+    "minecraft:polished_deepslate",
+    "minecraft:cobbled_deepslate",
+    "minecraft:copper_block"
+  ]
+}

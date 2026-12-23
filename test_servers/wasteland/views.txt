@@ -1,0 +1,9 @@
+downtown 64 100 -70 0 22
+above 170 190 -90 45 42
+avenue 64 74 80 180 -4
+street 90 73 36 90 -6
+suburb -20 95 60 -60 20
+town -512 118 130 180 32
+townstreet -512 80 100 180 5
+airfield -440 105 390 135 28
+hangar -475 72 318 90 4

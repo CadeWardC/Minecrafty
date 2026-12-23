@@ -1,0 +1,13 @@
+execute positioned ~ ~ ~-6 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~-5 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~-4 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~-3 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~-2 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~-1 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~0 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~1 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~2 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~3 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~4 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~5 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light
+execute positioned ~ ~ ~6 if block ~ ~ ~ tnt align xyz positioned ~0.5 ~ ~0.5 run function bw:use/tnt_light

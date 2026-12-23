@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:jigsaw": {
+    "description": {
+      "identifier": "wl:camp"
+    },
+    "biome_filters": [
+      {
+        "test": "has_biome_tag",
+        "operator": "==",
+        "value": "wl_wasteland"
+      }
+    ],
+    "step": "surface_structures",
+    "terrain_adaptation": "beard_thin",
+    "start_pool": "wl:camp",
+    "max_depth": 1,
+    "max_distance_from_center": {
+      "horizontal": 40,
+      "vertical": 80
+    },
+    "start_height": {
+      "type": "constant",
+      "value": {
+        "absolute": -8
+      }
+    },
+    "heightmap_projection": "world_surface",
+    "liquid_settings": "ignore_waterlogging"
+  }
+}

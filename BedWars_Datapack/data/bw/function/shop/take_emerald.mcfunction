@@ -1,0 +1,1 @@
+$clear @s emerald $(n)

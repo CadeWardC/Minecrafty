@@ -1,0 +1,262 @@
+# Wasteland for Minecraft
+
+Co-op survival in a ruined world, built one module at a time.
+
+| Folder | For | Version |
+|---|---|---|
+| `Wasteland_Datapack` + `Wasteland_ResourcePack` | Java Edition, both are needed | 26.2 to 26.4.1 |
+| `Wasteland_Addon` | Bedrock Edition | 1.26.70 and newer |
+| `tools/wasteland` | Scripts that build both. Not needed to play | |
+
+## Modules
+
+- [x] **1. Steel, fuel and gun bench**
+- [x] **2. Guns, scopes and sounds**
+- [x] **3. Special infected, base damage, hordes, barricades, traps, turrets**
+- [x] **4. Cars with seats, trunks, fuel and ramming**
+- [x] **5. Skills and "new person" respawn**
+- [x] **6. Wasteland world, ruins, oil rigs, restocking loot**
+- [x] **7. More cars, planes and helicopters, bigger and more varied cities**
+- [ ] 8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors
+
+**Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
+
+## Install: Java
+
+1. Copy `Wasteland_ResourcePack` into `.minecraft/resourcepacks`, then turn it on under Options > Resource Packs. Every player needs it.
+2. Choose **Create New World**, turn cheats on, and open the **More** tab > **Data Packs**. Drag `Wasteland_Datapack` onto that screen, move it to the right side and press Done.
+3. Leave the world type on Default and create the world. If Minecraft warns about experimental settings, go ahead (the pack brings its own world and bullet damage).
+   A gold "Wasteland" message in chat means it works.
+
+To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_cars`, `/function wl:kit_air` and `/function wl:kit_skills`.
+For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/function wl:horde/start`.
+
+## Install: Bedrock
+
+1. Double-click `Wasteland_Addon/Wasteland.mcaddon`.
+2. Create a **new** world with cheats on and turn on **Wasteland (Behavior)** under Behavior Packs. The resource pack comes with it.
+
+To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_cars`, `/wl:kit_air` and `/wl:kit_skills`.
+For zombies: `/summon wl:tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/wl:horde`.
+
+## Module 1: how it works
+
+**Steel**, either way:
+- Raw iron or an iron ingot + coal or charcoal = Steel Blend. Smelt it.
+- 4 Scrap Metal = Scrap Bundle. Smelt it. A blast furnace is twice as fast.
+
+**Scrap** drops from zombies and husks you kill, or salvage buckets, minecarts, iron doors and rails at the bench.
+
+**Fuel**, either way:
+- 4 Animal Fat + coal + Empty Fuel Can = Fuel Can. Cows, pigs, sheep and chickens drop fat.
+- Smelt a Can of Crude Oil. It comes from the barrels at oil rigs, which refill every 20 minutes.
+
+**Empty Fuel Can**: 6 steel makes 2 (`_S_` / `S_S` / `SSS`).
+
+**Gunsmithing Bench**: 3 steel, 4 planks, 1 crafting table (`SSS` / `PCP` / `P_P`). Right-click it to make ammo, gun parts, vehicle parts and salvage.
+Java: sneak and punch to pick it up. Bedrock: mine it.
+
+## Module 2: how it works
+
+| | Java | Bedrock |
+|---|---|---|
+| Fire | Right-click | Use (right-click) |
+| Aim | Sneak | Sneak |
+| Reload | F (swap hands), or fire an empty gun | Punch the air, or fire an empty gun |
+
+Build guns, scopes and ammo at the bench. Guns come empty. To put a scope on, hold the gun and choose **Fit a Scope**.
+
+| Gun | Damage | Magazine | Fire | Range | Ammo | Scopes |
+|---|---|---|---|---|---|---|
+| Pistol | 6 | 15 | click | 24 | Pistol | Red Dot |
+| Magnum | 16 | 8 | click | 36 | Magnum | Red Dot, Rifle |
+| SMG | 4 | 50 | hold | 18 | Pistol | Red Dot |
+| Pump Shotgun | 4 x8 | 8 | click | 10 | Shells | Red Dot |
+| Auto Shotgun | 3 x8 | 10 | click | 9 | Shells | Red Dot |
+| Assault Rifle | 7 | 40 | hold | 40 | Rifle | Red Dot, Rifle |
+| Hunting Rifle | 24 | 15 | click | 80 | Rifle | Red Dot, Rifle, Sniper |
+| LMG | 6 | 100 | hold | 36 | Rifle | Red Dot, Rifle |
+
+A zombie has 20 health. Headshots do double damage. Past its range a bullet does half, and it stops at twice the range.
+Bullets don't hurt other players.
+
+| Scope | Spread | Recoil | Range | Zoom |
+|---|---|---|---|---|
+| Red Dot Sight | x0.6 | x0.85 | x1.2 | 1.3x |
+| Rifle Scope | x0.35 | x0.75 | x1.6 | 2x |
+| Sniper Scope | x0.1 | x0.7 | x2.0 | 10x on Java, 8x on Bedrock |
+
+- **Java sniper scope:** hold right-click to look through it, let go to fire.
+- **Java zoom** needs *FOV Effects* at 100% (Options > Accessibility). Aiming also slows you down, because that is how the zoom works.
+- **Bedrock:** guns show as flat items in the hand and scopes zoom without a scope circle. Recoil is a camera shake.
+
+## Module 3: how it works
+
+Zombies no longer burn in daylight. Every new zombie has a chance to be a special one:
+
+| Zombie | Chance | Health | What it does |
+|---|---|---|---|
+| Walker | 70% | 20 | The usual one |
+| Runner | 14% | 14 | Fast, but weak |
+| Spitter | 6% | 18 | Spits acid that leaves a burning puddle for 6 seconds |
+| Bomber | 5% | 12 | Hisses for a second next to you or your wall, then blows a hole. Shot from afar it only hurts what is close, other zombies too |
+| Screamer | 3.5% | 16 | Screams for 2.5 seconds, then 6 more zombies come. Kill it first |
+| Tank | 1.5% | 200 | Throws rocks and smashes walls 8 times as fast |
+
+**Hordes:** every 10 to 20 minutes, 10 to 18 zombies gather 40 blocks (Bedrock: about 32) from a random player and attack. You hear them first. Not on Peaceful.
+
+**Base damage:** zombies break blocks only when they are after a player and stuck. They dig through walls, up at towers and down into bunkers. They keep at it for about 45 seconds after losing sight of you, 90 in a horde.
+- Leaves, wool and glass take 4 hits, wood and dirt 12, stone 24, metal and deepslate 48. One zombie hits twice a second, and several add up.
+- Nothing breaks obsidian. To turn block damage off, set the game rule for mob griefing to false.
+
+Build defenses at the Gunsmithing Bench, in the **Defenses** tab:
+
+| Defense | Cost | What it does |
+|---|---|---|
+| Wooden Barricade x2 | 8 Stick, 2 Scrap Metal | 60 zombie hits |
+| Steel Barricade x2 | 3 Steel Ingot, 2 Scrap Metal | 240 zombie hits |
+| Spike Trap x2 | 1 Steel Ingot, 4 Scrap Metal | 4 damage every half second, about 120 uses |
+| Barbed Wire x3 | 1 Steel Ingot, 2 Scrap Metal | Slows zombies a lot and does 1 damage a second |
+| Land Mine x2 | 1 Steel Ingot, 4 Gunpowder, 1 Redstone | 30 damage to everything within 3.5 blocks, once. Blocks are safe |
+| Auto Turret x1 | 8 Steel Ingot, 1 Gun Barrel, 1 Gun Receiver, 1 Trigger Group, 4 Redstone | 4 damage, 2 shots a second, 16 blocks. Uses Pistol Ammo |
+
+- **Pick up:** just mine it. On Bedrock, sneak and punch the turret.
+- **Repair** barricades and turrets with a Repair Kit. Java: look at it and hold right-click for a second (sneak for the turret). Bedrock: right-click it.
+- **Load the turret.** Java: right-click it and put Pistol Ammo inside, or feed it with a hopper. Bedrock: right-click or punch it with Pistol Ammo in hand.
+- Traps and turrets don't hurt players, but stand back from a mine when it goes off. Turret kills don't count as yours, so on Java they give no scrap.
+
+## Module 4: how it works
+
+Build cars and their parts at the Gunsmithing Bench, in the **Vehicles** tab. Place the car like a block, then fill it up. New cars have an empty tank.
+
+| Car | Seats | Top speed | Health | Full speed hit | Tank | Trunk | Cost |
+|---|---|---|---|---|---|---|---|
+| Dirt Bike | 2 | 83 km/h | 80 | 13 | 1 cans, 2000 blocks each | none | 1 Engine, 2 Wheel, 1 Car Battery, 3 Steel Ingot |
+| Scrap Buggy | 2 | 68 km/h | 150 | 22 | 2 cans, 1200 blocks each | 27 slots | 1 Chassis, 1 Engine, 4 Wheel, 1 Car Battery, 4 Steel Ingot |
+| Muscle Car | 4 | 79 km/h | 220 | 37 | 3 cans, 900 blocks each | 27 slots | 1 Chassis, 2 Engine, 4 Wheel, 1 Car Battery, 10 Steel Ingot |
+| Pickup Truck | 4 | 54 km/h | 350 | 36 | 4 cans, 800 blocks each | 54 slots | 2 Chassis, 2 Engine, 4 Wheel, 1 Car Battery, 16 Steel Ingot |
+| Camper Van | 4 | 50 km/h | 300 | 30 | 4 cans, 850 blocks each | 108 slots (Bedrock 54) | 2 Chassis, 1 Engine, 4 Wheel, 1 Car Battery, 20 Steel Ingot |
+| Armored Truck | 6 | 42 km/h | 700 | 52 | 5 cans, 500 blocks each | 54 slots | 3 Chassis, 3 Engine, 6 Wheel, 2 Car Battery, 48 Steel Ingot |
+
+| | Java | Bedrock |
+|---|---|---|
+| Get in | Right-click. The first one in drives | the same |
+| Drive | W and S | the same |
+| Steer | Look where you want to go, or use A and D | Look where you want to go |
+| Get out | Sneak | Sneak |
+| Open the trunk | Right-click the back of the car. Bigger ones have two or four | Sneak and right-click |
+| Fuel | Right-click with a Fuel Can. You get the empty can back | the same, or punch with it |
+| Repair | Right-click with a Repair Kit (+100), Steel Ingot (+40) or Scrap Metal (+10) | the same, or punch with it |
+| Pick up | Sneak and punch, with nobody in it and an empty trunk. It keeps its fuel and damage | the same |
+
+- **Ramming** starts at about 14 km/h: the faster, the harder. A walker dies at close to full speed in the buggy, at half speed in the truck, and is only knocked over by the bike. Each hit costs the car a little health and speed. A Tank costs a lot of both.
+- **Damage:** crashes, zombies pulling at a car with people in it, Bombers, and 1 health for every 100 blocks. Below a quarter it smokes and slows down. At 0 it breaks down and stays there until you fix it. The trunk is safe.
+- **Protection:** people inside take 40% less damage.
+- **Terrain:** cars climb one block and are very slow in water.
+- **Shooting:** everyone inside can shoot. Sneaking to aim makes you get out, so fire from the hip.
+- **Java:** if someone stands next to the car, a click from inside may hit the car instead of firing.
+
+## Module 5: how it works
+
+Everyone can do everything, and you get better at what you do. There are five skills, from level 0 to 50. Each level adds the same small bonus.
+
+| Skill | How to earn XP | At level 50 |
+|---|---|---|
+| **Gunplay** | Shoot zombies and other monsters | Bullets do 25% more damage; 50% less spread and recoil; 30% faster reloading |
+| **Scavenging** | Search containers, kill zombies, take things apart in the Salvage tab | 50% chance of extra scrap from a kill; 15% chance of ammo from a kill; 50% chance to salvage twice as much |
+| **Building** | Make defenses, repair barricades and turrets | 25% chance to make twice as many defenses; 50% chance to keep the Repair Kit |
+| **Driving** | Drive, fly, run over zombies | 40% less fuel used; 50% less crash damage; 10% higher top speed |
+| **Mechanics** | Make guns, ammo, parts and cars, repair cars | Car repairs do 50% more; 25% chance to keep the materials |
+
+| | Java | Bedrock |
+|---|---|---|
+| See your skills | `/trigger wl.skills`, or click **[Skills]** in chat | `/wl:skills` |
+| Test with every skill at level 50 | `/function wl:kit_skills` | `/wl:kit_skills` |
+
+- **What you see:** the skill you are using shows its level, progress and new XP above the hotbar, behind the ammo or the dashboard if you have one. Level-ups show in chat.
+- **XP needed:** 50 for the first level, then 10 more for each level after that. Level 50 takes 14,750 XP.
+- **XP earned:** 1 per point of health your bullets take off a monster, 8 per zombie killed, 15 per container searched, 2 per 20 blocks driven, 10 per repaired barricade or turret, and 1 per 5 car health repaired. Bench work pays by what the materials are worth.
+- **Death:** your gear drops where you died, as usual. You come back as a new person with a new name, and all five skills start again at 0. The world, your base and your partner's skills stay as they are.
+- **No quick tricks:** placing and picking up barricades gives nothing. Building XP comes from making and repairing them.
+
+## Module 6: how it works
+
+Every new world is different: the seed decides the land, the roads, and where the ruins are how their streets run, and which buildings they get. The world goes on forever. The buildings themselves are ready-made pieces, so you will see the same types again.
+
+The seas have dried up. Land is dead earth, sand dunes or ash, with cracked roads and dead trees. Caves and ores are still there. It never rains.
+
+About every 250 blocks there is one of these:
+
+| Place | What is there |
+|---|---|
+| **City** | Towers, offices, a mall, a hospital with a helipad and parking decks in the middle, then flats, shops and a church, then houses and trailers at the edge. Most kinds of loot |
+| **Town** | A square with houses, trailers, shops and garages around it |
+| **Airfield** | A runway, a hangar, a tower and a helipad. Aircraft parts, fuel, and usually two aircraft you can repair |
+| **Farm** | Seeds, potatoes, carrots, animal fat, and a well with water |
+| **Gas station** | Car parts, fuel and food |
+| **Bunker** | A small concrete hut with stairs down. The best guns and ammo, medicine, food |
+| **Oil rig** | Crude oil. Its barrels fill up again every 20 minutes |
+| **Radio tower** | Military loot at the top. Climb the ladder |
+| **Camp** | Mostly military and medical loot |
+
+Car wrecks and broken walls with a barrel or two lie in between.
+
+- **Loot is in barrels.** A barrel fills up again about an hour (of play) after somebody opened it, and what you left inside stays. On Java it waits until nobody is within 24 blocks. If you break the barrel, it is gone for good. Barrels you place yourself never fill.
+- **Guns, ammo and car parts** can be found, so you can start before you have a bench.
+- **Ground:** streets follow the land, and every building stands on its own foundation, so nothing hangs in the air.
+- **Vehicles:** garages, warehouses, driveways, parking decks and farms can have a damaged car with a little fuel, and hospital roofs and airfields an aircraft. Repair it, fill it up and take it.
+- **Zombies** wait inside the ruins and stay there until you come.
+- **Medicine:** a Bandage heals 4 hearts and a First Aid Kit 10. Hold right-click. Clinics have them, or craft 2 Bandages from 2 String and 2 Paper.
+- **Water** is rare on the surface. Look for farm wells, city parks and caves.
+- **Find a place:** `/locate structure wl:city` (or `town`, `airfield`, `farm`, `gas_station`, `bunker`, `oil_rig`, `radio_tower`, `camp`). This needs cheats.
+
+## Module 7: how it works
+
+Aircraft are built in their own **Aircraft** tab at the bench. Wing Panels, Propellers and Rotor Blades are made there too, or found in hangars.
+
+| Aircraft | Seats | Top speed | Health | Tank | Trunk | Cost |
+|---|---|---|---|---|---|---|
+| Scout Helicopter | 2 | 68 km/h | 180 | 3 cans, 1000 blocks each | 27 slots | 1 Chassis, 2 Engine, 1 Rotor Blades, 1 Car Battery, 10 Steel Ingot |
+| Transport Helicopter | 6 | 56 km/h | 380 | 5 cans, 650 blocks each | 54 slots | 2 Chassis, 3 Engine, 2 Rotor Blades, 2 Car Battery, 30 Steel Ingot |
+| Scrap Plane | 2 | 101 km/h | 160 | 2 cans, 2200 blocks each | 27 slots | 1 Chassis, 1 Engine, 1 Propeller, 2 Wing Panel, 2 Wheel, 1 Car Battery |
+| Cargo Plane | 6 | 86 km/h | 420 | 5 cans, 1200 blocks each | 108 slots (Bedrock 54) | 3 Chassis, 2 Engine, 2 Propeller, 4 Wing Panel, 3 Wheel, 2 Car Battery, 24 Steel Ingot |
+
+Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
+
+| Helicopter | Java | Bedrock |
+|---|---|---|
+| Up | Space | Jump |
+| Fly | W. It flies where you look, also up and down | the same |
+| Backwards | S | the same |
+| Down | Ctrl (sprint), or look down and hold S | Look down and pull back |
+| Turn | Look there, or A and D | Look there. A and D fly sideways |
+
+| Plane | Both editions |
+|---|---|
+| Take off | Hold W on a flat stretch. Once it is fast enough, look up a little or press Space (jump). The Scrap Plane needs about 14 blocks, the Cargo Plane about 22 |
+| Fly | It goes where you look. Climbing costs speed, diving gives some back |
+| Slow down | S |
+| Too slow | Below 37 km/h (40 for the Cargo Plane) the nose drops. On Java the speed turns red. Hold W and keep some height |
+| Land | Keep W held, come down at a shallow angle, let go just above the ground, then brake with S |
+
+- **Let go of everything** in a helicopter and it hangs still. That burns fuel too.
+- **Jumping out** in the air opens a parachute. An empty helicopter comes down gently by itself. An empty plane glides on until it hits something.
+- **Out of fuel** a helicopter drops fast and gets damaged. A plane can still glide.
+- **Crashing** costs far more health than in a car. At 0 health it falls, blows up and hurts everyone inside. The wreck stays and can be repaired.
+- **Highest point:** about y 300.
+- **Java:** the view from behind (F5) moves back for the big ones.
+
+## Good to know
+
+- Java has no custom items, so materials are renamed music discs that vanilla recipes never use.
+  A real *otherside*, *Pigstep* or similar disc can therefore be used in these crafting and furnace recipes. The bench itself can't be fooled.
+- Java 26.3 should work, but only 26.2 and 26.4.1 were tested.
+- On Bedrock, steering with real controls, climbing a block, and how the cars, aircraft, the skill page, the sky and the fog look on screen were not tested.
+- To change recipes, prices or drops, edit `tools/wasteland/data.py` (guns: `guns.py`, cars: `cars.py`, skills: `skills.py`, ruins and loot: `world.py`), then run `python tools/wasteland/build_java.py` and `python tools/wasteland/build_bedrock.py`.
+
+## Testing
+
+`bash test_servers/wasteland/java.sh` and `bash test_servers/wasteland/bedrock.sh` (Git Bash) play the packs with a fake player on Mojang's servers.
+They check every recipe, bench button and drop, shoot every gun, let every zombie attack every kind of wall, drive, crash and repair every car, take off, fly, land and crash every aircraft, earn, use and lose every skill, and build new worlds, visit every kind of ruin and search it.
+Bedrock's fake player can't steer a car, so there the test supplies the keys and the movement. For aircraft it supplies only the keys.
+`bash test_servers/wasteland/shots.sh` takes screenshots in the real Java 26.4.1 game. The Bedrock look was not checked on a screen.

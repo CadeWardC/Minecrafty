@@ -1,0 +1,85 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:biome": {
+    "description": {
+      "identifier": "minecraft:frozen_river"
+    },
+    "components": {
+      "minecraft:overworld_height": {
+        "noise_type": "river"
+      },
+      "minecraft:climate": {
+        "downfall": 0.0,
+        "snow_accumulation": [
+          0.0,
+          0.0
+        ],
+        "temperature": 2.0
+      },
+      "minecraft:surface_builder": {
+        "builder": {
+          "type": "minecraft:overworld",
+          "sea_floor_depth": 3,
+          "sea_floor_material": "minecraft:gravel",
+          "foundation_material": "minecraft:stone",
+          "mid_material": "minecraft:dirt",
+          "top_material": "minecraft:coarse_dirt",
+          "sea_material": "minecraft:sand"
+        }
+      },
+      "minecraft:surface_material_adjustments": {
+        "adjustments": [
+          {
+            "materials": {
+              "top_material": "minecraft:tuff"
+            },
+            "noise_frequency_scale": 0.0625,
+            "noise_range": [
+              0.35,
+              1.0
+            ]
+          },
+          {
+            "materials": {
+              "top_material": "minecraft:gravel"
+            },
+            "noise_frequency_scale": 0.0625,
+            "noise_range": [
+              -1.0,
+              -0.4
+            ]
+          },
+          {
+            "materials": {
+              "top_material": "minecraft:gravel"
+            },
+            "noise_frequency_scale": 0.006,
+            "noise_range": [
+              -0.016,
+              0.016
+            ]
+          },
+          {
+            "materials": {
+              "top_material": "minecraft:gray_concrete"
+            },
+            "noise_frequency_scale": 0.006,
+            "noise_range": [
+              -0.01,
+              0.01
+            ]
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "overworld",
+          "monster",
+          "animal",
+          "wl_wasteland",
+          "wl_ash"
+        ]
+      }
+    }
+  }
+}

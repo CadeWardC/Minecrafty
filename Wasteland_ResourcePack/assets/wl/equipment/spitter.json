@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:spitter"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:spitter"
+      }
+    ]
+  }
+}

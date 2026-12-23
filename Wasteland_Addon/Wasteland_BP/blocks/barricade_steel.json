@@ -1,0 +1,72 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "wl:barricade_steel",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "wl:hurt": {
+          "values": {
+            "min": 0,
+            "max": 9
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.wl:barricade_steel.name",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#6e6a62",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "wl_barricade_steel",
+          "render_method": "opaque"
+        }
+      },
+      "wl:barricade": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('wl:hurt') >= 3 && q.block_state('wl:hurt') < 5",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_barricade_steel_1",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:hurt') >= 5 && q.block_state('wl:hurt') < 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_barricade_steel_2",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:hurt') >= 8 && q.block_state('wl:hurt') < 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_barricade_steel_3",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
