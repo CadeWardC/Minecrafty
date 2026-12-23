@@ -2,6 +2,8 @@
 
 Two Minecraft projects, each for Java and Bedrock.
 
+**[Wasteland website and downloads](https://cadewardc.github.io/Minecrafty/)**
+
 | Project | What it is | Read more |
 |---|---|---|
 | **Wasteland** | Co-op survival in a ruined world: guns, zombies, cars, aircraft, skills | [Wasteland_README.md](../Wasteland_README.md) |

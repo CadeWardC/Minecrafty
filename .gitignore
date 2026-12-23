@@ -13,6 +13,7 @@
 !/test_servers/wasteland/*.sh
 !/test_servers/wasteland/*.py
 !/test_servers/wasteland/views.txt
+!/test_servers/wasteland/site.txt
 
 # A copy of finished builds, for playing
 /Wasteland_Playtest/

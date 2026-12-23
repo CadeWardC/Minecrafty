@@ -1,0 +1,172 @@
+# what shots.sh site photographs
+gamerule spawn_mobs false
+gamerule advance_time false
+weather clear
+difficulty easy
+gamerule mob_griefing false
+scoreboard players set #horde wl.v 9999
+gamemode spectator Dev
+time set 11900
+cam 20 -62 40 -28 12
+wait 9000
+tag @e[tag=wl.body] add done
+on 20 -62 30: summon marker ~ ~ ~ {Tags:["wl.put_car","wl.k_chopper"],data:{hp:900,fuel:3000000}}
+wait 250
+tag @e[tag=wl.car] remove wl.awake
+scoreboard players set @e[tag=wl.car] wl.id 0
+data modify entity @e[tag=wl.body,tag=!done,limit=1] item.components."minecraft:item_model" set value "wl:chopper_on"
+on 20 -62 30: tp @e[tag=wl.body,tag=!done,limit=1] ~ ~ ~ 0 0
+tag @e[tag=wl.body,tag=!done,limit=1] add done
+on 20 -62 40: tp @e[tag=wl.body,sort=nearest,limit=1] ~3.6 ~1 ~11.5 -70 12
+wait 900
+shot hero
+kill @e[tag=wl.car]
+kill @e[tag=wl.carpart]
+kill @e[tag=wl.body]
+kill @e[type=zombie]
+wait 400
+time set 9500
+cam 51.5 -35 1.7 0 0
+wait 2500
+kill @e[type=zombie]
+on 50.5 -30 0: function wl:spawn/walker
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[170f,0f]}
+tag @e[type=zombie] add still
+on 53.5 -26 0: function wl:spawn/tank
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[170f,0f]}
+tag @e[type=zombie] add still
+on 54.5 -30.5 0: function wl:spawn/runner
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[165f,0f]}
+tag @e[type=zombie] add still
+on 50 -24 0: function wl:spawn/walker
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[190f,0f]}
+tag @e[type=zombie] add still
+on 52 -22 0: function wl:spawn/screamer
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[180f,0f]}
+tag @e[type=zombie] add still
+on 55.5 -24 0: function wl:spawn/bomber
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[170f,0f]}
+tag @e[type=zombie] add still
+on 51.5 -27 0: function wl:spawn/spitter
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[180f,0f]}
+tag @e[type=zombie] add still
+wait 900
+shot street
+gamemode survival Dev
+effect give Dev resistance infinite 4 true
+clear Dev
+cam 52.5 -36 0 0 0
+execute as Dev at @s run function wl:gun/make/rifle_red_dot {ammo:33}
+wait 4000
+play gun
+clear Dev
+gamemode spectator Dev
+kill @e[tag=wl.car]
+kill @e[tag=wl.carpart]
+kill @e[tag=wl.body]
+kill @e[type=zombie]
+wait 400
+time set 4000
+tp Dev -520 130 84
+wait 6500
+cam -520 86 7 180 12
+tag @e[tag=wl.body] add done
+on -523 72 0: summon marker ~ ~ ~ {Tags:["wl.put_car","wl.k_muscle"],data:{hp:900,fuel:3000000}}
+wait 250
+tag @e[tag=wl.car] remove wl.awake
+scoreboard players set @e[tag=wl.car] wl.id 0
+on -523 72 0: tp @e[tag=wl.body,tag=!done,limit=1] ~ ~ ~ 140 0
+tag @e[tag=wl.body,tag=!done,limit=1] add done
+tag @e[tag=wl.body] add done
+on -514 72 0: summon marker ~ ~ ~ {Tags:["wl.put_car","wl.k_van"],data:{hp:900,fuel:3000000}}
+wait 250
+tag @e[tag=wl.car] remove wl.awake
+scoreboard players set @e[tag=wl.car] wl.id 0
+on -514 72 0: tp @e[tag=wl.body,tag=!done,limit=1] ~ ~ ~ 215 0
+tag @e[tag=wl.body,tag=!done,limit=1] add done
+tag @e[tag=wl.body] add done
+on -519 77 0: summon marker ~ ~ ~ {Tags:["wl.put_car","wl.k_bike"],data:{hp:900,fuel:3000000}}
+wait 250
+tag @e[tag=wl.car] remove wl.awake
+scoreboard players set @e[tag=wl.car] wl.id 0
+on -519 77 0: tp @e[tag=wl.body,tag=!done,limit=1] ~ ~ ~ 160 0
+tag @e[tag=wl.body,tag=!done,limit=1] add done
+wait 1500
+shot town
+kill @e[tag=wl.car]
+kill @e[tag=wl.carpart]
+kill @e[tag=wl.body]
+kill @e[type=zombie]
+wait 400
+cam -527 95.5 1.2 180 12
+kill @e[type=zombie]
+on -530 90 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_barricade_steel"]}
+on -529 90 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_barricade_steel"]}
+on -526 90 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_barricade_wood"]}
+on -525 90 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_barricade_wood"]}
+on -527 91 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_turret"]}
+on -528 88 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_spikes"]}
+on -527 88 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_spikes"]}
+on -528 86 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_wire"]}
+on -527 86 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_wire"]}
+on -526 86 0: summon marker ~ ~ ~ {Tags:["wl.put","wl.k_wire"]}
+on -527 83 0: function wl:spawn/walker
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[0f,0f]}
+tag @e[type=zombie] add still
+on -529 81 0: function wl:spawn/runner
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[0f,0f]}
+tag @e[type=zombie] add still
+on -526 78 0: function wl:spawn/tank
+wait 60
+execute as @e[type=zombie,tag=!still] run data merge entity @s {NoAI:1b,Silent:1b,Rotation:[0f,0f]}
+tag @e[type=zombie] add still
+wait 1200
+shot defense
+kill @e[tag=wl.car]
+kill @e[tag=wl.carpart]
+kill @e[tag=wl.body]
+kill @e[type=zombie]
+wait 400
+tp Dev -452 130 372
+wait 6500
+cam -443 374 11 125 12
+tag @e[tag=wl.body] add done
+on -452 362 7: summon marker ~ ~ ~ {Tags:["wl.put_car","wl.k_plane"],data:{hp:900,fuel:3000000}}
+wait 250
+tag @e[tag=wl.car] remove wl.awake
+scoreboard players set @e[tag=wl.car] wl.id 0
+data modify entity @e[tag=wl.body,tag=!done,limit=1] item.components."minecraft:item_model" set value "wl:plane_on"
+on -452 362 7: tp @e[tag=wl.body,tag=!done,limit=1] ~ ~ ~ 80 -12
+tag @e[tag=wl.body,tag=!done,limit=1] add done
+wait 1500
+shot airfield
+kill @e[tag=wl.car]
+kill @e[tag=wl.carpart]
+kill @e[tag=wl.body]
+kill @e[type=zombie]
+wait 400
+cam -466 364 4 48 8
+tag @e[tag=wl.body] add done
+on -474 357 1.5: summon marker ~ ~ ~ {Tags:["wl.put_car","wl.k_heli"],data:{hp:900,fuel:3000000}}
+wait 250
+tag @e[tag=wl.car] remove wl.awake
+scoreboard players set @e[tag=wl.car] wl.id 0
+data modify entity @e[tag=wl.body,tag=!done,limit=1] item.components."minecraft:item_model" set value "wl:heli_on"
+on -474 357 1.5: tp @e[tag=wl.body,tag=!done,limit=1] ~ ~ ~ -120 6
+tag @e[tag=wl.body,tag=!done,limit=1] add done
+wait 1200
+shot helipad
+kill @e[tag=wl.car]
+kill @e[tag=wl.carpart]
+kill @e[tag=wl.body]
+kill @e[type=zombie]
+wait 400
