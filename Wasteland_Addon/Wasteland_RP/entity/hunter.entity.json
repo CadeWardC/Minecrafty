@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:hunter",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/hunter"
+      },
+      "geometry": {
+        "default": "geometry.wl_heli"
+      },
+      "animations": {
+        "fly": "animation.wl_car.fly_heli"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

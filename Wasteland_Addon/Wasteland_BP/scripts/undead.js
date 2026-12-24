@@ -3,7 +3,9 @@ import { CAR_RULES, DEVICES, MOBS, RULES } from "./config.js";
 import { damageCar } from "./cars.js";
 import { hurt } from "./guns.js";
 import { hitBarricade, stepOnTraps } from "./defense.js";
+import { expel, safe } from "./havens.js";
 import { all, due, fair, playersNear } from "./roster.js";
+import { blocked, wall } from "./util.js";
 
 // Zombies think twice a second. They only break blocks while they are after a player and stuck.
 const mind = new Map();        // entity id -> what it remembers
@@ -26,7 +28,7 @@ const toughness = b => RULES.tough[HARD.test(b.typeId) || b.hasTag("minecraft:ir
 /** Hits the block at a place. Returns true if there was something to hit. */
 function dig(dim, at, power) {
   const b = attempt(() => dim.getBlock(at));
-  if (!b || passable(b) || HOLDS.test(b.typeId)) return false;
+  if (!b || passable(b) || HOLDS.test(b.typeId) || safe(dim, at)) return false;
   const c = b.center(), l = b.location, wood = DEVICES[b.typeId];
   dim.playSound("mob.zombie.wood", c, { volume: 0.5, pitch: 0.8 });
   if (wood) { hitBarricade(b, power); return true; }
@@ -57,9 +59,7 @@ function digWay(e, prey, power) {
 
 // ---- special moves ----
 function sees(e, p) {
-  const a = e.getHeadLocation(), b = p.getHeadLocation(), d = dist(a, b);
-  if (d < 1) return true;
-  return !attempt(() => e.dimension.getBlockFromRay(a, { x: (b.x - a.x) / d, y: (b.y - a.y) / d, z: (b.z - a.z) / d }, { maxDistance: d - 0.5, includePassableBlocks: false, includeLiquidBlocks: false }));
+  return !blocked(e.dimension, e.getHeadLocation(), p.getHeadLocation());
 }
 
 function launch(e, p, kind) {
@@ -71,8 +71,8 @@ function launch(e, p, kind) {
 function flyShots() {
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i], next = add(s.at, s.dir.x * 0.9, s.dir.y * 0.9, s.dir.z * 0.9);
-    const wall = attempt(() => s.dim.getBlockFromRay(s.at, s.dir, { maxDistance: 0.9, includePassableBlocks: false }));
-    if (--s.left > 0 && !wall && !playersNear(s.dim, add(next, 0, -0.9, 0), 1.3).length) { s.at = next; attempt(() => s.it.teleport(next)); continue; }
+    const stop = wall(s.dim, s.at, s.dir, 0.9);
+    if (--s.left > 0 && !stop && !playersNear(s.dim, add(next, 0, -0.9, 0), 1.3).length) { s.at = next; attempt(() => s.it.teleport(next)); continue; }
     shots.splice(i, 1);
     attempt(() => s.it.remove());
     if (s.kind === "wl:spit") {
@@ -85,7 +85,7 @@ function flyShots() {
       s.dim.playSound("random.explode", s.at, { volume: 0.6, pitch: 1.5 });
       attempt(() => s.dim.spawnParticle("minecraft:large_explosion", s.at));
       for (const p of playersNear(s.dim, add(next, 0, -0.9, 0), 2)) p.applyDamage(RULES.rock.damage, { cause: EntityDamageCause.fallingBlock });
-      if (wall && world.gameRules.mobGriefing) dig(s.dim, wall.block.location, RULES.rock.dig);
+      if (stop && world.gameRules.mobGriefing) dig(s.dim, stop.block.location, RULES.rock.dig);
     }
   }
 }
@@ -169,8 +169,8 @@ function think(e) {
 
 /** Every tick a tenth of the zombies think and check for traps. */
 function some() {
+  for (const e of due("monster")) attempt(() => { if (!expel(e)) stepOnTraps(e); });
   for (const e of due("wl_undead")) attempt(() => think(e));
-  for (const e of due("monster")) attempt(() => stepOnTraps(e));
 }
 
 function half() {
@@ -221,7 +221,7 @@ export function startHorde(p) {
 }
 
 export function second() {
-  const targets = world.getDimension("overworld").getPlayers().filter(fair);
+  const targets = world.getDimension("overworld").getPlayers().filter(p => fair(p) && !safe(p.dimension, p.location));
   if (!targets.length || world.getDifficulty() === "Peaceful") return;
   const left = (world.getDynamicProperty("wl:horde") ?? roll(RULES.horde.low, RULES.horde.high)) - 1;
   world.setDynamicProperty("wl:horde", left > 0 ? left : roll(RULES.horde.low, RULES.horde.high));

@@ -20,6 +20,14 @@
           "projection": "rigid"
         },
         "weight": 1
+      },
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "wl/haven",
+          "projection": "rigid"
+        },
+        "weight": 2
       }
     ]
   }

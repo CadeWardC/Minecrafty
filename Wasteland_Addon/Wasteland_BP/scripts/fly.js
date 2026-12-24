@@ -17,6 +17,7 @@ function fly(c) {
   let s = state.get(c.id);
   if (!s) state.set(c.id, s = { spd: 0, hs: 0, vy: 0, pit: 0, rol: 0, yaw: c.getRotation().y * 10, px: here.x, pz: here.z, up: false, sound: 0, trip: 0, people: [] });
   jumped(c, s, people);
+  s.wait = Math.min(0, (s.wait ?? 0) + 1);
   const ground = c.isOnGround;
   if (!driver && ground && !s.up && s.spd === 0) {                       // parked
     if (s.on) { s.on = 0; c.setProperty("wl:on", 0); }
@@ -49,6 +50,9 @@ function fly(c) {
   if (heli) {
     if (ground) max = Math.min(max, F.taxi);
     let to = 0;
+    // holding forward on the ground takes off by itself: a phone has no jump button in here
+    s.hold = ground && push > 0 && down < 300 && s.wait === 0 ? (s.hold ?? 0) + 1 : 0;
+    if (s.hold > 8) s.hop = 24;
     if (push < 0 && down >= F.steep) { push = 0; to = -d.climb; }
     else if (push > 0 && Math.abs(down) > F.flat) to = -(down - Math.sign(down) * F.flat) * d.climb / 400;
     if (push > 0) s.spd = s.spd < 0 ? s.spd + d.brake : s.spd < max ? s.spd + d.accel : s.spd;
@@ -56,6 +60,7 @@ function fly(c) {
     else s.spd = toward(s.spd, 0, 16);
     if (s.spd > max) s.spd = Math.max(max, s.spd - 30);
     if (climb) to = d.climb;
+    if (s.hop > 0) { s.hop--; if (push > 0) to = Math.max(to, d.climb * 0.7); }
     to = clamp(to, -Math.min(d.climb, F.soft_down), d.climb);
     if (!driver) to = -F.sink;
     if (gas <= 0) to = -F.dead;
@@ -75,7 +80,10 @@ function fly(c) {
       else s.spd = toward(s.spd, 0, R.drag);
       if (s.spd > max) s.spd = Math.max(max, s.spd - 30);
       if (s.spd !== 0 && driver) { const rate = Math.min(d.turn, Math.abs(s.spd) / 6), a = angle(look.y * 10 - s.yaw); by = input.x ? -input.x * rate : Math.abs(a) > 1000 ? 0 : clamp(a, -rate, rate); s.yaw = angle(s.yaw + by); }
-      s.pit = ok && s.spd >= d.stall && (climb || down <= -50) ? -80 : 0;
+      // fast enough and still holding forward: it lifts off by itself
+      const self = push > 0 && down < 200 && s.wait === 0 && s.spd >= Math.min(d.stall + 150, max - 10);
+      s.pit = ok && s.spd >= d.stall && (climb || down <= -50 || self) ? -80 : 0;
+      s.hop = self ? 40 : 0;
     } else {
       if (push > 0 && s.spd < max) s.spd += d.accel;
       else if (push < 0) s.spd -= F.airbrake;
@@ -83,6 +91,7 @@ function fly(c) {
       if (s.spd > max) s.spd -= 4;
       let to = Math.abs(down) <= 40 ? 0 : clamp(down, -F.up, F.down);
       if (climb) to = -F.jump;
+      if (s.hop > 0) { s.hop--; if (push > 0) to = Math.min(to, -100); }
       if (!driver) to = 100;
       if (s.spd < d.stall) to = Math.max(to, F.drop);
       if (hp <= 0) to = F.down;
@@ -145,6 +154,7 @@ function crash(c, s, driver) {
 function touch(c, s, driver) {
   const v = -s.vy;
   s.up = false;
+  s.wait = -50;                                                            // just landed: don't take off again at once
   s.vy = -80;
   if (v < F.hard && health(c) > 0) return void c.dimension.playSound("mob.irongolem.walk", c.location, { pitch: 0.6 });
   damageCar(c, Math.max(0, Math.floor((v - F.soft) / F.land * (1 - (driver ? perk(driver, "crash") : 0)))));
@@ -170,7 +180,7 @@ function jumped(c, s, people) {
     say(p, "§eParachute out");
     chutes.add(p);
   });
-  for (const p of people) if (driverHint(c, s, p) && (s.quiet = system.currentTick + 50)) say(p, CARS[c.typeId].kind === "heli" ? "§eJump to go up, forward flies where you look, look down and pull back to land" : "§eHold forward, then look up or jump to take off. It flies where you look, back slows down");
+  for (const p of people) if (driverHint(c, s, p) && (s.quiet = system.currentTick + 50)) say(p, CARS[c.typeId].kind === "heli" ? "§eHold forward to take off. It flies where you look. Look down and pull back to land" : "§eHold forward on flat ground to take off. It flies where you look, back slows down");
   s.people = people;
 }
 const driverHint = (c, s, p) => riders(c)[0]?.id === p.id && !s.people.some(q => q.id === p.id);

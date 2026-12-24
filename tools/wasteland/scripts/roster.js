@@ -1,4 +1,5 @@
 import { GameMode, system, world } from "@minecraft/server";
+import { safe } from "./havens.js";
 
 // Who is out there. Searching the whole world is slow on a busy server, so every list is kept for half a second and shared.
 const KEEP = 10, lists = new Map();
@@ -22,7 +23,7 @@ export const fair = p => { const m = p.getGameMode(); return m !== GameMode.Crea
 let seen = -1, people = [];
 /** Players zombies may attack, nearest first. Every zombie asks, so they are looked up only once a tick. */
 export function playersNear(dim, at, r) {
-  if (seen !== system.currentTick) { seen = system.currentTick; people = world.getAllPlayers().filter(fair).map(p => ({ p, dim: p.dimension.id, at: p.location })); }
+  if (seen !== system.currentTick) { seen = system.currentTick; people = world.getAllPlayers().filter(p => fair(p) && !safe(p.dimension, p.location)).map(p => ({ p, dim: p.dimension.id, at: p.location })); }
   return people.filter(q => q.dim === dim.id && q.p.isValid).map(q => ({ p: q.p, d: Math.hypot(q.at.x - at.x, q.at.y - at.y, q.at.z - at.z) })).filter(q => q.d <= r).sort((a, b) => a.d - b.d).map(q => q.p);
 }
 

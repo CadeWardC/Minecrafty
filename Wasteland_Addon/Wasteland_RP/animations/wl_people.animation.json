@@ -1,0 +1,86 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wl_people.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.wl_people.walk": {
+      "loop": true,
+      "bones": {
+        "rightLeg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * 57.3 * math.min(query.modified_move_speed, 1.0)",
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * -57.3 * math.min(query.modified_move_speed, 1.0)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.wl_people.idle": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * -40 * math.min(query.modified_move_speed, 1.0)",
+            0,
+            "2 + math.sin(query.life_time * 90) * 2"
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * 40 * math.min(query.modified_move_speed, 1.0)",
+            0,
+            "-2 - math.sin(query.life_time * 90) * 2"
+          ]
+        }
+      }
+    },
+    "animation.wl_people.aim": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "query.target_x_rotation - 88 + math.sin(query.life_time * 90)",
+            "query.target_y_rotation - 5",
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "query.target_x_rotation - 84 + math.sin(query.life_time * 90)",
+            "query.target_y_rotation + 32",
+            0
+          ]
+        }
+      }
+    },
+    "animation.wl_people.sway": {
+      "loop": true,
+      "bones": {
+        "crate": {
+          "rotation": [
+            "math.sin(query.life_time * 100) * 6",
+            0,
+            "math.cos(query.life_time * 80) * 6"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,8 @@
 import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { GUNS, HEADS, SCOPES } from "./config.js";
+import { safe } from "./havens.js";
 import { gain, perk, tail } from "./skills.js";
-import { count, inventory, take } from "./util.js";
+import { count, inventory, take, wall } from "./util.js";
 
 // Hold use to fire, sneak to aim, punch the air (left click) to reload.
 const AMMO = "wl:ammo";
@@ -109,11 +110,10 @@ function fire(p, st) {
   let mark = 0;
   for (let i = 0; i < g.pellets; i++) {
     const dir = spreadOut(view, spread);
-    const wall = attempt(() => dim.getBlockFromRay(from, dir, { maxDistance: range * 2, includePassableBlocks: false, includeLiquidBlocks: false }));
-    let end = range * 2;
-    if (wall) { const b = wall.block.location, f = wall.faceLocation; end = Math.hypot(b.x + f.x - from.x, b.y + f.y - from.y, b.z + f.z - from.z); }
+    const stop = wall(dim, from, dir, range * 2);
+    let end = stop ? stop.far : range * 2;
     let bodies = g.pierce;
-    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool"] }), []).sort((a, b) => a.distance - b.distance);
+    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:wreck"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
     for (const { entity: e, distance } of seen) {
       if (bodies <= 0) break;
       if (!((e.getComponent("minecraft:health")?.currentValue ?? 0) > 0)) continue;
@@ -126,7 +126,7 @@ function fire(p, st) {
       attempt(() => dim.spawnParticle("minecraft:critical_hit_emitter", along(from, dir, distance)));
     }
     if (i < 4) for (let t = 2; t < Math.min(end, 40); t += 4) attempt(() => dim.spawnParticle("minecraft:basic_crit_particle", along(from, dir, t)));
-    if (wall && bodies > 0) attempt(() => dim.spawnParticle("minecraft:basic_smoke_particle", along(from, dir, end - 0.1)));
+    if (stop && bodies > 0) attempt(() => dim.spawnParticle("minecraft:basic_smoke_particle", along(from, dir, end - 0.1)));
   }
   let xp = 0;
   for (const [e, damage] of hits) attempt(() => {
@@ -140,6 +140,7 @@ function fire(p, st) {
 
 /** Full damage every time: the game ignores hits that come too soon after another, so the rest is taken off by hand. */
 export function hurt(e, damage, by) {
+  if (e.matches({ families: ["wl_trader"] }) || (by && e.typeId === "minecraft:player" && safe(e.dimension, e.location))) return;
   const h = e.getComponent("minecraft:health"), before = h.currentValue, how = by ? { cause: EntityDamageCause.entityAttack, damagingEntity: by } : { cause: EntityDamageCause.contact };
   if (before <= damage) { e.applyDamage(before * 4 + 1000, how); return; }
   e.applyDamage(damage, how);

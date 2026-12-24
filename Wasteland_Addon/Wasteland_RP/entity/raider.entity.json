@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:raider",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/raider"
+      },
+      "geometry": {
+        "default": "geometry.wl_gunman"
+      },
+      "animations": {
+        "look": "animation.wl_people.look",
+        "walk": "animation.wl_people.walk",
+        "aim": "animation.wl_people.aim"
+      },
+      "scripts": {
+        "animate": [
+          "look",
+          "walk",
+          "aim"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

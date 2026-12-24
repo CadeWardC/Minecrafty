@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:crate",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/crate"
+      },
+      "geometry": {
+        "default": "geometry.wl_crate"
+      },
+      "animations": {
+        "sway": "animation.wl_people.sway"
+      },
+      "scripts": {
+        "animate": [
+          "sway"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

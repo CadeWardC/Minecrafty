@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:trader_guns",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/trader_guns"
+      },
+      "geometry": {
+        "default": "geometry.wl_person"
+      },
+      "animations": {
+        "look": "animation.wl_people.look",
+        "walk": "animation.wl_people.walk",
+        "idle": "animation.wl_people.idle"
+      },
+      "scripts": {
+        "animate": [
+          "look",
+          "walk",
+          "idle"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

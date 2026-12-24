@@ -17,7 +17,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **5. Skills and "new person" respawn**
 - [x] **6. Wasteland world, ruins, oil rigs, restocking loot**
 - [x] **7. More cars, planes and helicopters, bigger and more varied cities**
-- [ ] 8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors
+- [ ] 8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders (done for Bedrock)
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -236,7 +236,8 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 
 | Helicopter | Java | Bedrock |
 |---|---|---|
-| Up | Space | Jump |
+| Take off | Space | Hold forward. On a phone that is all it needs |
+| Up | Space | Look up and push forward, or Jump |
 | Fly | W. It flies where you look, also up and down | the same |
 | Backwards | S | the same |
 | Down | Ctrl (sprint), or look down and hold S | Look down and pull back |
@@ -244,7 +245,7 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 
 | Plane | Both editions |
 |---|---|
-| Take off | Hold W on a flat stretch. Once it is fast enough, look up a little or press Space (jump). The Scrap Plane needs about 14 blocks, the Cargo Plane about 22 |
+| Take off | Hold W on a flat stretch. Once it is fast enough, look up a little or press Space (jump). On Bedrock it also lifts off by itself if you keep holding forward. The Scrap Plane needs about 14 blocks, the Cargo Plane about 22 |
 | Fly | It goes where you look. Climbing costs speed, diving gives some back |
 | Slow down | S |
 | Too slow | Below 37 km/h (40 for the Cargo Plane) the nose drops. On Java the speed turns red. Hold W and keep some height |

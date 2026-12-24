@@ -11,13 +11,14 @@ BLOCKS = {k: ((k, {}), (k, {})) for k in SAME}
 BLOCKS |= {"bricks": (("bricks", {}), ("brick_block", {})), "terracotta": (("terracotta", {}), ("hardened_clay", {})), "cobweb": (("cobweb", {}), ("web", {})), "dead_bush": (("dead_bush", {}), ("deadbush", {})),
     "water": (("water", {"level": "0"}), ("water", {"liquid_depth": 0})), "furnace": (("furnace", {"facing": "north", "lit": "false"}), ("furnace", {"minecraft:cardinal_direction": "north"})), "cauldron": (("cauldron", {}), ("cauldron", {"cauldron_liquid": "water", "fill_level": 0})),
     "barrel": (("barrel", {"facing": "up", "open": "false"}), ("barrel", {"facing_direction": 1, "open_bit": nbt.Byte(0)})), "campfire": (("campfire", {"facing": "north", "lit": "false", "signal_fire": "false", "waterlogged": "false"}), ("campfire", {"minecraft:cardinal_direction": "north", "extinguished": nbt.Byte(1)})),
+    "fire": (("campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"}), ("campfire", {"minecraft:cardinal_direction": "north", "extinguished": nbt.Byte(0)})), "lantern": (("lantern", {"hanging": "false", "waterlogged": "false"}), ("lantern", {"hanging": nbt.Byte(0)})),
     "hay": (("hay_block", {"axis": "y"}), ("hay_block", {"deprecated": 0, "pillar_axis": "y"})), "slab": (("smooth_stone_slab", {"type": "bottom", "waterlogged": "false"}), ("smooth_stone_slab", {"minecraft:vertical_half": "bottom"})),
     "cobble_slab": (("cobblestone_slab", {"type": "bottom", "waterlogged": "false"}), ("cobblestone_slab", {"minecraft:vertical_half": "bottom"})), "plank_slab": (("oak_slab", {"type": "bottom", "waterlogged": "false"}), ("oak_slab", {"minecraft:vertical_half": "bottom"}))}
 for a in "xyz": BLOCKS[f"log_{a}"] = (("oak_log", {"axis": a}), ("oak_log", {"pillar_axis": a}))
 for i, (d, face) in enumerate((("east", 5), ("west", 4), ("south", 3), ("north", 2))):
     for s in ("stone_brick", "brick", "oak", "spruce"): BLOCKS[f"{s}_stairs_{d}"] = ((f"{s}_stairs", {"facing": d, "half": "bottom", "shape": "straight", "waterlogged": "false"}), (f"{s}_stairs", {"weirdo_direction": i, "upside_down_bit": nbt.Byte(0)}))
     BLOCKS[f"ladder_{d}"] = (("ladder", {"facing": d, "waterlogged": "false"}), ("ladder", {"facing_direction": face}))
-THIN = {"glass_pane", "iron_bars", "oak_fence"}; NOTFULL = THIN | {"air", "cobweb", "dead_bush", "water", "campfire", "slab", "cobble_slab", "plank_slab", "short_dry_grass", "tall_dry_grass", "cauldron"}
+THIN = {"glass_pane", "iron_bars", "oak_fence"}; NOTFULL = THIN | {"air", "cobweb", "dead_bush", "water", "campfire", "fire", "lantern", "slab", "cobble_slab", "plank_slab", "short_dry_grass", "tall_dry_grass", "cauldron"}
 full = lambda k: k is not None and k not in NOTFULL and "stairs" not in k and "ladder" not in k
 SIDES = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
@@ -40,6 +41,7 @@ LOOT = {
     "farm":     [(M+"wheat_seeds", 16, 2, 6), (M+"potato", 14, 2, 5), (M+"carrot", 14, 2, 5), (M+"beetroot_seeds", 6, 2, 5), (M+"oak_sapling", 8, 1, 3), (M+"bone_meal", 10, 2, 6), (M+"leather", 12, 2, 5), ("fat", 14, 2, 5), (M+"bucket", 5, 1, 1), ("scrap", 10, 1, 4), ("ammo_shell", 6, 2, 8), (M+"wheat", 8, 2, 6)],
 }
 KINDS = list(LOOT); SPOTS = ["zombie", "buggy", "truck", "bike", "muscle", "van", "armored", "heli", "chopper", "plane", "cargo"]
+POSTS = ["haven", "guns", "garage", "doctor", "guard"]       # in a safe zone: its middle, and where its people stand
 WRECK_HP = (20, 70); WRECK_FUEL = (0, 250)      # cars found in garages: a little health and a few blocks of fuel
 
 # ---------------------------------------------------------------- drawing
@@ -608,6 +610,50 @@ def camp(seed):
         for q in ((i, 0), (i, 16), (0, i), (16, i)):
             if i not in (7, 8, 9): p.set(q[0], 1, q[1], p.r.choice(("sand", "cobblestone", "sand", "gravel")) if p.r.random() < .8 else "air")
     p.spot(8, 1, 8, "zombie"); p.spot(12, 1, 10, "zombie"); return done(p, 17, 17)
+def haven(seed):
+    """A safe zone: a walled yard with two gates, a watchtower in every corner, three traders and a fire in the middle. Nothing in it is broken."""
+    p = Piece(seed); E = 36; C = E // 2; wall = ["polished_andesite"] * 3 + ["andesite", "stone_bricks"]
+    for x in range(E + 1):
+        for z in range(E + 1): p.set(x, 0, z, "gray_concrete" if abs(x - C) <= 2 else "smooth_stone" if max(abs(x - C), abs(z - C)) <= 6 else p.r.choice(("gravel", "coarse_dirt", "coarse_dirt")))
+    p.shell((1, 1, 1), (E - 1, 4, E - 1), wall)
+    for i in range(1, E):                        # iron on top, with teeth
+        for q in ((i, 1), (i, E - 1), (1, i), (E - 1, i)): p.set(q[0], 5, q[1], "iron_bars" if i % 3 else "polished_andesite")
+    for z in (1, E - 1):                         # gates
+        for x in range(C - 2, C + 3):
+            for y in (1, 2, 3, 4): p.set(x, y, z, "air")
+            p.set(x, 5, z, "spruce_planks"); p.set(x, 6, z, "green_wool" if abs(x - C) == 1 else "white_wool")
+        for x in (C - 3, C + 3):
+            for y in range(1, 7): p.set(x, y, z, "log_y")
+            p.set(x, 7, z, "lantern")
+    for x0 in (2, E - 5):                        # towers with a guard on top
+        for z0 in (2, E - 5):
+            for x in (x0, x0 + 3):
+                for z in (z0, z0 + 3): p.fill((x, 1, z), (x, 8, z), "log_y")
+            p.fill((x0, 6, z0), (x0 + 3, 6, z0 + 3), "spruce_planks")
+            for i in range(4):
+                for q in ((x0 + i, z0), (x0 + i, z0 + 3), (x0, z0 + i), (x0 + 3, z0 + i)):
+                    if p.get(q[0], 7, q[1]) in (None, "air"): p.set(q[0], 7, q[1], "oak_fence")
+            p.fill((x0, 9, z0), (x0 + 3, 9, z0 + 3), "plank_slab"); p.set(x0 + 1, 7, z0 + 1, "lantern"); p.spot(x0 + 2, 7, z0 + 2, "guard")
+    def stall(x0, z0, face, cloth, who, goods):  # a counter under a roof of cloth. face: which way the customers stand, -1 west, 1 east
+        front = x0 + 4 if face > 0 else x0; back = x0 if face > 0 else x0 + 4
+        p.fill((x0, 0, z0), (x0 + 4, 0, z0 + 6), "oak_planks")
+        for z in range(z0, z0 + 7):
+            p.fill((back, 1, z), (back, 3, z), "spruce_planks"); p.set(front, 1, z, "log_z")
+            for i in range(5): p.set(x0 + i, 4, z, cloth if z % 2 else "white_wool")
+        for x in range(x0, x0 + 5): p.fill((x, 1, z0), (x, 3, z0), "spruce_planks"); p.fill((x, 1, z0 + 6), (x, 3, z0 + 6), "spruce_planks")
+        for i, k in enumerate(goods): p.set(back + face, 1, z0 + 1 + i * 2, k); p.set(back + face, 2, z0 + 1 + i * 2, "lantern" if i == 1 else k)
+        p.spot(front - face, 1, z0 + 3, who)
+    stall(8, 9, 1, "red_wool", "guns", ("bookshelf", "crafting_table", "bookshelf")); stall(24, 9, -1, "green_wool", "doctor", ("hay", "bookshelf", "bookshelf")); stall(24, 21, -1, "gray_wool", "garage", ("furnace", "crafting_table", "furnace"))
+    p.fill((9, 0, 21), (13, 0, 27), "dirt")      # beds under a tent, where a fourth stall would be
+    for z in range(21, 28):
+        for i in range(3): p.set(8 + i, 1 + i, z, "green_wool"); p.set(14 - i, 1 + i, z, "green_wool")
+        p.set(11, 4, z, "green_wool")
+    for z in (22, 24, 26): p.set(11, 1, z, "hay")
+    p.set(C, 1, C, "fire")
+    for x, z, d in ((C - 3, C, "west"), (C + 3, C, "east"), (C, C - 3, "north"), (C, C + 3, "south")): p.set(x, 1, z, "oak_stairs_" + d)
+    for x in (C - 6, C + 6):
+        for z in (C - 6, C + 6): p.set(x, 1, z, "oak_fence"); p.set(x, 2, z, "lantern")
+    p.spot(C, 3, C, "haven"); return done(p)
 def runway(p, x0, z0, z1, first=None):
     for z in range(z0, z1 + 1):
         for x in range(x0, x0 + 15):
@@ -713,7 +759,7 @@ POOLS = {"center": {"plaza_1": (1, lambda: plaza(30, "park")), "plaza_2": (1, la
          "street_d": street_("d", (3, 42, (10, 31)), (3, 38, (18,)), (2, 26, (12,))), "street_m": street_("m", (3, 40, (10, 30)), (3, 28, (14,)), (2, 46, (12, 34))), "street_s": {**street_("s", (3, 38, (9, 28)), (3, 24, (12,)), (2, 50, (9, 26, 42))), "street_s_jog1": (2, lambda: jog(270, "s", 9, 26)), "street_s_jog2": (2, lambda: jog(271, "s", -13, 34))},
          "cross_m": cross_("m", (2, "nesw"), (3, "nes"), (3, "new"), (2, "ne"), (2, "nw")), "cross_s": cross_("s", (1, "nesw"), (3, "nes"), (3, "new"), (3, "ne"), (3, "nw"), (3, "n")), "lots_d": DOWN, "lots_m": MIDDLE, "lots_s": EDGE, "gaps": GAPS,
          "farm": {"farm_1": (1, lambda: farm(40)), "farm_2": (1, lambda: farm(41))}, "gas_station": {"gas_station_1": (1, lambda: gas(42, False)), "gas_station_2": (1, lambda: gas(43, False))}, "bunker": {"bunker_1": (1, lambda: bunker(44)), "bunker_2": (1, lambda: bunker(45))},
-         "oil_rig": {"oil_rig": (1, lambda: rig(46))}, "radio_tower": {"radio_tower": (1, lambda: tower(47))}, "camp": {"camp_1": (1, lambda: camp(48)), "camp_2": (1, lambda: camp(49))}, "airfield": {"airfield_1": (1, lambda: airfield(150)), "airfield_2": (1, lambda: airfield(151))}, "runway": {"runway_1": (1, lambda: runway_end(152)), "runway_2": (1, lambda: runway_end(153))},
+         "oil_rig": {"oil_rig": (1, lambda: rig(46))}, "radio_tower": {"radio_tower": (1, lambda: tower(47))}, "camp": {"camp_1": (1, lambda: camp(48)), "camp_2": (1, lambda: camp(49)), "haven": (2, lambda: haven(50))}, "airfield": {"airfield_1": (1, lambda: airfield(150)), "airfield_2": (1, lambda: airfield(151))}, "runway": {"runway_1": (1, lambda: runway_end(152)), "runway_2": (1, lambda: runway_end(153))},
          "scraps": {**{f"wreck_{i}": (3, lambda i=i: lone_wreck(50 + i)) for i in range(4)}, **{f"wall_{i}": (2, lambda i=i: lone_wall(60 + i)) for i in range(3)}}}
 FALLBACK = {"lots_d": "gaps", "lots_m": "gaps", "lots_s": "gaps"}
 follows = lambda k: k.startswith(("street_", "cross_"))
@@ -751,7 +797,7 @@ def bedrock_nbt(p):
     lo, (X, Y, Z_) = _size(p); pal, key, data = [], {}, {}; idx = [-1] * (X * Y * Z_); link = {q[:3]: q[3:] for q in p.links}; b = {q: (("minecraft:" + BLOCKS[k][1][0], BLOCKS[k][1][1])) for q, k in p.b.items()}
     for x, y, z, k in p.marks:                   # the block under a container knows what belongs in it, and a spot turns into its zombie or car
         if k.startswith("loot:"): b[x, y - 1, z] = ("wl:cache", {"wl:kind": KINDS.index(k[5:])})
-        else: b[x, y, z] = ("wl:spot", {"wl:kind": SPOTS.index(k)})
+        else: b[x, y, z] = ("wl:spot", {"wl:kind": (SPOTS + POSTS).index(k)})
     for (x, y, z), (name, st) in b.items():
         i = ((x - lo[0]) * Y + y - lo[1]) * Z_ + z - lo[2]
         if (x, y, z) in link:

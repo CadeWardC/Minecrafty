@@ -3,6 +3,7 @@ import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
 import { makeGun } from "./guns.js";
 import { gain } from "./skills.js";
+import { settle } from "./havens.js";
 import { randomKind, room } from "./undead.js";
 
 const attempt = f => { try { return f(); } catch { /* the place unloaded or the thing is gone */ } };
@@ -42,6 +43,7 @@ export const spotComponent = {
     const what = WORLD.spots[block.permutation.getState("wl:kind")];
     if (what === "zombie" && (world.getDifficulty() === "Peaceful" || room(dim) <= 0)) return;       // it waits until there is room
     block.setPermutation(BlockPermutation.resolve("minecraft:air"));
+    if (WORLD.posts.includes(what)) { settle(what, dim, block.location); return; }
     if (what === "zombie") { dim.spawnEntity(randomKind(), at).triggerEvent("wl:stay"); return; }
     const car = dim.spawnEntity("wl:" + what, at);
     car.setDynamicProperty("wl:hp", roll(...WORLD.hp)); car.setDynamicProperty("wl:fuel", roll(...WORLD.fuel));

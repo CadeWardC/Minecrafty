@@ -6,6 +6,9 @@ import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
 import { barricadeComponent, startDefense, trapComponent, turretComponent } from "./defense.js";
 import { startGuns } from "./guns.js";
+import { startHavens } from "./havens.js";
+import { callDrop, callHunter, startRaids, whereDrop } from "./raid.js";
+import { startTrade } from "./trade.js";
 import { startRoster } from "./roster.js";
 import { setAll, showSkills, startSkills } from "./skills.js";
 import { SKILL_RULES } from "./config.js";
@@ -45,6 +48,9 @@ system.beforeEvents.startup.subscribe(e => {
     return { status: CustomCommandStatus.Success };
   });
   mine("wl:skills", "Shows your skills", true, p => showSkills(p).catch(x => console.error("skills: " + x)));
+  mine("wl:drop", "Shows where the air drop is", true, p => p.sendMessage(whereDrop(p)));
+  mine("wl:airdrop", "Testing: calls an air drop close to you", false, p => { if (!callDrop(p, 50, 60)) p.sendMessage("§cThere already is an air drop, or a safe zone is in the way"); });
+  mine("wl:hunter", "Testing: sends the hunter helicopter after you", false, p => { if (!callHunter(p)) p.sendMessage("§cIt is already out there, or it has no room here"); });
   mine("wl:kit_skills", "Testing: every skill at the highest level. Dying resets them", false, p => setAll(p, SKILL_RULES.max));
   e.customCommandRegistry.registerCommand({ name: "wl:horde", description: "Testing: sends a horde at you", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true }, origin => {
     const p = origin.sourceEntity;
@@ -70,3 +76,6 @@ startCars();
 startFlying();
 startSkills();
 startWorld();
+startHavens();
+startTrade();
+startRaids();

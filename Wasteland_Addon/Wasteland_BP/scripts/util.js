@@ -2,6 +2,21 @@ import { ItemStack } from "@minecraft/server";
 import { GUNS, IDS } from "./config.js";
 import { makeGun } from "./guns.js";
 
+/** The first solid block in a direction and how far away it is. The game's own maxDistance counts blocks crossed, not length, so on a slant it would stop too early. */
+export function wall(dim, from, dir, reach) {
+  try {
+    const hit = dim.getBlockFromRay(from, dir, { maxDistance: Math.ceil(reach * (Math.abs(dir.x) + Math.abs(dir.y) + Math.abs(dir.z))) + 3, includePassableBlocks: false, includeLiquidBlocks: false });
+    if (!hit) return;
+    const b = hit.block.location, f = hit.faceLocation, far = Math.hypot(b.x + f.x - from.x, b.y + f.y - from.y, b.z + f.z - from.z);
+    return far <= reach ? { block: hit.block, far } : undefined;
+  } catch { /* not loaded */ }
+}
+/** Is something solid between two places? */
+export function blocked(dim, a, b, gap = 0.5) {
+  const d = Math.max(0.01, Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
+  return d > gap && !!wall(dim, a, { x: (b.x - a.x) / d, y: (b.y - a.y) / d, z: (b.z - a.z) / d }, d - gap);
+}
+
 export const inventory = p => p.getComponent("minecraft:inventory")?.container;
 
 /** How many of an ingredient the player carries. */
