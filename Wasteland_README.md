@@ -157,7 +157,8 @@ Build cars and their parts at the Gunsmithing Bench, in the **Vehicles** tab. Pl
 |---|---|---|
 | Get in | Right-click. The first one in drives | the same |
 | Drive | W and S | the same |
-| Steer | Look where you want to go, or use A and D | Look where you want to go |
+| Steer | Look where you want to go, or use A and D | Look where you want to go, or push the stick to the side |
+| Brake | S. Let go of everything and it rolls to a stop | the same |
 | Get out | Sneak | Sneak |
 | Open the trunk | Right-click the back of the car. Bigger ones have two or four | Sneak and right-click |
 | Fuel | Right-click with a Fuel Can. You get the empty can back | the same, or punch with it |
@@ -167,6 +168,7 @@ Build cars and their parts at the Gunsmithing Bench, in the **Vehicles** tab. Pl
 - **Ramming** starts at about 14 km/h: the faster, the harder. A walker dies at close to full speed in the buggy, at half speed in the truck, and is only knocked over by the bike. Each hit costs the car a little health and speed. A Tank costs a lot of both.
 - **Damage:** crashes, zombies pulling at a car with people in it, Bombers, and 1 health for every 100 blocks. Below a quarter it smokes and slows down. At 0 it breaks down and stays there until you fix it. The trunk is safe.
 - **Protection:** people inside take 40% less damage.
+- **Driving:** cars pull away gently and turn in a curve, wider the faster they go. In a sharp turn they slow down by themselves. Bumps below about 32 km/h do no damage.
 - **Terrain:** cars climb one block and are very slow in water.
 - **Shooting:** everyone inside can shoot. Sneaking to aim makes you get out, so fire from the hip.
 - **Java:** if someone stands next to the car, a click from inside may hit the car instead of firing.
@@ -251,13 +253,15 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 
 | Plane | Both editions |
 |---|---|
-| Take off | Hold W on a flat stretch. Once it is fast enough, look up a little or press Space (jump). On Bedrock it also lifts off by itself if you keep holding forward. The Scrap Plane needs about 14 blocks, the Cargo Plane about 22 |
+| Take off | Hold W on a flat stretch. Once it is fast enough, look up a little or press Space (jump). On Bedrock it also lifts off by itself if you keep holding forward. The nose comes up first, then the wheels. The Scrap Plane needs about 23 blocks, the Cargo Plane about 33 |
 | Fly | It goes where you look. Climbing costs speed, diving gives some back |
 | Up and down | Space and Ctrl on Java, Jump and Sneak on Bedrock. Down is a shallow angle: hold it until you are on flat ground and you land unharmed |
 | Slow down | S |
 | Too slow | Below 37 km/h (40 for the Cargo Plane) the nose drops. On Java the speed turns red. Hold W and keep some height |
 | Land | Keep W held, come down at a shallow angle, let go just above the ground, then brake with S |
 
+- **Everything builds up and fades out:** a helicopter lifts off slowly and drifts on for a second after you let go. A plane answers better the faster it flies, so pull out of a dive early.
+- **Close to the ground** both come down slower by themselves.
 - **Let go of everything** in a helicopter and it hangs still. That burns fuel too.
 - **Getting out on Bedrock:** in the air Sneak means down, so it only gets the pilot out on the ground, or when the aircraft is broken or out of fuel. Passengers can always get out.
 - **On a phone** a tap on Sneak counts as down for about half a second. Whether the buttons show up while flying was not tested on a real phone.
@@ -300,7 +304,7 @@ Not on Peaceful. To try them: `/function wl:airdrop`, `/function wl:hunter`, `/f
 - Java has no custom items, so materials are renamed music discs that vanilla recipes never use.
   A real *otherside*, *Pigstep* or similar disc can therefore be used in these crafting and furnace recipes. The bench itself can't be fooled.
 - Java 26.3 should work, but only 26.2 and 26.4.1 were tested.
-- On Bedrock, steering with real controls, climbing a block, and how the cars, aircraft, traders, raiders, the skill page, the sky and the fog look on screen were not tested.
+- On Bedrock, steering with real controls and how the cars, aircraft, traders, raiders, the skill page, the sky and the fog look on screen were not tested.
 - To change recipes, prices or drops, edit `tools/wasteland/data.py` (guns: `guns.py`, cars: `cars.py`, skills: `skills.py`, ruins and loot: `world.py`, traders, air drops and the hunter: `people.py`), then run `python tools/wasteland/build_java.py` and `python tools/wasteland/build_bedrock.py`.
 
 ## Testing

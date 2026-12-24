@@ -6,7 +6,7 @@ import { passable } from "./undead.js";
 
 // Planes and helicopters. Every tick this file works out where an aircraft goes and pushes it there, with the same rules as on Java.
 // Speeds are in 1/1000 blocks per tick and angles in 1/10 degree, down is positive like the way you look.
-const chutes = new Set();
+const chutes = new Map();                                                  // who hangs on a parachute: player > since when
 const strapped = new Map();                                                // pilots who can't get out with sneak right now, because it means down: id > player
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const toward = (v, to, by) => v + clamp(to - v, -by, by);
@@ -203,7 +203,7 @@ function jumped(c, s, people) {
     p.addEffect("slow_falling", F.chute, { showParticles: false });
     p.dimension.playSound("armor.equip_generic", p.location);
     say(p, "§eParachute out");
-    chutes.add(p);
+    chutes.set(p, system.currentTick);
   });
   for (const p of people) if (driverHint(c, s, p) && (s.quiet = system.currentTick + 50)) say(p, CARS[c.typeId].kind === "heli" ? "§eJump or hold forward to take off. Jump goes up, sneak goes down, both together jump out" : "§eHold forward on flat ground to take off. Jump goes up, sneak goes down, back slows down");
   s.people = people;
@@ -223,7 +223,7 @@ export function startFlying() {
   system.runInterval(() => each(fly, "wl_air"), 1);
   system.runInterval(() => {
     for (const [id, p] of strapped) if (!p.isValid) strapped.delete(id); else if (!pilots(p)) strap(p, false);     // out some other way: dead, moved, packed up
-    for (const p of chutes) if (!p.isValid) chutes.delete(p); else if (p.isOnGround || p.isInWater || p.getComponent("minecraft:riding")) { chutes.delete(p); attempt(() => p.removeEffect("slow_falling")); }
+    for (const [p, since] of chutes) if (!p.isValid) chutes.delete(p); else if (system.currentTick - since > 10 && (p.isOnGround || p.isInWater || p.getComponent("minecraft:riding"))) { chutes.delete(p); attempt(() => p.removeEffect("slow_falling")); }
   }, 4);
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
     chutes.delete(player);

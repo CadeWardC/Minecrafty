@@ -100,11 +100,12 @@ function drive(c) {
   pedals(s, "spd", push, top, d);
   if (s.spd === 0) s.str = 0; else steer(s, a, grip(s.spd, d.turn), d.turn);
 
-  // off it goes. Falling is left to the game
+  // off it goes. The push wipes out the game's own pull down, so falling is worked out here
+  s.fall = c.isOnGround ? 0.08 : c.isInWater ? 0.05 : Math.min(3, ((s.fall ?? 0) + 0.08) * 0.98);
   if (s.spd !== 0 || s.moving) {
-    const r = s.yaw * Math.PI / 1800, y = c.getVelocity().y;
+    const r = s.yaw * Math.PI / 1800;
     c.clearVelocity();
-    c.applyImpulse({ x: -Math.sin(r) * s.spd / 1000, y, z: Math.cos(r) * s.spd / 1000 });
+    c.applyImpulse({ x: -Math.sin(r) * s.spd / 1000, y: -s.fall, z: Math.cos(r) * s.spd / 1000 });
     c.setRotation({ x: 0, y: s.yaw / 10 });
   }
   s.moving = s.spd !== 0; s.px = here.x; s.pz = here.z;

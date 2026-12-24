@@ -26,6 +26,12 @@
   document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $(".find input").find(i => i.offsetParent)?.focus(); } });
   // guns, best first
   for (const b of $(".sort button")) b.onclick = () => { const l = document.querySelector("ul.guns"), k = b.dataset.s; l.append(...[...l.children].sort((x, y) => y.dataset[k] - x.dataset[k])); for (const o of $(".sort button")) o.setAttribute("aria-pressed", o === b); };
+  // one guide at a time
+  const guides = $(".guide");
+  if (guides.length) {
+    const box = document.querySelector(".guides"), open = move => { const id = location.hash.slice(1), g = guides.find(x => x.id === id) ?? guides[0]; for (const x of guides) x.classList.toggle("on", x === g); for (const a of $(".picks a")) a.toggleAttribute("aria-current", a.hash === "#" + g.id); if (move && g.id === id) box.scrollIntoView(); };
+    box.classList.add("one"); open(true); addEventListener("hashchange", () => open(true));
+  }
   // what a skill level gives
   const lvl = document.getElementById("lvl");
   if (lvl) lvl.oninput = () => {
