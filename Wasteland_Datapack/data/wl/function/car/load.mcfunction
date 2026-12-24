@@ -12,6 +12,9 @@ scoreboard objectives add wl.hs dummy
 scoreboard objectives add wl.pit dummy
 scoreboard objectives add wl.rol dummy
 scoreboard objectives add wl.hint dummy
+scoreboard objectives add wl.acc dummy
+scoreboard objectives add wl.rate dummy
+scoreboard objectives add wl.str dummy
 scoreboard objectives add wl.quit minecraft.custom:minecraft.leave_game
 team add wl.car
 team modify wl.car collisionRule never
@@ -20,6 +23,9 @@ scoreboard players add #cars wl.v 0
 scoreboard players set #tilt wl.v 120
 scoreboard players set #slope wl.v 16
 scoreboard players set #dive wl.v 130
+scoreboard players set #hug wl.v 40
+scoreboard players set #rise wl.v 50
+scoreboard players set #flare wl.v 12
 scoreboard players set #-1 wl.v -1
 scoreboard players set #2 wl.v 2
 scoreboard players set #3 wl.v 3
@@ -28,12 +34,15 @@ scoreboard players set #5 wl.v 5
 scoreboard players set #6 wl.v 6
 scoreboard players set #8 wl.v 8
 scoreboard players set #20 wl.v 20
+scoreboard players set #40 wl.v 40
+scoreboard players set #55 wl.v 55
 scoreboard players set #60 wl.v 60
 scoreboard players set #72 wl.v 72
 scoreboard players set #93 wl.v 93
 scoreboard players set #100 wl.v 100
 scoreboard players set #400 wl.v 400
 scoreboard players set #573 wl.v 573
+scoreboard players set #600 wl.v 600
 scoreboard players set #900 wl.v 900
 scoreboard players set #1000 wl.v 1000
 scoreboard players set #3600 wl.v 3600

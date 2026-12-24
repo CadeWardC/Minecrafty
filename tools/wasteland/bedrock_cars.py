@@ -1,4 +1,4 @@
-"""Bedrock cars. Called by build_bedrock.py, which passes its helpers. The game drives them like a horse; scripts/cars.js sets speed, fuel, damage and ramming.
+"""Bedrock cars. Called by build_bedrock.py, which passes its helpers. scripts/cars.js moves them, every tick.
 Aircraft are moved entirely by scripts/fly.js."""
 import os
 import cars as C
@@ -14,7 +14,7 @@ def build(B):
         w(BP, f"entities/{k}.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": f"wl:{k}", "is_spawnable": False, "is_summonable": True, **({"properties": {"wl:pitch": prop(-90, 90), "wl:roll": prop(-90, 90), "wl:on": prop(0, 1)}} if air else {})}, "components": {
             "minecraft:type_family": {"family": ["wl_car", *(["wl_air"] if air else []), "inanimate"]}, "minecraft:collision_box": {"width": d["hull"] * .9, "height": 1.8}, "minecraft:health": {"value": 100, "max": 100}, "minecraft:damage_sensor": {"triggers": [no]},
             "minecraft:physics": {"has_gravity": not air}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": True}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:persistent": {}, "minecraft:nameable": {}, "minecraft:breathable": {"breathes_water": True},
-            "minecraft:movement": {"value": 0.0, "max": 1.0}, "minecraft:movement.basic": {}, **({"minecraft:vertical_movement_action": {"vertical_velocity": 0.0}} if air else {"minecraft:input_ground_controlled": {}}), "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 1.1},
+            "minecraft:movement": {"value": 0.0, "max": 1.0}, "minecraft:movement.basic": {}, **({"minecraft:vertical_movement_action": {"vertical_velocity": 0.0}} if air else {}), "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 1.1},
             **({"minecraft:inventory": {"inventory_size": min(54, 27 * len(d["trunks"])), "container_type": "chest_boat", "private": False}} if d["trunks"] else {}), "minecraft:loot": {"table": "loot_tables/wl/empty.json"},
             "minecraft:rideable": {"seat_count": len(seats), "controlling_seat": 0, "family_types": ["player"], "crouching_skip_interact": True, "interact_text": "action.interact.wl_car", "seats": seats}}}})
         im, at = C.paint(k); w(RP, f"textures/entity/wl/{k}.png", im); w(RP, f"textures/items/wl/{k}.png", C.icon(k)); bones = [{"name": "body", "pivot": [0, 16 if air else 0, 0], "cubes": []}]; at = iter(at)
@@ -31,5 +31,5 @@ def build(B):
         **{f"blade{i}": {"rotation": [f"query.property('wl:on') * math.mod(query.life_time * {1300 if a == 'y' else 1700}, 360)" if a == x else 0 for x in "xyz"]} for i, (a, *_) in enumerate(C.BLADES[k])}}} for k in AIR}}})
     guns.write_sounds(os.path.join(RP, "sounds/wl"), C.sounds())
     lang = [x for k, d in CARS.items() for x in (f"item.wl:{k}={d['name']}", f"entity.wl:{k}.name={d['name']}")] + ["action.interact.wl_car=Get in"]
-    cfg = dict(CARS={f"wl:{k}": {q: d[q] for q in ("kind", "name", "tip", "hp", "max", "accel", "brake", "turn", "ram", "can", "cans", "climb", "stall", "nose") if q in d} for k, d in CARS.items()}, CAR_RULES=dict(reverse=C.REVERSE, ram=C.RAM_FROM, wear=C.WEAR, fix={f"wl:{k}": v for k, v in C.FIX.items()}, hits=C.HITS, drag=C.DRAG), FLY=C.FLY, KIT_CARS={**{k: 1 for k in LAND}, **C.KIT}, KIT_AIR={**{k: 1 for k in AIR}, **C.KIT})
+    cfg = dict(CARS={f"wl:{k}": {q: d[q] for q in ("kind", "name", "tip", "hp", "max", "accel", "brake", "turn", "ram", "can", "cans", "climb", "stall", "nose", "jerk", "lift", "pull") if q in d} for k, d in CARS.items()}, CAR_RULES=dict(reverse=C.REVERSE, ram=C.RAM_FROM, wear=C.WEAR, fix={f"wl:{k}": v for k, v in C.FIX.items()}, hits=C.HITS, drag=C.DRAG, roll=C.ROLL, near=C.NEAR, grip=C.GRIP, corner=C.CORNER, soften=C.SOFTEN, bump=C.BUMP), FLY=C.FLY, KIT_CARS={**{k: 1 for k in LAND}, **C.KIT}, KIT_AIR={**{k: 1 for k in AIR}, **C.KIT})
     return dict(lang=lang, cfg=cfg, sounds={"heli": 64.0, "prop": 64.0, "boom": 96.0, "engine": 32.0, "crash": 32.0, "ram": 24.0})

@@ -6,39 +6,43 @@ from PIL import Image
 # Speeds are in 1/1000 block per tick (900 = 18 blocks a second = 65 km/h). ram = damage at 1000. can = blocks one Fuel Can lasts.
 # Seats and trunks are (left, up, forward) in blocks. The first seat is the driver's. grow = how many times its real size the Java model is drawn.
 # zoom = how much farther back the view from behind is (Java)
-# Aircraft: climb = up and down, stall = a plane slower than this drops, turn = how fast the nose comes around
+# accel, lift and pull are the most a speed or the nose changes in a tick: every change builds up and fades out (see ease in scripts/cars.js and car/ease on Java)
+# Aircraft: climb = up and down, lift = how fast that builds up, pull = the same for a plane's nose at a speed of 1000, stall = a plane slower than this drops, turn = how fast the nose comes around
 CARS = {
-    "bike": dict(kind="car", name="Dirt Bike", tip="2 seats, quickest and thirsts for little", hp=80, max=1150, accel=22, brake=44, turn=64, ram=12, can=2000, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
+    "bike": dict(kind="car", name="Dirt Bike", tip="2 seats, quickest and thirsts for little", hp=80, max=1150, accel=19, brake=44, turn=64, ram=12, can=2000, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
                  seats=[(0, .82, 0), (0, .92, -.62)], trunks=[], trunk_turn=0),
-    "buggy": dict(kind="car", name="Scrap Buggy", tip="2 seats, fast and light", hp=150, max=950, accel=16, brake=40, turn=48, ram=24, can=1200, cans=2, hull=2.0, box=(2.1, 2.0), nose=1.7, grow=2,
+    "buggy": dict(kind="car", name="Scrap Buggy", tip="2 seats, fast and light", hp=150, max=950, accel=13, brake=40, turn=48, ram=24, can=1200, cans=2, hull=2.0, box=(2.1, 2.0), nose=1.7, grow=2,
                   seats=[(.32, .69, .06), (-.32, .69, .06)], trunks=[(0, .25, -1.0)], trunk_turn=0),
-    "muscle": dict(kind="car", name="Muscle Car", tip="4 seats, fast and loud", hp=220, max=1100, accel=19, brake=42, turn=42, ram=34, can=900, cans=3, hull=2.1, box=(2.3, 1.9), nose=2.1, grow=2,
+    "muscle": dict(kind="car", name="Muscle Car", tip="4 seats, fast and loud", hp=220, max=1100, accel=16, brake=42, turn=42, ram=34, can=900, cans=3, hull=2.1, box=(2.3, 1.9), nose=2.1, grow=2,
                    seats=[(.4, .56, .22), (-.4, .56, .22), (.4, .56, -.5), (-.4, .56, -.5)], trunks=[(0, .2, -1.5)], trunk_turn=0),
-    "truck": dict(kind="car", name="Pickup Truck", tip="4 seats, tough, big trunk", hp=350, max=750, accel=11, brake=34, turn=36, ram=48, can=800, cans=4, hull=2.2, box=(2.3, 2.3), nose=2.15, grow=2,
+    "truck": dict(kind="car", name="Pickup Truck", tip="4 seats, tough, big trunk", hp=350, max=750, accel=9, brake=34, turn=36, ram=48, can=800, cans=4, hull=2.2, box=(2.3, 2.3), nose=2.15, grow=2,
                   seats=[(.45, .81, .42), (-.45, .81, .42), (.45, .81, -.28), (-.45, .81, -.28)], trunks=[(.45, .4, -1.35), (-.45, .4, -1.35)], trunk_turn=90),
-    "van": dict(zoom=2, kind="car", name="Camper Van", tip="4 seats, room for everything you own", hp=300, max=700, accel=10, brake=32, turn=34, ram=44, can=850, cans=4, hull=2.2, box=(2.4, 2.7), nose=2.6, grow=2,
+    "van": dict(zoom=2, kind="car", name="Camper Van", tip="4 seats, room for everything you own", hp=300, max=700, accel=8, brake=32, turn=34, ram=44, can=850, cans=4, hull=2.2, box=(2.4, 2.7), nose=2.6, grow=2,
                 seats=[(.48, .95, 1.1), (-.48, .95, 1.1), (.48, .95, .2), (-.48, .95, .2)], trunks=[(.45, .5, -1.0), (-.45, .5, -1.0), (.45, .5, -1.8), (-.45, .5, -1.8)], trunk_turn=0),
-    "armored": dict(zoom=2, kind="car", name="Armored Truck", tip="6 seats, slow, crushes anything", hp=700, max=580, accel=8, brake=30, turn=30, ram=90, can=500, cans=5, hull=2.4, box=(2.6, 2.8), nose=2.75, grow=2.6,
+    "armored": dict(zoom=2, kind="car", name="Armored Truck", tip="6 seats, slow, crushes anything", hp=700, max=580, accel=6, brake=30, turn=30, ram=90, can=500, cans=5, hull=2.4, box=(2.6, 2.8), nose=2.75, grow=2.6,
                     seats=[(.52, 1.05, 1.15), (-.52, 1.05, 1.15), (.52, 1.05, .25), (-.52, 1.05, .25), (.52, 1.05, -.6), (-.52, 1.05, -.6)], trunks=[(.45, .6, -1.75), (-.45, .6, -1.75)], trunk_turn=0),
-    "heli": dict(zoom=4, kind="heli", name="Scout Helicopter", tip="2 seats, lands anywhere", hp=180, max=950, accel=14, brake=30, turn=60, ram=10, can=1000, cans=3, climb=380, hull=2.0, box=(2.4, 2.6), nose=2.1, grow=2.8,
+    "heli": dict(zoom=4, kind="heli", name="Scout Helicopter", tip="2 seats, lands anywhere", hp=180, max=950, accel=14, brake=30, turn=60, ram=10, can=1000, cans=3, climb=380, lift=12, hull=2.0, box=(2.4, 2.6), nose=2.1, grow=2.8,
                  seats=[(.38, .85, .75), (-.38, .85, .75)], trunks=[(0, .65, -1.2)], trunk_turn=0),
-    "chopper": dict(zoom=7, kind="heli", name="Transport Helicopter", tip="6 seats, tough, carries a lot", hp=380, max=780, accel=9, brake=24, turn=40, ram=16, can=650, cans=5, climb=300, hull=2.3, box=(2.8, 3), nose=3.0, grow=3.8,
+    "chopper": dict(zoom=7, kind="heli", name="Transport Helicopter", tip="6 seats, tough, carries a lot", hp=380, max=780, accel=9, brake=24, turn=40, ram=16, can=650, cans=5, climb=300, lift=8, hull=2.3, box=(2.8, 3), nose=3.0, grow=3.8,
                     seats=[(.48, .95, 1.75), (-.48, .95, 1.75), (.55, .95, .55), (-.55, .95, .55), (.55, .95, -.35), (-.55, .95, -.35)], trunks=[(.45, .6, -1.35), (-.45, .6, -1.35)], trunk_turn=0),
-    "plane": dict(zoom=4, kind="plane", name="Scrap Plane", tip="2 seats, the fastest way to travel", hp=160, max=1400, accel=10, brake=26, turn=30, ram=16, can=2200, cans=2, stall=520, hull=2.0, box=(2.2, 2.3), nose=3.0, grow=3,
+    "plane": dict(zoom=4, kind="plane", name="Scrap Plane", tip="2 seats, the fastest way to travel", hp=160, max=1400, accel=10, brake=26, turn=30, ram=16, can=2200, cans=2, stall=520, pull=8, hull=2.0, box=(2.2, 2.3), nose=3.0, grow=3,
                   seats=[(0, .8, .25), (0, .8, -.85)], trunks=[(0, .5, -1.75)], trunk_turn=0),
-    "cargo": dict(zoom=10, kind="plane", name="Cargo Plane", tip="6 seats, carries a whole base", hp=420, max=1200, accel=7, brake=20, turn=19, ram=30, can=1200, cans=5, stall=560, hull=2.4, box=(3, 3.2), nose=4.8, grow=4.6,
+    "cargo": dict(zoom=10, kind="plane", name="Cargo Plane", tip="6 seats, carries a whole base", hp=420, max=1200, accel=7, brake=20, turn=19, ram=30, can=1200, cans=5, stall=560, pull=6, hull=2.4, box=(3, 3.2), nose=4.8, grow=4.6,
                   seats=[(.5, 1.0, 3.2), (-.5, 1.0, 3.2), (.6, 1.0, 1.8), (-.6, 1.0, 1.8), (.6, 1.0, .7), (-.6, 1.0, .7)], trunks=[(.48, .7, -.7), (-.48, .7, -.7), (.48, .7, -1.6), (-.48, .7, -1.6)], trunk_turn=0),
 }
+for d in CARS.values(): d["jerk"] = math.ceil(d["accel"] / 12)      # how fast the acceleration itself builds up
 LAND = [k for k, d in CARS.items() if d["kind"] == "car"]; AIR = [k for k in CARS if k not in LAND]
-REVERSE = 260; DRAG = 7; RAM_FROM = 200; WEAR = 100          # ram from this speed on, 1 health lost every WEAR blocks
+REVERSE = 260; DRAG = 5; ROLL = 40; NEAR = 12; GRIP = 600; CORNER = 450; SOFTEN = 20; BUMP = dict(hurts=450, free=350, per=16); RAM_FROM = 200; WEAR = 100          # rolling out costs DRAG + speed / ROLL a tick. NEAR = how early the acceleration fades. Faster than GRIP it turns wider, and in a sharp turn it slows down to CORNER by itself. SOFTEN = how fast it gives up speed it may not have. BUMP: a crash faster than hurts costs (speed - free) / per. ram from this speed on, 1 health lost every WEAR blocks
 KIT = dict(fuel_can=16, repair_kit=8, steel=32, scrap=32)    # goes with /wl:kit_cars and /wl:kit_air
 FIX = dict(repair_kit=100, steel=40, scrap=10)               # health given back by one of these
 HITS = dict(ram=1, ram_tank=12, blast=20)                    # health a car loses
 # How aircraft fly. Angles in 1/10 degree, down is positive like the way you look
-FLY = dict(idle=300, taxi=120, lift=25, top=300,             # a hovering helicopter burns this much fuel a tick; top speed on its skids; how fast up and down speed changes; highest y
+FLY = dict(idle=300, taxi=120, top=300,                      # a hovering helicopter burns this much fuel a tick; top speed on its skids; highest y
+           jerk=1, near=12, stop=2, settle=8, save=28, save_jerk=4, fall=25, hug=40, rise=50,          # up and down build up by jerk a tick and fade near the goal, stopping again is a little quicker (stop, settle); faster still when catching a fall; falling without an engine; 1 to 6 blocks above the ground it comes down at (blocks + 1) * hug at most, and taking off it climbs at blocks * rise + 10 at most
+           slowest=4, rotate=60, flare=12,                   # planes: the least the nose turns in a tick; nose up this far lifts the wheels off; above the ground the nose levels out by this much a block
            sink=250, soft_down=280, dead=450, wreck=900,                    # how fast it comes down with nobody in it, with a pilot at most, without fuel, broken
            flat=100, steep=450, tilt=120,                    # looking up or down less than this flies level; S while looking down more than this lands
-           nose=25, heave=70, up=350, down=550, jump=250, ease=110, drop=250, slope=16, airbrake=14, glide=4, dive=130,       # planes: nose turn a tick, steepest climb and dive, climb with jump, come down with the down key (gentle enough to land with), nose when too slow, speed gained at 90 degrees down, S, drag, top speed in a dive in %
+           heave=70, up=350, down=550, jump=250, ease=110, drop=250, slope=16, airbrake=14, glide=4, dive=130,       # planes: how fast its way follows the nose, steepest climb and dive, climb with jump, come down with the down key (gentle enough to land with), nose when too slow, speed gained at 90 degrees down, S, drag, top speed in a dive in %
            hard=300, soft=200, hurt=5, land=5, boom=14, chute=2400)    # landing faster than hard costs (speed - soft) / land. Crashing costs (speed - 200) / hurt. boom = damage to everyone inside, chute = ticks of slow falling after jumping out
 
 # ---------------------------------------------------------------- shapes in pixels: x to the right, y up, the nose points at low z. (from, to, paint)

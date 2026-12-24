@@ -1,10 +1,14 @@
 scoreboard players set #max wl.v 580
-scoreboard players set #accel wl.v 8
+scoreboard players set #accel wl.v 6
+scoreboard players set #jerk wl.v 1
 scoreboard players set #brake wl.v 30
 scoreboard players set #rate wl.v 30
+scoreboard players set #swing wl.v 5
 scoreboard players set #ram wl.v 90
 scoreboard players set #full wl.v 700
 scoreboard players set #weak wl.v 175
 scoreboard players set #tank wl.v 2500000
 scoreboard players set #can wl.v 500000
-scoreboard players set #soft wl.v 20
+scoreboard players set #soft wl.v 16
+scoreboard players set #hurts wl.v 450
+scoreboard players set #free wl.v 350

@@ -1,5 +1,9 @@
 scoreboard players operation #id wl.v = @s wl.id
 function wl:car/mine
+# cars from before 0.2.3 don't have these yet
+scoreboard players add @s wl.acc 0
+scoreboard players add @s wl.rate 0
+scoreboard players add @s wl.str 0
 scoreboard players set #gas wl.v 0
 scoreboard players set #turn wl.v 0
 scoreboard players set #driver wl.v 0

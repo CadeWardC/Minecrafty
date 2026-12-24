@@ -5,7 +5,7 @@ execute if score #gas wl.v matches 1 run function wl:car/gas
 execute if score #gas wl.v matches -1 run function wl:car/reverse
 scoreboard players set #to wl.v 0
 execute if score #gas wl.v matches 0 run function wl:car/float
-execute if score @s wl.spd > #max wl.v run scoreboard players remove @s wl.spd 30
+execute if score @s wl.spd > #max wl.v run scoreboard players remove @s wl.spd 20
 # up and down: Space and Ctrl, or by looking up or down while flying on
 scoreboard players set #to wl.v 0
 scoreboard players operation #a wl.v = #lookp wl.v
@@ -26,12 +26,15 @@ execute if score #to wl.v matches ..-280 run scoreboard players set #to wl.v -28
 execute if score #driver wl.v matches 0 run scoreboard players set #to wl.v -250
 execute if score @s wl.fuel matches ..0 run scoreboard players set #to wl.v -450
 execute if score @s wl.hp matches ..0 run scoreboard players set #to wl.v -900
-execute if score #gnd wl.v matches 1 if score #to wl.v matches ..0 run scoreboard players set #to wl.v -80
-scoreboard players operation #d wl.v = #to wl.v
-scoreboard players operation #d wl.v -= @s wl.vy
-execute if score #d wl.v matches 25.. run scoreboard players set #d wl.v 25
-execute if score #d wl.v matches ..-25 run scoreboard players set #d wl.v -25
-scoreboard players operation @s wl.vy += #d wl.v
+scoreboard players set #falls wl.v 0
+execute if score @s wl.fuel matches ..0 run scoreboard players set #falls wl.v 1
+execute if score @s wl.hp matches ..0 run scoreboard players set #falls wl.v 1
+# close to the ground it slows down by itself
+execute if score #gnd wl.v matches 0 if score #falls wl.v matches 0 if score #to wl.v matches ..-1 run function wl:car/hug
+execute if score #falls wl.v matches 0 if score #to wl.v matches 1.. run function wl:car/lift_off
+execute if score #gnd wl.v matches 1 run function wl:car/skids
+execute unless score #gnd wl.v matches 1 run function wl:car/rise
+execute if score #gnd wl.v matches 1 if score #to wl.v matches 1.. run function wl:car/rise
 execute if score #gnd wl.v matches 0 run function wl:car/turn
 scoreboard players operation @s wl.hs = @s wl.spd
 scoreboard players operation @s wl.pit = @s wl.spd

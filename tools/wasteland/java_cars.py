@@ -15,13 +15,13 @@ def build(B):
         p = {"entity": "this", "predicate": {"minecraft:type_specific/player": {"input": {k: True}}}}
         w(DP, f"data/wl/predicate/key_{k}.json", {"condition": "minecraft:entity_properties", **p}); w(DP, f"{OV}/data/wl/predicate/key_{k}.json", {"type": "minecraft:entity_properties", **p})
     sines = ",".join(str(round(1000 * math.sin(math.radians(i / 10)))) for i in range(3600))
-    fn("car/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "spd", "yaw", "fuel", "px", "pz", "far", "snd", "trip", "vy", "hs", "pit", "rol", "hint")) + f"""
+    fn("car/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "spd", "yaw", "fuel", "px", "pz", "far", "snd", "trip", "vy", "hs", "pit", "rol", "hint", "acc", "rate", "str")) + f"""
     scoreboard objectives add wl.quit minecraft.custom:minecraft.leave_game
     team add wl.car
     team modify wl.car collisionRule never
     data modify storage wl:car sin set value [I;{sines}]
     scoreboard players add #cars {V} 0
-    """ + f"scoreboard players set #tilt {V} {F['tilt']}\nscoreboard players set #slope {V} {F['slope']}\nscoreboard players set #dive {V} {F['dive']}\n" + lines(lambda n: f"scoreboard players set #{n} {V} {n}", (-1, 2, 3, 4, 5, 6, 8, 20, 60, 72, 93, 100, 400, 573, 900, 1000, 3600)))
+    """ + f"scoreboard players set #tilt {V} {F['tilt']}\nscoreboard players set #slope {V} {F['slope']}\nscoreboard players set #dive {V} {F['dive']}\nscoreboard players set #hug {V} {F['hug']}\nscoreboard players set #rise {V} {F['rise']}\nscoreboard players set #flare {V} {F['flare']}\n" + lines(lambda n: f"scoreboard players set #{n} {V} {n}", sorted({-1, 2, 3, 4, 5, 6, 8, 20, 60, 72, 93, 100, 400, 573, 900, 1000, 3600, C.ROLL, C.GRIP, 55})))
     fn("car/tick", f"""
     execute as @e[type=minecraft:marker,tag=wl.put_car] at @s run function wl:car/place
     execute as @e[type=minecraft:interaction,tag=wl.carbox] at @s run function wl:car/box
@@ -76,10 +76,37 @@ def build(B):
         fn(f"car/sync_{k}", "\n".join(sync))
     fn("car/sync", f"execute store result storage wl:car y.yaw float .1 run scoreboard players get @s wl.yaw\nexecute store result storage wl:car y.pit float .1 run scoreboard players get @s wl.pit\n" + lines(lambda k: f"execute if entity @s[tag=wl.t_{k}] run function wl:car/sync_{k} with storage wl:car y", CARS))
 
+    # moves #v towards #to. The change #r builds up by #j a tick to at most #by, and fades out before it gets there. The same sums as ease() in scripts/cars.js
+    fn("car/ease", f"""
+    scoreboard players operation #d {V} = #to {V}
+    scoreboard players operation #d {V} -= #v {V}
+    scoreboard players operation #w {V} = #d {V}
+    scoreboard players operation #w {V} /= #k {V}
+    execute if score #d {V} matches 1.. if score #w {V} matches ..0 run scoreboard players set #w {V} 1
+    scoreboard players operation #w {V} < #by {V}
+    scoreboard players operation #by {V} *= #-1 {V}
+    scoreboard players operation #w {V} > #by {V}
+    scoreboard players operation #w {V} -= #r {V}
+    scoreboard players operation #w {V} < #j {V}
+    scoreboard players operation #j {V} *= #-1 {V}
+    scoreboard players operation #w {V} > #j {V}
+    scoreboard players operation #r {V} += #w {V}
+    execute if score #d {V} matches 0.. run scoreboard players operation #r {V} < #d {V}
+    execute if score #d {V} matches ..0 run scoreboard players operation #r {V} > #d {V}
+    scoreboard players operation #v {V} += #r {V}
+    """)
+    def ease(o, rate, by, jerk, near):                       # towards #to. by and jerk are numbers or names of scores
+        put = lambda n, x: f"scoreboard players set #{n} {V} {x}" if isinstance(x, int) else f"scoreboard players operation #{n} {V} = {x} {V}"
+        return f"scoreboard players operation #v {V} = @s {o}\nscoreboard players operation #r {V} = @s {rate}\n{put('by', by)}\n{put('j', jerk)}\nscoreboard players set #k {V} {near}\nfunction wl:car/ease\nscoreboard players operation @s {o} = #v {V}\nscoreboard players operation @s {rate} = #r {V}"
+
     # ------------------------------------------------------------ driving, every tick for a car that is in use
     fn("car/drive", f"""
     scoreboard players operation #id {V} = @s wl.id
     function wl:car/mine
+    # cars from before 0.2.3 don't have these yet
+    scoreboard players add @s wl.acc 0
+    scoreboard players add @s wl.rate 0
+    scoreboard players add @s wl.str 0
     scoreboard players set #gas {V} 0
     scoreboard players set #turn {V} 0
     scoreboard players set #driver {V} 0
@@ -111,10 +138,13 @@ def build(B):
     execute if block ~ ~-.2 ~ minecraft:water if score #max {V} matches 151.. run scoreboard players set #max {V} 150
     execute if entity @s[tag=wl.went] run function wl:car/bump
     execute if score @s wl.spd matches 1.. run function wl:car/nose
+    # slows down for a sharp turn
+    execute if score #gas {V} matches 1 if score #turn {V} matches 0 if score @s wl.spd matches {C.CORNER + 1}.. run function wl:car/corner
     execute if score #gas {V} matches 1 run function wl:car/gas
     execute if score #gas {V} matches -1 run function wl:car/reverse
     execute if score #gas {V} matches 0 run function wl:car/roll
-    execute if score @s wl.spd > #max {V} run scoreboard players remove @s wl.spd 30
+    execute if score @s wl.spd > #max {V} run scoreboard players remove @s wl.spd {C.SOFTEN}
+    execute if score @s wl.spd matches 0 run scoreboard players set @s wl.str 0
     execute unless score @s wl.spd matches 0 run function wl:car/steer
     function wl:car/push
     """)
@@ -131,43 +161,90 @@ def build(B):
     execute store result score #look {V} run data get entity @s Rotation[0] 10
     execute store result score #lookp {V} run data get entity @s Rotation[1] 10
     """)
-    for k, d in kinds: fn(f"car/stats_{k}", lines(lambda n, v: f"scoreboard players set #{n} {V} {v}", dict(max=d["max"], accel=d["accel"], brake=d["brake"], rate=d["turn"], ram=d["ram"], full=d["hp"], weak=d["hp"] // 4, tank=d["can"] * d["cans"] * FUEL, can=d["can"] * FUEL, soft=20 if k in LAND else F["hurt"],
-        **({} if k in LAND else dict(up=d.get("climb", 0), stall=d.get("stall", 0), bank=(200 if d["kind"] == "heli" else 350) * 100 // d["turn"]))).items()))
+    for k, d in kinds: fn(f"car/stats_{k}", lines(lambda n, v: f"scoreboard players set #{n} {V} {v}", dict(max=d["max"], accel=d["accel"], jerk=d["jerk"], brake=d["brake"], rate=d["turn"], swing=max(2, d["turn"] // 6), ram=d["ram"], full=d["hp"], weak=d["hp"] // 4, tank=d["can"] * d["cans"] * FUEL, can=d["can"] * FUEL, soft=C.BUMP["per"] if k in LAND else F["hurt"], hurts=C.BUMP["hurts"] if k in LAND else 300, free=C.BUMP["free"] if k in LAND else 200,
+        **({} if k in LAND else dict(up=d.get("climb", 0), lift=d.get("lift", 0), ends=d.get("lift", 0) * 4 // 3, pull=d.get("pull", 0), stall=d.get("stall", 0), bank=(200 if d["kind"] == "heli" else 350) * 100 // d["turn"]))).items()))
     fn("car/limp", f"scoreboard players operation #max {V} *= #60 {V}\nscoreboard players operation #max {V} /= #100 {V}\nparticle minecraft:large_smoke ~ ~1.3 ~ .3 .2 .3 .01 1")
-    fn("car/gas", f"execute if score @s wl.spd matches ..-1 run scoreboard players operation @s wl.spd += #brake {V}\nexecute if score @s wl.spd matches 0.. if score @s wl.spd < #max {V} run scoreboard players operation @s wl.spd += #accel {V}")
-    fn("car/reverse", f"execute if score @s wl.spd matches ..0 if score @s wl.spd matches -{C.REVERSE}.. run scoreboard players operation @s wl.spd -= #accel {V}\nexecute if score @s wl.spd matches 1.. run function wl:car/brake")
-    fn("car/brake", f"scoreboard players operation @s wl.spd -= #brake {V}\nexecute if score @s wl.spd matches ..-1 run scoreboard players set @s wl.spd 0")
-    fn("car/roll", f"execute if score @s wl.spd matches -{C.DRAG}..{C.DRAG} run return run scoreboard players set @s wl.spd 0\nexecute if score @s wl.spd matches 1.. run return run scoreboard players remove @s wl.spd {C.DRAG}\nscoreboard players add @s wl.spd {C.DRAG}")
+    # the pedals: forward and back speed up gently, against the way it rolls they brake, and without them it rolls out
+    fn("car/gas", f"""
+    execute if score @s wl.spd matches ..-1 run return run function wl:car/brake
+    execute if score @s wl.spd > #max {V} run return run scoreboard players set @s wl.acc 0
+    scoreboard players operation #to {V} = #max {V}
+    {ease('wl.spd', 'wl.acc', '#accel', '#jerk', C.NEAR)}
+    """)
+    fn("car/reverse", f"""
+    execute if score @s wl.spd matches 1.. run return run function wl:car/brake
+    scoreboard players set #to {V} -{C.REVERSE}
+    {ease('wl.spd', 'wl.acc', '#accel', '#jerk', C.NEAR)}
+    """)
+    fn("car/brake", f"scoreboard players operation #a {V} = #brake {V}\nfunction wl:car/slower")
+    fn("car/roll", f"""
+    execute if score @s wl.spd matches 0 run return run scoreboard players set @s wl.acc 0
+    scoreboard players operation #a {V} = @s wl.spd
+    execute if score #a {V} matches ..-1 run scoreboard players operation #a {V} *= #-1 {V}
+    scoreboard players operation #a {V} /= #{C.ROLL} {V}
+    scoreboard players add #a {V} {C.DRAG}
+    function wl:car/slower
+    """)
+    # #a slower, whichever way it goes
+    fn("car/slower", f"""
+    scoreboard players set @s wl.acc 0
+    scoreboard players set #w {V} 0
+    execute if score @s wl.spd matches 1.. run scoreboard players set #w {V} 1
+    execute if score #w {V} matches 1 run scoreboard players operation @s wl.spd -= #a {V}
+    execute if score #w {V} matches 1 if score @s wl.spd matches ..-1 run scoreboard players set @s wl.spd 0
+    execute if score #w {V} matches 0 run scoreboard players operation @s wl.spd += #a {V}
+    execute if score #w {V} matches 0 if score @s wl.spd matches 1.. run scoreboard players set @s wl.spd 0
+    """)
     # A and D turn the car and the driver's view together. Without them the nose follows where the driver looks, unless they look back over their shoulder
+    fn("car/corner", f"""
+    function wl:car/look
+    execute if score #to {V} matches -300..300 run return 0
+    scoreboard players operation #a {V} = #max {V}
+    scoreboard players operation #a {V} *= #55 {V}
+    scoreboard players operation #a {V} /= #100 {V}
+    execute if score #a {V} matches ..{C.CORNER} run scoreboard players set #a {V} {C.CORNER}
+    scoreboard players operation #max {V} < #a {V}
+    """)
+    # hardly turns when it crawls, and wider when it is fast
     fn("car/steer", f"""
     scoreboard players operation #a {V} = @s wl.spd
     execute if score #a {V} matches ..-1 run scoreboard players operation #a {V} *= #-1 {V}
+    execute if score #a {V} matches {C.GRIP + 1}.. run scoreboard players operation #rate {V} *= #{C.GRIP} {V}
+    execute if score #a {V} matches {C.GRIP + 1}.. run scoreboard players operation #rate {V} /= #a {V}
     scoreboard players operation #a {V} /= #6 {V}
-    execute if score #a {V} < #rate {V} run scoreboard players operation #rate {V} = #a {V}
-    scoreboard players set #by {V} 0
-    execute unless score #turn {V} matches 0 run function wl:car/steer_keys
-    execute if score #turn {V} matches 0 unless score #gas {V} matches 0 run function wl:car/steer_look
+    scoreboard players operation #rate {V} < #a {V}
+    scoreboard players set #to {V} 0
+    execute if score #turn {V} matches 0 unless score #gas {V} matches 0 run function wl:car/look
+    function wl:car/wheel
+    """)
+    # how far the driver looks to the side. Back over the shoulder doesn't count
+    fn("car/look", f"""
+    scoreboard players operation #to {V} = #look {V}
+    scoreboard players operation #to {V} -= @s wl.yaw
+    scoreboard players operation #to {V} %= #3600 {V}
+    execute if score #to {V} matches 1800.. run scoreboard players operation #to {V} -= #3600 {V}
+    execute unless score #to {V} matches -1000..1000 run scoreboard players set #to {V} 0
+    """)
+    # turns by #to at most, or to the side of #turn. The turn builds up and fades out like everything else
+    fn("car/wheel", f"""
+    execute unless score #turn {V} matches 0 run scoreboard players operation #to {V} = #turn {V}
+    execute unless score #turn {V} matches 0 run scoreboard players operation #to {V} *= #1000 {V}
+    execute unless score #turn {V} matches 0 if score @s wl.spd matches ..-1 if entity @s[tag=!wl.up] run scoreboard players operation #to {V} *= #-1 {V}
+    scoreboard players set #v {V} 0
+    scoreboard players operation #r {V} = @s wl.str
+    scoreboard players operation #by {V} = #rate {V}
+    scoreboard players operation #j {V} = #swing {V}
+    scoreboard players set #k {V} 6
+    function wl:car/ease
+    scoreboard players operation @s wl.str = #r {V}
+    scoreboard players operation #by {V} = #v {V}
     scoreboard players operation @s wl.yaw += #by {V}
     scoreboard players operation @s wl.yaw %= #3600 {V}
-    """)
-    fn("car/steer_keys", f"""
-    scoreboard players operation #by {V} = #rate {V}
-    scoreboard players operation #by {V} *= #turn {V}
-    execute if score @s wl.spd matches ..-1 run scoreboard players operation #by {V} *= #-1 {V}
+    execute if score #turn {V} matches 0 run return 0
     execute store result storage wl:car t.by float .1 run scoreboard players get #by {V}
     execute as @a[tag=wl.driver,limit=1] at @s run function wl:car/view with storage wl:car t
     """)
     fn("car/view", "$rotate @s ~$(by) ~")
-    fn("car/steer_look", f"""
-    scoreboard players operation #by {V} = #look {V}
-    scoreboard players operation #by {V} -= @s wl.yaw
-    scoreboard players operation #by {V} %= #3600 {V}
-    execute if score #by {V} matches 1800.. run scoreboard players operation #by {V} -= #3600 {V}
-    execute unless score #by {V} matches -1000..1000 run return run scoreboard players set #by {V} 0
-    execute if score #by {V} > #rate {V} run scoreboard players operation #by {V} = #rate {V}
-    scoreboard players operation #rate {V} *= #-1 {V}
-    execute if score #by {V} < #rate {V} run scoreboard players operation #by {V} = #rate {V}
-    """)
     fn("car/push", f"""
     execute store result score @s wl.px run data get entity @s Pos[0] 1000
     execute store result score @s wl.pz run data get entity @s Pos[2] 1000
@@ -237,8 +314,8 @@ def build(B):
     execute if score #a {V} matches ..-1 run scoreboard players operation #a {V} *= #-1 {V}
     scoreboard players set @s wl.spd 0
     scoreboard players set @s wl.hs 0
-    execute unless score #a {V} matches 300.. run return 0
-    scoreboard players remove #a {V} 200
+    execute if score #a {V} < #hurts {V} run return 0
+    scoreboard players operation #a {V} -= #free {V}
     scoreboard players operation #a {V} /= #soft {V}
     {scale("#a", "crash", -1, "#lv " + V)}
     scoreboard players operation @s wl.hp -= #a {V}
@@ -309,12 +386,10 @@ def build(B):
     """)
     # the nose comes around to where the pilot looks. A and D turn nose and view together
     fn("car/turn", f"""
-    execute if score #turn {V} matches 0 if score #driver {V} matches 1 run function wl:car/steer_look
-    execute unless score #turn {V} matches 0 run function wl:car/turn_keys
-    scoreboard players operation @s wl.yaw += #by {V}
-    scoreboard players operation @s wl.yaw %= #3600 {V}
+    scoreboard players set #to {V} 0
+    execute if score #turn {V} matches 0 if score #driver {V} matches 1 run function wl:car/look
+    function wl:car/wheel
     """)
-    fn("car/turn_keys", f"scoreboard players operation #by {V} = #rate {V}\nscoreboard players operation #by {V} *= #turn {V}\nexecute store result storage wl:car t.by float .1 run scoreboard players get #by {V}\nexecute as @a[tag=wl.driver,limit=1] at @s run function wl:car/view with storage wl:car t")
     fn("car/heli", f"""
     execute if score #gnd {V} matches 1 if score #max {V} matches {F['taxi']}.. run scoreboard players set #max {V} {F['taxi']}
     execute if score #gas {V} matches -1 if score #lookp {V} matches {F['steep']}.. run scoreboard players set #climb {V} -1
@@ -323,7 +398,7 @@ def build(B):
     execute if score #gas {V} matches -1 run function wl:car/reverse
     scoreboard players set #to {V} 0
     execute if score #gas {V} matches 0 run function wl:car/float
-    execute if score @s wl.spd > #max {V} run scoreboard players remove @s wl.spd 30
+    execute if score @s wl.spd > #max {V} run scoreboard players remove @s wl.spd {C.SOFTEN}
     # up and down: Space and Ctrl, or by looking up or down while flying on
     scoreboard players set #to {V} 0
     scoreboard players operation #a {V} = #lookp {V}
@@ -344,8 +419,15 @@ def build(B):
     execute if score #driver {V} matches 0 run scoreboard players set #to {V} -{F['sink']}
     execute if score @s wl.fuel matches ..0 run scoreboard players set #to {V} -{F['dead']}
     execute if score @s wl.hp matches ..0 run scoreboard players set #to {V} -{F['wreck']}
-    execute if score #gnd {V} matches 1 if score #to {V} matches ..0 run scoreboard players set #to {V} -80
-    {toward('wl.vy', '#to', F['lift'])}
+    scoreboard players set #falls {V} 0
+    execute if score @s wl.fuel matches ..0 run scoreboard players set #falls {V} 1
+    execute if score @s wl.hp matches ..0 run scoreboard players set #falls {V} 1
+    # close to the ground it slows down by itself
+    execute if score #gnd {V} matches 0 if score #falls {V} matches 0 if score #to {V} matches ..-1 run function wl:car/hug
+    execute if score #falls {V} matches 0 if score #to {V} matches 1.. run function wl:car/lift_off
+    execute if score #gnd {V} matches 1 run function wl:car/skids
+    execute unless score #gnd {V} matches 1 run function wl:car/rise
+    execute if score #gnd {V} matches 1 if score #to {V} matches 1.. run function wl:car/rise
     execute if score #gnd {V} matches 0 run function wl:car/turn
     scoreboard players operation @s wl.hs = @s wl.spd
     scoreboard players operation @s wl.pit = @s wl.spd
@@ -353,7 +435,39 @@ def build(B):
     scoreboard players operation @s wl.pit /= #1000 {V}
     execute if score #gnd {V} matches 1 run scoreboard players set @s wl.pit 0
     """)
-    fn("car/float", toward('wl.spd', '#to', 16))
+    fn("car/float", f"scoreboard players set @s wl.acc 0\n" + toward('wl.spd', '#to', 16))
+    fn("car/above", f"scoreboard players set #h {V} 7\n" + lines(lambda h: f"execute unless block ~ ~-{h} ~ #wl:walk_through run scoreboard players set #h {V} {h}", range(6, 0, -1)))
+    fn("car/hug", f"""
+    function wl:car/above
+    scoreboard players add #h {V} 1
+    scoreboard players operation #h {V} *= #hug {V}
+    scoreboard players operation #h {V} *= #-1 {V}
+    scoreboard players operation #to {V} > #h {V}
+    """)
+    # it takes off slowly
+    fn("car/lift_off", f"""
+    function wl:car/above
+    execute if score #h {V} matches 7.. run return 0
+    scoreboard players operation #h {V} *= #rise {V}
+    scoreboard players add #h {V} 10
+    scoreboard players operation #to {V} < #h {V}
+    """)
+    fn("car/skids", f"scoreboard players set @s wl.rate 0\nexecute if score #to {V} matches ..0 run return run scoreboard players set @s wl.vy -80\nexecute if score @s wl.vy matches ..-1 run scoreboard players set @s wl.vy 0")
+    fn("car/rise", f"""
+    execute if score #falls {V} matches 1 run return run function wl:car/rise_fall
+    execute if score @s wl.vy matches ..-1 if score #to {V} > @s wl.vy run return run function wl:car/rise_save
+    # slower than now: it stops a little quicker than it got going
+    scoreboard players operation #n {V} = #to {V}
+    execute if score #n {V} matches ..-1 run scoreboard players operation #n {V} *= #-1 {V}
+    scoreboard players operation #m {V} = @s wl.vy
+    execute if score #m {V} matches ..-1 run scoreboard players operation #m {V} *= #-1 {V}
+    execute if score #n {V} < #m {V} run return run function wl:car/rise_stop
+    {ease('wl.vy', 'wl.rate', '#lift', F['jerk'], F['near'])}
+    """)
+    fn("car/rise_fall", ease('wl.vy', 'wl.rate', F['fall'], F['stop'], F['near']))
+    # catching a fall is quicker
+    fn("car/rise_save", ease('wl.vy', 'wl.rate', F['save'], F['save_jerk'], F['settle']))
+    fn("car/rise_stop", ease('wl.vy', 'wl.rate', '#ends', F['stop'], F['settle']))
     fn("car/plane", f"""
     execute if score #gnd {V} matches 1 run function wl:car/taxi
     execute if score #gnd {V} matches 0 run function wl:car/wings
@@ -368,28 +482,60 @@ def build(B):
     scoreboard players operation #cos {V} *= @s wl.spd
     scoreboard players operation #cos {V} /= #1000 {V}
     scoreboard players operation @s wl.hs = #cos {V}
-    execute if score #gnd {V} matches 1 if score @s wl.pit matches 0 run return run scoreboard players set @s wl.vy -80
+    execute if score #gnd {V} matches 1 if score #off {V} matches 0 run return run scoreboard players set @s wl.vy -80
+    execute if score #gnd {V} matches 1 if score @s wl.vy matches ..19 run scoreboard players set @s wl.vy 20
     scoreboard players operation #sin {V} *= @s wl.spd
     scoreboard players operation #sin {V} /= #1000 {V}
     scoreboard players set #to {V} 0
     scoreboard players operation #to {V} -= #sin {V}
     execute if score @s wl.spd < #stall {V} run scoreboard players operation #to {V} += @s wl.spd
     execute if score @s wl.spd < #stall {V} run scoreboard players operation #to {V} -= #stall {V}
-    {toward('wl.vy', '#to', F['heave'])}
+    # the plane follows its nose a little later
+    scoreboard players operation #d {V} = #to {V}
+    scoreboard players operation #d {V} -= @s wl.vy
+    execute if score #d {V} matches 1..5 run scoreboard players set #d {V} 6
+    scoreboard players operation #d {V} /= #6 {V}
+    execute if score #d {V} matches {F['heave']}.. run scoreboard players set #d {V} {F['heave']}
+    execute if score #d {V} matches ..-{F['heave']} run scoreboard players set #d {V} -{F['heave']}
+    scoreboard players operation @s wl.vy += #d {V}
     """)
     fn("car/taxi", f"""
     execute if score #gas {V} matches 1 run function wl:car/gas
     execute if score #gas {V} matches -1 run function wl:car/reverse
     execute if score #gas {V} matches 0 run function wl:car/roll
-    execute if score @s wl.spd > #max {V} run scoreboard players remove @s wl.spd 30
+    execute if score @s wl.spd > #max {V} run scoreboard players remove @s wl.spd {C.SOFTEN}
     execute unless score @s wl.spd matches 0 run function wl:car/steer
-    scoreboard players set @s wl.pit 0
-    execute if score #ok {V} matches 0 run return 0
-    execute if score @s wl.spd < #stall {V} run return 0
-    execute if score #climb {V} matches -1 run return 0
-    execute if score #climb {V} matches 1 run return run scoreboard players set @s wl.pit -80
+    # taking off: the nose comes up first, then the wheels
+    execute if score @s wl.pit matches 51.. run scoreboard players set @s wl.pit 50
+    scoreboard players set #to {V} 0
+    execute if score #climb {V} matches 1 run scoreboard players set #to {V} -80
     # only with W, or a landing while looking up would bounce
-    execute if score #gas {V} matches 1 if score #lookp {V} matches ..-50 run scoreboard players set @s wl.pit -80
+    execute if score #climb {V} matches 0 if score #gas {V} matches 1 if score #lookp {V} matches ..-50 run scoreboard players set #to {V} -80
+    execute if score #ok {V} matches 0 run scoreboard players set #to {V} 0
+    execute if score @s wl.spd < #stall {V} run scoreboard players set #to {V} 0
+    function wl:car/agility
+    scoreboard players set #m {V} 1
+    execute if score #to {V} matches 0 run scoreboard players set #n {V} 15
+    execute if score #to {V} matches 0 run scoreboard players set #m {V} 2
+    scoreboard players set #off {V} 0
+    execute if score #to {V} matches -80 run scoreboard players set #off {V} 1
+    {ease('wl.pit', 'wl.rate', '#n', '#m', F['settle'])}
+    execute unless score @s wl.pit matches ..-{F['rotate']} run scoreboard players set #off {V} 0
+    """)
+    # how fast the nose can turn: the faster it flies, the better it answers
+    fn("car/agility", f"""
+    scoreboard players operation #n {V} = @s wl.spd
+    scoreboard players operation #n {V} *= #pull {V}
+    scoreboard players operation #n {V} /= #1000 {V}
+    execute if score #n {V} matches ..{F['slowest'] - 1} run scoreboard players set #n {V} {F['slowest']}
+    """)
+    # out of a dive is quicker
+    fn("car/save", f"scoreboard players operation #n {V} *= #3 {V}\nscoreboard players operation #n {V} /= #2 {V}\nscoreboard players set #m {V} 2")
+    fn("car/flare", f"""
+    function wl:car/above
+    scoreboard players operation #h {V} *= #flare {V}
+    scoreboard players add #h {V} 40
+    scoreboard players operation #to {V} < #h {V}
     """)
     fn("car/wings", f"""
     execute if score #gas {V} matches 1 if score @s wl.spd < #max {V} run scoreboard players operation @s wl.spd += #accel {V}
@@ -405,7 +551,12 @@ def build(B):
     execute if score #driver {V} matches 0 run scoreboard players set #to {V} 100
     execute if score @s wl.spd < #stall {V} if score #to {V} matches ..{F['drop']} run scoreboard players set #to {V} {F['drop']}
     execute if score @s wl.hp matches ..0 run scoreboard players set #to {V} {F['down']}
-    {toward('wl.pit', '#to', F['nose'])}
+    # close to the ground it levels out by itself
+    execute if score #ok {V} matches 1 if score #to {V} matches 1..{F['ease']} run function wl:car/flare
+    function wl:car/agility
+    scoreboard players set #m {V} 1
+    execute if score @s wl.pit matches 1.. if score #to {V} < @s wl.pit run function wl:car/save
+    {ease('wl.pit', 'wl.rate', '#n', '#m', F['settle'])}
     # downhill it gains speed, uphill it loses some
     scoreboard players operation #a {V} = @s wl.pit
     scoreboard players operation #a {V} *= #slope {V}

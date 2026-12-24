@@ -3,12 +3,11 @@ import { CARS, CAR_RULES as R, GUNS, MOBS, SKILL_RULES } from "./config.js";
 import { hurt } from "./guns.js";
 import { all } from "./roster.js";
 import { gain, perk, tail } from "./skills.js";
+import { passable } from "./undead.js";
 import { count, give, take } from "./util.js";
 
-// The game steers a car like a horse: it goes where the driver looks. This file decides how fast, and what that costs.
+// Every tick this file works out where a car goes and pushes it there, with the same rules as on Java. Speeds are in 1/1000 blocks per tick and angles in 1/10 degree.
 const HP = "wl:hp", FUEL = "wl:fuel", FAR = "wl:far";
-const UNIT = 1 / 2158;         // a movement value of 1 is 2.158 blocks per tick, the same as for horses
-const STEP = 2;                // ticks between two looks at a car
 export const state = new Map(); const struck = new Map();
 export const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 export const hand = p => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
@@ -30,44 +29,106 @@ export function damageCar(c, n) {
 }
 
 // ---- driving ----
-function drive(c) {
-  const d = CARS[c.typeId], driver = riders(c)[0];
-  let s = state.get(c.id);
-  if (!s) state.set(c.id, s = { gas: 0, at: c.location, was: 0, sound: 0 });
-  const move = c.getComponent("minecraft:movement"), here = c.location;
-  const speed = Math.hypot(here.x - s.at.x, here.z - s.at.z) / STEP * 1000;          // 1/1000 block per tick, like the numbers in config.js
-  s.at = here;
-  if (!driver) { if (s.gas !== 0 || move.currentValue !== 0) { s.gas = 0; move.setCurrentValue(0); } s.was = s.before = 0; return; }
-  const input = keys.read(driver), works = health(c) > 0 && fuel(c) > 0;
-  let top = d.max * (1 + perk(driver, "speed")) * (health(c) <= d.hp / 4 ? 0.6 : 1);
-  if (c.isInWater) top = Math.min(top, 150);
-  if (!works) s.gas = 0;
-  else if (input.y > 0.1) s.gas = Math.min(top, Math.max(s.gas, 120) + d.accel * STEP);
-  else if (input.y < -0.1) s.gas = R.reverse * 2;                                    // going backwards the game halves it
-  else s.gas = 0;                                                                    // without this, A and D alone would slide it sideways
-  if (speed > 1500) { s.was = s.before = 0; return; }                                           // teleported
-  const peak = Math.max(s.was, s.before ?? 0);                                       // the look in between can catch it halfway through the impact
-  if (peak > 350 && speed < peak * 0.3 && input.y > 0.1) {                           // ran into something
-    damageCar(c, Math.floor((peak - 200) / 20 * (1 - perk(driver, "crash"))));
-    c.dimension.playSound("wl.crash", here, { volume: 1.5 });
-    s.gas = 0;
-    s.was = 0;
-  }
-  s.before = s.was;
-  s.was = speed;
-  move.setCurrentValue(speedValue(s.gas));
-  if (works && Math.abs(input.y) > 0.1) c.setDynamicProperty(FUEL, Math.max(0, fuel(c) - speed * STEP / 1000 * (1 - perk(driver, "fuel"))));
-  const far = (c.getDynamicProperty(FAR) ?? 0) + speed * STEP / 1000;
-  c.setDynamicProperty(FAR, far >= R.wear ? 0 : far);
-  if (far >= R.wear) damageCar(c, 1);
-  s.trip = (s.trip ?? 0) + speed * STEP / 1000;
-  if (s.trip >= SKILL_RULES.xp.trip) { s.trip -= SKILL_RULES.xp.trip; gain(driver, "driving", SKILL_RULES.xp.drive); }
-  if (speed >= R.ram) ram(c, driver, speed, s);
-  if (works && (s.sound -= STEP * (1 + speed / 900)) <= 0) { s.sound = 18; c.dimension.playSound("wl.engine", here, { volume: 0.7, pitch: 0.75 * (1 + speed / 900) }); }
-  if (system.currentTick % 4 < STEP && !GUNS[hand(driver)?.typeId]) say(driver, health(c) <= 0 ? "§cBroken down. Fix it with a Repair Kit, steel or scrap" : fuel(c) <= 0 ? "§cOut of fuel. Get out and use a Fuel Can on it" : `§e${Math.round(speed * 0.072)} km/h    ${status(c)}${tail(driver)}`);
+/** Moves o[key] towards a goal. The change builds up by jerk a tick to at most `by`, and fades out before it gets there. The same sums as car/ease on Java. */
+export function ease(o, key, rate, to, by, jerk, near) {
+  const d = to - o[key]; let want = Math.floor(d / near), r = o[rate] ?? 0;
+  if (d > 0 && want < 1) want = 1;
+  want = Math.max(-by, Math.min(by, want));
+  r += Math.max(-jerk, Math.min(jerk, want - r));
+  if (d >= 0 && r > d || d <= 0 && r < d) r = d;
+  o[rate] = r;
+  o[key] += r;
 }
-/** Turns 1/1000 blocks per tick into the game's movement value. */
-export const speedValue = v => v * UNIT;
+/** The pedals for one tick. Forward and back speed up gently, against the way it rolls they brake, and without them it rolls out. */
+export function pedals(o, key, push, top, d) {
+  const v = o[key];
+  if (push > 0 && v >= 0 && v <= top) return ease(o, key, "acc", top, d.accel, d.jerk, R.near);
+  if (push < 0 && v <= 0) return ease(o, key, "acc", -R.reverse, d.accel, d.jerk, R.near);
+  o.acc = 0;
+  if (push > 0 && v > 0) o[key] = Math.max(top, v - R.soften);
+  else o[key] = Math.sign(v) * Math.max(0, Math.abs(v) - (push ? d.brake : R.drag + Math.floor(Math.abs(v) / R.roll)));
+}
+export const angle = a => ((a + 1800) % 3600 + 3600) % 3600 - 1800;
+/** How far it can turn in a tick: hardly when it crawls, and wider when it is fast. */
+export const grip = (v, turn) => Math.floor(Math.abs(v) > R.grip ? turn * R.grip / Math.abs(v) : Math.min(turn, Math.abs(v) / 6));
+/** Turns towards an angle that is `a` away. The turn builds up and fades out like everything else. Gives back how far it turned. */
+export function steer(s, a, rate, turn) {
+  const o = { y: 0, r: s.str ?? 0 };
+  ease(o, "y", "r", a, rate, Math.max(2, Math.floor(turn / 6)), 6);
+  s.str = o.r;
+  s.yaw = angle(s.yaw + o.y);
+  return o.y;
+}
+/** Anything solid right in front? A nose that points down to land is fine: how hard it touches the ground is up to touch() in fly.js. */
+export function nose(c, s, d) {
+  const yaw = s.yaw * Math.PI / 1800, pit = d.kind === "plane" ? Math.min(s.pit, 50) * Math.PI / 1800 : 0, far = d.nose + s.spd / 1000, a = c.location;
+  for (const x of [-0.6, 0, 0.6]) {
+    const f = far * Math.cos(pit) + 1.3 * Math.sin(pit), at = { x: a.x - Math.sin(yaw) * f + Math.cos(yaw) * x, y: a.y + 1.3 * Math.cos(pit) - far * Math.sin(pit), z: a.z + Math.cos(yaw) * f + Math.sin(yaw) * x };
+    const b = attempt(() => c.dimension.getBlock(at));
+    if (b && !passable(b)) return true;
+  }
+  return false;
+}
+const busy = new Map();                                                    // cars with a driver, or still rolling
+
+function drive(c) {
+  const d = CARS[c.typeId], driver = riders(c).find(p => p.typeId === "minecraft:player"), here = c.location;
+  let s = state.get(c.id);
+  if (!s) state.set(c.id, s = { spd: 0, acc: 0, str: 0, yaw: c.getRotation().y * 10, px: here.x, pz: here.z, was: 0, sound: 0, trip: 0 });
+  if (s.spd === 0 && !s.moving) {
+    s.yaw = c.getRotation().y * 10;
+    if (!driver) { s.was = 0; busy.delete(c.id); return; }                             // parked
+  }
+  const hp = health(c), gas = fuel(c), works = !!driver && hp > 0 && gas > 0, input = driver ? keys.read(driver) : { x: 0, y: 0 };
+  const went = Math.hypot(here.x - s.px, here.z - s.pz) * 1000;
+  let top = hp <= 0 ? 0 : d.max * (1 + (driver ? perk(driver, "speed") : 0)) * (hp <= d.hp / 4 ? 0.6 : 1);
+  if (c.isInWater) top = Math.min(top, 150);
+  // did it get as far as it should have? Then nothing was in the way
+  if (went > 3000) s.spd = s.acc = 0;                                                  // teleported
+  else if (s.moving && Math.abs(s.spd) > 60) {
+    if (went < Math.abs(s.spd) * 0.45) { if (++s.held > 1) crash(c, s, driver); }
+    else { s.held = 0; if (went < Math.abs(s.spd) * 0.77) s.spd *= 0.93; }
+  } else s.held = 0;
+  if (s.spd > 0 && nose(c, s, d)) crash(c, s, driver);
+
+  // the car comes around to where the driver looks, and to the side the stick is held to
+  const push = !works ? 0 : input.y > 0.1 ? 1 : input.y < -0.1 ? -1 : 0, side = driver && push >= 0 && Math.abs(input.x) > 0.2 ? input.x : 0;
+  let a = 0;
+  if (push || side) a = angle(keys.look(driver).y * 10 - (side ? Math.max(-600, Math.min(600, Math.atan2(side, Math.max(0, input.y)) * 1800 / Math.PI)) : 0) - s.yaw);
+  if (Math.abs(a) > (side ? 1500 : 1000)) a = 0;                                       // looking back over the shoulder
+  if (push > 0 && Math.abs(a) > 300) top = Math.min(top, Math.max(R.corner, top * 0.55));     // slows down for a sharp turn
+  pedals(s, "spd", push, top, d);
+  if (s.spd === 0) s.str = 0; else steer(s, a, grip(s.spd, d.turn), d.turn);
+
+  // off it goes. Falling is left to the game
+  if (s.spd !== 0 || s.moving) {
+    const r = s.yaw * Math.PI / 1800, y = c.getVelocity().y;
+    c.clearVelocity();
+    c.applyImpulse({ x: -Math.sin(r) * s.spd / 1000, y, z: Math.cos(r) * s.spd / 1000 });
+    c.setRotation({ x: 0, y: s.yaw / 10 });
+  }
+  s.moving = s.spd !== 0; s.px = here.x; s.pz = here.z;
+
+  // fuel, wear, experience, running things over, sound and dashboard
+  const v = Math.abs(s.spd);
+  s.was = v;
+  if (push && v) c.setDynamicProperty(FUEL, Math.max(0, gas - v / 1000 * (1 - perk(driver, "fuel"))));
+  s.far = (s.far ?? c.getDynamicProperty(FAR) ?? 0) + v / 1000;
+  if (s.far >= R.wear) { s.far = 0; damageCar(c, 1); }
+  if (!driver) return;
+  s.trip += v / 1000;
+  if (s.trip >= SKILL_RULES.xp.trip) { s.trip -= SKILL_RULES.xp.trip; gain(driver, "driving", SKILL_RULES.xp.drive); }
+  if (v >= R.ram && system.currentTick % 2) s.spd *= ram(c, driver, v);
+  if (works && (s.sound -= 1 + v / 900) <= 0) { s.sound = 18; c.dimension.playSound("wl.engine", here, { volume: 0.7, pitch: 0.75 * (1 + v / 900) }); }
+  if (system.currentTick % 4 === 0 && !GUNS[hand(driver)?.typeId]) say(driver, hp <= 0 ? "§cBroken down. Fix it with a Repair Kit, steel or scrap" : gas <= 0 ? "§cOut of fuel. Get out and use a Fuel Can on it" : `§e${Math.round(v * 0.072)} km/h    ${status(c)}${tail(driver)}`);
+}
+function crash(c, s, driver) {
+  const v = Math.abs(s.spd);
+  s.spd = s.acc = s.str = s.held = 0;
+  if (v < R.bump.hurts) return;                                                       // just a bump
+  damageCar(c, Math.floor((v - R.bump.free) / R.bump.per * (1 - (driver ? perk(driver, "crash") : 0))));
+  c.dimension.playSound("wl.crash", c.location, { volume: 1.5 });
+}
 // a phone only reports sneak as a short tap, however long the finger stays down: a tap counts for a while
 const sneaks = new Map(), TAP = 12;
 world.afterEvents.playerButtonInput.subscribe(({ player }) => sneaks.set(player.id, system.currentTick), { buttons: [InputButton.Sneak], state: ButtonState.Pressed });
@@ -75,7 +136,9 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => sneaks.delete(playerId
 /** Which way the driver pushes: y is forward. */
 export const keys = { read: p => p.inputInfo.getMovementVector(), up: p => p.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed, down: p => p.inputInfo.getButtonState(InputButton.Sneak) === ButtonState.Pressed || system.currentTick - (sneaks.get(p.id) ?? -99) < TAP, look: p => p.getRotation() };
 
-export function ram(c, driver, speed, s) {
+/** Runs over what is in front. Gives back how much of its speed it keeps. */
+export function ram(c, driver, speed) {
+  let keep = 1;
   const a = c.location, v = c.getVelocity(), n = Math.hypot(v.x, v.z), r = c.getRotation().y * Math.PI / 180, dir = n > 0.05 ? { x: v.x / n, z: v.z / n } : { x: -Math.sin(r), z: Math.cos(r) };
   for (const e of c.dimension.getEntities({ location: { x: a.x + dir.x * 1.3, y: a.y + 0.3, z: a.z + dir.z * 1.3 }, maxDistance: 2, families: ["monster"] })) attempt(() => {
     if (system.currentTick - (struck.get(e.id) ?? -99) < 10 || !(e.getComponent("minecraft:health")?.currentValue > 0)) return;
@@ -86,8 +149,9 @@ export function ram(c, driver, speed, s) {
     if (!big) attempt(() => e.applyKnockback({ x: dir.x * speed / 500, z: dir.z * speed / 500 }, 0.45));
     damageCar(c, big ? R.hits.ram_tank : R.hits.ram);
     gain(driver, "driving", (big ? R.hits.ram_tank : R.hits.ram) * SKILL_RULES.xp.ram);
-    s.gas *= big ? 0.45 : 0.94;
+    keep *= big ? 0.45 : 0.94;
   });
+  return keep;
 }
 
 // ---- twice a second: zombies pull a car with people in it apart, unless it is on the move ----
@@ -165,7 +229,9 @@ export const carComponent = {
 };
 
 export function startCars() {
-  system.runInterval(() => each(c => { if (CARS[c.typeId].kind === "car") drive(c); }), STEP);
+  // looks for cars that somebody got into. Only those cost something every tick
+  system.runInterval(() => each(c => { if (CARS[c.typeId].kind === "car" && !busy.has(c.id) && riders(c).length) busy.set(c.id, c); }), 4);
+  system.runInterval(() => { for (const [id, c] of busy) if (c.isValid) attempt(() => drive(c)); else busy.delete(id); }, 1);
   system.runInterval(half, 10);
   world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     if (!CARS[e.target.typeId] || e.player.isSneaking || !useful(e.itemStack?.typeId)) return;

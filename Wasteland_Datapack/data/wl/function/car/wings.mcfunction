@@ -11,11 +11,19 @@ execute if score #to wl.v matches 550.. run scoreboard players set #to wl.v 550
 execute if score #driver wl.v matches 0 run scoreboard players set #to wl.v 100
 execute if score @s wl.spd < #stall wl.v if score #to wl.v matches ..250 run scoreboard players set #to wl.v 250
 execute if score @s wl.hp matches ..0 run scoreboard players set #to wl.v 550
-scoreboard players operation #d wl.v = #to wl.v
-scoreboard players operation #d wl.v -= @s wl.pit
-execute if score #d wl.v matches 25.. run scoreboard players set #d wl.v 25
-execute if score #d wl.v matches ..-25 run scoreboard players set #d wl.v -25
-scoreboard players operation @s wl.pit += #d wl.v
+# close to the ground it levels out by itself
+execute if score #ok wl.v matches 1 if score #to wl.v matches 1..110 run function wl:car/flare
+function wl:car/agility
+scoreboard players set #m wl.v 1
+execute if score @s wl.pit matches 1.. if score #to wl.v < @s wl.pit run function wl:car/save
+scoreboard players operation #v wl.v = @s wl.pit
+scoreboard players operation #r wl.v = @s wl.rate
+scoreboard players operation #by wl.v = #n wl.v
+scoreboard players operation #j wl.v = #m wl.v
+scoreboard players set #k wl.v 8
+function wl:car/ease
+scoreboard players operation @s wl.pit = #v wl.v
+scoreboard players operation @s wl.rate = #r wl.v
 # downhill it gains speed, uphill it loses some
 scoreboard players operation #a wl.v = @s wl.pit
 scoreboard players operation #a wl.v *= #slope wl.v
