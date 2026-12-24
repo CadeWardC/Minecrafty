@@ -111,7 +111,7 @@ function wl:raid/tick
 """)
 fn("joined", f'''
 tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCH[0],"yellow")},{T(". Your recipe book has the recipes.","gray")}]
-tellraw @s [{T("You get better at what you do. See your ","gray")},{J({"text":"[Skills]","color":"yellow","click_event":{"action":"run_command","command":"trigger wl.skills"}})},{T(" any time with /trigger wl.skills. If you die, they start over.","gray")}]
+tellraw @s [{T("You get better at what you do. See your ","gray")},{J({"text":"[Skills]","color":"yellow","click_event":{"action":"run_command","command":"trigger wl.skills"}})},{T(" any time with /trigger wl.skills. Dying costs you a few levels.","gray")}]
 ''')
 fn("kit", "# testing: hands you a bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(gun_bench=1, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
 for t, f in (("load", "load"), ("tick", "tick")): w(DP, f"data/minecraft/tags/function/{t}.json", {"values": [f"{NS}:{f}"]})

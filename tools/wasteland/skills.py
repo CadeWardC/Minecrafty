@@ -19,4 +19,4 @@ AMMO = ("ammo_pistol", 6, 12)
 WORTH = {"steel": 2, "stick": .25, "bone_meal": .25, "paper": .25, "barrel": 5, "receiver": 5, "trigger": 5, "stock": 5, "magazine": 5, "lens": 5, "engine": 5, "wheel": 5, "battery": 5, "chassis": 5, "wing": 5, "propeller": 5, "rotor": 8}
 def craft_xp(cost): return max(1, round(sum(WORTH.get(k, 1) * n for k, n in cost.items())))
 TAB_SKILL = {"Defenses": "building", "Salvage": "scavenging"}   # every other bench tab is mechanics
-NAMES = "Mara,Silas,June,Otis,Vera,Dex,Ruth,Abel,Nora,Cole,Ivy,Hank,Lena,Boone,Tess,Amos,Wren,Gus,Opal,Reed,Faye,Clint,Sadie,Moss".split(",")
+DEATH = 20                  # percent of the levels in every skill that a death costs, rounded up

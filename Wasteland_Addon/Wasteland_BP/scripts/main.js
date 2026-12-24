@@ -64,7 +64,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn || player.getDynamicProperty("wl:joined")) return;
   player.setDynamicProperty("wl:joined", true);
   player.sendMessage(`§6§lWasteland§r§7: make §fsteel§7 by smelting iron mixed with coal, or bundles of scrap. Then craft a §e${BENCH}§7. Your recipe book has the recipes.`);
-  player.sendMessage("§7You get better at what you do. See your skills any time with §e/wl:skills§7. If you die, they start over.");
+  player.sendMessage("§7You get better at what you do. See your skills any time with §e/wl:skills§7. Dying costs you a few levels.");
 });
 
 startRoster();

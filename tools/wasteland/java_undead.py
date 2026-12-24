@@ -2,7 +2,7 @@
 import json, os, zipfile
 import undead as U
 from cars import HITS
-from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, HORDE, LIMIT, TOUGH, TRAP, TURRET
+from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, HORDE, NIGHT, LIMIT, TOUGH, TRAP, TURRET
 
 def build(B):
     w, fn, T, J, DP, RP, OV, pred, stack, comps = (B[k] for k in ("w", "fn", "T", "J", "DP", "RP", "OV", "pred", "stack", "comps"))
@@ -48,13 +48,42 @@ def build(B):
     scoreboard players set @s wl.dig 1
     scoreboard players add @s wl.chase 0
     scoreboard players set @s wl.pw 0
-    execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set 40
+    execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set {NIGHT['sight'][0]}
     execute if entity @s[type=!minecraft:zombie] run return 0
     execute if entity @s[tag=wl.typed] run return 0
     execute if data entity @s {{NoAI:1b}} run return 0
     execute if data entity @s {{IsBaby:1b}} run return 0
     execute store result score #r {V} run random value 1..1000
+    # more of the special kinds after dark
+    execute if score #night {V} matches 1 store result score #r {V} run random value {NIGHT['kinds'] + 1}..1000
     """ + "\n".join(rolls))
+    # ------------------------------------------------------------ after dark: faster, they see farther. Checked once a second
+    say = lambda c, t: f"execute unless score #diff {V} matches 0 run tellraw @a[predicate=wl:overworld] {T(t, c)}"
+    fn("night/clock", f"""
+    execute store result score #time {V} run time query minecraft:day
+    scoreboard players operation #time {V} %= #24000 {V}
+    scoreboard players set #part {V} 0
+    execute if score #time {V} matches {NIGHT['dusk']}..{NIGHT['start'] - 1} run scoreboard players set #part {V} 1
+    execute if score #time {V} matches {NIGHT['start']}..{NIGHT['end'] - 1} run scoreboard players set #part {V} 2
+    scoreboard players set #night {V} 0
+    execute if score #part {V} matches 2 run scoreboard players set #night {V} 1
+    execute unless score #part {V} = #said {V} run function wl:night/change
+    execute if score #night {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.night] run function wl:night/on
+    execute if score #night {V} matches 0 as @e[type=#wl:diggers,tag=wl.night] run function wl:night/off
+    """)
+    # nothing is said when the world starts
+    fn("night/change", f"""
+    execute store result score #diff {V} run difficulty
+    execute if score #said {V} matches 0..2 if score #part {V} matches 1 run function wl:night/dusk
+    execute if score #said {V} matches 0..2 if score #part {V} matches 2 run function wl:night/fall
+    execute if score #said {V} matches 2 if score #part {V} matches 0 run function wl:night/over
+    scoreboard players operation #said {V} = #part {V}
+    """)
+    fn("night/dusk", say("gold", "The sun is going down. Get inside."))
+    fn("night/fall", say("dark_red", "Night. They are faster now, and they see farther.") + f"\nexecute unless score #diff {V} matches 0 as @a[predicate=wl:overworld] at @s run playsound wl:scream hostile @s ~ ~ ~ .4 .6")
+    fn("night/over", say("yellow", "Morning. They slow down."))
+    fn("night/on", f"tag @s add wl.night\nattribute @s minecraft:movement_speed modifier add wl:night {NIGHT['speed'] / 100} add_multiplied_base\nattribute @s minecraft:follow_range modifier add wl:night {NIGHT['sight'][1] - NIGHT['sight'][0]} add_value")
+    fn("night/off", "tag @s remove wl.night\nattribute @s minecraft:movement_speed modifier remove wl:night\nattribute @s minecraft:follow_range modifier remove wl:night")
     # a skin is a set of armour with no protection that covers the whole body
     for k in SPECIAL:
         m = MOBS[k]; worn = lambda slot: {"id": "minecraft:music_disc_5", "count": 1, "components": {"minecraft:equippable": {"slot": slot, "asset_id": f"wl:{k}", "damage_on_hurt": False}, "!minecraft:jukebox_playable": {}}}
@@ -70,7 +99,7 @@ def build(B):
         """ + ("attribute @s minecraft:knockback_resistance base set 1\nattribute @s minecraft:attack_knockback base set 1.5\nattribute @s minecraft:step_height base set 1.1\nplaysound wl:roar hostile @a ~ ~ ~ 3\n" if k == "tank" else "") + f"data merge entity @s {nbt}" + ('\nexecute at @s run summon minecraft:item_display ~ ~ ~ {Tags:["wl.fusebox","wl.new"]}\nexecute at @s run ride @e[type=minecraft:item_display,tag=wl.new,distance=..1,limit=1] mount @s\nexecute at @s run tag @e[type=minecraft:item_display,tag=wl.new,distance=..4] remove wl.new' if k == "bomber" else ""))
         fn(f"spawn/{k}", f'summon minecraft:zombie ~ ~ ~ {{Tags:["wl.fresh","wl.typed","wl.z"]}}\nexecute as @e[type=minecraft:zombie,tag=wl.fresh,distance=..2] run function wl:mob/new_typed\nexecute as @e[type=minecraft:zombie,tag=wl.fresh,distance=..2] at @s run function wl:mob/make/{k}\ntag @e[tag=wl.fresh,distance=..2] remove wl.fresh')
     fn("spawn/walker", 'summon minecraft:zombie ~ ~ ~ {Tags:["wl.typed"]}')
-    fn("mob/new_typed", "scoreboard players set @s wl.chase 0\nscoreboard players set @s wl.pw 0\nattribute @s minecraft:follow_range base set 40")
+    fn("mob/new_typed", f"scoreboard players set @s wl.chase 0\nscoreboard players set @s wl.pw 0\nattribute @s minecraft:follow_range base set {NIGHT['sight'][0]}")
 
     # ------------------------------------------------------------ twice a second: chase, dig, special moves
     fn("mob/think", f"""
@@ -277,6 +306,7 @@ def build(B):
 
     # ------------------------------------------------------------ hordes
     fn("undead/second", f"""
+    function wl:night/clock
     execute store result score #diff {V} run difficulty
     execute if score #diff {V} matches 0 run return 0
     execute unless entity @a[{ALIVE},predicate=wl:overworld] run return 0
@@ -296,11 +326,20 @@ def build(B):
     execute as @r[{ALIVE},predicate=wl:overworld,tag=!wl.horded] at @s run function wl:horde/pick
     execute if score #packs {V} matches 1.. if entity @a[{ALIVE},predicate=wl:overworld,tag=!wl.horded] run function wl:horde/next
     """)
-    fn("horde/pick", "tag @a[distance=..96] add wl.horded\nfunction wl:horde/start")
+    fn("horde/pick", f"tag @a[distance=..{HORDE['near']}] add wl.horded\nfunction wl:horde/start")
     for root, key in (("", "condition"), (OV + "/", "type")): w(DP, f"{root}data/wl/predicate/overworld.json", {key: "minecraft:location_check", "predicate": {"dimension": "minecraft:overworld"}})
     fn("horde/start", f"""
     # run as a player: a pack gathers {HORDE['distance']} blocks away and comes for them
     execute store result score #n {V} run random value {HORDE['size'][0]}..{HORDE['size'][1]}
+    # alone or with friends: everybody close by brings a few more. And bigger after dark
+    execute store result score #m {V} if entity @a[distance=..{HORDE['near']},{ALIVE}]
+    scoreboard players remove #m {V} 1
+    scoreboard players set #w {V} {HORDE['friend']}
+    scoreboard players operation #m {V} *= #w {V}
+    execute if score #m {V} matches 1.. run scoreboard players operation #n {V} += #m {V}
+    execute if score #night {V} matches 1 run scoreboard players set #w {V} {100 + NIGHT['horde']}
+    execute if score #night {V} matches 1 run scoreboard players operation #n {V} *= #w {V}
+    execute if score #night {V} matches 1 run scoreboard players operation #n {V} /= #100 {V}
     playsound wl:horde hostile @a[distance=..80] ~ ~ ~ 1
     tellraw @a[distance=..80] {T("You hear a horde coming.", "dark_red")}
     scoreboard players set #far {V} {HORDE['distance']}

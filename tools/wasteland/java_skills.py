@@ -1,6 +1,7 @@
-"""Java skills: levels, XP, perks and the new person after a death. Called by build_java.py, which passes its helpers.
+"""Java skills: levels, XP, perks and what a death costs. Called by build_java.py, which passes its helpers.
 Every skill is two scores, wl.<skill> and wl.<skill>_xp. Other files call the functions in wl:skill/."""
-from skills import SKILLS, MAX, NEED, XP, AMMO, NAMES
+from skills import SKILLS, MAX, NEED, XP, AMMO, DEATH
+from undead import NIGHT
 
 V = "wl.v"; PERK = {p: (k, d["perks"][p][0]) for k, d in SKILLS.items() for p in d["perks"]}
 def scale(var, perk, sign, level=None):
@@ -31,7 +32,7 @@ def build(B):
     scoreboard players set #1000 {V} 1000
     scoreboard players set #100 {V} 100
     scoreboard players set #24000 {V} 24000
-    data modify storage wl:skill names set value {J(NAMES)}
+    scoreboard players set #death {V} {DEATH}
     """)
     fn("skill/tick", f"""
     execute as @a unless score @s wl.mechanics matches 0.. run function wl:skill/reset
@@ -41,7 +42,7 @@ def build(B):
     execute as @a[scores={{wl.show=1..}}] run function wl:skill/fade
     scoreboard players add @a wl.lived 1
     # @e skips the dead, so this waits for the respawn
-    execute as @e[type=minecraft:player,scores={{wl.died=1..}}] at @s run function wl:skill/new_person
+    execute as @e[type=minecraft:player,scores={{wl.died=1..}}] at @s run function wl:skill/died
     """)
     fn("skill/reset", "\n".join(f"scoreboard players set @s wl.{o} 0" for o in [*both, "show", "skill", "got", "lived", "died"]))
 
@@ -98,6 +99,7 @@ def build(B):
     for m in KILLS: fn(f"skill/kill_{m}", f"scoreboard players remove @s wl.k_{m} 1\nfunction wl:skill/kill\nexecute if score @s wl.k_{m} matches 1.. run function wl:skill/kill_{m}")
     fn("skill/kill", f"""
     scoreboard players set #xp {V} {XP['kill']}
+    execute if score #night {V} matches 1 run scoreboard players set #xp {V} {XP['kill'] * NIGHT['xp']}
     function wl:skill/gain_scavenging
     {lucky('scrap')}
     execute if score #lucky {V} matches 1 run give @s {arg('scrap')} 1
@@ -114,7 +116,7 @@ def build(B):
     # ---- /trigger wl.skills ----
     sc = lambda n: f'{{"score":{{"name":"{n}","objective":"{V}"}},"color":"white"}}'
     fn("skill/open", "scoreboard players set @s wl.skills 0\ndata modify storage wl:skill d set value {}\n" + each(lambda i, k, d: f"function wl:skill/page_{k}") + "\nfunction wl:skill/show with storage wl:skill d")
-    body = [T(f"Skills grow as you use them, up to level {MAX}. If you die, you start over as someone new.", "gray")]
+    body = [T(f"Skills grow as you use them, up to level {MAX}. Dying costs {DEATH}% of your levels.", "gray")]
     for k, d in SKILLS.items():
         fn(f"skill/page_{k}", f"function wl:skill/need_{k}\nexecute store result storage wl:skill d.{k} int 1 run scoreboard players get @s wl.{k}\nexecute store result storage wl:skill d.{k}_xp int 1 run scoreboard players get @s wl.{k}_xp\nexecute store result storage wl:skill d.{k}_need int 1 run scoreboard players get #need {V}\n" +
            "\n".join(f"scoreboard players set #m {V} {r}\nscoreboard players operation #m {V} *= @s wl.{k}\nexecute store result storage wl:skill d.{p} int .1 run scoreboard players get #m {V}" for p, (r, _) in d["perks"].items()) + f"\nfunction wl:skill/note_{k} with storage wl:skill d\nexecute if score @s wl.{k} matches {MAX}.. run data modify storage wl:skill d.{k}_note set value \"highest level\"")
@@ -122,19 +124,27 @@ def build(B):
         body.append("[" + ",".join([T(d["name"], d["color"], bold=True), f'{{text:"  level $({k})",color:"white"}}', f'{{text:"   $({k}_note)",color:"dark_gray"}}', T("\n" + d["how"], "gray")] + [f'{{text:"\\n{t.replace("{}", f"$({p})")}",color:"white"}}' for p, (_, t) in d["perks"].items()]) + "]")
     fn("skill/show", "$" + f'dialog show @s {{type:"minecraft:notice",title:{T("Skills", "gold", bold=True)},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:320}}' for b in body) + f'],pause:false,after_action:"close",action:{{label:{T("Close")}}}}}')
 
-    # ---- death: gear drops as always, the skills are gone ----
-    fn("skill/new_person", f"""
+    # ---- death: gear drops as always, and it costs a part of every skill, rounded up ----
+    for k in SKILLS: fn(f"skill/pay_{k}", f"""
+    scoreboard players operation #m {V} = @s wl.{k}
+    scoreboard players operation #m {V} *= #death {V}
+    scoreboard players add #m {V} 99
+    scoreboard players operation #m {V} /= #100 {V}
+    scoreboard players operation #sum {V} += #m {V}
+    scoreboard players operation @s wl.{k} -= #m {V}
+    scoreboard players set @s wl.{k}_xp 0
+    """)
+    fn("skill/died", f"""
     scoreboard players set #sum {V} 0
-    """ + each(lambda i, k, d: f"scoreboard players operation #sum {V} += @s wl.{k}") + f"""
+    """ + each(lambda i, k, d: f"function wl:skill/pay_{k}") + "\n" + "\n".join(f"scoreboard players set @s wl.{o} 0" for o in ("show", "skill", "got", "died")) + f"""
     scoreboard players operation #days {V} = @s wl.lived
     scoreboard players operation #days {V} /= #24000 {V}
-    function wl:skill/reset
-    execute store result storage wl:skill p.i int 1 run random value 0..{len(NAMES) - 1}
-    function wl:skill/pick_name with storage wl:skill p
+    scoreboard players set @s wl.lived 0
     title @s times 10 70 20
-    title @s subtitle [{T("You are now ", "gray")},{{"storage":"wl:skill","nbt":"p.name","interpret":true,"color":"yellow"}}]
-    title @s title {T("A new person", "gold")}
-    tellraw @s [{T("Days your last one survived: ", "gray")},{sc('#days')},{T(". Skill levels lost: ", "gray")},{sc('#sum')},{T(". Your base and your partner are still out there.", "gray")}]
+    execute if score #sum {V} matches 0 run title @s subtitle {T("You had no skill levels to lose", "gray")}
+    execute if score #sum {V} matches 1 run title @s subtitle {T("It cost you 1 skill level", "gray")}
+    execute if score #sum {V} matches 2.. run title @s subtitle [{T("It cost you ", "gray")},{sc('#sum')},{T(" skill levels", "gray")}]
+    title @s title {T("You died", "red")}
+    tellraw @s [{T("Days survived: ", "gray")},{sc('#days')},{T(". Your gear is where you died.", "gray")}]
     """)
-    fn("skill/pick_name", "$data modify storage wl:skill p.name set from storage wl:skill names[$(i)]")
-    fn("kit_skills", "# testing: every skill at the highest level. Dying resets them\n" + each(lambda i, k, d: f"scoreboard players set @s wl.{k} {MAX}\nscoreboard players set @s wl.{k}_xp 0"))
+    fn("kit_skills", "# testing: every skill at the highest level\n" + each(lambda i, k, d: f"scoreboard players set @s wl.{k} {MAX}\nscoreboard players set @s wl.{k}_xp 0"))

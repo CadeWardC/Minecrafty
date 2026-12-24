@@ -15,7 +15,7 @@
           "priority": 2,
           "must_see": true,
           "reselect_targets": true,
-          "within_radius": 40.0,
+          "within_radius": 28.0,
           "must_see_forget_duration": 15.0,
           "entity_types": [
             {
@@ -24,13 +24,36 @@
                 "subject": "other",
                 "value": "player"
               },
-              "max_dist": 40
+              "max_dist": 28
             }
           ]
         },
         "minecraft:follow_range": {
-          "value": 40,
-          "max": 40
+          "value": 28,
+          "max": 28
+        }
+      },
+      "wl:calm_night": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 48.0,
+          "must_see_forget_duration": 15.0,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 48
+            }
+          ]
+        },
+        "minecraft:follow_range": {
+          "value": 48,
+          "max": 48
         }
       },
       "wl:hunting": {
@@ -182,7 +205,8 @@
       "wl:hunt": {
         "remove": {
           "component_groups": [
-            "wl:calm"
+            "wl:calm",
+            "wl:calm_night"
           ]
         },
         "add": {
@@ -194,12 +218,26 @@
       "wl:calm_down": {
         "remove": {
           "component_groups": [
-            "wl:hunting"
+            "wl:hunting",
+            "wl:calm_night"
           ]
         },
         "add": {
           "component_groups": [
             "wl:calm"
+          ]
+        }
+      },
+      "wl:calm_down_night": {
+        "remove": {
+          "component_groups": [
+            "wl:hunting",
+            "wl:calm"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wl:calm_night"
           ]
         }
       }

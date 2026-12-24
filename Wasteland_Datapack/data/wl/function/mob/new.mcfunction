@@ -2,12 +2,14 @@ tag @s add wl.z
 scoreboard players set @s wl.dig 1
 scoreboard players add @s wl.chase 0
 scoreboard players set @s wl.pw 0
-execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set 40
+execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set 28
 execute if entity @s[type=!minecraft:zombie] run return 0
 execute if entity @s[tag=wl.typed] run return 0
 execute if data entity @s {NoAI:1b} run return 0
 execute if data entity @s {IsBaby:1b} run return 0
 execute store result score #r wl.v run random value 1..1000
+# more of the special kinds after dark
+execute if score #night wl.v matches 1 store result score #r wl.v run random value 251..1000
 execute if score #r wl.v matches 701..840 run function wl:mob/make/runner
 execute if score #r wl.v matches 841..900 run function wl:mob/make/spitter
 execute if score #r wl.v matches 901..950 run function wl:mob/make/bomber

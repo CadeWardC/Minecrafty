@@ -16,7 +16,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **2. Guns, scopes and sounds**
 - [x] **3. Special infected, base damage, hordes, barricades, traps, turrets**
 - [x] **4. Cars with seats, trunks, fuel and ramming**
-- [x] **5. Skills and "new person" respawn**
+- [x] **5. Skills, and what dying costs**
 - [x] **6. Wasteland world, ruins, oil rigs, restocking loot**
 - [x] **7. More cars, planes and helicopters, bigger and more varied cities**
 - [x] **8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders**
@@ -116,7 +116,9 @@ Zombies no longer burn in daylight. Every new zombie has a chance to be a specia
 | Screamer | 3.5% | 16 | Screams for 2.5 seconds, then 6 more zombies come. Kill it first |
 | Tank | 1.5% | 200 | Throws rocks and smashes walls 8 times as fast |
 
-**Hordes:** every 10 to 20 minutes, 10 to 18 zombies gather 40 blocks (Bedrock: about 32) from a random player and attack. You hear them first. Not on Peaceful. With more than 4 players online there is one horde for every 4, in different places.
+**Hordes:** every 10 to 20 minutes, 10 to 18 zombies gather 40 blocks (Bedrock: about 32) from a random player and attack. You hear them first. Not on Peaceful. With more than 4 players online there is one horde for every 4, in different places. Every friend within 96 blocks of you brings 5 more.
+
+**Nights:** from sunset to sunrise (about 8 minutes) zombies are 20% faster and notice you from 48 blocks, not 28. 40% are special kinds instead of 30%, hordes are 40% bigger, and kills give double Scavenging XP. Chat warns you when the sun goes down. The numbers are `NIGHT` and `HORDE` in `tools/wasteland/undead.py`.
 
 To keep servers fast, hordes and screamers add no zombies once there are 60 around a player or 250 in the world.
 
@@ -192,8 +194,8 @@ Everyone can do everything, and you get better at what you do. There are five sk
 
 - **What you see:** the skill you are using shows its level, progress and new XP above the hotbar, behind the ammo or the dashboard if you have one. Level-ups show in chat.
 - **XP needed:** 50 for the first level, then 10 more for each level after that. Level 50 takes 14,750 XP.
-- **XP earned:** 1 per point of health your bullets take off a monster, 8 per zombie killed, 15 per container searched, 2 per 20 blocks driven, 10 per repaired barricade or turret, and 1 per 5 car health repaired. Bench work pays by what the materials are worth.
-- **Death:** your gear drops where you died, as usual. You come back as a new person with a new name, and all five skills start again at 0. The world, your base and your partner's skills stay as they are.
+- **XP earned:** 1 per point of health your bullets take off a monster, 8 per zombie killed (16 at night), 15 per container searched, 2 per 20 blocks driven, 10 per repaired barricade or turret, and 1 per 5 car health repaired. Bench work pays by what the materials are worth.
+- **Death:** your gear drops where you died, as usual. Each skill loses 20% of its levels, rounded up (20 becomes 16), and the XP on the way to the next level. The world, your base and your partner's skills stay as they are.
 - **No quick tricks:** placing and picking up barricades gives nothing. Building XP comes from making and repairing them.
 
 ## Module 6: how it works

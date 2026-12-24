@@ -1,6 +1,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { GUNS, MOBS, SKILLS, SKILL_RULES as R } from "./config.js";
+import { GUNS, MOBS, RULES, SKILLS, SKILL_RULES as R } from "./config.js";
+import { night } from "./undead.js";
 
 // Levels and XP live on the player as wl:<skill> and wl:<skill>_xp.
 const PERK = Object.fromEntries(Object.entries(SKILLS).flatMap(([k, s]) => Object.entries(s.perks).map(([p, [rate]]) => [p, [k, rate]])));
@@ -42,19 +43,29 @@ export async function showSkills(p) {
     const lv = level(p, k), more = lv < R.max ? `   §8${Math.floor(xpOf(p, k))} of ${need(lv)} XP` : "   §8highest level";
     return `${s.color}§l${s.name}§r  level ${lv}${more}\n§7${s.how}\n` + Object.entries(s.perks).map(([q, [, t]]) => "§f" + t.replace("{}", Math.floor(perk(p, q) * 100 + 1e-6))).join("\n");
   });
-  await new ActionFormData().title("Skills").body(`§7Skills grow as you use them, up to level ${R.max}. If you die, you start over as someone new.\n\n${text.join("\n\n")}\n`).button("Close").show(p);
+  await new ActionFormData().title("Skills").body(`§7Skills grow as you use them, up to level ${R.max}. Dying costs ${R.death}% of your levels.\n\n${text.join("\n\n")}\n`).button("Close").show(p);
 }
 
 export function setAll(p, lv) { for (const k in SKILLS) { p.setDynamicProperty("wl:" + k, lv); p.setDynamicProperty(`wl:${k}_xp`, 0); } }
 
-function newPerson(p) {
-  const lost = Object.keys(SKILLS).reduce((n, k) => n + level(p, k), 0), days = Math.floor((p.getDynamicProperty("wl:lived") ?? 0) / 24000);
-  setAll(p, 0);
+/** What a death costs: a part of every skill, and what was on the way to the next level. */
+function pay(p) {
+  let lost = 0;
+  for (const k in SKILLS) {
+    const lv = level(p, k), less = Math.ceil(lv * R.death / 100);
+    p.setDynamicProperty("wl:" + k, lv - less);
+    p.setDynamicProperty(`wl:${k}_xp`, 0);
+    lost += less;
+  }
+  return lost;
+}
+function died(p) {
+  const lost = pay(p), days = Math.floor((p.getDynamicProperty("wl:lived") ?? 0) / 24000);
   recent.delete(p.id);
   p.setDynamicProperty("wl:lived", 0);
   p.setDynamicProperty("wl:died");
-  p.onScreenDisplay.setTitle("§6A new person", { subtitle: `§7You are now §e${R.names[Math.floor(Math.random() * R.names.length)]}`, fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 20 });
-  p.sendMessage(`§7Days your last one survived: §f${days}§7. Skill levels lost: §f${lost}§7. Your base and your partner are still out there.`);
+  p.onScreenDisplay.setTitle("§cYou died", { subtitle: lost ? `§7It cost you §e${lost}§7 skill level${lost > 1 ? "s" : ""}` : "§7You had no skill levels to lose", fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 20 });
+  p.sendMessage(`§7Days survived: §f${days}§7. Your gear is where you died.`);
 }
 
 const UNDEAD = new Set([...Object.keys(MOBS), ..."zombie husk drowned zombie_villager zombie_villager_v2".split(" ").map(x => "minecraft:" + x)]);
@@ -66,10 +77,10 @@ export function startSkills() {
     const drop = (id, n) => attempt(() => e.dimension.spawnItem(new ItemStack(id, n), e.location));
     if (lucky(p, "scrap")) drop("wl:scrap", 1);
     if (lucky(p, "ammo")) drop("wl:" + R.ammo[0], Math.floor((R.ammo[1] + R.ammo[2]) / 2));
-    gain(p, "scavenging", R.xp.kill);
+    gain(p, "scavenging", R.xp.kill * (night() ? RULES.night.xp : 1));
   });
   // also covers somebody who left the game on the death screen
-  world.afterEvents.playerSpawn.subscribe(({ player }) => { if (player.getDynamicProperty("wl:died")) newPerson(player); });
+  world.afterEvents.playerSpawn.subscribe(({ player }) => { if (player.getDynamicProperty("wl:died")) died(player); });
   world.afterEvents.playerLeave.subscribe(({ playerId }) => recent.delete(playerId));
   system.runInterval(() => {
     // a line of its own, a moment later so it doesn't wipe out another message. Guns and cars show it on theirs

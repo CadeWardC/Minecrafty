@@ -1,4 +1,5 @@
 scoreboard players set #xp wl.v 8
+execute if score #night wl.v matches 1 run scoreboard players set #xp wl.v 16
 function wl:skill/gain_scavenging
 scoreboard players set #m wl.v 10
 scoreboard players operation #m wl.v *= @s wl.scavenging

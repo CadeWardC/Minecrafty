@@ -142,6 +142,31 @@ const MOVES = {
   },
 };
 
+// ---- after dark: faster, they see farther, and more of the special kinds ----
+let dark = false, said = "";
+export const night = () => dark;
+const changed = new Map();                                                 // zombies that know what time it is: entity id -> dark or not
+const speedNow = e => MOBS[e.typeId].speed * (dark ? 1 + RULES.night.speed / 100 : 1);
+const calm = e => e.triggerEvent(dark ? "wl:calm_down_night" : "wl:calm_down");
+export function clockwork() {
+  const N = RULES.night, t = world.getTimeOfDay(), part = t >= N.start && t < N.end ? "night" : t >= N.dusk && t < N.start ? "dusk" : "day";
+  dark = part === "night";
+  if (part !== said) {
+    // nothing is said when the world starts, or in peaceful
+    if (said && world.getDifficulty() !== "Peaceful") for (const p of world.getDimension("overworld").getPlayers()) {
+      if (part === "dusk") p.sendMessage("§6The sun is going down. Get inside.");
+      if (part === "night") { p.sendMessage("§4Night. They are faster now, and they see farther."); p.playSound("wl.scream", { volume: 0.4, pitch: 0.6 }); }
+      if (part === "day" && said === "night") p.sendMessage("§eMorning. They slow down.");
+    }
+    said = part;
+  }
+  for (const e of all("wl_undead")) if (changed.get(e.id) !== dark) attempt(() => {
+    e.getComponent("minecraft:movement").setCurrentValue(speedNow(e));
+    if (!mind.get(e.id)?.hunting) calm(e);
+    changed.set(e.id, dark);
+  });
+}
+
 // ---- thinking ----
 export function hunt(e, time) {
   const m = mind.get(e.id) ?? { chase: 0, wait: 0, at: e.location };
@@ -155,8 +180,8 @@ function think(e) {
   if (!m) mind.set(e.id, m = { chase: 0, wait: 0, at: e.location });
   m.seen = system.currentTick;
   if (m.wait > 0) m.wait--;
-  if (m.chase > 0 && --m.chase === 0) { m.hunting = false; e.triggerEvent("wl:calm_down"); return; }
-  const target = playersNear(e.dimension, e.location, m.hunting ? 64 : 40)[0];
+  if (m.chase > 0 && --m.chase === 0) { m.hunting = false; calm(e); return; }
+  const target = playersNear(e.dimension, e.location, m.hunting ? 64 : RULES.night.sight[+dark])[0];
   if (!target) return;
   // seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works
   if (m.chase <= RULES.chase - 10 && sees(e, target)) hunt(e, RULES.chase);
@@ -178,13 +203,13 @@ function half() {
   const now = system.currentTick;
   if (now % 200 < 10) {
     for (const [k, c] of cracks) if (now - c.at > 200) cracks.delete(k);
-    for (const [k, m] of mind) if (now - (m.seen ?? now) > 1200) mind.delete(k);
+    for (const [k, m] of mind) if (now - (m.seen ?? now) > 1200) { mind.delete(k); changed.delete(k); }
   }
 }
 
 // ---- hordes ----
 export function randomKind() {
-  let n = roll(1, 1000);
+  let n = roll(dark ? RULES.night.kinds + 1 : 1, 1000);
   for (const [id, m] of Object.entries(MOBS)) if ((n -= m.weight) <= 0) return id;
 }
 
@@ -217,7 +242,9 @@ export function gather(p, n, far) {
 
 export function startHorde(p) {
   for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 80 })) { q.playSound("wl.horde"); q.sendMessage("§4You hear a horde coming."); }
-  return gather(p, roll(...RULES.horde.size), RULES.horde.distance);
+  // alone or with friends: everybody close by brings a few more
+  const H = RULES.horde, friends = p.dimension.getPlayers({ location: p.location, maxDistance: H.near }).filter(fair).length - 1;
+  return gather(p, Math.floor((roll(...H.size) + Math.max(0, friends) * H.friend) * (dark ? 1 + RULES.night.horde / 100 : 1)), H.distance);
 }
 
 export function second() {
@@ -230,7 +257,7 @@ export function second() {
   const picked = [];
   for (let n = Math.ceil(targets.length / RULES.horde.share); n > 0 && targets.length; n--) {
     const [p] = targets.splice(roll(0, targets.length - 1), 1);
-    if (picked.some(at => dist(at, p.location) < 96)) { n++; continue; }
+    if (picked.some(at => dist(at, p.location) < RULES.horde.near)) { n++; continue; }
     picked.push(p.location);
     startHorde(p);
   }
@@ -240,13 +267,20 @@ export function startUndead() {
   system.runInterval(some, 1);
   system.runInterval(half, 10);
   system.runInterval(flyShots, 1);
-  system.runInterval(() => attempt(second), 20);
-  world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (attempt(() => entity.typeId) === "wl:tank") entity.dimension.playSound("wl.roar", entity.location, { volume: 3 }); });
+  system.runInterval(() => { attempt(clockwork); attempt(second); }, 20);
+  // walkers that turn up by themselves after dark: some are of the special kinds instead
+  world.afterEvents.entitySpawn.subscribe(({ entity: e, cause }) => {
+    if (!dark || cause !== "Spawned" || attempt(() => e.typeId) !== "wl:walker" || Math.random() * MOBS["wl:walker"].weight >= RULES.night.kinds) return;
+    const kind = randomKind();
+    if (kind !== "wl:walker") attempt(() => { e.dimension.spawnEntity(kind, e.location); e.remove(); });
+  });
+  world.afterEvents.entitySpawn.subscribe(({ entity }) => attempt(() => { if (entity.typeId === "wl:tank") entity.dimension.playSound("wl.roar", entity.location, { volume: 3 }); }));
   world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
     const m = attempt(() => MOBS[e.typeId]);
     if (!m) return;
     const at = e.location, dim = e.dimension;
     mind.delete(e.id);
+    changed.delete(e.id);
     if (e.typeId === "wl:bomber") blast(dim, at);
     if (world.gameRules.doMobLoot) for (const l of m.loot) if (Math.random() < l.chance) dim.spawnItem(new ItemStack(l.item, roll(l.min, l.max)), at);
   });

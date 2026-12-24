@@ -1,4 +1,4 @@
-# testing: every skill at the highest level. Dying resets them
+# testing: every skill at the highest level
 scoreboard players set @s wl.gunplay 50
 scoreboard players set @s wl.gunplay_xp 0
 scoreboard players set @s wl.scavenging 50

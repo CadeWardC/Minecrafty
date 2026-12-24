@@ -21,4 +21,4 @@ scoreboard objectives add wl.k_drowned minecraft.killed:minecraft.drowned
 scoreboard players set #1000 wl.v 1000
 scoreboard players set #100 wl.v 100
 scoreboard players set #24000 wl.v 24000
-data modify storage wl:skill names set value ["Mara", "Silas", "June", "Otis", "Vera", "Dex", "Ruth", "Abel", "Nora", "Cole", "Ivy", "Hank", "Lena", "Boone", "Tess", "Amos", "Wren", "Gus", "Opal", "Reed", "Faye", "Clint", "Sadie", "Moss"]
+scoreboard players set #death wl.v 20

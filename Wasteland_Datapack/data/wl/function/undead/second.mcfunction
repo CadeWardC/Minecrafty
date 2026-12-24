@@ -1,3 +1,4 @@
+function wl:night/clock
 execute store result score #diff wl.v run difficulty
 execute if score #diff wl.v matches 0 run return 0
 execute unless entity @a[gamemode=!creative,gamemode=!spectator,tag=!wl.safe,predicate=wl:overworld] run return 0

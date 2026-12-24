@@ -8,4 +8,4 @@ execute as @a[scores={wl.k_drowned=1..}] at @s run function wl:skill/kill_drowne
 execute as @a[scores={wl.show=1..}] run function wl:skill/fade
 scoreboard players add @a wl.lived 1
 # @e skips the dead, so this waits for the respawn
-execute as @e[type=minecraft:player,scores={wl.died=1..}] at @s run function wl:skill/new_person
+execute as @e[type=minecraft:player,scores={wl.died=1..}] at @s run function wl:skill/died
