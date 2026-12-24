@@ -5,12 +5,13 @@ A running list. Nothing here is in the game until it is ticked off.
 ## Done
 - [x] Dangerous nights
 - [x] Dying costs about half of a few random skills
+- [x] New skills: Stealth, Melee, Medic, Digging (0.3.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
 
-**1. Skills**
-- [ ] Stealth, Melee, Medic, Digging (started, not finished)
+**1. Skills** (done)
+- [x] Stealth, Melee, Medic, Digging
 
 **2. Power on**
 - [ ] Materials: copper wire, rubber, silicon, battery acid, circuit boards

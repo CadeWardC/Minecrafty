@@ -20,11 +20,201 @@
           "entity_types": [
             {
               "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wl.quiet"
+                  }
+                ]
               },
               "max_dist": 28
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q1"
+                  }
+                ]
+              },
+              "max_dist": 26.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q2"
+                  }
+                ]
+              },
+              "max_dist": 25.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q3"
+                  }
+                ]
+              },
+              "max_dist": 23.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q4"
+                  }
+                ]
+              },
+              "max_dist": 22.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q5"
+                  }
+                ]
+              },
+              "max_dist": 21.0
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q6"
+                  }
+                ]
+              },
+              "max_dist": 19.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q7"
+                  }
+                ]
+              },
+              "max_dist": 18.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q8"
+                  }
+                ]
+              },
+              "max_dist": 16.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q9"
+                  }
+                ]
+              },
+              "max_dist": 15.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q10"
+                  }
+                ]
+              },
+              "max_dist": 14.0
             }
           ]
         },
@@ -43,11 +233,201 @@
           "entity_types": [
             {
               "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wl.quiet"
+                  }
+                ]
               },
               "max_dist": 48
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q1"
+                  }
+                ]
+              },
+              "max_dist": 45.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q2"
+                  }
+                ]
+              },
+              "max_dist": 43.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q3"
+                  }
+                ]
+              },
+              "max_dist": 40.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q4"
+                  }
+                ]
+              },
+              "max_dist": 38.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q5"
+                  }
+                ]
+              },
+              "max_dist": 36.0
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q6"
+                  }
+                ]
+              },
+              "max_dist": 33.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q7"
+                  }
+                ]
+              },
+              "max_dist": 31.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q8"
+                  }
+                ]
+              },
+              "max_dist": 28.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q9"
+                  }
+                ]
+              },
+              "max_dist": 26.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q10"
+                  }
+                ]
+              },
+              "max_dist": 24.0
             }
           ]
         },

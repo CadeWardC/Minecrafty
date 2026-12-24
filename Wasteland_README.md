@@ -177,12 +177,16 @@ Build cars and their parts at the Gunsmithing Bench, in the **Vehicles** tab. Pl
 
 ## Module 5: how it works
 
-Everyone can do everything, and you get better at what you do. There are five skills, from level 0 to 50. Each level adds the same small bonus.
+Everyone can do everything, and you get better at what you do. There are nine skills, from level 0 to 50. Each level adds the same small bonus.
 
 | Skill | How to earn XP | At level 50 |
 |---|---|---|
 | **Gunplay** | Shoot zombies and other monsters | Bullets do 25% more damage; 50% less spread and recoil; 30% faster reloading |
+| **Melee** | Hit zombies and other monsters without a gun | Hits do 50% more damage and push much harder |
+| **Stealth** | Sneak past zombies that have not noticed you, surprise them | Zombies have to be 50% closer to notice you; 50% more damage to those that have not |
+| **Medic** | Heal yourself and friends | Bandages and kits heal 50% more; friends within 6 blocks are healed 50% as much; 25% chance to keep the item |
 | **Scavenging** | Search containers, kill zombies, take things apart in the Salvage tab | 50% chance of extra scrap from a kill; 15% chance of ammo from a kill; 50% chance to salvage twice as much |
+| **Digging** | Dig stone, dirt, sand and ores | Dig 40% faster; 25% chance to get more out of an ore (not with silk touch); 5% chance to dig up scrap |
 | **Building** | Make defenses, repair barricades and turrets | 25% chance to make twice as many defenses; 50% chance to keep the Repair Kit |
 | **Driving** | Drive, fly, run over zombies | 40% less fuel used; 50% less crash damage; 10% higher top speed |
 | **Mechanics** | Make guns, ammo, parts and cars, repair cars | Car repairs do 50% more; 25% chance to keep the materials |
@@ -194,8 +198,9 @@ Everyone can do everything, and you get better at what you do. There are five sk
 
 - **What you see:** the skill you are using shows its level, progress and new XP above the hotbar, behind the ammo or the dashboard if you have one. Level-ups show in chat.
 - **XP needed:** 50 for the first level, then 10 more for each level after that. Level 50 takes 14,750 XP.
-- **XP earned:** 1 per point of health your bullets take off a monster, 8 per zombie killed (16 at night), 15 per container searched, 2 per 20 blocks driven, 10 per repaired barricade or turret, and 1 per 5 car health repaired. Bench work pays by what the materials are worth.
-- **Death:** your gear drops where you died, as usual. 2 or 3 skills, picked at random, lose 40 to 60% of their levels and the XP on the way to the next one. Chat tells you which. Skills at level 0 are not picked. The other skills, the world, your base and your partner's skills stay as they are.
+- **XP earned:** 1 per point of health your bullets or hits take off a monster, 3 per point you heal, 5 for surprising a zombie, 4 for every 2 seconds you sneak past one (keep moving), 1 per block dug and 6 per ore, 8 per zombie killed (16 at night), 15 per container searched, 2 per 20 blocks driven, 10 per repaired barricade or turret, and 1 per 5 car health repaired. Bench work pays by what the materials are worth.
+- **Death:** your gear drops where you died, as usual. 3 to 5 skills, picked at random, lose 40 to 60% of their levels and the XP on the way to the next one. Chat tells you which. Skills at level 0 are not picked. The other skills, the world, your base and your partner's skills stay as they are.
+- **Bedrock:** digging speed goes up at level 25 and again at level 50, and Stealth every 5 levels. The game has no finer steps there.
 - **No quick tricks:** placing and picking up barricades gives nothing. Building XP comes from making and repairing them.
 
 ## Module 6: how it works

@@ -1,6 +1,7 @@
 """Java zombies, hordes, base damage, barricades, traps and turrets. Called by build_java.py, which passes its helpers."""
 import json, os, zipfile
 import undead as U
+from java_skills import PERK
 from cars import HITS
 from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, HORDE, NIGHT, LIMIT, TOUGH, TRAP, TURRET
 
@@ -47,8 +48,10 @@ def build(B):
     tag @s add wl.z
     scoreboard players set @s wl.dig 1
     scoreboard players add @s wl.chase 0
+    scoreboard players add @s wl.quiet 0
     scoreboard players set @s wl.pw 0
     execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set {NIGHT['sight'][0]}
+    execute if score #sly {V} matches 1 unless entity @s[tag=wl.horde] run function wl:mob/notice
     execute if entity @s[type=!minecraft:zombie] run return 0
     execute if entity @s[tag=wl.typed] run return 0
     execute if data entity @s {{NoAI:1b}} run return 0
@@ -68,6 +71,10 @@ def build(B):
     scoreboard players set #night {V} 0
     execute if score #part {V} matches 2 run scoreboard players set #night {V} 1
     execute unless score #part {V} = #said {V} run function wl:night/change
+    scoreboard players set #sly {V} 0
+    execute if entity @a[scores={{wl.stealth=1..}}] run scoreboard players set #sly {V} 1
+    execute if score #sly {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.horde] at @s run function wl:mob/notice
+    execute if score #sly {V} matches 0 as @e[type=#wl:diggers,tag=wl.z,scores={{wl.quiet=1..}}] at @s run function wl:mob/notice
     execute if score #night {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.night] run function wl:night/on
     execute if score #night {V} matches 0 as @e[type=#wl:diggers,tag=wl.night] run function wl:night/off
     """)
@@ -79,6 +86,22 @@ def build(B):
     execute if score #said {V} matches 2 if score #part {V} matches 0 run function wl:night/over
     scoreboard players operation #said {V} = #part {V}
     """)
+    # not after anybody: 1 in #unaware
+    fn("mob/unaware", f"scoreboard players set #unaware {V} 0\nexecute unless entity @s[tag=wl.z] run return 0\nexecute if score @s wl.chase matches 1.. run return 0\nscoreboard players set #unaware {V} 1\nexecute on target run scoreboard players set #unaware {V} 0")
+    # a quiet player close by makes it look less far, until it has noticed somebody
+    fn("mob/notice", f"""
+    scoreboard players set #q {V} 0
+    execute unless score @s wl.chase matches 1.. store result score #q {V} run scoreboard players get @p[distance=..64,{ALIVE}] wl.stealth
+    execute if score #q {V} = @s wl.quiet run return 0
+    scoreboard players operation @s wl.quiet = #q {V}
+    attribute @s minecraft:follow_range modifier remove wl:quiet
+    execute if score #q {V} matches 0 run return 0
+    scoreboard players set #m {V} -{PERK['quiet'][1]}
+    scoreboard players operation #m {V} *= #q {V}
+    execute store result storage wl:mob q.v double .001 run scoreboard players get #m {V}
+    function wl:mob/quiet with storage wl:mob q
+    """)
+    fn("mob/quiet", "$attribute @s minecraft:follow_range modifier add wl:quiet $(v) add_multiplied_total")
     fn("night/dusk", say("gold", "The sun is going down. Get inside."))
     fn("night/fall", say("dark_red", "Night. They are faster now, and they see farther.") + f"\nexecute unless score #diff {V} matches 0 as @a[predicate=wl:overworld] at @s run playsound wl:scream hostile @s ~ ~ ~ .4 .6")
     fn("night/over", say("yellow", "Morning. They slow down."))
@@ -99,7 +122,7 @@ def build(B):
         """ + ("attribute @s minecraft:knockback_resistance base set 1\nattribute @s minecraft:attack_knockback base set 1.5\nattribute @s minecraft:step_height base set 1.1\nplaysound wl:roar hostile @a ~ ~ ~ 3\n" if k == "tank" else "") + f"data merge entity @s {nbt}" + ('\nexecute at @s run summon minecraft:item_display ~ ~ ~ {Tags:["wl.fusebox","wl.new"]}\nexecute at @s run ride @e[type=minecraft:item_display,tag=wl.new,distance=..1,limit=1] mount @s\nexecute at @s run tag @e[type=minecraft:item_display,tag=wl.new,distance=..4] remove wl.new' if k == "bomber" else ""))
         fn(f"spawn/{k}", f'summon minecraft:zombie ~ ~ ~ {{Tags:["wl.fresh","wl.typed","wl.z"]}}\nexecute as @e[type=minecraft:zombie,tag=wl.fresh,distance=..2] run function wl:mob/new_typed\nexecute as @e[type=minecraft:zombie,tag=wl.fresh,distance=..2] at @s run function wl:mob/make/{k}\ntag @e[tag=wl.fresh,distance=..2] remove wl.fresh')
     fn("spawn/walker", 'summon minecraft:zombie ~ ~ ~ {Tags:["wl.typed"]}')
-    fn("mob/new_typed", f"scoreboard players set @s wl.chase 0\nscoreboard players set @s wl.pw 0\nattribute @s minecraft:follow_range base set {NIGHT['sight'][0]}")
+    fn("mob/new_typed", f"scoreboard players set @s wl.chase 0\nscoreboard players set @s wl.pw 0\nattribute @s minecraft:follow_range base set {NIGHT['sight'][0]}\nscoreboard players set @s wl.quiet 0\nexecute if score #sly {V} matches 1 at @s run function wl:mob/notice")
 
     # ------------------------------------------------------------ twice a second: chase, dig, special moves
     fn("mob/think", f"""
@@ -478,7 +501,7 @@ def build(B):
         for root in ("", OV + "/"): w(DP, f"{root}data/wl/loot_table/entities/{k}.json", {"type": "minecraft:entity", "pools": [B["pool"](*x, bool(root)) for x in MOBS[k]["loot"]]})
     for t in ("nudge", "acid", "rock", "blast", "trap"): w(DP, f"data/wl/damage_type/{t}.json", {"message_id": f"wl.{t}", "scaling": "never", "exhaustion": 0.1})
     tag = lambda reg, name, vals: w(DP, f"data/wl/tags/{reg}/{name}.json", {"values": vals})
-    for t, more in (("bypasses_cooldown", ["nudge", "blast"]), ("no_knockback", ["nudge", "acid", "trap"])):
+    for t, more in (("bypasses_cooldown", ["nudge", "blast", "stab"]), ("no_knockback", ["nudge", "acid", "trap", "stab"])):
         p = os.path.join(DP, f"data/minecraft/tags/damage_type/{t}.json"); d = json.load(open(p)); d["values"] += ["wl:" + x for x in more]; w(DP, f"data/minecraft/tags/damage_type/{t}.json", d)
     m = lambda s: ["minecraft:" + x for x in s.split()]
     tag("entity_type", "diggers", m("zombie husk zombie_villager drowned"))

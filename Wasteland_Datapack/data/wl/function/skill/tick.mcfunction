@@ -1,5 +1,7 @@
-execute as @a unless score @s wl.mechanics matches 0.. run function wl:skill/reset
+execute as @a unless score @s wl.digging matches 0.. run function wl:skill/fresh
 scoreboard players enable @a wl.skills
+execute as @a[scores={wl.dealt=1..}] at @s run function wl:skill/hit
+execute if score #tick wl.v matches 7 run function wl:skill/second
 execute as @a[scores={wl.skills=1..}] run function wl:skill/open
 execute as @a[scores={wl.k_zombie=1..}] at @s run function wl:skill/kill_zombie
 execute as @a[scores={wl.k_husk=1..}] at @s run function wl:skill/kill_husk

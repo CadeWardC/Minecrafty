@@ -146,7 +146,7 @@ export function startSkills() {
     const e = ev.hurtEntity, p = ev.damageSource.damagingEntity;
     if (byScript || ev.damageSource.cause !== EntityDamageCause.entityAttack || !isPlayer(p) || !attempt(() => e.matches({ families: ["monster"] }))) return;
     const fresh = unaware(e), damage = ev.damage * (1 + perk(p, "strength")) * (fresh ? 1 + perk(p, "ambush") : 1);
-    const left = e.getComponent("minecraft:health").currentValue, push = 0.4 * perk(p, "shove"), a = p.location, b = e.location, d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const left = e.getComponent("minecraft:health").currentValue, push = 0.25 * perk(p, "shove"), a = p.location, b = e.location, d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     ev.damage = damage;
     system.run(() => attempt(() => {
       gain(p, "melee", Math.max(1, Math.round(Math.min(damage, left))));

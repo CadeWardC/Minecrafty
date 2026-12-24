@@ -11,6 +11,8 @@ execute if entity @s[type=#wl:has_head] positioned ~ ~-1.4 ~ positioned ~-.99 ~-
 execute if score #head wl.v matches 1 run scoreboard players operation #d wl.v *= #2 wl.v
 execute if score #head wl.v matches 1 run scoreboard players set #hitmark wl.v 2
 execute if score #hitmark wl.v matches 0 run scoreboard players set #hitmark wl.v 1
+# it did not see that coming. The first bullet that hits pays, pellets of one shot count once
+execute if entity @s[type=#wl:diggers] run function wl:gun/ambush
 # skill XP: the health this takes off a monster
 execute if entity @s[type=#wl:hostile] store result score #h wl.v run data get entity @s Health 100
 execute if entity @s[type=#wl:hostile] if score #h wl.v > #d wl.v run scoreboard players operation #h wl.v = #d wl.v

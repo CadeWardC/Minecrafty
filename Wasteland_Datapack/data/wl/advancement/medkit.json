@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "wl": "medkit"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:skill/medkit"
+  }
+}

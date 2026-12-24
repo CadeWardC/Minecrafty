@@ -1,7 +1,7 @@
 """Java guns: held right-click fires, sneak aims, F reloads. Called by build_java.py, which passes its helpers."""
 import guns
 from guns import GUNS, SCOPES, variants, vid, stats
-from java_skills import TAIL
+from java_skills import TAIL, scale
 from PIL import Image, ImageDraw
 
 def build(B):
@@ -143,6 +143,7 @@ def build(B):
     execute if score #aimed {V} matches 1 run scoreboard players operation #rec {V} = #rec_aim {V}
     function wl:skill/aim
     scoreboard players set #gx {V} 0
+    scoreboard players set #sly_paid {V} 0
     # the ray moves in half blocks up to twice the range; damage is halved past the first half
     scoreboard players operation #far {V} = #rng {V}
     scoreboard players operation #far {V} *= #2 {V}
@@ -211,6 +212,8 @@ def build(B):
     execute if score #head {V} matches 1 run scoreboard players operation #d {V} *= #2 {V}
     execute if score #head {V} matches 1 run scoreboard players set #hitmark {V} 2
     execute if score #hitmark {V} matches 0 run scoreboard players set #hitmark {V} 1
+    # it did not see that coming. The first bullet that hits pays, pellets of one shot count once
+    execute if entity @s[type=#wl:diggers] run function wl:gun/ambush
     # skill XP: the health this takes off a monster
     execute if entity @s[type=#wl:hostile] store result score #h {V} run data get entity @s Health 100
     execute if entity @s[type=#wl:hostile] if score #h {V} > #d {V} run scoreboard players operation #h {V} = #d {V}
@@ -219,6 +222,15 @@ def build(B):
     data modify storage wl:gun d.type set from storage wl:gun s.type
     function wl:gun/hurt with storage wl:gun d
     particle minecraft:damage_indicator ~ ~ ~ .1 .1 .1 .1 2
+    """)
+    who = "@a[tag=wl.shooter,limit=1]"
+    fn("gun/ambush", f"""
+    function wl:mob/unaware
+    execute if score #unaware {V} matches 0 run return 0
+    {scale('#d', 'ambush', 1, who + ' wl.stealth')}
+    execute if score #sly_paid {V} matches 1 run return 0
+    scoreboard players set #sly_paid {V} 1
+    execute as {who} run function wl:skill/ambushed
     """)
     fn("gun/hurt", "$damage @s $(n) wl:$(type) by @a[tag=wl.shooter,limit=1]")
 

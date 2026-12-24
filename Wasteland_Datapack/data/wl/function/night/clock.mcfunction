@@ -6,5 +6,9 @@ execute if score #time wl.v matches 13000..22999 run scoreboard players set #par
 scoreboard players set #night wl.v 0
 execute if score #part wl.v matches 2 run scoreboard players set #night wl.v 1
 execute unless score #part wl.v = #said wl.v run function wl:night/change
+scoreboard players set #sly wl.v 0
+execute if entity @a[scores={wl.stealth=1..}] run scoreboard players set #sly wl.v 1
+execute if score #sly wl.v matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.horde] at @s run function wl:mob/notice
+execute if score #sly wl.v matches 0 as @e[type=#wl:diggers,tag=wl.z,scores={wl.quiet=1..}] at @s run function wl:mob/notice
 execute if score #night wl.v matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.night] run function wl:night/on
 execute if score #night wl.v matches 0 as @e[type=#wl:diggers,tag=wl.night] run function wl:night/off

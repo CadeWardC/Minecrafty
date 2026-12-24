@@ -11,6 +11,7 @@ execute if score #aimed wl.v matches 1 run scoreboard players operation #rng wl.
 execute if score #aimed wl.v matches 1 run scoreboard players operation #rec wl.v = #rec_aim wl.v
 function wl:skill/aim
 scoreboard players set #gx wl.v 0
+scoreboard players set #sly_paid wl.v 0
 # the ray moves in half blocks up to twice the range; damage is halved past the first half
 scoreboard players operation #far wl.v = #rng wl.v
 scoreboard players operation #far wl.v *= #2 wl.v

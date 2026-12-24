@@ -1,8 +1,16 @@
 # testing: every skill at the highest level
 scoreboard players set @s wl.gunplay 50
 scoreboard players set @s wl.gunplay_xp 0
+scoreboard players set @s wl.melee 50
+scoreboard players set @s wl.melee_xp 0
+scoreboard players set @s wl.stealth 50
+scoreboard players set @s wl.stealth_xp 0
+scoreboard players set @s wl.medic 50
+scoreboard players set @s wl.medic_xp 0
 scoreboard players set @s wl.scavenging 50
 scoreboard players set @s wl.scavenging_xp 0
+scoreboard players set @s wl.digging 50
+scoreboard players set @s wl.digging_xp 0
 scoreboard players set @s wl.building 50
 scoreboard players set @s wl.building_xp 0
 scoreboard players set @s wl.driving 50

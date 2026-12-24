@@ -1,5 +1,5 @@
 #!/bin/bash
-# rebuilds the addon and plays it with a simulated player on the real Bedrock server. usage: bash test_servers/wasteland/bedrock.sh [base guns mobs moves defense bike buggy muscle truck van armored heli heli_b chopper chopper_b plane plane_b cargo cargo_b skills night world]
+# rebuilds the addon and plays it with a simulated player on the real Bedrock server. usage: bash test_servers/wasteland/bedrock.sh [base guns mobs moves defense bike buggy muscle truck van armored heli heli_b chopper chopper_b plane plane_b cargo cargo_b skills skills2 night world]
 cd "$(dirname "$0")"; python ../../tools/wasteland/build_bedrock.py || exit 2; R=../../Wasteland_Addon; i=0
 for s in ${@:-base guns}; do D=run_bedrock_$s; i=$((i+1))
 # Windows asks about its firewall once for every folder a server runs in, so new ones are only made with NEW=1

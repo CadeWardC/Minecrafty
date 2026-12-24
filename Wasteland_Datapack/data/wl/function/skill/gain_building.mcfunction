@@ -1,7 +1,7 @@
 execute if score @s wl.building matches 50.. run return 0
 execute if score #xp wl.v matches ..0 run return 0
-execute unless score @s wl.skill matches 3 run scoreboard players set @s wl.got 0
-scoreboard players set @s wl.skill 3
+execute unless score @s wl.skill matches 7 run scoreboard players set @s wl.got 0
+scoreboard players set @s wl.skill 7
 scoreboard players operation @s wl.got += #xp wl.v
 scoreboard players set @s wl.show 50
 scoreboard players operation @s wl.building_xp += #xp wl.v

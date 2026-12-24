@@ -1,8 +1,10 @@
 tag @s add wl.z
 scoreboard players set @s wl.dig 1
 scoreboard players add @s wl.chase 0
+scoreboard players add @s wl.quiet 0
 scoreboard players set @s wl.pw 0
 execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set 28
+execute if score #sly wl.v matches 1 unless entity @s[tag=wl.horde] run function wl:mob/notice
 execute if entity @s[type=!minecraft:zombie] run return 0
 execute if entity @s[tag=wl.typed] run return 0
 execute if data entity @s {NoAI:1b} run return 0

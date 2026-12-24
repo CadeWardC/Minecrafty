@@ -1,7 +1,10 @@
-import { ItemStack, system, world } from "@minecraft/server";
+import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { GUNS, MOBS, RULES, SKILLS, SKILL_RULES as R } from "./config.js";
-import { night } from "./undead.js";
+import { byScript } from "./guns.js";
+import { all, fair } from "./roster.js";
+import { night, unaware } from "./undead.js";
+import { give } from "./util.js";
 
 // Levels and XP live on the player as wl:<skill> and wl:<skill>_xp.
 const PERK = Object.fromEntries(Object.entries(SKILLS).flatMap(([k, s]) => Object.entries(s.perks).map(([p, [rate]]) => [p, [k, rate]])));
@@ -13,6 +16,9 @@ const xpOf = (p, k) => p.getDynamicProperty(`wl:${k}_xp`) ?? 0;
 const need = lv => R.need[0] + R.need[1] * lv;
 /** What a perk is worth to this player, from 0 to 1. */
 export const perk = (p, name) => PERK[name][1] * level(p, PERK[name][0]) / 1000;
+/** The same in the steps that the game can do. */
+const steps = (p, name) => Math.floor(perk(p, name) / R.step[name] + 1e-6), worth = (p, name) => name in R.step ? steps(p, name) * R.step[name] : perk(p, name);
+export const quiet = p => worth(p, "quiet");
 export const lucky = (p, name) => Math.random() < perk(p, name);
 
 export function gain(p, k, xp) {
@@ -41,9 +47,9 @@ export function tail(p) {
 export async function showSkills(p) {
   const text = Object.entries(SKILLS).map(([k, s]) => {
     const lv = level(p, k), more = lv < R.max ? `   §8${Math.floor(xpOf(p, k))} of ${need(lv)} XP` : "   §8highest level";
-    return `${s.color}§l${s.name}§r  level ${lv}${more}\n§7${s.how}\n` + Object.entries(s.perks).map(([q, [, t]]) => "§f" + t.replace("{}", Math.floor(perk(p, q) * 100 + 1e-6))).join("\n");
+    return `${s.color}§l${s.name}§r  level ${lv}${more}\n§7${s.how}\n` + Object.entries(s.perks).map(([q, [, t]]) => "§f" + t.replace("{}", Math.floor(worth(p, q) * 100 + 1e-6))).join("\n");
   });
-  await new ActionFormData().title("Skills").body(`§7Skills grow as you use them, up to level ${R.max}. Dying costs about half the levels in ${R.death.skills.join(" or ")} of them, at random.\n\n${text.join("\n\n")}\n`).button("Close").show(p);
+  await new ActionFormData().title("Skills").body(`§7Skills grow as you use them, up to level ${R.max}. Dying costs about half the levels in ${R.death.skills.join(" to ")} of them, at random.\n\n${text.join("\n\n")}\n`).button("Close").show(p);
 }
 
 export function setAll(p, lv) { for (const k in SKILLS) { p.setDynamicProperty("wl:" + k, lv); p.setDynamicProperty(`wl:${k}_xp`, 0); } }
@@ -70,8 +76,84 @@ function died(p) {
   p.sendMessage(`§7Days survived: §f${days}§7. Your gear is where you died.`);
 }
 
+// ---- stealth ----
+/** What a hit on a zombie that has not noticed the player is multiplied by. */
+export function ambush(p, e) {
+  if (!isPlayer(p) || !unaware(e)) return 1;
+  gain(p, "stealth", R.xp.ambush);
+  return 1 + perk(p, "ambush");
+}
+const last = new Map();        // where everybody was 2 seconds ago
+function sneaking() {
+  for (const p of world.getAllPlayers()) attempt(() => {
+    const at = p.location, was = last.get(p.id), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    last.set(p.id, at);
+    if (!p.isSneaking || !fair(p) || !was || Math.hypot(at.x - was.x, at.z - was.z) < R.sneak.move) return;
+    const near = all("wl_undead").filter(e => e.dimension.id === p.dimension.id && far(e.location, at) < R.sneak.near);
+    if (near.length && near.every(unaware)) gain(p, "stealth", R.xp.sneak);
+  });
+}
+/** Things the game itself has to know: how close zombies look, and how fast somebody digs. */
+function settle(p) {
+  const n = steps(p, "quiet"), tag = n ? "wl.q" + n : "";
+  if (!p.hasTag(tag || "wl.quiet") === !!tag) {
+    for (const t of p.getTags()) if (/^wl\.q(\d+|uiet)$/.test(t)) p.removeTag(t);
+    if (tag) { p.addTag(tag); p.addTag("wl.quiet"); }
+  }
+  const h = steps(p, "dig"), tool = h && p.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
+  if (tool && /_(pickaxe|shovel|axe)$/.test(tool.typeId) && (p.getEffect("haste")?.amplifier ?? 0) < h) p.addEffect("haste", 60, { amplifier: h - 1, showParticles: false });
+}
+
+// ---- medic ----
+/** Call it before the medicine works. Pays the XP, helps friends close by, and returns how many ticks longer to heal. */
+export function heal(p, item, effects) {
+  const points = effects.reduce((n, [id, strength, time]) => n + (id === "regeneration" ? time * 2 ** strength / 50 : 4 * 2 ** strength), 0);
+  const missing = q => { const h = q.getComponent("minecraft:health"); return h.effectiveMax - h.currentValue; };
+  let done = Math.min(missing(p), points * (1 + perk(p, "heal")));
+  const share = points * perk(p, "share");
+  if (share > 0) for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: R.share })) {
+    if (q.id === p.id || !fair(q) || missing(q) <= 0) continue;
+    done += Math.min(missing(q), share);
+    q.addEffect("regeneration", Math.ceil(share * 25), { amplifier: 1, showParticles: false });
+    q.sendMessage(`${SKILLS.medic.color}${p.name}§7 patched you up.`);
+  }
+  gain(p, "medic", Math.floor(done * R.xp.heal));
+  if (lucky(p, "spare")) system.run(() => attempt(() => give(p, item.slice(3), 1)));
+  return Math.round(points * perk(p, "heal") * 25);
+}
+
+// ---- digging ----
+const GROUND = new Set(R.ground);
+function dug({ player: p, brokenBlockPermutation: b, itemStackBeforeBreak: tool, block }) {
+  if (!fair(p)) return;
+  const id = b.type.id, ore = R.ores[id], drop = (what, n) => block.dimension.spawnItem(new ItemStack(what, n), block.center());
+  if (!ore && !GROUND.has(id)) return;
+  if (lucky(p, "find")) drop("wl:scrap", 1);
+  if (!ore) { gain(p, "digging", R.xp.dig); return; }
+  const tier = R.picks.findIndex(l => l.includes(tool?.typeId));
+  if (tier < ore[2]) return;
+  gain(p, "digging", R.xp.ore);
+  if (lucky(p, "ore") && !tool.getComponent("minecraft:enchantable")?.hasEnchantment("silk_touch")) drop(ore[0], ore[1]);
+}
+
 const UNDEAD = new Set([...Object.keys(MOBS), ..."zombie husk drowned zombie_villager zombie_villager_v2".split(" ").map(x => "minecraft:" + x)]);
 export function startSkills() {
+  world.afterEvents.playerBreakBlock.subscribe(e => attempt(() => dug(e)));
+  system.runInterval(sneaking, 40);
+  system.runInterval(() => { for (const p of world.getAllPlayers()) attempt(() => settle(p)); }, 20);
+  // a hit without a gun
+  world.beforeEvents.entityHurt.subscribe(ev => {
+    const e = ev.hurtEntity, p = ev.damageSource.damagingEntity;
+    if (byScript || ev.damageSource.cause !== EntityDamageCause.entityAttack || !isPlayer(p) || !attempt(() => e.matches({ families: ["monster"] }))) return;
+    const fresh = unaware(e), damage = ev.damage * (1 + perk(p, "strength")) * (fresh ? 1 + perk(p, "ambush") : 1);
+    const left = e.getComponent("minecraft:health").currentValue, push = 0.25 * perk(p, "shove"), a = p.location, b = e.location, d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    ev.damage = damage;
+    system.run(() => attempt(() => {
+      gain(p, "melee", Math.max(1, Math.round(Math.min(damage, left))));
+      if (fresh) gain(p, "stealth", R.xp.ambush);
+      if (push && e.isValid) e.applyImpulse({ x: (b.x - a.x) / d * push, y: 0, z: (b.z - a.z) / d * push });
+    }));
+  });
   world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
     if (e.typeId === "minecraft:player") { e.setDynamicProperty("wl:died", true); return; }
     const p = damageSource.damagingEntity;
@@ -83,7 +165,7 @@ export function startSkills() {
   });
   // also covers somebody who left the game on the death screen
   world.afterEvents.playerSpawn.subscribe(({ player }) => { if (player.getDynamicProperty("wl:died")) died(player); });
-  world.afterEvents.playerLeave.subscribe(({ playerId }) => recent.delete(playerId));
+  world.afterEvents.playerLeave.subscribe(({ playerId }) => { recent.delete(playerId); last.delete(playerId); });
   system.runInterval(() => {
     // a line of its own, a moment later so it doesn't wipe out another message. Guns and cars show it on theirs
     for (const p of world.getAllPlayers()) attempt(() => {
