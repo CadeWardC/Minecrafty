@@ -5,7 +5,7 @@ execute if score @s wl.spd > #max wl.v run scoreboard players remove @s wl.spd 4
 scoreboard players operation #to wl.v = #lookp wl.v
 execute if score #to wl.v matches -40..40 run scoreboard players set #to wl.v 0
 execute if score #climb wl.v matches 1 run scoreboard players set #to wl.v -250
-execute if score #climb wl.v matches -1 run scoreboard players set #to wl.v 250
+execute if score #climb wl.v matches -1 run scoreboard players set #to wl.v 110
 execute if score #to wl.v matches ..-350 run scoreboard players set #to wl.v -350
 execute if score #to wl.v matches 550.. run scoreboard players set #to wl.v 550
 execute if score #driver wl.v matches 0 run scoreboard players set #to wl.v 100

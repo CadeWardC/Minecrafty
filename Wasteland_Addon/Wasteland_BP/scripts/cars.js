@@ -68,8 +68,12 @@ function drive(c) {
 }
 /** Turns 1/1000 blocks per tick into the game's movement value. */
 export const speedValue = v => v * UNIT;
+// a phone only reports sneak as a short tap, however long the finger stays down: a tap counts for a while
+const sneaks = new Map(), TAP = 12;
+world.afterEvents.playerButtonInput.subscribe(({ player }) => sneaks.set(player.id, system.currentTick), { buttons: [InputButton.Sneak], state: ButtonState.Pressed });
+world.afterEvents.playerLeave.subscribe(({ playerId }) => sneaks.delete(playerId));
 /** Which way the driver pushes: y is forward. */
-export const keys = { read: p => p.inputInfo.getMovementVector(), up: p => p.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed, look: p => p.getRotation() };
+export const keys = { read: p => p.inputInfo.getMovementVector(), up: p => p.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed, down: p => p.inputInfo.getButtonState(InputButton.Sneak) === ButtonState.Pressed || system.currentTick - (sneaks.get(p.id) ?? -99) < TAP, look: p => p.getRotation() };
 
 export function ram(c, driver, speed, s) {
   const a = c.location, v = c.getVelocity(), n = Math.hypot(v.x, v.z), r = c.getRotation().y * Math.PI / 180, dir = n > 0.05 ? { x: v.x / n, z: v.z / n } : { x: -Math.sin(r), z: Math.cos(r) };

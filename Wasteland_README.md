@@ -239,22 +239,26 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 
 | Helicopter | Java | Bedrock |
 |---|---|---|
-| Take off | Space | Hold forward. On a phone that is all it needs |
-| Up | Space | Look up and push forward, or Jump |
+| Take off | Space | Jump, or just hold forward |
+| Up | Space, or look up and hold W | Jump, or look up and push forward |
 | Fly | W. It flies where you look, also up and down | the same |
 | Backwards | S | the same |
-| Down | Ctrl (sprint), or look down and hold S | Look down and pull back |
+| Down | Ctrl (sprint), or look down and hold S | Sneak (Shift), or look down and pull back |
+| Get out in the air | Shift | Jump and Sneak together |
 | Turn | Look there, or A and D | Look there. A and D fly sideways |
 
 | Plane | Both editions |
 |---|---|
 | Take off | Hold W on a flat stretch. Once it is fast enough, look up a little or press Space (jump). On Bedrock it also lifts off by itself if you keep holding forward. The Scrap Plane needs about 14 blocks, the Cargo Plane about 22 |
 | Fly | It goes where you look. Climbing costs speed, diving gives some back |
+| Up and down | Space and Ctrl on Java, Jump and Sneak on Bedrock. Down is a shallow angle: hold it until you are on flat ground and you land unharmed |
 | Slow down | S |
 | Too slow | Below 37 km/h (40 for the Cargo Plane) the nose drops. On Java the speed turns red. Hold W and keep some height |
 | Land | Keep W held, come down at a shallow angle, let go just above the ground, then brake with S |
 
 - **Let go of everything** in a helicopter and it hangs still. That burns fuel too.
+- **Getting out on Bedrock:** in the air Sneak means down, so it only gets the pilot out on the ground, or when the aircraft is broken or out of fuel. Passengers can always get out.
+- **On a phone** a tap on Sneak counts as down for about half a second. Whether the buttons show up while flying was not tested on a real phone.
 - **Jumping out** in the air opens a parachute. An empty helicopter comes down gently by itself. An empty plane glides on until it hits something.
 - **Out of fuel** a helicopter drops fast and gets damaged. A plane can still glide.
 - **Crashing** costs far more health than in a car. At 0 health it falls, blows up and hurts everyone inside. The wreck stays and can be repaired.

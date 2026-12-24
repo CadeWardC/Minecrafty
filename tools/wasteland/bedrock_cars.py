@@ -9,11 +9,12 @@ def build(B):
     for k, d in CARS.items():
         # riders end up 0.4 below their seat position, and sit 0.55 above their own feet
         seats = [{"position": [x, round(y - .15, 3), z]} for x, y, z in d["seats"]]
+        # vertical_movement_action: tells the game that jump means up in here, like on a happy ghast. fly.js does the moving
         air = k in AIR; prop = lambda lo, hi: {"type": "int", "range": [lo, hi], "default": 0, "client_sync": True}
         w(BP, f"entities/{k}.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": f"wl:{k}", "is_spawnable": False, "is_summonable": True, **({"properties": {"wl:pitch": prop(-90, 90), "wl:roll": prop(-90, 90), "wl:on": prop(0, 1)}} if air else {})}, "components": {
             "minecraft:type_family": {"family": ["wl_car", *(["wl_air"] if air else []), "inanimate"]}, "minecraft:collision_box": {"width": d["hull"] * .9, "height": 1.8}, "minecraft:health": {"value": 100, "max": 100}, "minecraft:damage_sensor": {"triggers": [no]},
             "minecraft:physics": {"has_gravity": not air}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": True}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:persistent": {}, "minecraft:nameable": {}, "minecraft:breathable": {"breathes_water": True},
-            "minecraft:movement": {"value": 0.0, "max": 1.0}, "minecraft:movement.basic": {}, **({} if air else {"minecraft:input_ground_controlled": {}}), "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 1.1},
+            "minecraft:movement": {"value": 0.0, "max": 1.0}, "minecraft:movement.basic": {}, **({"minecraft:vertical_movement_action": {"vertical_velocity": 0.0}} if air else {"minecraft:input_ground_controlled": {}}), "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 1.1},
             **({"minecraft:inventory": {"inventory_size": min(54, 27 * len(d["trunks"])), "container_type": "chest_boat", "private": False}} if d["trunks"] else {}), "minecraft:loot": {"table": "loot_tables/wl/empty.json"},
             "minecraft:rideable": {"seat_count": len(seats), "controlling_seat": 0, "family_types": ["player"], "crouching_skip_interact": True, "interact_text": "action.interact.wl_car", "seats": seats}}}})
         im, at = C.paint(k); w(RP, f"textures/entity/wl/{k}.png", im); w(RP, f"textures/items/wl/{k}.png", C.icon(k)); bones = [{"name": "body", "pivot": [0, 16 if air else 0, 0], "cubes": []}]; at = iter(at)

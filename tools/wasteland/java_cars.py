@@ -386,8 +386,10 @@ def build(B):
     scoreboard players set @s wl.pit 0
     execute if score #ok {V} matches 0 run return 0
     execute if score @s wl.spd < #stall {V} run return 0
+    execute if score #climb {V} matches -1 run return 0
     execute if score #climb {V} matches 1 run return run scoreboard players set @s wl.pit -80
-    execute if score #lookp {V} matches ..-50 run scoreboard players set @s wl.pit -80
+    # only with W, or a landing while looking up would bounce
+    execute if score #gas {V} matches 1 if score #lookp {V} matches ..-50 run scoreboard players set @s wl.pit -80
     """)
     fn("car/wings", f"""
     execute if score #gas {V} matches 1 if score @s wl.spd < #max {V} run scoreboard players operation @s wl.spd += #accel {V}
@@ -397,7 +399,7 @@ def build(B):
     scoreboard players operation #to {V} = #lookp {V}
     execute if score #to {V} matches -40..40 run scoreboard players set #to {V} 0
     execute if score #climb {V} matches 1 run scoreboard players set #to {V} -{F['jump']}
-    execute if score #climb {V} matches -1 run scoreboard players set #to {V} {F['drop']}
+    execute if score #climb {V} matches -1 run scoreboard players set #to {V} {F['ease']}
     execute if score #to {V} matches ..-{F['up']} run scoreboard players set #to {V} -{F['up']}
     execute if score #to {V} matches {F['down']}.. run scoreboard players set #to {V} {F['down']}
     execute if score #driver {V} matches 0 run scoreboard players set #to {V} 100
@@ -551,7 +553,7 @@ def build(B):
     fn("car/zoom", f"attribute @a[tag=wl.who,limit=1] minecraft:camera_distance modifier remove wl:ride\n" + lines(lambda k: f"execute if entity @e[type=minecraft:pig,{ME},tag=wl.t_{k},distance=..8] run attribute @a[tag=wl.who,limit=1] minecraft:camera_distance modifier add wl:ride {CARS[k]['zoom']} add_value", [k for k in CARS if "zoom" in CARS[k]]))
     fn("car/hint", f"""
     execute if entity @e[type=minecraft:pig,{ME},tag=wl.heli,distance=..8] run return run title @a[tag=wl.who] actionbar {T("Space up, Ctrl down, W to fly where you look, S back, sneak to jump out", "yellow")}
-    execute if entity @e[type=minecraft:pig,{ME},tag=wl.plane,distance=..8] run return run title @a[tag=wl.who] actionbar {T("Hold W, then look up or press Space to take off. It flies where you look, S slows down", "yellow")}
+    execute if entity @e[type=minecraft:pig,{ME},tag=wl.plane,distance=..8] run return run title @a[tag=wl.who] actionbar {T("Hold W, then Space to take off. Space up, Ctrl down, it flies where you look, S slows down", "yellow")}
     title @a[tag=wl.who] actionbar {T("W and S to drive, steer by looking or with A and D, sneak to get out", "yellow")}
     """)
     fn("car/fill", f"""

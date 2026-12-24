@@ -79,6 +79,9 @@
         "max": 1.0
       },
       "minecraft:movement.basic": {},
+      "minecraft:vertical_movement_action": {
+        "vertical_velocity": 0.0
+      },
       "minecraft:variable_max_auto_step": {
         "base_value": 1.1,
         "controlled_value": 1.1,

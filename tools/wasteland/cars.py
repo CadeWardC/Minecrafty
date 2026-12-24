@@ -38,7 +38,7 @@ HITS = dict(ram=1, ram_tank=12, blast=20)                    # health a car lose
 FLY = dict(idle=300, taxi=120, lift=25, top=300,             # a hovering helicopter burns this much fuel a tick; top speed on its skids; how fast up and down speed changes; highest y
            sink=250, soft_down=280, dead=450, wreck=900,                    # how fast it comes down with nobody in it, with a pilot at most, without fuel, broken
            flat=100, steep=450, tilt=120,                    # looking up or down less than this flies level; S while looking down more than this lands
-           nose=25, heave=70, up=350, down=550, jump=250, drop=250, slope=16, airbrake=14, glide=4, dive=130,       # planes: nose turn a tick, steepest climb and dive, climb with Space, nose when too slow, speed gained at 90 degrees down, S, drag, top speed in a dive in %
+           nose=25, heave=70, up=350, down=550, jump=250, ease=110, drop=250, slope=16, airbrake=14, glide=4, dive=130,       # planes: nose turn a tick, steepest climb and dive, climb with jump, come down with the down key (gentle enough to land with), nose when too slow, speed gained at 90 degrees down, S, drag, top speed in a dive in %
            hard=300, soft=200, hurt=5, land=5, boom=14, chute=2400)    # landing faster than hard costs (speed - soft) / land. Crashing costs (speed - 200) / hurt. boom = damage to everyone inside, chute = ticks of slow falling after jumping out
 
 # ---------------------------------------------------------------- shapes in pixels: x to the right, y up, the nose points at low z. (from, to, paint)
