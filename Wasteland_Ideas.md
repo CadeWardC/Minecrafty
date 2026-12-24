@@ -6,12 +6,17 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Dangerous nights
 - [x] Dying costs about half of a few random skills
 - [ ] New skills: Stealth, Melee, Medic, Digging (started, not finished)
-- [ ] **Electricity**
-  - Make it: a fuel generator (loud), solar panels (day only), zombie treadmills
-  - Store it: battery banks for the night
-  - Use it: lights, electric fences, stronger turrets, a faster bench, a base alarm, an electric gate
-  - Maybe: repair a city's power station and its lights come back on
-  - To decide: wires you place yourself, or power for everything close by
+- [ ] **Electricity, with wires** (decided: you connect things yourself)
+  - Wires: hold a wire spool, tap one thing, tap the next. The cable hangs between them, up to about 16 blocks. Poles carry it farther
+  - Make it: fuel generator (loud) 10 power, solar panel (day only) 2, zombie treadmill 3
+  - Store it: battery bank for the night
+  - Control it: switches, and a fuse box that decides what goes dark first
+  - Defense: spotlight 1, electric fence 2, better turret 2, tesla coil 5
+  - Base: lamp 1, electric gate 1, alarm 1, water pump 1, fridge 1
+  - Work: powered bench 2, ore grinder 3, car charger and fuel pump 2, medical station 3
+  - Out in the world: radio 2, elevators, bunker doors, gas pumps, a city power station
+  - Trouble: zombies chew on cables, overloading blows the fuse
+  - To decide: which of these come first
 
 ## Maybe
 **The world fights back**
