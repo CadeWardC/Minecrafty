@@ -2,25 +2,41 @@
 
 A running list. Nothing here is in the game until it is ticked off.
 
-## You want these
+## Done
 - [x] Dangerous nights
 - [x] Dying costs about half of a few random skills
-- [ ] New skills: Stealth, Melee, Medic, Digging (started, not finished)
-- [ ] **Electricity, with wires** (decided: you connect things yourself)
-  - Wires: hold a wire spool, tap one thing, tap the next. The cable hangs between them, up to about 16 blocks. Poles carry it farther
-  - Make it: fuel generator (loud) 10 power, solar panel (day only) 2, zombie treadmill 3
-  - Store it: battery bank for the night
-  - Control it: switches, and a fuse box that decides what goes dark first
-  - Defense: spotlight 1, electric fence 2, better turret 2, tesla coil 5
-  - Base: lamp 1, electric gate 1, alarm 1, water pump 1, fridge 1
-  - Work: powered bench 2, ore grinder 3, car charger and fuel pump 2, medical station 3
-  - Out in the world: radio 2, elevators, bunker doors, gas pumps, a city power station
-  - Trouble: zombies chew on cables, overloading blows the fuse
-  - Order: 1) wires, poles, generator, solar panel, battery, switch, lamp, spotlight, fence, turret boost. 2) treadmill, garage lift, powered bench, gate, alarm, fuse box. 3) medical station, ore grinder, radio, locked bunkers, power station
-  - Skipped for now: fridge, water pump, tesla coil, elevators, gas pumps
-- [ ] **New materials to find and refine** (still talking about which)
-  - Copper wire, rubber, silicon, plastic, battery acid, circuit boards, titanium, uranium
-  - Machines: crusher, chemistry station, refinery (all need power)
+
+## The plan
+Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
+
+**1. Skills**
+- [ ] Stealth, Melee, Medic, Digging (started, not finished)
+
+**2. Power on**
+- [ ] Materials: copper wire, rubber, silicon, battery acid, circuit boards
+- [ ] Wire spool and poles: tap one thing, then the next. Zombies chew cables they can reach
+- [ ] Fuel generator (loud), solar panel, battery, switch
+- [ ] Lamp, spotlight, electric fence, turret boost
+
+**3. A working base**
+- [ ] Zombie treadmill, fuse box, electric gate, alarm
+- [ ] Powered bench, garage lift, crusher (ores and junk into dust)
+- [ ] Car upgrades: spiked ram, armor plates, nitro, roof gun
+
+**4. Oil and chemistry**
+- [ ] Refinery: crude oil into fuel and plastic
+- [ ] Chemistry station: acid, bombs, medicine. Medical station
+- [ ] Special ammo: fire, shock, armor piercing
+- [ ] Scrap and plastic armor
+
+**5. The deep end**
+- [ ] Titanium: ore and crashed aircraft. Titanium armor and aircraft parts
+- [ ] Radiation zones, hazard suit
+- [ ] Radio, locked bunkers, uranium that hurts to carry, reactor
+- [ ] City power station
+
+Skipped for now: fridge, water pump, tesla coil, elevators, gas pumps.
+In a world that already exists, new places and ores only show up in areas nobody has visited yet.
 
 ## Maybe
 **The world fights back**
@@ -49,10 +65,6 @@ A running list. Nothing here is in the game until it is ticked off.
 - [ ] Junk weapons: combine parts
 - [ ] Gut disguise to walk among zombies
 - [ ] Half infected: cure it or keep it
-- [ ] Car upgrades: ram, plates, nitro, roof gun
-- [ ] Armor sets from the new materials
-- [ ] Special ammo: fire, shock, armor piercing
-- [ ] Radiation zones with a gas mask and suit
 - [ ] Big skill perks at levels 10, 25 and 50
 
 **With friends**
