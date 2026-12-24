@@ -1,7 +1,7 @@
 import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { GUNS, HEADS, SCOPES } from "./config.js";
 import { safe } from "./havens.js";
-import { gain, perk, tail } from "./skills.js";
+import { ambush, gain, perk, tail } from "./skills.js";
 import { count, inventory, take, wall } from "./util.js";
 
 // Hold use to fire, sneak to aim, punch the air (left click) to reload.
@@ -129,7 +129,8 @@ function fire(p, st) {
     if (stop && bodies > 0) attempt(() => dim.spawnParticle("minecraft:basic_smoke_particle", along(from, dir, end - 0.1)));
   }
   let xp = 0;
-  for (const [e, damage] of hits) attempt(() => {
+  for (const [e, dealt] of hits) attempt(() => {
+    const damage = dealt * ambush(p, e);
     if (e.matches({ families: ["monster"] })) xp += Math.min(damage, e.getComponent("minecraft:health").currentValue);
     hurt(e, damage, p);
   });
@@ -138,8 +139,13 @@ function fire(p, st) {
   attempt(() => p.runCommand(`camerashake add @s ${Math.min(0.9, (st.aiming ? g.recoil_aim : g.recoil) * calm * 0.2).toFixed(2)} 0.12 rotational`));
 }
 
+export let byScript = false;      // hits from here are not melee
 /** Full damage every time: the game ignores hits that come too soon after another, so the rest is taken off by hand. */
 export function hurt(e, damage, by) {
+  byScript = true;
+  try { strike(e, damage, by); } finally { byScript = false; }
+}
+function strike(e, damage, by) {
   if (e.matches({ families: ["wl_trader"] }) || (by && e.typeId === "minecraft:player" && safe(e.dimension, e.location))) return;
   const h = e.getComponent("minecraft:health"), before = h.currentValue, how = by ? { cause: EntityDamageCause.entityAttack, damagingEntity: by } : { cause: EntityDamageCause.contact };
   if (before <= damage) { e.applyDamage(before * 4 + 1000, how); return; }

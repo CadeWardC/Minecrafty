@@ -2,7 +2,7 @@
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
 import { makeGun } from "./guns.js";
-import { gain } from "./skills.js";
+import { gain, heal } from "./skills.js";
 import { settle } from "./havens.js";
 import { randomKind, room } from "./undead.js";
 
@@ -79,7 +79,10 @@ export function startWorld() {
     }));
   });
   world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => {
-    for (const [id, strength, time] of MEDS[itemStack.typeId] ?? []) source.addEffect("minecraft:" + id, time, { amplifier: strength, showParticles: false });
+    const effects = MEDS[itemStack.typeId];
+    if (!effects) return;
+    const more = heal(source, itemStack.typeId, effects);
+    for (const [id, strength, time] of effects) source.addEffect("minecraft:" + id, time + (id === "regeneration" ? more : 0), { amplifier: strength, showParticles: false });
   });
 }
 export const skipTime = n => { clock += n; };    // for the tests

@@ -5,6 +5,7 @@ import { hurt } from "./guns.js";
 import { hitBarricade, stepOnTraps } from "./defense.js";
 import { expel, safe } from "./havens.js";
 import { all, due, fair, playersNear } from "./roster.js";
+import { quiet } from "./skills.js";
 import { blocked, wall } from "./util.js";
 
 // Zombies think twice a second. They only break blocks while they are after a player and stuck.
@@ -145,6 +146,8 @@ const MOVES = {
 // ---- after dark: faster, they see farther, and more of the special kinds ----
 let dark = false, said = "";
 export const night = () => dark;
+/** A zombie that is not after anybody. */
+export const unaware = e => !!MOBS[e.typeId] && !mind.get(e.id)?.hunting && !attempt(() => e.target);
 const changed = new Map();                                                 // zombies that know what time it is: entity id -> dark or not
 const speedNow = e => MOBS[e.typeId].speed * (dark ? 1 + RULES.night.speed / 100 : 1);
 const calm = e => e.triggerEvent(dark ? "wl:calm_down_night" : "wl:calm_down");
@@ -181,7 +184,7 @@ function think(e) {
   m.seen = system.currentTick;
   if (m.wait > 0) m.wait--;
   if (m.chase > 0 && --m.chase === 0) { m.hunting = false; calm(e); return; }
-  const target = playersNear(e.dimension, e.location, m.hunting ? 64 : RULES.night.sight[+dark])[0];
+  const reach = RULES.night.sight[+dark], target = playersNear(e.dimension, e.location, m.hunting ? 64 : reach).find(p => m.hunting || dist(e.location, p.location) <= reach * (1 - quiet(p)));
   if (!target) return;
   // seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works
   if (m.chase <= RULES.chase - 10 && sees(e, target)) hunt(e, RULES.chase);
