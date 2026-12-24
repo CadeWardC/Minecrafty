@@ -1,5 +1,7 @@
 # Wasteland for Minecraft
 
+**[Read the wiki](https://cadewardc.github.io/Minecrafty/wiki/)**: every item, gun, zombie and vehicle with pictures.
+
 Co-op survival in a ruined world, built one module at a time.
 
 | Folder | For | Version |

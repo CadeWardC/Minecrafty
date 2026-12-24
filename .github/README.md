@@ -2,7 +2,7 @@
 
 Two Minecraft projects, each for Java and Bedrock.
 
-**[Wasteland website and downloads](https://cadewardc.github.io/Minecrafty/)**
+**[Wasteland website and downloads](https://cadewardc.github.io/Minecrafty/)** · **[Wiki](https://cadewardc.github.io/Minecrafty/wiki/)**
 
 | Project | What it is | Read more |
 |---|---|---|
@@ -19,6 +19,19 @@ python tools/wasteland/get_minecraft.py
 python tools/wasteland/build_java.py
 python tools/wasteland/build_bedrock.py
 ```
+
+## The website and wiki
+
+The website is in `docs`. The wiki in `docs/wiki` is made from the same numbers as the packs, so don't edit it by hand:
+
+```
+python tools/wiki/build.py
+```
+
+The texts are in `tools/wiki/build.py`. Run `tools/wiki/pictures.py` too after changing a building, an item picture or a gun, and `tools/wiki/render.js` before it after changing a model.
+The action *Website* builds the wiki, checks its links and publishes everything on every push to `main`. It needs **Settings > Pages > Source** set to **GitHub Actions**.
+
+## Good to know
 
 `get_minecraft.py` downloads Minecraft 26.2 and 26.4.1 from Mojang, because the Java build reads the original world settings from them. It isn't needed on a PC where the launcher has already installed both.
 

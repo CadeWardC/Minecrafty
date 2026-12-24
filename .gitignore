@@ -23,3 +23,7 @@ __pycache__/
 /.minecraft_versions/
 .env
 .claude/settings.local.json
+
+# Only needed to draw the wiki pictures
+/tools/wiki/out/
+/tools/wiki/node_modules/

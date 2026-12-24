@@ -1,0 +1,38 @@
+# Builds the wiki from the pack's own numbers, checks its links and publishes the docs folder.
+# Needs Settings > Pages > Source: GitHub Actions
+name: Website
+on:
+  push:
+    paths: [docs/**, tools/wiki/**, tools/wasteland/**, Wasteland_Addon/**/manifest.json, .github/workflows/website.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pillow numpy
+      - name: Build the wiki and check its links
+        run: python tools/wiki/build.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
