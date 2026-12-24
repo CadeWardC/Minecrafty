@@ -195,7 +195,7 @@ Everyone can do everything, and you get better at what you do. There are five sk
 - **What you see:** the skill you are using shows its level, progress and new XP above the hotbar, behind the ammo or the dashboard if you have one. Level-ups show in chat.
 - **XP needed:** 50 for the first level, then 10 more for each level after that. Level 50 takes 14,750 XP.
 - **XP earned:** 1 per point of health your bullets take off a monster, 8 per zombie killed (16 at night), 15 per container searched, 2 per 20 blocks driven, 10 per repaired barricade or turret, and 1 per 5 car health repaired. Bench work pays by what the materials are worth.
-- **Death:** your gear drops where you died, as usual. Each skill loses 20% of its levels, rounded up (20 becomes 16), and the XP on the way to the next level. The world, your base and your partner's skills stay as they are.
+- **Death:** your gear drops where you died, as usual. 2 or 3 skills, picked at random, lose 40 to 60% of their levels and the XP on the way to the next one. Chat tells you which. Skills at level 0 are not picked. The other skills, the world, your base and your partner's skills stay as they are.
 - **No quick tricks:** placing and picking up barricades gives nothing. Building XP comes from making and repairing them.
 
 ## Module 6: how it works

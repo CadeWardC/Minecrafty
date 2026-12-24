@@ -43,18 +43,20 @@ export async function showSkills(p) {
     const lv = level(p, k), more = lv < R.max ? `   §8${Math.floor(xpOf(p, k))} of ${need(lv)} XP` : "   §8highest level";
     return `${s.color}§l${s.name}§r  level ${lv}${more}\n§7${s.how}\n` + Object.entries(s.perks).map(([q, [, t]]) => "§f" + t.replace("{}", Math.floor(perk(p, q) * 100 + 1e-6))).join("\n");
   });
-  await new ActionFormData().title("Skills").body(`§7Skills grow as you use them, up to level ${R.max}. Dying costs ${R.death}% of your levels.\n\n${text.join("\n\n")}\n`).button("Close").show(p);
+  await new ActionFormData().title("Skills").body(`§7Skills grow as you use them, up to level ${R.max}. Dying costs about half the levels in ${R.death.skills.join(" or ")} of them, at random.\n\n${text.join("\n\n")}\n`).button("Close").show(p);
 }
 
 export function setAll(p, lv) { for (const k in SKILLS) { p.setDynamicProperty("wl:" + k, lv); p.setDynamicProperty(`wl:${k}_xp`, 0); } }
 
-/** What a death costs: a part of every skill, and what was on the way to the next level. */
+/** What a death costs: about half of a few skills at random, and what was on the way to their next level. */
 function pay(p) {
+  const roll = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1)), can = Object.keys(SKILLS).filter(k => level(p, k) > 0);
   let lost = 0;
-  for (const k in SKILLS) {
-    const lv = level(p, k), less = Math.ceil(lv * R.death / 100);
+  for (let n = roll(R.death.skills); n > 0 && can.length; n--) {
+    const [k] = can.splice(Math.floor(Math.random() * can.length), 1), lv = level(p, k), less = Math.ceil(lv * roll(R.death.percent) / 100);
     p.setDynamicProperty("wl:" + k, lv - less);
     p.setDynamicProperty(`wl:${k}_xp`, 0);
+    p.sendMessage(`${SKILLS[k].color}${SKILLS[k].name}§7 drops from §f${lv}§7 to §f${lv - less}`);
     lost += less;
   }
   return lost;

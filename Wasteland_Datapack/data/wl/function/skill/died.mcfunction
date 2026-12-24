@@ -1,9 +1,11 @@
 scoreboard players set #sum wl.v 0
-function wl:skill/pay_gunplay
-function wl:skill/pay_scavenging
-function wl:skill/pay_building
-function wl:skill/pay_driving
-function wl:skill/pay_mechanics
+scoreboard players set #paid_gunplay wl.v 0
+scoreboard players set #paid_scavenging wl.v 0
+scoreboard players set #paid_building wl.v 0
+scoreboard players set #paid_driving wl.v 0
+scoreboard players set #paid_mechanics wl.v 0
+execute store result score #hits wl.v run random value 2..3
+function wl:skill/pay
 scoreboard players set @s wl.show 0
 scoreboard players set @s wl.skill 0
 scoreboard players set @s wl.got 0

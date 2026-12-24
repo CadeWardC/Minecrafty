@@ -32,7 +32,6 @@ def build(B):
     scoreboard players set #1000 {V} 1000
     scoreboard players set #100 {V} 100
     scoreboard players set #24000 {V} 24000
-    scoreboard players set #death {V} {DEATH}
     """)
     fn("skill/tick", f"""
     execute as @a unless score @s wl.mechanics matches 0.. run function wl:skill/reset
@@ -116,7 +115,7 @@ def build(B):
     # ---- /trigger wl.skills ----
     sc = lambda n: f'{{"score":{{"name":"{n}","objective":"{V}"}},"color":"white"}}'
     fn("skill/open", "scoreboard players set @s wl.skills 0\ndata modify storage wl:skill d set value {}\n" + each(lambda i, k, d: f"function wl:skill/page_{k}") + "\nfunction wl:skill/show with storage wl:skill d")
-    body = [T(f"Skills grow as you use them, up to level {MAX}. Dying costs {DEATH}% of your levels.", "gray")]
+    body = [T(f"Skills grow as you use them, up to level {MAX}. Dying costs about half the levels in {" or ".join(map(str, DEATH["skills"]))} of them, at random.", "gray")]
     for k, d in SKILLS.items():
         fn(f"skill/page_{k}", f"function wl:skill/need_{k}\nexecute store result storage wl:skill d.{k} int 1 run scoreboard players get @s wl.{k}\nexecute store result storage wl:skill d.{k}_xp int 1 run scoreboard players get @s wl.{k}_xp\nexecute store result storage wl:skill d.{k}_need int 1 run scoreboard players get #need {V}\n" +
            "\n".join(f"scoreboard players set #m {V} {r}\nscoreboard players operation #m {V} *= @s wl.{k}\nexecute store result storage wl:skill d.{p} int .1 run scoreboard players get #m {V}" for p, (r, _) in d["perks"].items()) + f"\nfunction wl:skill/note_{k} with storage wl:skill d\nexecute if score @s wl.{k} matches {MAX}.. run data modify storage wl:skill d.{k}_note set value \"highest level\"")
@@ -124,8 +123,11 @@ def build(B):
         body.append("[" + ",".join([T(d["name"], d["color"], bold=True), f'{{text:"  level $({k})",color:"white"}}', f'{{text:"   $({k}_note)",color:"dark_gray"}}', T("\n" + d["how"], "gray")] + [f'{{text:"\\n{t.replace("{}", f"$({p})")}",color:"white"}}' for p, (_, t) in d["perks"].items()]) + "]")
     fn("skill/show", "$" + f'dialog show @s {{type:"minecraft:notice",title:{T("Skills", "gold", bold=True)},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:320}}' for b in body) + f'],pause:false,after_action:"close",action:{{label:{T("Close")}}}}}')
 
-    # ---- death: gear drops as always, and it costs a part of every skill, rounded up ----
-    for k in SKILLS: fn(f"skill/pay_{k}", f"""
+    # ---- death: gear drops as always, and it costs about half of a few skills at random ----
+    for k, d in SKILLS.items(): fn(f"skill/pay_{k}", f"""
+    scoreboard players set #paid_{k} {V} 1
+    execute store result score #death {V} run random value {DEATH['percent'][0]}..{DEATH['percent'][1]}
+    scoreboard players operation #old {V} = @s wl.{k}
     scoreboard players operation #m {V} = @s wl.{k}
     scoreboard players operation #m {V} *= #death {V}
     scoreboard players add #m {V} 99
@@ -133,10 +135,23 @@ def build(B):
     scoreboard players operation #sum {V} += #m {V}
     scoreboard players operation @s wl.{k} -= #m {V}
     scoreboard players set @s wl.{k}_xp 0
+    tellraw @s [{T(d['name'], d['color'])},{T(" drops from ", "gray")},{sc('#old')},{T(" to ", "gray")},{{"score":{{"name":"@s","objective":"wl.{k}"}},"color":"white"}}]
     """)
+    # picks one of the skills that have levels and were not hit yet, then goes on
+    fn("skill/pay", f"""
+    execute if score #hits {V} matches ..0 run return 0
+    scoreboard players remove #hits {V} 1
+    scoreboard players set #can {V} 0
+    """ + each(lambda i, k, d: f"execute if score #paid_{k} {V} matches 0 if score @s wl.{k} matches 1.. run scoreboard players add #can {V} 1") + f"""
+    execute if score #can {V} matches 0 run return 0
+    execute store result score #pick {V} run random value 0..999999
+    scoreboard players operation #pick {V} %= #can {V}
+    scoreboard players add #pick {V} 1
+    """ + each(lambda i, k, d: f"execute if score #paid_{k} {V} matches 0 if score @s wl.{k} matches 1.. run scoreboard players remove #pick {V} 1\nexecute if score #paid_{k} {V} matches 0 if score @s wl.{k} matches 1.. if score #pick {V} matches 0 run return run function wl:skill/hit_{k}"))
+    for k in SKILLS: fn(f"skill/hit_{k}", f"function wl:skill/pay_{k}\nfunction wl:skill/pay")
     fn("skill/died", f"""
     scoreboard players set #sum {V} 0
-    """ + each(lambda i, k, d: f"function wl:skill/pay_{k}") + "\n" + "\n".join(f"scoreboard players set @s wl.{o} 0" for o in ("show", "skill", "got", "died")) + f"""
+    """ + each(lambda i, k, d: f"scoreboard players set #paid_{k} {V} 0") + f"\nexecute store result score #hits {V} run random value {DEATH['skills'][0]}..{DEATH['skills'][1]}\nfunction wl:skill/pay\n" + "\n".join(f"scoreboard players set @s wl.{o} 0" for o in ("show", "skill", "got", "died")) + f"""
     scoreboard players operation #days {V} = @s wl.lived
     scoreboard players operation #days {V} /= #24000 {V}
     scoreboard players set @s wl.lived 0

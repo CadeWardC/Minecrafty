@@ -19,4 +19,4 @@ AMMO = ("ammo_pistol", 6, 12)
 WORTH = {"steel": 2, "stick": .25, "bone_meal": .25, "paper": .25, "barrel": 5, "receiver": 5, "trigger": 5, "stock": 5, "magazine": 5, "lens": 5, "engine": 5, "wheel": 5, "battery": 5, "chassis": 5, "wing": 5, "propeller": 5, "rotor": 8}
 def craft_xp(cost): return max(1, round(sum(WORTH.get(k, 1) * n for k, n in cost.items())))
 TAB_SKILL = {"Defenses": "building", "Salvage": "scavenging"}   # every other bench tab is mechanics
-DEATH = 20                  # percent of the levels in every skill that a death costs, rounded up
+DEATH = dict(skills=(2, 3), percent=(40, 60))      # a death hits this many skills at random, and each of them loses this much of its levels. Skills at level 0 are not picked

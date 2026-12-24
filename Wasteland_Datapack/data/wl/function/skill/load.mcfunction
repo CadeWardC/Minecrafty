@@ -21,4 +21,3 @@ scoreboard objectives add wl.k_drowned minecraft.killed:minecraft.drowned
 scoreboard players set #1000 wl.v 1000
 scoreboard players set #100 wl.v 100
 scoreboard players set #24000 wl.v 24000
-scoreboard players set #death wl.v 20

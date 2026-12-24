@@ -81,7 +81,7 @@ for f in ("main.js", "bench.js", "drops.js", "guns.js", "undead.js", "defense.js
 w(RP, "texts/en_US.lang", "\n".join([f"item.wl:{k}={v[0]}" for k, v in ITEMS.items()] + [f"item.wl:{guns.vid(g, s)}={GUNS[g]['name']}" for g, s in guns.variants()] + [f"tile.wl:gun_bench.name={BENCH[0]}"] + UN3["lang"]) + "\n")
 for r in (BP, RP): w(r, "texts/languages.json", ["en_US"]); w(r, "pack_icon.png", art.icon())
 w(BP, "texts/en_US.lang", "pack.name=Wasteland\n")
-U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 2, 3]    # raise V for every release, or Minecraft refuses the import as a duplicate
+U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 2, 4]    # raise V for every release, or Minecraft refuses the import as a duplicate
 w(BP, "manifest.json", {"format_version": 2, "header": {"name": "Wasteland (Behavior)", "description": "Co-op wasteland survival", "uuid": U.format(1, 1), "version": V, "min_engine_version": EV},
     "modules": [{"type": "data", "uuid": U.format(1, 2), "version": V}, {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U.format(1, 3), "version": V}],
     "dependencies": [{"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}, {"uuid": U.format(2, 1), "version": V}]})
