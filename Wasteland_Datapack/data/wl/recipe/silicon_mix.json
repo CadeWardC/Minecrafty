@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sand",
+    "minecraft:sand",
+    "#minecraft:coals"
+  ],
+  "result": {
+    "id": "minecraft:music_disc_lava_chicken",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Silicon Mix"
+      },
+      "minecraft:item_model": "wl:silicon_mix",
+      "minecraft:lore": [
+        {
+          "text": "Sand and coal. Smelt into silicon",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "silicon_mix"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  }
+}

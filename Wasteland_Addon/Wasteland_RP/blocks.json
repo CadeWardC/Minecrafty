@@ -23,5 +23,29 @@
   },
   "wl:spot": {
     "sound": "stone"
+  },
+  "wl:generator": {
+    "sound": "metal"
+  },
+  "wl:solar": {
+    "sound": "metal"
+  },
+  "wl:bank": {
+    "sound": "metal"
+  },
+  "wl:pole": {
+    "sound": "wood"
+  },
+  "wl:switch": {
+    "sound": "metal"
+  },
+  "wl:lamp": {
+    "sound": "metal"
+  },
+  "wl:spotlight": {
+    "sound": "metal"
+  },
+  "wl:fence": {
+    "sound": "metal"
   }
 }

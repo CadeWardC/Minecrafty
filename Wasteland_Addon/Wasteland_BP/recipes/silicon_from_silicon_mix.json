@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "wl:silicon_from_silicon_mix"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "wl:silicon_mix",
+    "output": "wl:silicon"
+  }
+}

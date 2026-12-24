@@ -42,7 +42,16 @@ ITEMS = {
     "wing":         ("Wing Panel", "music_disc_5", 16, "Aircraft part"),
     "propeller":    ("Propeller", "music_disc_5", 16, "Aircraft part"),
     "rotor":        ("Rotor Blades", "music_disc_5", 16, "Aircraft part"),
-    "repair_kit":   ("Repair Kit", "music_disc_5", 16, "Repairs barricades, turrets and vehicles"),
+    "repair_kit":   ("Repair Kit", "music_disc_5", 16, "Repairs barricades, machines and vehicles"),
+    # electricity
+    "old_tire":     ("Old Tire", "music_disc_bounce", 64, "Smelt into rubber"),
+    "rubber":       ("Rubber", "music_disc_5", 64, "Keeps the power in the wire"),
+    "silicon_mix":  ("Silicon Mix", "music_disc_lava_chicken", 64, "Sand and coal. Smelt into silicon"),
+    "silicon":      ("Silicon", "music_disc_5", 64, "For circuit boards and solar panels"),
+    "acid":         ("Battery Acid", "music_disc_5", 16, "Out of a Spitter. For battery banks"),
+    "copper_wire":  ("Copper Wire", "music_disc_5", 64, "For cables and machines"),
+    "circuit":      ("Circuit Board", "music_disc_5", 64, "The brain of a machine"),
+    "cable":        ("Power Cable", "music_disc_5", 64, "Tap one machine, then the next. Reaches 16 blocks"),
 }
 # seconds to use, and (effect, strength - 1, ticks). Instant health I is 2 hearts, regeneration II gives back half a heart every 25 ticks
 MEDS = {"bandage": dict(time=1.6, effects=[("instant_health", 0, 1), ("regeneration", 1, 100)]),
@@ -108,6 +117,19 @@ TABS = [
         ("mine", 2, {"steel": 1, "gunpowder": 4, "redstone": 1}),
         ("turret", 1, {"steel": 8, "barrel": 1, "receiver": 1, "trigger": 1, "redstone": 4}),
     ]),
+    ("Power", "gold", [
+        ("cable", 2, {"copper_wire": 3, "rubber": 1}),
+        ("copper_wire", 4, {"copper": 1}),
+        ("circuit", 1, {"silicon": 1, "copper_wire": 3, "redstone": 1}),
+        ("generator", 1, {"engine": 1, "steel": 6, "copper_wire": 6, "rubber": 2}),
+        ("solar", 1, {"silicon": 4, "glass": 3, "circuit": 1, "steel": 2}),
+        ("bank", 1, {"battery": 2, "acid": 3, "copper_wire": 4, "steel": 4}),
+        ("pole", 4, {"stick": 8, "steel": 1, "copper_wire": 2}),
+        ("switch", 1, {"steel": 1, "copper_wire": 2, "redstone": 1}),
+        ("lamp", 2, {"glass": 2, "copper_wire": 2, "steel": 1}),
+        ("spotlight", 1, {"lens": 1, "circuit": 1, "glass": 2, "steel": 3}),
+        ("fence", 2, {"steel": 2, "copper_wire": 4, "rubber": 1}),
+    ]),
     ("Vehicles", "aqua", [
         ("bike", 1, {"engine": 1, "wheel": 2, "battery": 1, "steel": 3}),
         ("buggy", 1, {"chassis": 1, "engine": 1, "wheel": 4, "battery": 1, "steel": 4}),
@@ -151,12 +173,13 @@ CRAFT = {
     "steel_blend_raw":     ("steel_blend", 1, None, ["raw_iron", "coal"]),
     "steel_blend_ingot":   ("steel_blend", 1, None, ["iron_ingot", "coal"]),
     "empty_can":           ("empty_can", 2, [" S ", "S S", "SSS"], {"S": "steel"}),
+    "silicon_mix":         ("silicon_mix", 1, None, ["sand", "sand", "coal"]),
     "biodiesel":           ("fuel_can", 1, None, ["fat"] * 4 + ["coal", "empty_can"]),
     "bandage":             ("bandage", 2, None, ["string", "string", "paper", "paper"]),
     "gun_bench":           ("gun_bench", 1, ["SSS", "PCP", "P P"], {"S": "steel", "P": "planks", "C": "crafting_table"}),
 }
 # furnace and blast furnace (twice as fast): input -> (output, experience)
-SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5)}
+SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7)}
 
 # ---- extra mob drops: mob -> (item, chance %, min, max) ----
 DROPS = {"cow": ("fat", 75, 1, 3), "pig": ("fat", 100, 1, 3), "sheep": ("fat", 60, 1, 2), "chicken": ("fat", 40, 1, 1),

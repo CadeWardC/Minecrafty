@@ -4,9 +4,19 @@ execute if entity @s[tag=wl.d_spikes] unless block ~ ~ ~ minecraft:gray_carpet r
 execute if entity @s[tag=wl.d_wire] unless block ~ ~ ~ minecraft:gray_carpet run return run function wl:dev/mined_wire
 execute if entity @s[tag=wl.d_mine] unless block ~ ~ ~ minecraft:gray_carpet run return run function wl:dev/mined_mine
 execute if entity @s[tag=wl.d_turret] unless block ~ ~ ~ minecraft:barrel run return run function wl:dev/mined_turret
+execute if entity @s[tag=wl.d_generator] unless block ~ ~ ~ minecraft:waxed_exposed_copper_grate run return run function wl:dev/mined_generator
+execute if entity @s[tag=wl.d_solar] unless block ~ ~ ~ minecraft:daylight_detector run return run function wl:dev/mined_solar
+execute if entity @s[tag=wl.d_bank] unless block ~ ~ ~ minecraft:waxed_weathered_copper_grate run return run function wl:dev/mined_bank
+execute if entity @s[tag=wl.d_pole] unless block ~ ~ ~ minecraft:waxed_lightning_rod run return run function wl:dev/mined_pole
+execute if entity @s[tag=wl.d_switch] unless block ~ ~ ~ minecraft:waxed_oxidized_copper_grate run return run function wl:dev/mined_switch
+execute if entity @s[tag=wl.d_lamp] unless block ~ ~ ~ minecraft:waxed_copper_bulb run return run function wl:dev/mined_lamp
+execute if entity @s[tag=wl.d_spotlight] unless block ~ ~ ~ minecraft:waxed_copper_bulb run return run function wl:dev/mined_spotlight
+execute if entity @s[tag=wl.d_fence] unless block ~ ~ ~ minecraft:barrier run return run function wl:dev/mined_fence
 scoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1
 execute if score @s wl.pw matches 1.. run return 0
 execute if entity @s[tag=wl.d_spikes] run function wl:dev/spikes
 execute if entity @s[tag=wl.d_wire] run function wl:dev/wire
 execute if entity @s[tag=wl.d_mine] run function wl:dev/mine
 execute if entity @s[tag=wl.d_turret] run function wl:dev/turret
+execute if entity @s[tag=wl.d_fence] run function wl:dev/fence
+execute if entity @s[tag=wl.d_spotlight] run function wl:dev/spotlight

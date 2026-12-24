@@ -1,6 +1,6 @@
 function wl:bench/count_5
-execute if score #steel wl.v matches 8.. if score #scrap wl.v matches 4.. run return run function wl:bench/make_37
-data modify storage wl:ui d.msg set value "Not enough. Chassis needs 8 Steel Ingot, 4 Scrap Metal"
+execute if score #lens wl.v matches 1.. if score #circuit wl.v matches 1.. if score #glass wl.v matches 2.. if score #steel wl.v matches 3.. run return run function wl:bench/make_37
+data modify storage wl:ui d.msg set value "Not enough. Spotlight needs 1 Optic Lens, 1 Circuit Board, 2 Glass, 3 Steel Ingot"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_5

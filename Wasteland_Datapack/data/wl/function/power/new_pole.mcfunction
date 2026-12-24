@@ -1,0 +1,11 @@
+tag @s add wl.m
+scoreboard players add #next wl.v 1
+scoreboard players operation @s wl.id = #next wl.v
+scoreboard players operation @s wl.net = #next wl.v
+scoreboard players set @s wl.tank 0
+scoreboard players set @s wl.store 0
+scoreboard players set #dirty wl.v 1
+scoreboard players add #machines wl.v 1
+summon minecraft:interaction ~ ~-.51 ~ {width:0.7f,height:1.02f,response:true,Tags:["wl.tap"]}
+tag @s add wl.on
+function wl:dev/look_pole

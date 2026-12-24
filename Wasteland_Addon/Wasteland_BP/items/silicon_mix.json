@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:silicon_mix",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_silicon_mix",
+      "minecraft:display_name": {
+        "value": "item.wl:silicon_mix"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

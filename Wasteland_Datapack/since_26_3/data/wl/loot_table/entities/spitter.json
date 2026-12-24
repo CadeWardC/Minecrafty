@@ -76,6 +76,51 @@
           }
         ]
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Battery Acid"
+                },
+                "minecraft:item_model": "wl:acid",
+                "minecraft:lore": [
+                  {
+                    "text": "Out of a Spitter. For battery banks",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "acid"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.7
+      }
     }
   ]
 }

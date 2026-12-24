@@ -1,0 +1,19 @@
+scoreboard players operation #net wl.v = @s wl.net
+tag @e[type=minecraft:item_display,tag=wl.sum] remove wl.sum
+function wl:power/count
+scoreboard players operation #min wl.v = @s wl.tank
+scoreboard players add #min wl.v 59
+scoreboard players operation #min wl.v /= #60 wl.v
+scoreboard players operation #full wl.v = #store wl.v
+execute if score #banks wl.v matches 1.. run scoreboard players operation #full wl.v /= #banks wl.v
+scoreboard players set #k wl.v 120
+scoreboard players operation #full wl.v /= #k wl.v
+scoreboard players set #dark wl.v 0
+execute if score #make wl.v < #use wl.v run scoreboard players set #dark wl.v 1
+execute if score #dark wl.v matches 1 if score #store wl.v matches 1.. if score #dry wl.v matches 0 run scoreboard players set #dark wl.v 0
+execute if entity @s[tag=wl.d_generator,tag=wl.on] run return run function wl:power/tell_run
+execute if entity @s[tag=wl.d_generator] if score @s wl.tank matches 1.. run return run function wl:power/tell_idle
+execute if entity @s[tag=wl.d_generator] run return run function wl:power/tell_empty
+execute if entity @s[tag=wl.d_switch,tag=wl.on] run return run function wl:power/tell_closed
+execute if entity @s[tag=wl.d_switch] run return run function wl:power/tell_open
+function wl:power/tell_none

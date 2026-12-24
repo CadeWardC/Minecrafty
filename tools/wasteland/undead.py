@@ -2,13 +2,14 @@
 import random
 import numpy as np
 from PIL import Image, ImageDraw
+import power as P
 
 # weight = how often out of 1000: the stronger, the rarer. dig = damage to a block per hit (2 hits a second)
 def Z(name, weight, hp, speed, damage, scale, dig, loot): return dict(name=name, weight=weight, hp=hp, speed=speed, damage=damage, scale=scale, dig=dig, loot=loot)
 MOBS = {
     "walker":   Z("Walker", 700, 20, .23, 3, 1, 1, [("rotten_flesh", 70, 1, 2), ("scrap", 35, 1, 2)]),
     "runner":   Z("Runner", 140, 14, .36, 3, .95, 1, [("rotten_flesh", 50, 1, 1), ("scrap", 50, 1, 2)]),
-    "spitter":  Z("Spitter", 60, 18, .22, 2, 1.1, 1, [("bone_meal", 80, 2, 4), ("scrap", 50, 1, 3)]),
+    "spitter":  Z("Spitter", 60, 18, .22, 2, 1.1, 1, [("bone_meal", 80, 2, 4), ("scrap", 50, 1, 3), ("acid", 70, 1, 2)]),
     "bomber":   Z("Bomber", 50, 12, .27, 2, 1.15, 1, [("gunpowder", 100, 2, 4)]),
     "screamer": Z("Screamer", 35, 16, .25, 2, 1.05, 1, [("redstone", 80, 2, 4), ("scrap", 80, 2, 4)]),
     "tank":     Z("Tank", 15, 200, .25, 12, 1.6, 8, [("scrap", 100, 8, 12), ("steel", 100, 4, 8)]),
@@ -35,6 +36,7 @@ DEVICES = {
     "mine":            dict(name="Land Mine", hp=1, floor=True, java="gray_carpet", tip="Blows up once under a zombie. Leaves blocks alone"),
     "turret":          dict(name="Auto Turret", hp=100, floor=False, java="barrel", tip="Shoots zombies. Open it and put in Pistol Ammo"),
 }
+DEVICES.update(P.MACHINES)              # generators, lamps and so on
 TRAP = dict(spikes=4, wire=1, mine=30)
 TURRET = dict(damage=4, range=16)
 
@@ -142,14 +144,20 @@ SHAPES = {
     "mine": [((0, 0, 0), (16, 1.2, 16), "ground"), ((3, 1.2, 3), (13, 2.6, 13), "dark"), ((6, 2.6, 6), (10, 3.6, 10), "red")],
     "turret": [(*FULL, "crate")],
 }
+SHAPES.update(P.SHAPES)
 # the part of the turret that turns: gun pointing at low z, turning around the middle, standing on y 0
 TURRET_HEAD = [((6, 0, 6), (10, 3, 10), "dark"), ((4.5, 3, 4), (11.5, 9, 13), "crate"), ((6, 5, -6), (7.4, 6.4, 4), "shiny"), ((8.6, 5, -6), (10, 6.4, 4), "shiny"), ((7.2, 9, 6), (8.8, 10.4, 8), "red")]
 def icon(k):
     """Flat 16x16 picture for Bedrock menus and the turret item."""
-    t = textures()
+    t = {**textures(), **P.textures()}
     if k.startswith("barricade"): return t[k]
     boxes = SHAPES[k] if k != "turret" else [((3, 0, 3), (13, 5, 13), "crate")] + [((a[0], a[1] + 5, a[2]), (b[0], b[1] + 5, b[2]), c) for a, b, c in TURRET_HEAD]
     im = Image.new("RGBA", (16, 16)); p = im.load()
+    if k in P.MACHINES:                                                      # these have a front
+        for a, b, c in sorted(SHAPES[k], key=lambda q: -q[0][2]):
+            for x in range(max(0, round(a[0])), min(16, max(round(b[0]), round(a[0]) + 1))):
+                for y in range(max(0, round(a[1])), min(16, max(round(b[1]), round(a[1]) + 1))): p[x, 15 - y] = t[c].getpixel((x, y))
+        return im
     for a, b, c in sorted(boxes, key=lambda q: q[0][0]):                     # seen from the side
         col = t[c]
         for z in range(max(0, round(a[2])), min(16, max(round(b[2]), round(a[2]) + 1))):

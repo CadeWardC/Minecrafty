@@ -95,6 +95,30 @@
     "wl_repair_kit": {
       "textures": "textures/items/wl/repair_kit"
     },
+    "wl_old_tire": {
+      "textures": "textures/items/wl/old_tire"
+    },
+    "wl_rubber": {
+      "textures": "textures/items/wl/rubber"
+    },
+    "wl_silicon_mix": {
+      "textures": "textures/items/wl/silicon_mix"
+    },
+    "wl_silicon": {
+      "textures": "textures/items/wl/silicon"
+    },
+    "wl_acid": {
+      "textures": "textures/items/wl/acid"
+    },
+    "wl_copper_wire": {
+      "textures": "textures/items/wl/copper_wire"
+    },
+    "wl_circuit": {
+      "textures": "textures/items/wl/circuit"
+    },
+    "wl_cable": {
+      "textures": "textures/items/wl/cable"
+    },
     "wl_turret": {
       "textures": "textures/items/wl/turret"
     },

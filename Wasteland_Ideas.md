@@ -6,6 +6,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Dangerous nights
 - [x] Dying costs about half of a few random skills
 - [x] New skills: Stealth, Melee, Medic, Digging (0.3.0)
+- [x] Electricity: cables, generators, solar, lamps, electric fences (0.4.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -13,11 +14,11 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 **1. Skills** (done)
 - [x] Stealth, Melee, Medic, Digging
 
-**2. Power on**
-- [ ] Materials: copper wire, rubber, silicon, battery acid, circuit boards
-- [ ] Wire spool and poles: tap one thing, then the next. Zombies chew cables they can reach
-- [ ] Fuel generator (loud), solar panel, battery, switch
-- [ ] Lamp, spotlight, electric fence, turret boost
+**2. Power on** (done)
+- [x] Materials: copper wire, rubber, silicon, battery acid, circuit boards
+- [x] Wire spool and poles: tap one thing, then the next. Zombies chew cables they can reach
+- [x] Fuel generator (loud), solar panel, battery, switch
+- [x] Lamp, spotlight, electric fence, turret boost
 
 **3. A working base**
 - [ ] Zombie treadmill, fuse box, electric gate, alarm

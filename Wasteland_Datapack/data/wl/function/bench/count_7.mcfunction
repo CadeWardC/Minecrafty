@@ -1,4 +1,12 @@
-execute store result storage wl:ui d.bucket int 1 store result score #bucket wl.v run clear @s minecraft:bucket 0
-execute store result storage wl:ui d.minecart int 1 store result score #minecart wl.v run clear @s minecraft:minecart 0
-execute store result storage wl:ui d.iron_door int 1 store result score #iron_door wl.v run clear @s minecraft:iron_door 0
-execute store result storage wl:ui d.rail int 1 store result score #rail wl.v run clear @s minecraft:rail 0
+execute store result storage wl:ui d.chassis int 1 store result score #chassis wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"chassis"}] 0
+execute store result storage wl:ui d.engine int 1 store result score #engine wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"engine"}] 0
+execute store result storage wl:ui d.propeller int 1 store result score #propeller wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"propeller"}] 0
+execute store result storage wl:ui d.wing int 1 store result score #wing wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"wing"}] 0
+execute store result storage wl:ui d.wheel int 1 store result score #wheel wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"wheel"}] 0
+execute store result storage wl:ui d.battery int 1 store result score #battery wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"battery"}] 0
+execute store result storage wl:ui d.rotor int 1 store result score #rotor wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"rotor"}] 0
+execute store result storage wl:ui d.steel int 1 store result score #steel wl.v run clear @s minecraft:music_disc_otherside[minecraft:custom_data~{wl:"steel"}] 0
+execute store result storage wl:ui d.leather int 1 store result score #leather wl.v run clear @s minecraft:leather 0
+execute store result storage wl:ui d.stick int 1 store result score #stick wl.v run clear @s minecraft:stick 0
+execute store result storage wl:ui d.scrap int 1 store result score #scrap wl.v run clear @s minecraft:music_disc_relic[minecraft:custom_data~{wl:"scrap"}] 0
+execute store result storage wl:ui d.copper int 1 store result score #copper wl.v run clear @s minecraft:copper_ingot 0

@@ -1,0 +1,2 @@
+execute as @a if items entity @s weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"cable"}] at @s as @e[type=minecraft:item_display,tag=wl.d_turret,distance=..8] at @s positioned ~ ~-.51 ~ unless entity @e[type=minecraft:interaction,tag=wl.tap,distance=..0.3] run summon minecraft:interaction ~ ~ ~ {width:1.02f,height:1.6f,response:true,Tags:["wl.tap","wl.lent"]}
+execute as @e[type=minecraft:interaction,tag=wl.lent] at @s run function wl:power/lent

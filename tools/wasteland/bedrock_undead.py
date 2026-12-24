@@ -78,7 +78,7 @@ def build(B):
     blocks = {}
     for k, d in DEVICES.items():
         w(RP, f"textures/items/wl/{k}.png", U.icon(k))
-        if k == "turret": continue
+        if k == "turret" or "power" in d: continue                             # machines are in bedrock_power.py
         blocks[f"wl:{k}"] = {"sound": "wood" if k == "barricade_wood" else "metal"}
         desc = {"identifier": f"wl:{k}", "menu_category": {"category": "items"}}; mat = lambda n: {"texture": f"wl_{n}", "render_method": "opaque"}
         c = {"minecraft:display_name": f"tile.wl:{k}.name", "minecraft:destructible_by_mining": {"seconds_to_destroy": .3 if d["floor"] else 1.5}, "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:map_color": "#6e6a62"}
@@ -93,7 +93,7 @@ def build(B):
             w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": desc, "components": c, "permutations": [{"condition": f"q.block_state('wl:hurt') >= {lo} && q.block_state('wl:hurt') < {hi}", "components": {"minecraft:material_instances": {"*": mat(f"{k}_{i}")}}} for i, lo, hi in ((1, 3, 5), (2, 5, 8), (3, 8, 10))]}})
     w(BP, "items/turret.json", {"format_version": FMT, "minecraft:item": {"description": {"identifier": "wl:turret", "menu_category": {"category": "items"}}, "components": {"minecraft:icon": "wl_turret", "minecraft:display_name": {"value": "item.wl:turret"}, "minecraft:max_stack_size": 16, "wl:place_turret": {}}}})
     guns.write_sounds(os.path.join(RP, "sounds/wl"), U.sounds())
-    lang = [f"entity.wl:{k}.name={m['name']}\nitem.spawn_egg.entity.wl:{k}.name=Spawn {m['name']}" for k, m in MOBS.items()] + [f"tile.wl:{k}.name={d['name']}" for k, d in DEVICES.items() if k != "turret"] + [f"item.wl:turret={DEVICES['turret']['name']}", f"entity.wl:turret.name={DEVICES['turret']['name']}", "action.interact.wl_turret=Load"]
+    lang = [f"entity.wl:{k}.name={m['name']}\nitem.spawn_egg.entity.wl:{k}.name=Spawn {m['name']}" for k, m in MOBS.items()] + [f"tile.wl:{k}.name={d['name']}" for k, d in DEVICES.items() if k != "turret" and "power" not in d] + [f"item.wl:turret={DEVICES['turret']['name']}", f"entity.wl:turret.name={DEVICES['turret']['name']}", "action.interact.wl_turret=Load"]
     loot = {k: [dict(item=(("wl:" if x in B["ITEMS"] else "minecraft:") + x), chance=c / 100, min=a, max=b) for x, c, a, b in m["loot"]] for k, m in MOBS.items()}
     cfg = dict(MOBS={f"wl:{k}": {**{q: m[q] for q in ("weight", "dig", "speed")}, "loot": loot[k]} for k, m in MOBS.items()}, DEVICES={f"wl:{k}": dict(name=d["name"], hp=d["hp"], floor=d["floor"]) for k, d in DEVICES.items()}, RULES=dict(night=U.NIGHT, spit=U.SPIT, rock=U.ROCK, blast=U.BLAST, scream=U.SCREAM, horde=U.HORDE, limit=U.LIMIT, chase=U.CHASE, tough=U.TOUGH, trap=U.TRAP, turret=U.TURRET))
     return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg, sounds={"scream": 48.0, "roar": 48.0, "horde": 64.0, "turret": 32.0})

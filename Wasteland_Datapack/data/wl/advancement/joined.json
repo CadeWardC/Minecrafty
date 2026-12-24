@@ -11,6 +11,7 @@
       "wl:steel_blend_raw",
       "wl:steel_blend_ingot",
       "wl:empty_can",
+      "wl:silicon_mix",
       "wl:biodiesel",
       "wl:bandage",
       "wl:gun_bench",
@@ -19,7 +20,11 @@
       "wl:steel_smelting_steel_blend",
       "wl:steel_blasting_steel_blend",
       "wl:fuel_can_smelting_crude_oil",
-      "wl:fuel_can_blasting_crude_oil"
+      "wl:fuel_can_blasting_crude_oil",
+      "wl:rubber_smelting_old_tire",
+      "wl:rubber_blasting_old_tire",
+      "wl:silicon_smelting_silicon_mix",
+      "wl:silicon_blasting_silicon_mix"
     ]
   }
 }

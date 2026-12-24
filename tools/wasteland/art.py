@@ -89,7 +89,28 @@ def bandage(r, d):
     d.ellipse((2, 4, 11, 13), (232, 224, 206, 255)); d.ellipse((5, 7, 8, 10), (176, 164, 142, 255)); d.arc((3, 5, 10, 12), 0, 300, (204, 194, 172, 255)); r(9, 11, 13, 13, (232, 224, 206)); r(9, 13, 13, 13, (190, 178, 154)); r(4, 5, 6, 5, (250, 246, 236)); r(12, 11, 12, 12, RED[2])
 def medkit(r, d):
     r(1, 5, 14, 13, (226, 224, 216)); r(1, 5, 14, 5, (250, 249, 244)); r(1, 13, 14, 13, (168, 164, 154)); r(5, 3, 10, 3, DARK[3]); r(5, 4, 5, 4, DARK[3]); r(10, 4, 10, 4, DARK[3]); r(7, 6, 8, 12, RED[2]); r(5, 8, 10, 9, RED[2]); r(7, 6, 7, 6, RED[3])
-ART = dict(scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
+def old_tire(r, d):
+    d.ellipse((1, 2, 14, 13), DARK[1] + (255,)); d.ellipse((5, 5, 10, 10), (0, 0, 0, 0)); d.arc((2, 3, 13, 12), 180, 300, DARK[3] + (255,))
+    for x, y in ((7, 2), (1, 7), (14, 7), (7, 13), (3, 4), (12, 11), (12, 4), (3, 11)): r(x, y, x, y, DARK[2])
+def rubber(r, d):
+    d.polygon([(2, 9), (6, 5), (13, 5), (9, 9)], DARK[2] + (255,)); r(2, 9, 9, 12, DARK[1]); d.polygon([(10, 9), (13, 6), (13, 9), (10, 12)], DARK[0] + (255,)); d.line((3, 9, 7, 5), DARK[3] + (255,))
+def silicon_mix(r, d):
+    r(3, 9, 12, 12, (206, 184, 128)); r(5, 6, 10, 8, (222, 204, 150)); r(7, 4, 8, 5, (236, 222, 176))
+    for x, y in ((5, 10), (8, 7), (10, 11), (7, 9), (11, 10), (4, 12), (9, 9)): r(x, y, x, y, DARK[1])
+def silicon(r, d):
+    d.polygon([(3, 11), (5, 4), (9, 2), (13, 6), (12, 12), (7, 13)], (92, 102, 124, 255)); d.polygon([(5, 4), (9, 2), (8, 7)], (186, 198, 220, 255)); d.polygon([(8, 7), (13, 6), (12, 12)], (64, 72, 92, 255)); d.line((5, 4, 8, 7), (220, 230, 246, 255)); d.line((8, 7, 7, 12), (140, 152, 176, 255))
+def acid(r, d):
+    r(6, 2, 9, 3, DARK[3]); r(6, 4, 9, 5, (190, 214, 206)); r(4, 6, 11, 13, (190, 214, 206)); r(5, 8, 10, 12, (150, 220, 60)); r(5, 8, 10, 8, (206, 250, 120)); r(8, 10, 8, 10, (226, 255, 160)); r(6, 11, 6, 11, (226, 255, 160))
+def copper_wire(r, d):
+    for y in (4, 7, 10): d.ellipse((2, y - 2, 13, y + 3), None, (198, 108, 66, 255)); d.arc((2, y - 2, 13, y + 3), 190, 300, (246, 170, 120, 255))
+    d.line((12, 11, 14, 14), (150, 76, 44, 255))
+def circuit(r, d):
+    r(2, 3, 13, 12, GREEN[1]); r(2, 3, 13, 3, GREEN[2]); r(6, 6, 9, 9, DARK[0]); r(7, 7, 7, 7, DARK[3])
+    for a in ((3, 5, 5, 5), (3, 5, 3, 10), (10, 7, 12, 7), (12, 7, 12, 11), (7, 10, 7, 11), (4, 11, 7, 11)): r(*a, BRASS[2])
+    r(11, 4, 12, 5, RED[2]); r(4, 8, 4, 9, STEEL[3])
+def cable(r, d):
+    d.ellipse((2, 3, 12, 13), None, DARK[1] + (255,), 3); d.arc((3, 4, 11, 12), 180, 290, DARK[3] + (255,)); r(11, 11, 13, 12, DARK[1]); r(13, 11, 14, 12, (240, 160, 100)); r(6, 2, 8, 6, BRASS[1]); r(6, 2, 6, 6, BRASS[3])
+ART = dict(old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
     barrel=barrel, receiver=receiver, trigger=trigger, stock=stock, magazine=magazine, lens=lens, ammo_pistol=rounds((2, 7, 12), 8, 2, RUST), ammo_magnum=rounds((3, 9), 8, 4, STEEL), ammo_shell=shell,
     ammo_rifle=rounds((2, 7, 12), 5, 2, RUST), engine=engine, wheel=wheel, battery=battery, chassis=chassis, wing=wing, propeller=propeller, rotor=rotor, repair_kit=repair_kit, bandage=bandage, medkit=medkit)
 assert {*ART, *guns.SCOPES} == set(ITEMS)

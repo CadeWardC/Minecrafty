@@ -1,6 +1,6 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { benchComponent } from "./bench.js";
-import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, SCOPES } from "./config.js";
+import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_POWER, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
 import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
@@ -8,6 +8,7 @@ import { barricadeComponent, startDefense, trapComponent, turretComponent } from
 import { startGuns } from "./guns.js";
 import { startHavens } from "./havens.js";
 import { callDrop, callHunter, startRaids, whereDrop } from "./raid.js";
+import { machineComponent, startPower } from "./power.js";
 import { startTrade } from "./trade.js";
 import { startRoster } from "./roster.js";
 import { setAll, showSkills, startSkills } from "./skills.js";
@@ -26,6 +27,7 @@ const KIT_DEFENSE = { barricade_wood: 32, barricade_steel: 32, spikes: 16, wire:
 system.beforeEvents.startup.subscribe(e => {
   e.blockComponentRegistry.registerCustomComponent("wl:bench", benchComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:barricade", barricadeComponent);
+  e.blockComponentRegistry.registerCustomComponent("wl:machine", machineComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:trap", trapComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:spot", spotComponent);
   e.itemComponentRegistry.registerCustomComponent("wl:place_turret", turretComponent);
@@ -39,6 +41,7 @@ system.beforeEvents.startup.subscribe(e => {
   kit("wl:kit", "Testing: a bench and enough material to try everything", KIT);
   kit("wl:kit_guns", "Testing: every gun, scopes and plenty of ammo", KIT_GUNS);
   kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
+  kit("wl:kit_power", "Testing: generators, cables and everything on them", KIT_POWER);
   kit("wl:kit_cars", "Testing: every car, fuel and repairs", KIT_CARS);
   kit("wl:kit_air", "Testing: every plane and helicopter, fuel and repairs", KIT_AIR);
   const mine = (name, description, open, act) => e.customCommandRegistry.registerCommand({ name, description, permissionLevel: open ? CommandPermissionLevel.Any : CommandPermissionLevel.GameDirectors, cheatsRequired: !open }, origin => {
@@ -72,6 +75,7 @@ startDrops();
 startGuns();
 startUndead();
 startDefense();
+startPower();
 startCars();
 startFlying();
 startSkills();

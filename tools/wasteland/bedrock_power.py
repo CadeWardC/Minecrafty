@@ -1,0 +1,51 @@
+"""Bedrock side of power.py: the machines as real blocks, and the cable as one long thin entity that hangs through."""
+import power as P, undead as U
+FACES = (("north", 0), ("west", 90), ("south", 180), ("east", 270))
+
+def build(B):
+    w, BP, RP, FMT, cube = (B[k] for k in ("w", "BP", "RP", "FMT", "cube"))
+    texd = {}; tex = P.textures(); old = U.textures()
+    def add(n, im): w(RP, f"textures/blocks/wl/{n}.png", im); texd[f"wl_{n}"] = {"textures": f"textures/blocks/wl/{n}"}
+    for n, im in tex.items():
+        add(n, im)
+        for i, c in ((1, 3), (2, 5), (3, 8)): im = tex[n].copy(); cr = U.crack(c); im.paste(cr, (0, 0), cr); add(f"{n}_{i}", im)
+    blocks, lang = {}, []
+    for k, d in P.MACHINES.items():
+        q = d["power"]; blocks[f"wl:{k}"] = {"sound": "wood" if k == "pole" else "metal"}; lang.append(f"tile.wl:{k}.name={d['name']}")
+        def look(on, stage):
+            boxes = P.machine(k, on); names = list(dict.fromkeys(b[2] for b in boxes))
+            mat = lambda n: {"texture": f"wl_{n}_{stage}" if stage and n in tex else f"wl_{n}", "render_method": "opaque"}
+            return {"minecraft:geometry": f"geometry.wl_{k}{'_on' if on else ''}", "minecraft:material_instances": {"*": mat(names[0]), **{n: mat(n) for n in names}}}
+        for on in (False, True):
+            w(RP, f"models/blocks/{k}{'_on' if on else ''}.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.wl_{k}{'_on' if on else ''}", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2.5, "visible_bounds_offset": [0, 0.75, 0]},
+                "bones": [{"name": "all", "pivot": [0, 0, 0], "cubes": [cube(*b) for b in P.machine(k, on)]}]}]})
+        body = {"solar": ((-8, 0, -8), (16, 6, 16)), "pole": ((-3, 0, -3), (6, 16, 6))}.get(k, ((-8, 0, -8), (16, 16, 16))); body = {"origin": list(body[0]), "size": list(body[1])}
+        desc = {"identifier": f"wl:{k}", "menu_category": {"category": "items"}, "states": {"wl:hurt": {"values": {"min": 0, "max": 9}}, "wl:on": [0, 1]}}
+        # the front looks at whoever places it, a spotlight shines away from them
+        if q["turn"]: desc["traits"] = {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"], "y_rotation_offset": 180 if q["turn"] == 2 else 0}}
+        comp = {"minecraft:display_name": f"tile.wl:{k}.name", **look(False, 0), "minecraft:collision_box": body, "minecraft:selection_box": body, "minecraft:light_dampening": 0, "minecraft:destructible_by_mining": {"seconds_to_destroy": .8}, "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:map_color": "#b98a35", "wl:machine": {}}
+        per = [{"condition": f"q.block_state('wl:on') == {int(on)} && q.block_state('wl:hurt') >= {lo} && q.block_state('wl:hurt') < {hi}", "components": look(on, i)} for on in (False, True) for i, lo, hi in ((0, 0, 3), (1, 3, 5), (2, 5, 8), (3, 8, 10)) if on or i]
+        if k in ("lamp", "spotlight"): per.append({"condition": "q.block_state('wl:on') == 1", "components": {"minecraft:light_emission": 15}})
+        if q["turn"]: per += [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{f}'", "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}} for f, r in FACES]
+        w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": desc, "components": comp, "permutations": per}})
+
+    # ---------------------------------------------------------------- the cable. It lies along z with its far end at low z, the way an entity looks, and stands in the middle between both machines
+    n = P.PARTS; far, rise, sag = (f"query.property('wl:{x}')" for x in ("far", "rise", "sag"))
+    bones, moves = [], {}
+    for i in range(n):
+        a, b, t = P.CABLE[0]; s = [b[j] - a[j] for j in range(3)]; up = f"({rise} / {n} + {P.SLOPE[i]} * {sag})"; run = f"({far} / {n})"; at = (i + .5) / n - .5
+        bones.append({"name": f"part{i}", "pivot": [0, 0, 0], "cubes": [{"origin": [a[0] - 8, a[1] - 8, a[2] - 8], "size": s, "uv": [0, 0]}]})
+        moves[f"part{i}"] = {"position": [0, f"16 * ({rise} * {at} - {sag} * {P.DROP[i]})", f"-16 * {far} * {at}"], "rotation": [f"-math.atan2({up}, {run})", 0, 0], "scale": [1, 1, f"math.sqrt({up} * {up} + {run} * {run})"]}
+    from PIL import Image
+    w(RP, "textures/entity/wl/cable.png", Image.new("RGBA", (64, 32), (30, 30, 34, 255)))
+    w(RP, "models/entity/wl_cable.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.wl_cable", "texture_width": 64, "texture_height": 32, "visible_bounds_width": 36, "visible_bounds_height": 36, "visible_bounds_offset": [0, 0, 0]}, "bones": bones}]})
+    w(RP, "animations/wl_cable.animation.json", {"format_version": "1.8.0", "animations": {"animation.wl_cable.hang": {"loop": True, "bones": moves}}})
+    w(RP, "entity/cable.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "wl:cable", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/wl/cable"}, "geometry": {"default": "geometry.wl_cable"}, "animations": {"hang": "animation.wl_cable.hang"}, "scripts": {"animate": ["hang"]}, "render_controllers": ["controller.render.wl_simple"]}}})
+    prop = lambda lo, hi: {"type": "float", "range": [lo, hi], "default": 0.0, "client_sync": True}
+    w(BP, "entities/cable.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "wl:cable", "is_spawnable": False, "is_summonable": True, "properties": {"wl:far": prop(0., 20.), "wl:rise": prop(-20., 20.), "wl:sag": prop(0., 4.)}},
+        "components": {"minecraft:type_family": {"family": ["wl_cable", "inanimate"]}, "minecraft:collision_box": {"width": .1, "height": .1}, "minecraft:health": {"value": 1, "max": 1}, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:persistent": {},
+            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
+    lang.append("entity.wl:cable.name=Power Cable")
+    turret = P.TURRET
+    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT)
+    return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg)

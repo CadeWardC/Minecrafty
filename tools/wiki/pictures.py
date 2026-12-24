@@ -59,6 +59,7 @@ def gun(g, s=22):
     return im
 # ---------------------------------------------------------------- the game's own ingredients, in our own drawings
 ART = {
+ "sand": ("k#c9b98a g#dccb9c w#efe2ba", "wgwwgkwg|gwgkwgww|wgggwwgk|gkwgwgwg|wwgwkggw|gwkggwwg|kggwwgkw|wgwgkwgg"),
  "coal": ("k#222428 g#3c4046 w#5d636b", "..gkk...|.gwkgk..|.gkkkkk.|kkgkkgkk|kwkkkkkk|.kkgkkk.|..kkkk..|........"), "gunpowder": ("k#4c4c50 g#77777c w#a2a2a6", "........|...w....|..wgg...|.g.gkw..|.gwgggk.|wggkgggg|.kggggk.|........"),
  "bone_meal": ("k#b9b9a6 g#dcdccb w#f6f6ea", "........|...w....|..wgg...|.gwggw..|.gwgggk.|wggkgwgg|.kggggk.|........"), "flint": ("k#26272b g#4a4c54 w#777a85", "...gk...|..gwkk..|..gwkk..|.gwgkkk.|.gwgkkk.|.ggkkkk.|..kkkk..|...kk..."),
  "paper": ("k#b8bcc2 g#d9dce0 w#f6f8fa", ".wwwwwg.|.wkkkwg.|.wwwwwg.|.wkkkwg.|.wwwwwg.|.wkkwwg.|.wwwwwg.|.gggggg."), "copper": ("k#8c4a32 g#c8704e w#f0a37e", "........|...wwww.|..wgggk.|.wgggkk.|wgggkkk.|ggggkk..|kkkkk...|........"), "iron": ("k#8b8b8b g#c9c9c9 w#f5f5f5", "........|...wwww.|..wgggk.|.wgggkk.|wgggkkk.|ggggkk..|kkkkk...|........"), "gold": ("k#b3741b g#f2bd2e w#fff08a", "........|...wwww.|..wgggk.|.wgggkk.|wgggkkk.|ggggkk..|kkkkk...|........"),

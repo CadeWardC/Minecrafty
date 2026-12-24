@@ -63,6 +63,198 @@
     },
     "wl_blank": {
       "textures": "textures/blocks/wl/blank"
+    },
+    "wl_gen": {
+      "textures": "textures/blocks/wl/gen"
+    },
+    "wl_gen_1": {
+      "textures": "textures/blocks/wl/gen_1"
+    },
+    "wl_gen_2": {
+      "textures": "textures/blocks/wl/gen_2"
+    },
+    "wl_gen_3": {
+      "textures": "textures/blocks/wl/gen_3"
+    },
+    "wl_dial": {
+      "textures": "textures/blocks/wl/dial"
+    },
+    "wl_dial_1": {
+      "textures": "textures/blocks/wl/dial_1"
+    },
+    "wl_dial_2": {
+      "textures": "textures/blocks/wl/dial_2"
+    },
+    "wl_dial_3": {
+      "textures": "textures/blocks/wl/dial_3"
+    },
+    "wl_dial_on": {
+      "textures": "textures/blocks/wl/dial_on"
+    },
+    "wl_dial_on_1": {
+      "textures": "textures/blocks/wl/dial_on_1"
+    },
+    "wl_dial_on_2": {
+      "textures": "textures/blocks/wl/dial_on_2"
+    },
+    "wl_dial_on_3": {
+      "textures": "textures/blocks/wl/dial_on_3"
+    },
+    "wl_panel": {
+      "textures": "textures/blocks/wl/panel"
+    },
+    "wl_panel_1": {
+      "textures": "textures/blocks/wl/panel_1"
+    },
+    "wl_panel_2": {
+      "textures": "textures/blocks/wl/panel_2"
+    },
+    "wl_panel_3": {
+      "textures": "textures/blocks/wl/panel_3"
+    },
+    "wl_bank": {
+      "textures": "textures/blocks/wl/bank"
+    },
+    "wl_bank_1": {
+      "textures": "textures/blocks/wl/bank_1"
+    },
+    "wl_bank_2": {
+      "textures": "textures/blocks/wl/bank_2"
+    },
+    "wl_bank_3": {
+      "textures": "textures/blocks/wl/bank_3"
+    },
+    "wl_bank_on": {
+      "textures": "textures/blocks/wl/bank_on"
+    },
+    "wl_bank_on_1": {
+      "textures": "textures/blocks/wl/bank_on_1"
+    },
+    "wl_bank_on_2": {
+      "textures": "textures/blocks/wl/bank_on_2"
+    },
+    "wl_bank_on_3": {
+      "textures": "textures/blocks/wl/bank_on_3"
+    },
+    "wl_box": {
+      "textures": "textures/blocks/wl/box"
+    },
+    "wl_box_1": {
+      "textures": "textures/blocks/wl/box_1"
+    },
+    "wl_box_2": {
+      "textures": "textures/blocks/wl/box_2"
+    },
+    "wl_box_3": {
+      "textures": "textures/blocks/wl/box_3"
+    },
+    "wl_lamp": {
+      "textures": "textures/blocks/wl/lamp"
+    },
+    "wl_lamp_1": {
+      "textures": "textures/blocks/wl/lamp_1"
+    },
+    "wl_lamp_2": {
+      "textures": "textures/blocks/wl/lamp_2"
+    },
+    "wl_lamp_3": {
+      "textures": "textures/blocks/wl/lamp_3"
+    },
+    "wl_lamp_on": {
+      "textures": "textures/blocks/wl/lamp_on"
+    },
+    "wl_lamp_on_1": {
+      "textures": "textures/blocks/wl/lamp_on_1"
+    },
+    "wl_lamp_on_2": {
+      "textures": "textures/blocks/wl/lamp_on_2"
+    },
+    "wl_lamp_on_3": {
+      "textures": "textures/blocks/wl/lamp_on_3"
+    },
+    "wl_white": {
+      "textures": "textures/blocks/wl/white"
+    },
+    "wl_white_1": {
+      "textures": "textures/blocks/wl/white_1"
+    },
+    "wl_white_2": {
+      "textures": "textures/blocks/wl/white_2"
+    },
+    "wl_white_3": {
+      "textures": "textures/blocks/wl/white_3"
+    },
+    "wl_copper": {
+      "textures": "textures/blocks/wl/copper"
+    },
+    "wl_copper_1": {
+      "textures": "textures/blocks/wl/copper_1"
+    },
+    "wl_copper_2": {
+      "textures": "textures/blocks/wl/copper_2"
+    },
+    "wl_copper_3": {
+      "textures": "textures/blocks/wl/copper_3"
+    },
+    "wl_hazard": {
+      "textures": "textures/blocks/wl/hazard"
+    },
+    "wl_hazard_1": {
+      "textures": "textures/blocks/wl/hazard_1"
+    },
+    "wl_hazard_2": {
+      "textures": "textures/blocks/wl/hazard_2"
+    },
+    "wl_hazard_3": {
+      "textures": "textures/blocks/wl/hazard_3"
+    },
+    "wl_live": {
+      "textures": "textures/blocks/wl/live"
+    },
+    "wl_live_1": {
+      "textures": "textures/blocks/wl/live_1"
+    },
+    "wl_live_2": {
+      "textures": "textures/blocks/wl/live_2"
+    },
+    "wl_live_3": {
+      "textures": "textures/blocks/wl/live_3"
+    },
+    "wl_green": {
+      "textures": "textures/blocks/wl/green"
+    },
+    "wl_green_1": {
+      "textures": "textures/blocks/wl/green_1"
+    },
+    "wl_green_2": {
+      "textures": "textures/blocks/wl/green_2"
+    },
+    "wl_green_3": {
+      "textures": "textures/blocks/wl/green_3"
+    },
+    "wl_rubber": {
+      "textures": "textures/blocks/wl/rubber"
+    },
+    "wl_rubber_1": {
+      "textures": "textures/blocks/wl/rubber_1"
+    },
+    "wl_rubber_2": {
+      "textures": "textures/blocks/wl/rubber_2"
+    },
+    "wl_rubber_3": {
+      "textures": "textures/blocks/wl/rubber_3"
+    },
+    "wl_post": {
+      "textures": "textures/blocks/wl/post"
+    },
+    "wl_post_1": {
+      "textures": "textures/blocks/wl/post_1"
+    },
+    "wl_post_2": {
+      "textures": "textures/blocks/wl/post_2"
+    },
+    "wl_post_3": {
+      "textures": "textures/blocks/wl/post_3"
     }
   }
 }

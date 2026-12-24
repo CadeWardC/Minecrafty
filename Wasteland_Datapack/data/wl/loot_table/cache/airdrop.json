@@ -568,7 +568,7 @@
                 "minecraft:item_model": "wl:repair_kit",
                 "minecraft:lore": [
                   {
-                    "text": "Repairs barricades, turrets and vehicles",
+                    "text": "Repairs barricades, machines and vehicles",
                     "color": "gray",
                     "italic": false
                   }

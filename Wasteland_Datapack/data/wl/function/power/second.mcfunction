@@ -1,0 +1,9 @@
+execute unless score #m wl.v matches 1.. run return 0
+scoreboard players add #beat wl.v 1
+execute if score #beat wl.v matches 10.. run scoreboard players set #beat wl.v 0
+execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_generator,tag=wl.on] at @s run function wl:power/run
+scoreboard players set #real wl.v 1
+function wl:power/solve
+scoreboard players operation #odd wl.v = #beat wl.v
+scoreboard players operation #odd wl.v %= #2 wl.v
+execute if score #odd wl.v matches 0 run function wl:power/chew

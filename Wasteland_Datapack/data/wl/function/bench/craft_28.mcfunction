@@ -1,6 +1,6 @@
 function wl:bench/count_5
-execute if score #engine wl.v matches 1.. if score #wheel wl.v matches 2.. if score #battery wl.v matches 1.. if score #steel wl.v matches 3.. run return run function wl:bench/make_28
-data modify storage wl:ui d.msg set value "Not enough. Dirt Bike needs 1 Engine, 2 Wheel, 1 Car Battery, 3 Steel Ingot"
+execute if score #copper_wire wl.v matches 3.. if score #rubber wl.v matches 1.. run return run function wl:bench/make_28
+data modify storage wl:ui d.msg set value "Not enough. Power Cable x2 needs 3 Copper Wire, 1 Rubber"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_5

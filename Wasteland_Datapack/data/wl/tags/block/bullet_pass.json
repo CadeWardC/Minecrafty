@@ -27,6 +27,8 @@
     "minecraft:lever",
     "minecraft:sugar_cane",
     "minecraft:brown_mushroom",
-    "minecraft:red_mushroom"
+    "minecraft:red_mushroom",
+    "minecraft:barrier",
+    "minecraft:waxed_lightning_rod"
   ]
 }

@@ -33,7 +33,8 @@ import bedrock_undead; UN3 = bedrock_undead.build(globals())
 import bedrock_cars; UN4 = bedrock_cars.build(globals())
 import bedrock_world; UN5 = bedrock_world.build(globals())
 import bedrock_people; UN6 = bedrock_people.build(globals()); UN5["cfg"]["WORLD"]["loot"].update(UN6.pop("loot")); UN5["cfg"]["WORLD"]["rolls"] = {**UN5["cfg"]["WORLD"]["rolls"], **bedrock_people.P.ROLLS}; NAMES6, IDS6 = UN6.pop("names"), UN6.pop("ids")
-for U_ in (UN4, UN5, UN6): UN3 = {**UN3, **{k: UN3[k] + U_[k] if isinstance(U_[k], list) else {**UN3[k], **U_[k]} for k in U_}}
+import bedrock_power; UN7 = bedrock_power.build(globals())
+for U_ in (UN4, UN5, UN6, UN7): UN3 = {**UN3, **{k: UN3[k] + U_[k] if isinstance(U_[k], list) else {**UN3[k], **U_[k]} for k in U_}}
 ICONS = [*ITEMS, "turret", *CARS, *(guns.vid(g, s) for g, s in guns.variants())]
 w(RP, "textures/item_texture.json", {"resource_pack_name": "wasteland", "texture_name": "atlas.items", "texture_data": {f"wl_{k}": {"textures": f"textures/items/wl/{k}"} for k in ICONS}})
 guns.write_sounds(os.path.join(RP, "sounds/wl"))
@@ -75,13 +76,13 @@ cfg = dict(BENCH=BENCH[0], NAMES={**NAMES6, **{k: name(k) for k in [*ITEMS, *VAN
     DROPS={f"minecraft:{m}": dict(item=k, chance=c / 100, min=a, max=b, byPlayer=k == "scrap") for m, (k, c, a, b) in DROPS.items()}, **UN3["cfg"],
     SKILLS={k: dict(name=d["name"], color=d["bedrock"], how=d["how"], perks=d["perks"]) for k, d in skills.SKILLS.items()}, SKILL_RULES=dict(max=skills.MAX, need=skills.NEED, xp=skills.XP, ammo=skills.AMMO, death=skills.DEATH, sneak=skills.SNEAK, share=skills.SHARE, step=skills.STEP, ground=["minecraft:" + b for b in skills.GROUND], ores={"minecraft:" + b: ["minecraft:" + d, n, t] for k, (d, n, t) in skills.ORES.items() for b in [*skills.ore_blocks(k), *(["lit_" + x for x in skills.ore_blocks(k)] if k == "redstone" else [])]}, picks=[[f"minecraft:{m}_pickaxe" for m in p] for p in skills.PICKS]))
 w(BP, "scripts/config.js", "// Generated from tools/wasteland/data.py\n" + "\n".join(f"export const {k} = {json.dumps(v, ensure_ascii=False)};" for k, v in cfg.items()) + "\n")
-for f in ("main.js", "bench.js", "drops.js", "guns.js", "undead.js", "defense.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "raid.js", "util.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
+for f in ("main.js", "bench.js", "drops.js", "guns.js", "undead.js", "defense.js", "power.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "raid.js", "util.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
 
 # ---- texts and manifests ----
 w(RP, "texts/en_US.lang", "\n".join([f"item.wl:{k}={v[0]}" for k, v in ITEMS.items()] + [f"item.wl:{guns.vid(g, s)}={GUNS[g]['name']}" for g, s in guns.variants()] + [f"tile.wl:gun_bench.name={BENCH[0]}"] + UN3["lang"]) + "\n")
 for r in (BP, RP): w(r, "texts/languages.json", ["en_US"]); w(r, "pack_icon.png", art.icon())
 w(BP, "texts/en_US.lang", "pack.name=Wasteland\n")
-U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 3, 0]    # raise V for every release, or Minecraft refuses the import as a duplicate
+U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 4, 0]    # raise V for every release, or Minecraft refuses the import as a duplicate
 w(BP, "manifest.json", {"format_version": 2, "header": {"name": "Wasteland (Behavior)", "description": "Co-op wasteland survival", "uuid": U.format(1, 1), "version": V, "min_engine_version": EV},
     "modules": [{"type": "data", "uuid": U.format(1, 2), "version": V}, {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U.format(1, 3), "version": V}],
     "dependencies": [{"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}, {"uuid": U.format(2, 1), "version": V}]})

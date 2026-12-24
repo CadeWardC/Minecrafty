@@ -1,6 +1,7 @@
 import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
-import { DEVICES, RULES, SKILL_RULES } from "./config.js";
+import { DEVICES, POWER, RULES, SKILL_RULES } from "./config.js";
 import { hurt } from "./guns.js";
+import { boosted, wireTurret } from "./power.js";
 import { due } from "./roster.js";
 import { gain, lucky } from "./skills.js";
 import { blocked, count, take } from "./util.js";
@@ -93,6 +94,7 @@ const used = new Map();
 export function useTurret(p, t) {
   if (system.currentTick - (used.get(p.id) ?? -9) < 4) return;
   used.set(p.id, system.currentTick);
+  if (hand(p)?.typeId === "wl:cable") return wireTurret(p, t);
   const held = hand(p)?.typeId, h = t.getComponent("minecraft:health");
   if (held === "wl:repair_kit" && h.currentValue < h.effectiveMax) {
     if (!lucky(p, "keep_kit")) take(p, "repair_kit", 1);
@@ -103,7 +105,7 @@ export function useTurret(p, t) {
     const n = Math.min(count(p, "ammo_pistol"), MAX - rounds(t), 64);
     if (n > 0) { take(p, "ammo_pistol", n); t.setDynamicProperty(AMMO, rounds(t) + n); p.playSound("wl.reload_end"); }
   }
-  p.onScreenDisplay.setActionBar(`§7Auto Turret   §f${rounds(t)}§8/§7${MAX} rounds   §7health §f${Math.ceil(h.currentValue)}`);
+  p.onScreenDisplay.setActionBar(`§7Auto Turret   §f${rounds(t)}§8/§7${MAX} rounds   §7health §f${Math.ceil(h.currentValue)}${boosted(t) ? "   §bPowered" : ""}`);
 }
 
 export function pickUpTurret(t) {
@@ -116,8 +118,8 @@ export function pickUpTurret(t) {
 
 function aim(t) {
   if (rounds(t) <= 0) return;
-  const dim = t.dimension, from = { x: t.location.x, y: t.location.y + 1.3, z: t.location.z };
-  const near = dim.getEntities({ location: t.location, maxDistance: RULES.turret.range, families: ["monster"] }).map(e => ({ e, to: e.getHeadLocation() })).map(q => ({ ...q, d: Math.hypot(q.to.x - from.x, q.to.y - from.y, q.to.z - from.z) })).sort((a, b) => a.d - b.d).slice(0, 6);
+  const dim = t.dimension, R = boosted(t) ? POWER.boost : RULES.turret, from = { x: t.location.x, y: t.location.y + 1.3, z: t.location.z };
+  const near = dim.getEntities({ location: t.location, maxDistance: R.range, families: ["monster"] }).map(e => ({ e, to: e.getHeadLocation() })).map(q => ({ ...q, d: Math.hypot(q.to.x - from.x, q.to.y - from.y, q.to.z - from.z) })).sort((a, b) => a.d - b.d).slice(0, 6);
   for (const { e, to, d } of near) {
     if (!(e.getComponent("minecraft:health")?.currentValue > 0)) continue;
     const dir = { x: (to.x - from.x) / d, y: (to.y - from.y) / d, z: (to.z - from.z) / d };
@@ -126,13 +128,13 @@ function aim(t) {
     t.setDynamicProperty(AMMO, rounds(t) - 1);
     dim.playSound("wl.turret", from, { volume: 2 });
     attempt(() => dim.spawnParticle("minecraft:critical_hit_emitter", to));
-    hurt(e, RULES.turret.damage);
+    hurt(e, R.damage);
     return;
   }
 }
 
 export function startDefense() {
-  system.runInterval(() => { for (const t of due("wl_turret")) attempt(() => aim(t)); }, 1);
+  system.runInterval(() => { for (const t of due("wl_turret")) { attempt(() => aim(t)); attempt(() => { if (boosted(t)) system.runTimeout(() => attempt(() => aim(t)), 5); }); } }, 1);
   world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     if (e.target.typeId !== "wl:turret") return;
     e.cancel = true;
@@ -142,7 +144,7 @@ export function startDefense() {
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: t }) => {
     if (t?.typeId !== "wl:turret" || p.typeId !== "minecraft:player") return;
     if (p.isSneaking) pickUpTurret(t);
-    else if (["wl:ammo_pistol", "wl:repair_kit"].includes(hand(p)?.typeId)) useTurret(p, t);
+    else if (["wl:ammo_pistol", "wl:repair_kit", "wl:cable"].includes(hand(p)?.typeId)) useTurret(p, t);
     else p.onScreenDisplay.setActionBar("§eSneak and punch to pick up the turret");
   });
   // a turret zombies destroyed still leaves its ammo

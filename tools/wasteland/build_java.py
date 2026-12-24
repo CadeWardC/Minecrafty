@@ -91,6 +91,7 @@ scoreboard players set #90 wl.v 90
 scoreboard players set #180 wl.v 180
 function wl:gun/load
 function wl:undead/load
+function wl:power/load
 function wl:car/load
 function wl:skill/load
 function wl:world/load
@@ -102,6 +103,7 @@ execute as @a[scores={wl.use=200..}] at @s run function wl:trade/click
 execute as @a[scores={wl.use=1..}] at @s run function wl:bench/click
 function wl:gun/tick
 function wl:undead/tick
+function wl:power/tick
 function wl:car/tick
 execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run function wl:bench/place
 execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
@@ -161,7 +163,7 @@ def btn(label, code, tip, width=190): return f'{{label:{label},tooltip:{tip},wid
 def dialog(title, body, actions, cols, exit): return (f'dialog show @s {{type:"minecraft:multi_action",title:{title},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:400}}' for b in body) +
     f'],pause:false,after_action:"none",columns:{cols},exit_action:{exit},actions:[{",".join(actions)}]}}')
 fn("bench/open", "playsound minecraft:block.smithing_table.use block @s ~ ~ ~ .6 1.2\nfunction wl:bench/main")
-TIP = {"Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
+TIP = {"Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
 fn("bench/main", dialog(T(BENCH[0], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS)] + [btn(T("Fit a Scope", "yellow"), 50, T("Put a scope on the gun in your hand, or take it off", "gray"))], 2, f'{{label:{T("Close")}}}'))
 cost = lambda c: ", ".join(f"{n} {name(k)}" for k, n in c.items())
 can = lambda c: " ".join(f"if score #{k} wl.v matches {n}.." for k, n in c.items())
@@ -207,6 +209,7 @@ click += ["execute if score #use wl.v matches 50 run function wl:bench/fit"] + [
 fn("bench/click", "\n".join(click))
 import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())
+import java_power; java_power.build(globals())
 import java_cars; java_cars.build(globals())
 java_skills.build(globals())
 import java_people; java_people.build(globals())

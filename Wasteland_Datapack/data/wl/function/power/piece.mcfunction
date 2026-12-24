@@ -1,0 +1,1 @@
+$summon minecraft:item_display ~$(mx) ~$(my) ~$(mz) {Tags:["wl.cab","wl.fresh"],item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:cable_line"}},item_display:"none",transformation:[$(xx)f,0f,$(vx)f,0f,0f,$(yy)f,$(vy)f,0f,$(xz)f,$(yz)f,$(vz)f,0f,0f,0f,0f,1f]}

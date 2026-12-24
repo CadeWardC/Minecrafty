@@ -1,0 +1,248 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "wl:bank",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "wl:hurt": {
+          "values": {
+            "min": 0,
+            "max": 9
+          }
+        },
+        "wl:on": [
+          0,
+          1
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.wl:bank.name",
+      "minecraft:geometry": "geometry.wl_bank",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "wl_bank",
+          "render_method": "opaque"
+        },
+        "bank": {
+          "texture": "wl_bank",
+          "render_method": "opaque"
+        },
+        "copper": {
+          "texture": "wl_copper",
+          "render_method": "opaque"
+        },
+        "red": {
+          "texture": "wl_red",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#b98a35",
+      "wl:machine": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 3 && q.block_state('wl:hurt') < 5",
+        "components": {
+          "minecraft:geometry": "geometry.wl_bank",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_bank_1",
+              "render_method": "opaque"
+            },
+            "bank": {
+              "texture": "wl_bank_1",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_1",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 5 && q.block_state('wl:hurt') < 8",
+        "components": {
+          "minecraft:geometry": "geometry.wl_bank",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_bank_2",
+              "render_method": "opaque"
+            },
+            "bank": {
+              "texture": "wl_bank_2",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_2",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 8 && q.block_state('wl:hurt') < 10",
+        "components": {
+          "minecraft:geometry": "geometry.wl_bank",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_bank_3",
+              "render_method": "opaque"
+            },
+            "bank": {
+              "texture": "wl_bank_3",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_3",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 0 && q.block_state('wl:hurt') < 3",
+        "components": {
+          "minecraft:geometry": "geometry.wl_bank_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_bank_on",
+              "render_method": "opaque"
+            },
+            "bank_on": {
+              "texture": "wl_bank_on",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 3 && q.block_state('wl:hurt') < 5",
+        "components": {
+          "minecraft:geometry": "geometry.wl_bank_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_bank_on_1",
+              "render_method": "opaque"
+            },
+            "bank_on": {
+              "texture": "wl_bank_on_1",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_1",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 5 && q.block_state('wl:hurt') < 8",
+        "components": {
+          "minecraft:geometry": "geometry.wl_bank_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_bank_on_2",
+              "render_method": "opaque"
+            },
+            "bank_on": {
+              "texture": "wl_bank_on_2",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_2",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 8 && q.block_state('wl:hurt') < 10",
+        "components": {
+          "minecraft:geometry": "geometry.wl_bank_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_bank_on_3",
+              "render_method": "opaque"
+            },
+            "bank_on": {
+              "texture": "wl_bank_on_3",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_3",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

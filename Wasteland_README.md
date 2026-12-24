@@ -20,6 +20,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **6. Wasteland world, ruins, oil rigs, restocking loot**
 - [x] **7. More cars, planes and helicopters, bigger and more varied cities**
 - [x] **8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders**
+- [x] **9. Electricity: cables, generators, solar panels, lamps, electric fences**
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -30,7 +31,7 @@ Co-op survival in a ruined world, built one module at a time.
 3. Leave the world type on Default and create the world. If Minecraft warns about experimental settings, go ahead (the pack brings its own world and bullet damage).
    A gold "Wasteland" message in chat means it works.
 
-To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_cars`, `/function wl:kit_air` and `/function wl:kit_skills`.
+To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_power`, `/function wl:kit_cars`, `/function wl:kit_air` and `/function wl:kit_skills`.
 For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/function wl:horde/start`.
 
 ## Install: Bedrock
@@ -38,7 +39,7 @@ For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screa
 1. Double-click `Wasteland_Addon/Wasteland.mcaddon`.
 2. Create a **new** world with cheats on and turn on **Wasteland (Behavior)** under Behavior Packs. The resource pack comes with it.
 
-To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_cars`, `/wl:kit_air` and `/wl:kit_skills`.
+To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_power`, `/wl:kit_cars`, `/wl:kit_air` and `/wl:kit_skills`.
 For zombies: `/summon wl:tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/wl:horde`.
 
 ## Put it on a server
@@ -141,6 +142,33 @@ Build defenses at the Gunsmithing Bench, in the **Defenses** tab:
 - **Repair** barricades and turrets with a Repair Kit. Java: look at it and hold right-click for a second (sneak for the turret). Bedrock: right-click it.
 - **Load the turret.** Java: right-click it and put Pistol Ammo inside, or feed it with a hopper. Bedrock: right-click or punch it with Pistol Ammo in hand.
 - Traps and turrets don't hurt players, but stand back from a mine when it goes off. Turret kills don't count as yours, so on Java they give no scrap.
+
+## Electricity: how it works
+
+Build it at the Gunsmithing Bench, in the **Power** tab. It works in a world you already have: nothing here needs new land.
+
+| Machine | Cost | What it does |
+|---|---|---|
+| Power Cable x2 | 3 Copper Wire, 1 Rubber | Joins two machines, up to 16 blocks |
+| Copper Wire x4 | 1 Copper Ingot | For everything here |
+| Circuit Board x1 | 1 Silicon, 3 Copper Wire, 1 Redstone | For solar panels and spotlights |
+| Fuel Generator x1 | 1 Engine, 6 Steel Ingot, 6 Copper Wire, 2 Rubber | Makes 100 W. One Fuel Can runs 10 minutes, the tank holds 4. Zombies within 32 blocks hear it |
+| Solar Panel x1 | 4 Silicon, 3 Glass, 1 Circuit Board, 2 Steel Ingot | Makes 20 W by day, under open sky |
+| Battery Bank x1 | 2 Car Battery, 3 Battery Acid, 4 Copper Wire, 4 Steel Ingot | Charges with what is left over. Holds 20 W for 10 minutes |
+| Power Pole x4 | 8 Stick, 1 Steel Ingot, 2 Copper Wire | Carries cables. Tap a pole with a pole to stack it |
+| Power Switch x1 | 1 Steel Ingot, 2 Copper Wire, 1 Redstone | Tap it to cut the power behind it |
+| Lamp x2 | 2 Glass, 2 Copper Wire, 1 Steel Ingot | Light level 15. Uses 5 W |
+| Spotlight x1 | 1 Optic Lens, 1 Circuit Board, 2 Glass, 3 Steel Ingot | Slows zombies up to 15 blocks in front of it. Uses 15 W |
+| Electric Fence x2 | 2 Steel Ingot, 4 Copper Wire, 1 Rubber | 3 damage a second and stuns. Uses 2 W. Pieces that touch share power |
+
+- **Connect:** hold a Power Cable, tap one machine, then the next. Tap the same two again to take the cable down. Cables go through walls.
+- **Zombies chew cables** they can reach while they are after somebody. A cable between poles 3 high is safe.
+- **Not enough power?** Everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
+- **Turrets** on a cable use 20 W, shoot twice as fast, do 6 damage and reach 24 blocks. They still need ammo.
+- **Materials:** rubber is smelted from Old Tires (garages, farms, oil rigs, the Mechanic). Silicon is smelted from a Silicon Mix (2 sand and 1 coal, by hand). Battery Acid drops from Spitters. Circuit Boards and wire also turn up in offices and garages.
+- **Pick up:** Java: sneak and punch. Bedrock: mine it. Whole cans of fuel come back, a charge does not.
+
+The numbers are in `tools/wasteland/power.py`.
 
 ## Module 4: how it works
 
@@ -312,7 +340,7 @@ Not on Peaceful. To try them: `/function wl:airdrop`, `/function wl:hunter`, `/f
   A real *otherside*, *Pigstep* or similar disc can therefore be used in these crafting and furnace recipes. The bench itself can't be fooled.
 - Java 26.3 should work, but only 26.2 and 26.4.1 were tested.
 - On Bedrock, steering with real controls and how the cars, aircraft, traders, raiders, the skill page, the sky and the fog look on screen were not tested.
-- To change recipes, prices or drops, edit `tools/wasteland/data.py` (guns: `guns.py`, cars: `cars.py`, skills: `skills.py`, ruins and loot: `world.py`, traders, air drops and the hunter: `people.py`), then run `python tools/wasteland/build_java.py` and `python tools/wasteland/build_bedrock.py`.
+- To change recipes, prices or drops, edit `tools/wasteland/data.py` (guns: `guns.py`, cars: `cars.py`, electricity: `power.py`, skills: `skills.py`, ruins and loot: `world.py`, traders, air drops and the hunter: `people.py`), then run `python tools/wasteland/build_java.py` and `python tools/wasteland/build_bedrock.py`.
 
 ## Testing
 

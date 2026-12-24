@@ -1,0 +1,9 @@
+execute if entity @s[tag=wl.d_generator] run scoreboard players set #hb wl.v 1150
+execute if entity @s[tag=wl.d_solar] run scoreboard players set #hb wl.v 380
+execute if entity @s[tag=wl.d_bank] run scoreboard players set #hb wl.v 1100
+execute if entity @s[tag=wl.d_pole] run scoreboard players set #hb wl.v 1000
+execute if entity @s[tag=wl.d_switch] run scoreboard players set #hb wl.v 1000
+execute if entity @s[tag=wl.d_lamp] run scoreboard players set #hb wl.v 1000
+execute if entity @s[tag=wl.d_spotlight] run scoreboard players set #hb wl.v 1000
+execute if entity @s[tag=wl.d_fence] run scoreboard players set #hb wl.v 1000
+execute if entity @s[tag=wl.d_turret] run scoreboard players set #hb wl.v 950

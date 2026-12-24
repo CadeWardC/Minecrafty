@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:blasting",
+  "cookingtime": 200,
+  "category": "misc",
+  "group": "wl_silicon",
+  "ingredient": "minecraft:music_disc_lava_chicken",
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Silicon"
+      },
+      "minecraft:item_model": "wl:silicon",
+      "minecraft:lore": [
+        {
+          "text": "For circuit boards and solar panels",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "silicon"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "experience": 0.7
+}

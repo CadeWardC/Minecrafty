@@ -9,4 +9,8 @@ execute if score #use wl.v matches 218 run function wl:trade/buy18
 execute if score #use wl.v matches 219 run function wl:trade/buy19
 execute if score #use wl.v matches 220 run function wl:trade/buy20
 execute if score #use wl.v matches 221 run function wl:trade/buy21
+execute if score #use wl.v matches 222 run function wl:trade/buy22
+execute if score #use wl.v matches 223 run function wl:trade/buy23
+execute if score #use wl.v matches 224 run function wl:trade/buy24
+execute if score #use wl.v matches 225 run function wl:trade/buy25
 function wl:trade/page_garage

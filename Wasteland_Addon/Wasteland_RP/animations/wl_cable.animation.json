@@ -1,0 +1,78 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wl_cable.hang": {
+      "loop": true,
+      "bones": {
+        "part0": {
+          "position": [
+            0,
+            "16 * (query.property('wl:rise') * -0.375 - query.property('wl:sag') * 0.375)",
+            "-16 * query.property('wl:far') * -0.375"
+          ],
+          "rotation": [
+            "-math.atan2((query.property('wl:rise') / 4 + -0.75 * query.property('wl:sag')), (query.property('wl:far') / 4))",
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            "math.sqrt((query.property('wl:rise') / 4 + -0.75 * query.property('wl:sag')) * (query.property('wl:rise') / 4 + -0.75 * query.property('wl:sag')) + (query.property('wl:far') / 4) * (query.property('wl:far') / 4))"
+          ]
+        },
+        "part1": {
+          "position": [
+            0,
+            "16 * (query.property('wl:rise') * -0.125 - query.property('wl:sag') * 0.875)",
+            "-16 * query.property('wl:far') * -0.125"
+          ],
+          "rotation": [
+            "-math.atan2((query.property('wl:rise') / 4 + -0.25 * query.property('wl:sag')), (query.property('wl:far') / 4))",
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            "math.sqrt((query.property('wl:rise') / 4 + -0.25 * query.property('wl:sag')) * (query.property('wl:rise') / 4 + -0.25 * query.property('wl:sag')) + (query.property('wl:far') / 4) * (query.property('wl:far') / 4))"
+          ]
+        },
+        "part2": {
+          "position": [
+            0,
+            "16 * (query.property('wl:rise') * 0.125 - query.property('wl:sag') * 0.875)",
+            "-16 * query.property('wl:far') * 0.125"
+          ],
+          "rotation": [
+            "-math.atan2((query.property('wl:rise') / 4 + 0.25 * query.property('wl:sag')), (query.property('wl:far') / 4))",
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            "math.sqrt((query.property('wl:rise') / 4 + 0.25 * query.property('wl:sag')) * (query.property('wl:rise') / 4 + 0.25 * query.property('wl:sag')) + (query.property('wl:far') / 4) * (query.property('wl:far') / 4))"
+          ]
+        },
+        "part3": {
+          "position": [
+            0,
+            "16 * (query.property('wl:rise') * 0.375 - query.property('wl:sag') * 0.375)",
+            "-16 * query.property('wl:far') * 0.375"
+          ],
+          "rotation": [
+            "-math.atan2((query.property('wl:rise') / 4 + 0.75 * query.property('wl:sag')), (query.property('wl:far') / 4))",
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            "math.sqrt((query.property('wl:rise') / 4 + 0.75 * query.property('wl:sag')) * (query.property('wl:rise') / 4 + 0.75 * query.property('wl:sag')) + (query.property('wl:far') / 4) * (query.property('wl:far') / 4))"
+          ]
+        }
+      }
+    }
+  }
+}
