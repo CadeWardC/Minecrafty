@@ -103,9 +103,9 @@ function seesPrey(from, p) {
   return Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) <= H.range && !blocked(ow(), from, to);
 }
 function shoot(h, from) {
-  const to = h.prey.getHeadLocation(), d = Math.hypot(to.x - from.x, to.y - 0.4 - from.y, to.z - from.z), b = ow().spawnEntity("wl:bullet", from), c = b.getComponent("minecraft:projectile");
+  const to = h.prey.getHeadLocation(), far = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z), aim = to.y - 0.4 + 0.039 * (far / 2.6) ** 2, d = Math.hypot(to.x - from.x, aim - from.y, to.z - from.z), b = ow().spawnEntity("wl:bullet", from), c = b.getComponent("minecraft:projectile");
   c.owner = h.e;
-  c.shoot({ x: (to.x - from.x) / d * 2.6, y: (to.y - 0.4 - from.y) / d * 2.6, z: (to.z - from.z) / d * 2.6 }, { uncertainty: 3 });
+  c.shoot({ x: (to.x - from.x) / d * 2.6, y: (aim - from.y) / d * 2.6, z: (to.z - from.z) / d * 2.6 }, { uncertainty: 3 });
 }
 function hunt() {
   const h = hunter, now = system.currentTick, e = h.e;

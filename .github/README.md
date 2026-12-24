@@ -22,4 +22,4 @@ python tools/wasteland/build_bedrock.py
 
 `get_minecraft.py` downloads Minecraft 26.2 and 26.4.1 from Mojang, because the Java build reads the original world settings from them. It isn't needed on a PC where the launcher has already installed both.
 
-The tests in `test_servers` only run on the Windows PC they were made on. They need Minecraft's servers, which are not in this repository.
+The tests in `test_servers` run on Windows and Linux. They need Minecraft's servers, which are not in this repository. [Wasteland_README.md](../Wasteland_README.md) says where to put them.

@@ -73,10 +73,10 @@ w(DP, f"data/{NS}/advancement/joined.json", {"criteria": {"tick": {"trigger": "m
 # ---------------------------------------------------------------- mob drops, added to the game's own loot tables
 def pool(k, chance, lo, hi, new):
     cond = [("random_chance", {"chance": chance / 100})] + ([("killed_by_player", {})] if k == "scrap" else [])
-    mods = ([("set_components", {"components": comps(k)})] if k in ITEMS else []) + [("set_count", {"count": {"type": "minecraft:uniform", "min": lo, "max": hi}})]
+    mods = ([("set_components", {"components": comps(k)})] if k in ITEMS or k in GUNS else []) + [("set_count", {"count": {"type": "minecraft:uniform", "min": lo, "max": hi}})]
     c, m = "type" if new else "condition", "type" if new else "function"
     conds, mods = [{c: "minecraft:" + a, **b} for a, b in cond], [{m: "minecraft:" + a, **b} for a, b in mods]
-    e = {"type": "minecraft:item", "name": "minecraft:" + (ITEMS[k][1] if k in ITEMS else k), "modifier" if new else "functions": mods}
+    e = {"type": "minecraft:item", "name": "minecraft:" + (ITEMS[k][1] if k in ITEMS else "music_disc_5" if k in GUNS else k), "modifier" if new else "functions": mods}
     return {"rolls": 1, "entries": [e], **({"condition": conds[0] if len(conds) == 1 else {"type": "minecraft:all_of", "terms": conds}} if new else {"conditions": conds})}
 for ver, root in (("26.2", ""), ("26.4.1", OV + "/")):
     with zipfile.ZipFile(os.path.join(VERSIONS, ver, ver + ".jar")) as z:
@@ -94,9 +94,11 @@ function wl:undead/load
 function wl:car/load
 function wl:skill/load
 function wl:world/load
+function wl:raid/load
 """)
 fn("tick", """
 scoreboard players enable @a wl.use
+execute as @a[scores={wl.use=200..}] at @s run function wl:trade/click
 execute as @a[scores={wl.use=1..}] at @s run function wl:bench/click
 function wl:gun/tick
 function wl:undead/tick
@@ -105,6 +107,7 @@ execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run
 execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
 function wl:skill/tick
 function wl:world/tick
+function wl:raid/tick
 """)
 fn("joined", f'''
 tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCH[0],"yellow")},{T(". Your recipe book has the recipes.","gray")}]
@@ -206,6 +209,7 @@ import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())
 import java_cars; java_cars.build(globals())
 java_skills.build(globals())
+import java_people; java_people.build(globals())
 import java_world; java_world.build(globals())
 
 # ---------------------------------------------------------------- resource pack

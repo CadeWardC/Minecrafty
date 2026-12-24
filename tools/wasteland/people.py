@@ -1,14 +1,14 @@
 """Survivors, safe zones, traders, air drops and the hunter helicopter, shared by both editions: numbers, prices, skins."""
 import random
 from PIL import Image
-import undead as U
+import cars as C, undead as U
 
 # ---- raiders: armed survivors who guard air drops. damage in half hearts per hit, hit = chance in % (Java) ----
 RAIDER = dict(name="Raider", hp=24, speed=.27, damage=3, range=20, wait=(24, 44), hit=50, loot=[("ammo_rifle", 60, 4, 12), ("ammo_pistol", 40, 4, 12), ("scrap", 60, 1, 3), ("bandage", 25, 1, 1), ("rifle", 3, 1, 1)])
 # ---- air drops: seconds between two, how far from a player, how long it stays, raiders for one player and at most ----
 DROP = dict(low=1500, high=2700, near=90, far=160, stay=1200, close=40, height=30, guards=4, most=8, xp=100)
 # ---- the hunter: only comes for somebody who has been alive this many ticks. A burst is `shots` shots, `gap` ticks apart, then `rest` ticks of quiet ----
-HUNTER = dict(name="Hunter Helicopter", low=1800, high=3600, lived=24000, hp=240, damage=3, hit=45, radius=18, height=13, speed=450, range=44, shots=6, gap=4, rest=60, bored=600, stay=4800, blast=8, xp=150)
+HUNTER = dict(name="Hunter Helicopter", low=1800, high=3600, lived=24000, hp=240, damage=3, hit=45, radius=18, height=13, speed=450, range=44, shots=6, gap=4, rest=60, bored=1200, stay=4800, blast=8, xp=150)
 # ---- safe zones: how far the peace reaches from the middle, sideways and up or down ----
 SAFE = dict(radius=24, height=24)
 
@@ -40,6 +40,20 @@ def check(tabs):
             for r, n, c in rs:
                 if all(q in known for q in c): known[r] = min(known.get(r, 1e9), sum(known[q] * x for q, x in c.items()) * .75 / n)     # the Mechanics skill keeps a quarter of the materials
     for k, v in pays.items(): assert v <= known.get(k, 1e9), (k, v, known.get(k))
+
+# ---- the crate under its parachute, in pixels: (from, size, paint). And the scout helicopter in black and red ----
+CRATE = [((-7, 0, -7), (14, 14, 14), "crate"), ((-7.4, 0, -1.5), (14.8, 14.4, 3), "steel"), ((-1.5, 0, -7.4), (3, 14.4, 14.8), "steel")] + [((x, 14, z), (.6, 38, .6), "steel") for x in (-7, 6.4) for z in (-7, 6.4)] + [((-24 + i * 8, 48 + (0, 3, 5, 5, 3, 0)[i], -20), (8, 2, 40), "red" if i % 2 else "white") for i in range(6)]
+def crate_sheet():
+    r = random.Random(9); tex = Image.new("RGBA", (64, 64)); at = {}
+    for i, m in enumerate(("crate", "red", "white", "steel")): tex.paste(C.panel(m, 16, 16, "north", r), (i * 16, 0)); at[m] = i * 16
+    return at, tex
+def repaint(im):
+    im = im.copy(); px = im.load()
+    for x in range(im.width):
+        for y in range(im.height):
+            a, b, d, o = px[x, y]
+            if o: g = (a + b + d) / 3; px[x, y] = (int(min(255, g * .95 + 26)), int(g * .24), int(g * .22), o) if b > a > d and b - d > 18 else (int(g * .5), int(g * .5), int(g * .54), o)
+    return im
 
 # ---- skins: the zombies' 64x32 layout ----
 LOOK = {   # skin, shirt, trousers, hair, extra

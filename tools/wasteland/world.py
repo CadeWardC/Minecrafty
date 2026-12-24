@@ -773,8 +773,8 @@ SETS = {"sites": (16, 7, 82540117, [k for k in STRUCTURES if k != "scraps"]), "s
 # ---------------------------------------------------------------- files
 def _size(p): lo = [min(q[i] for q in p.b) for i in range(3)]; hi = [max(q[i] for q in p.b) for i in range(3)]; hi[1] = max(hi[1], p.tall - 1); return lo, [hi[i] - lo[i] + 1 for i in range(3)]
 FACING = {"north": 2, "south": 3, "west": 4, "east": 5}
-def java_nbt(p, version, spots):
-    """spots(mark) -> entity data, or None."""
+def java_nbt(p, version, spots, new=False):
+    """spots(mark) -> entity data, or None. new: the format since 26.3, where a block is id and properties."""
     lo, size = _size(p); pal, key, blocks = [], {}, []; link = {q[:3]: q[3:] for q in p.links}; loot = {(x, y, z): k[5:] for x, y, z, k in p.marks if k.startswith("loot:")}
     for (x, y, z), k in sorted(p.b.items(), key=lambda q: (q[0][1], q[0][0], q[0][2])):
         name, props = BLOCKS[k][0]; extra = None; props = dict(props)
@@ -786,7 +786,7 @@ def java_nbt(p, version, spots):
             way, own, target, pool, first = link[x, y, z]; name, props = "jigsaw", {"orientation": way + "_up"}; extra = {"id": "minecraft:jigsaw", "name": own, "target": target, "pool": pool, "final_state": "minecraft:" + BLOCKS[k][0][0], "joint": "aligned", "placement_priority": first, "selection_priority": first}
         if (x, y, z) in loot: extra = {"id": "minecraft:barrel", "LootTable": "wl:cache/" + loot[x, y, z]}
         i = json.dumps([name, props])
-        if i not in key: key[i] = len(pal); pal.append({"Name": "minecraft:" + name, **({"Properties": props} if props else {})})
+        if i not in key: key[i] = len(pal); pal.append({"id" if new else "Name": "minecraft:" + name, **({"properties" if new else "Properties": props} if props else {})})
         blocks.append({"state": key[i], "pos": [x - lo[0], y - lo[1], z - lo[2]], **({"nbt": extra} if extra else {})})
     ents = []
     for x, y, z, k in p.marks:

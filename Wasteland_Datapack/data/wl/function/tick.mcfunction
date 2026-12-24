@@ -1,4 +1,5 @@
 scoreboard players enable @a wl.use
+execute as @a[scores={wl.use=200..}] at @s run function wl:trade/click
 execute as @a[scores={wl.use=1..}] at @s run function wl:bench/click
 function wl:gun/tick
 function wl:undead/tick
@@ -7,3 +8,4 @@ execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run
 execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
 function wl:skill/tick
 function wl:world/tick
+function wl:raid/tick

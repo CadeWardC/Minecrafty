@@ -14,6 +14,9 @@ o += [f"smelt\t{a}\t{b[0]}" for a, b in SMELT.items()]
 o += [f"bench\t{i}\t{r}\t{n}\t{','.join(f'{k}:{v}' for k, v in c.items())}" for i, (_, r, n, c) in enumerate(RECIPES)]
 o += [f"drop\t{m}\t" + "\t".join(map(str, d)) for m, d in DROPS.items()]
 o += [f"car\t{k}\t" + ",".join(f"{a}:{d[a]}" for a in ("hp", "max", "can", "cans", "ram", "climb", "stall") if a in d) + f",seats:{len(d['seats'])},trunks:{len(d['trunks'])}" for k, d in CARS.items()]
+import people
+sells = [(k, *q) for k, t in people.TRADERS.items() for q in t["sells"]]
+o += [f"trade\t{k}\t{200 + i}\t{q}\t{n}\t{p}" for i, (k, q, n, p) in enumerate(sells)] + [f"sell\t{301 + i}\t{q}\t{n}\t{p}" for i, (q, n, p) in enumerate(people.BUYS)]
 import guns
 o += [f"gun\t{g}\t{s}\t" + ",".join(f"{k}:{float(v)}" for k, v in guns.stats(g, s).items() if isinstance(v, (int, float))) for g, s in guns.variants()]
 open("cases.txt", "w", encoding="utf8", newline="\n").write("\n".join(o) + "\n")

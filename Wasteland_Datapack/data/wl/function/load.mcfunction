@@ -7,3 +7,4 @@ function wl:undead/load
 function wl:car/load
 function wl:skill/load
 function wl:world/load
+function wl:raid/load

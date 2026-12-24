@@ -1,0 +1,1 @@
+$tellraw @s [{"text": "The air drop is ", "color": "gray"},{score:{name:"#far",objective:"wl.v"},color:"white"},{text:" blocks $(ns)$(ew)",color:"white"},{"text": " of you (x ", "color": "gray"},{score:{name:"#drop_x",objective:"wl.v"},color:"white"},{"text": ", z ", "color": "gray"},{score:{name:"#drop_z",objective:"wl.v"},color:"white"},{"text": ")", "color": "gray"}]

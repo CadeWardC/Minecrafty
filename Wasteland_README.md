@@ -17,7 +17,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **5. Skills and "new person" respawn**
 - [x] **6. Wasteland world, ruins, oil rigs, restocking loot**
 - [x] **7. More cars, planes and helicopters, bigger and more varied cities**
-- [ ] 8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders (done for Bedrock)
+- [x] **8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders**
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -114,7 +114,9 @@ Zombies no longer burn in daylight. Every new zombie has a chance to be a specia
 | Screamer | 3.5% | 16 | Screams for 2.5 seconds, then 6 more zombies come. Kill it first |
 | Tank | 1.5% | 200 | Throws rocks and smashes walls 8 times as fast |
 
-**Hordes:** every 10 to 20 minutes, 10 to 18 zombies gather 40 blocks (Bedrock: about 32) from a random player and attack. You hear them first. Not on Peaceful.
+**Hordes:** every 10 to 20 minutes, 10 to 18 zombies gather 40 blocks (Bedrock: about 32) from a random player and attack. You hear them first. Not on Peaceful. With more than 4 players online there is one horde for every 4, in different places.
+
+To keep servers fast, hordes and screamers add no zombies once there are 60 around a player or 250 in the world.
 
 **Base damage:** zombies break blocks only when they are after a player and stuck. They dig through walls, up at towers and down into bunkers. They keep at it for about 45 seconds after losing sight of you, 90 in a horde.
 - Leaves, wool and glass take 4 hits, wood and dirt 12, stone 24, metal and deepslate 48. One zombie hits twice a second, and several add up.
@@ -209,6 +211,7 @@ About every 250 blocks there is one of these:
 | **Oil rig** | Crude oil. Its barrels fill up again every 20 minutes |
 | **Radio tower** | Military loot at the top. Climb the ladder |
 | **Camp** | Mostly military and medical loot |
+| **Safe zone** | Rare. Three traders and no monsters, see module 8 |
 
 Car wrecks and broken walls with a barrel or two lie in between.
 
@@ -258,17 +261,47 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 - **Highest point:** about y 300.
 - **Java:** the view from behind (F5) moves back for the big ones.
 
+## Module 8: how it works
+
+**Safe zones** are rare: about 1 in 24 of the places above, so expect to travel. A walled yard with watchtowers, two gates and three traders. The first visit is announced in chat with its coordinates.
+- Monsters that come in are shot by the guards and drop nothing. Hordes, raiders and the helicopter leave you alone inside.
+- Nobody can fight, build or break anything there. Java does that with adventure mode while you are inside.
+
+**Traders** take **Scrap Metal** as money. Right-click (Bedrock: tap) one of them:
+
+| Trader | Sells, with the price in scrap |
+|---|---|
+| **Gun Dealer** | 24 Pistol Ammo **12**, 12 Magnum Ammo **14**, 8 Shotgun Shells **10**, 20 Rifle Ammo **18**, Pistol **60**, Magnum **75**, Pump Shotgun **90**, SMG **100**, Assault Rifle **128**, Red Dot Sight **24**, Rifle Scope **48**, 2 Land Mine **24** |
+| **Mechanic** | Fuel Can **14**, Repair Kit **16**, 4 Steel Ingot **24**, Wheel **14**, Car Battery **20**, Engine **48**, Chassis **56**, Rotor Blades **90**, 2 Steel Barricade **20**, Dirt Bike **128** |
+| **Doctor** | 2 Bandage **10**, First Aid Kit **32**, 4 Bread **6**, 3 Steak **9**, Golden Apple **48**, Water Bucket **20**, 2 Oak Sapling **6**, 16 Torch **5** |
+
+All of them buy: 8 Rotten Flesh **1**, 4 Steel Ingot **10**, Can of Crude Oil **3**, Engine **14**, Car Battery **5**, Gun Receiver **8**, Optic Lens **2**, Pistol **16**, Pump Shotgun **24**, SMG **24**, Assault Rifle **40**, 4 Iron Ingot **5**, 2 Gold Ingot **6**, Diamond **12**, Emerald **8**.
+
+**Air drops** come every 25 to 45 minutes, 90 to 160 blocks from a random player. Chat tells you how far and which way. `/trigger wl.drop` (Bedrock: `/wl:drop`) tells you again.
+- The crate lands when somebody is within 40 blocks, and a tall column of smoke marks the spot.
+- 4 raiders guard it, up to 8 if more players are there. They have 24 health, shoot from 20 blocks away.
+- Inside: guns, a lot of ammo, scopes, medicine, turrets, steel. After 20 minutes it is gone.
+
+**The hunter** is a black and red helicopter. It comes every 30 to 60 minutes, but only for somebody who has been alive for a whole Minecraft day (20 minutes).
+- It circles you and fires bursts of 6 shots with 3 seconds in between. Get under a roof: it can't hit what it can't see and gives up after a minute, or after 4 minutes in any case.
+- It has 240 health. A rifle is the best answer, it flies too far out for most turrets. Stay away from where it comes down.
+- It leaves engines, rotor blades, steel and ammo.
+
+Not on Peaceful. To try them: `/function wl:airdrop`, `/function wl:hunter`, `/function wl:spawn/raider` (Bedrock: `/wl:airdrop`, `/wl:hunter`, `/summon wl:raider`), and `/place template wl:haven ~ ~-8 ~` (Bedrock: `/structure load wl:haven ~ ~-8 ~`).
+
 ## Good to know
 
 - Java has no custom items, so materials are renamed music discs that vanilla recipes never use.
   A real *otherside*, *Pigstep* or similar disc can therefore be used in these crafting and furnace recipes. The bench itself can't be fooled.
 - Java 26.3 should work, but only 26.2 and 26.4.1 were tested.
-- On Bedrock, steering with real controls, climbing a block, and how the cars, aircraft, the skill page, the sky and the fog look on screen were not tested.
-- To change recipes, prices or drops, edit `tools/wasteland/data.py` (guns: `guns.py`, cars: `cars.py`, skills: `skills.py`, ruins and loot: `world.py`), then run `python tools/wasteland/build_java.py` and `python tools/wasteland/build_bedrock.py`.
+- On Bedrock, steering with real controls, climbing a block, and how the cars, aircraft, traders, raiders, the skill page, the sky and the fog look on screen were not tested.
+- To change recipes, prices or drops, edit `tools/wasteland/data.py` (guns: `guns.py`, cars: `cars.py`, skills: `skills.py`, ruins and loot: `world.py`, traders, air drops and the hunter: `people.py`), then run `python tools/wasteland/build_java.py` and `python tools/wasteland/build_bedrock.py`.
 
 ## Testing
 
 `bash test_servers/wasteland/java.sh` and `bash test_servers/wasteland/bedrock.sh` (Git Bash) play the packs with a fake player on Mojang's servers.
-They check every recipe, bench button and drop, shoot every gun, let every zombie attack every kind of wall, drive, crash and repair every car, take off, fly, land and crash every aircraft, earn, use and lose every skill, and build new worlds, visit every kind of ruin and search it.
+They check every recipe, bench button and drop, shoot every gun, let every zombie attack every kind of wall, drive, crash and repair every car, take off, fly, land and crash every aircraft, earn, use and lose every skill, build new worlds, visit every kind of ruin and search it, buy and sell every offer in a safe zone, fetch an air drop and shoot down the hunter.
+`java.sh lag` measures how long a tick takes with 200 zombies after one player.
+On Linux, `bedrock.sh` needs the Bedrock server unpacked in `test_servers/bedrock`, and `java.sh` needs Java 25 and a `server.jar` in `test_servers/java_26.2` and `test_servers/java_26.4.1`, each started once.
 Bedrock's fake player can't steer a car, so there the test supplies the keys and the movement. For aircraft it supplies only the keys.
 `bash test_servers/wasteland/shots.sh` takes screenshots in the real Java 26.4.1 game. The Bedrock look was not checked on a screen.

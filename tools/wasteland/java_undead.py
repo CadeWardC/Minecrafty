@@ -2,11 +2,11 @@
 import json, os, zipfile
 import undead as U
 from cars import HITS
-from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, HORDE, TOUGH, TRAP, TURRET
+from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, HORDE, LIMIT, TOUGH, TRAP, TURRET
 
 def build(B):
     w, fn, T, J, DP, RP, OV, pred, stack, comps = (B[k] for k in ("w", "fn", "T", "J", "DP", "RP", "OV", "pred", "stack", "comps"))
-    V = "wl.v"; ALIVE = "gamemode=!creative,gamemode=!spectator"; SPECIAL = [k for k in MOBS if k != "walker"]
+    V = "wl.v"; ALIVE = "gamemode=!creative,gamemode=!spectator,tag=!wl.safe"; SPECIAL = [k for k in MOBS if k != "walker"]
     box = "positioned ~-.99 ~-.99 ~-.99"; inside = "if entity @s[dx=0,dy=0,dz=0] positioned ~.99 ~.99 ~.99 if entity @s[dx=0,dy=0,dz=0]"
     def both(path, f): w(DP, f"data/wl/function/{path}.mcfunction", f("function")); w(DP, f"{OV}/data/wl/function/{path}.mcfunction", f("type"))   # 26.3 renamed a key
 
@@ -283,8 +283,20 @@ def build(B):
     scoreboard players remove #horde {V} 1
     execute if score #horde {V} matches 1.. run return 0
     execute store result score #horde {V} run random value {HORDE['low']}..{HORDE['high']}
-    execute as @r[{ALIVE},predicate=wl:overworld] at @s run function wl:horde/start
+    # one horde for every {HORDE['share']} players, each for people who are not close to each other
+    execute store result score #packs {V} if entity @a[{ALIVE},predicate=wl:overworld]
+    scoreboard players add #packs {V} {HORDE['share'] - 1}
+    scoreboard players set #share {V} {HORDE['share']}
+    scoreboard players operation #packs {V} /= #share {V}
+    function wl:horde/next
+    tag @a remove wl.horded
     """)
+    fn("horde/next", f"""
+    scoreboard players remove #packs {V} 1
+    execute as @r[{ALIVE},predicate=wl:overworld,tag=!wl.horded] at @s run function wl:horde/pick
+    execute if score #packs {V} matches 1.. if entity @a[{ALIVE},predicate=wl:overworld,tag=!wl.horded] run function wl:horde/next
+    """)
+    fn("horde/pick", "tag @a[distance=..96] add wl.horded\nfunction wl:horde/start")
     for root, key in (("", "condition"), (OV + "/", "type")): w(DP, f"{root}data/wl/predicate/overworld.json", {key: "minecraft:location_check", "predicate": {"dimension": "minecraft:overworld"}})
     fn("horde/start", f"""
     # run as a player: a pack gathers {HORDE['distance']} blocks away and comes for them
@@ -296,6 +308,16 @@ def build(B):
     """)
     fn("horde/call", f"scoreboard players set #far {V} 16\nfunction wl:horde/gather")
     fn("horde/gather", f"""
+    # no more than {LIMIT['near']} zombies around one player and {LIMIT['all']} in the world, or a server would crawl
+    scoreboard players set #room {V} {LIMIT['near']}
+    execute store result score #near {V} if entity @e[type=#wl:diggers,distance=..64]
+    scoreboard players operation #room {V} -= #near {V}
+    scoreboard players operation #n {V} < #room {V}
+    scoreboard players set #room {V} {LIMIT['all']}
+    execute store result score #near {V} if entity @e[type=#wl:diggers]
+    scoreboard players operation #room {V} -= #near {V}
+    scoreboard players operation #n {V} < #room {V}
+    execute if score #n {V} matches ..0 run return 0
     tag @s add wl.hunted
     execute store result storage wl:mob h.yaw int 1 run random value 0..359
     execute store result storage wl:mob h.far int 1 run scoreboard players get #far {V}

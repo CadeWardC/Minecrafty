@@ -1,7 +1,7 @@
 """Java world: dry land, winding roads, ruins and containers that fill up again. Called by build_java.py, which passes its helpers.
 The game's own files are read from both versions and changed in a few places, because their formats differ."""
 import copy, json, os, random, zipfile
-import world as W
+import people as P, world as W
 from skills import XP
 
 BIOMES = {   # name: temperature range, sky, fog, grass, (cow, pig, sheep, chicken), dust
@@ -69,10 +69,11 @@ def build(B):
         def entry(k, weight, lo, hi):
             s = {"id": k} if ":" in k else stack(k); f = "type" if new else "function"; m = ([{f: "minecraft:set_components", "components": s["components"]}] if "components" in s else []) + ([{f: "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}] if hi > 1 else [])
             return {"type": "minecraft:item", "name": s["id"], "weight": weight, **({"modifier" if new else "functions": m} if m else {})}
-        for k, items in W.LOOT.items(): put(f"wl/loot_table/cache/{k}", {"type": "minecraft:chest", "pools": [{"rolls": {"type": "minecraft:uniform", "min": W.ROLLS[k][0], "max": W.ROLLS[k][1]}, "entries": [entry(*i) for i in items]}]})
+        for k, items in {**W.LOOT, **P.LOOT}.items(): put(f"wl/loot_table/cache/{k}", {"type": "minecraft:chest", "pools": [{"rolls": {"type": "minecraft:uniform", "min": {**W.ROLLS, **P.ROLLS}[k][0], "max": {**W.ROLLS, **P.ROLLS}[k][1]}, "entries": [entry(*i) for i in items]}]})
         if not new: first_version = data_version
 
-    # ------------------------------------------------------------ the same for all versions: older structure files are updated by the game
+    # ------------------------------------------------------------ the same for all versions, except the structure files. The game can update older ones by itself, but
+    # 26.4.1 does it while it makes the world, sometimes trips over itself there ("Recursive update") and never finishes the world. So each format gets its own files
     any_ = [-1, 1]; at = lambda t=any_, hum=any_, depth=0: {"temperature": list(t), "humidity": hum, "continentalness": any_, "erosion": any_, "weirdness": any_, "depth": depth, "offset": 0}
     w(DP, "data/minecraft/dimension/overworld.json", {"type": "minecraft:overworld", "generator": {"type": "minecraft:noise", "settings": "minecraft:overworld", "biome_source": {"type": "minecraft:multi_noise", "biomes":
         [{"biome": "wl:" + n, "parameters": at(d[0], depth=q)} for n, d in BIOMES.items() for q in (0, 1)] + [{"biome": "minecraft:lush_caves", "parameters": at(hum=[.7, 1], depth=[.2, .9])}, {"biome": "minecraft:dripstone_caves", "parameters": at(hum=[-1, -.7], depth=[.2, .9])}]}}})
@@ -81,12 +82,16 @@ def build(B):
     rnd = random.Random(5)
     def spots(k):
         if k.startswith("loot:"): k = k[5:]; return {"id": "minecraft:marker", "Tags": ["wl.cache", "wl.oil" if k == "oil" else "wl.normal"], "data": {"table": "wl:cache/" + k}}
+        if k == "haven": return {"id": "minecraft:marker", "Tags": ["wl.haven"]}
+        if k in W.POSTS: return {"id": "minecraft:marker", "Tags": ["wl.post", "wl.w_" + k]}
         if k == "zombie": return {"id": "minecraft:zombie", "PersistenceRequired": True}
         return {"id": "minecraft:marker", "Tags": ["wl.put_car", "wl.k_" + k], "data": {"hp": rnd.randint(*W.WRECK_HP), "fuel": rnd.randint(*W.WRECK_FUEL) * 1000}}
     for pool, pieces in W.POOLS.items():
         w(DP, f"data/wl/worldgen/template_pool/{pool}.json", {"fallback": f"wl:{W.FALLBACK[pool]}" if pool in W.FALLBACK else "minecraft:empty", "elements": [{"weight": n, "element": {"element_type": "minecraft:single_pool_element", "location": f"wl:{k}", "processors": {"processors": []}, "projection": "terrain_matching" if W.follows(k) else "rigid"}} for k, (n, _) in pieces.items()]})
         for k, (_, f) in pieces.items():
-            p = os.path.join(DP, f"data/wl/structure/{k}.nbt"); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "wb").write(W.java_nbt(f(), first_version, spots))
+            piece, state = f(), rnd.getstate()
+            for root, ver, new in (("", first_version, False), (OV + "/", data_version, True)):
+                rnd.setstate(state); p = os.path.join(DP, f"{root}data/wl/structure/{k}.nbt"); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "wb").write(W.java_nbt(piece, ver, spots, new))
     for k, (pool, depth, reach, height, land, _) in W.STRUCTURES.items():
         w(DP, f"data/wl/worldgen/structure/{k}.json", {"type": "minecraft:jigsaw", "biomes": "#wl:wasteland", "step": "raw_generation" if k == "scraps" else "surface_structures", "spawn_overrides": {}, "terrain_adaptation": land, "start_pool": f"wl:{pool}", "size": depth, "start_height": {"absolute": height}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": reach, "use_expansion_hack": False, "liquid_settings": "ignore_waterlogging"})
     for k, (spacing, gap, salt, names) in W.SETS.items(): w(DP, f"data/wl/worldgen/structure_set/{k}.json", {"placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": gap, "salt": salt}, "structures": [{"structure": f"wl:{n}", "weight": W.STRUCTURES[n][5]} for n in names]})

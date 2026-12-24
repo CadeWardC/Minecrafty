@@ -50,15 +50,11 @@ def build(B):
         {"name": "root", "pivot": [0, 0, 0]}, {"name": "body", "parent": "root", "pivot": [0, 24, 0], "cubes": [c([-4, 12, -2], [8, 12, 4], [16, 16])]}, {"name": "head", "parent": "root", "pivot": [0, 24, 0], "cubes": [c([-4, 24, -4], [8, 8, 8], [0, 0])]},
         {"name": "rightArm", "parent": "root", "pivot": [-5, 22, 0], "cubes": [c([-8, 12, -2], [4, 12, 4], [40, 16])] + (gun if armed else [])}, {"name": "leftArm", "parent": "root", "pivot": [5, 22, 0], "cubes": [c([4, 12, -2], [4, 12, 4], [40, 16], mirror=True)]},
         {"name": "rightLeg", "parent": "root", "pivot": [-1.9, 12, 0], "cubes": [c([-3.9, 0, -2], [4, 12, 4], [0, 16])]}, {"name": "leftLeg", "parent": "root", "pivot": [1.9, 12, 0], "cubes": [c([-.1, 0, -2], [4, 12, 4], [0, 16], mirror=True)]}]}
-    import random; r = random.Random(9); parts = {"crate": "crate", "red": "red", "white": "white", "steel": "steel"}; tex = Image.new("RGBA", (64, 64)); at = {}
-    for i, (n, m) in enumerate(parts.items()): tex.paste(C.panel(m, 16, 16, "north", r), (i * 16, 0)); at[n] = i * 16
+    at, tex = P.crate_sheet()
     w(RP, "textures/entity/wl/crate.png", tex)
     def box(o, s, m): f = lambda a, b: {"uv": [at[m], 0], "uv_size": [max(1, min(16, a)), max(1, min(16, b))]}; return {"origin": o, "size": s, "uv": {"north": f(s[0], s[1]), "south": f(s[0], s[1]), "east": f(s[2], s[1]), "west": f(s[2], s[1]), "up": f(s[0], s[2]), "down": f(s[0], s[2])}}
-    crate = [box([-7, 0, -7], [14, 14, 14], "crate"), box([-7.4, 0, -1.5], [14.8, 14.4, 3], "steel"), box([-1.5, 0, -7.4], [3, 14.4, 14.8], "steel")]
-    lines = [box([x, 14, z], [.6, 38, .6], "steel") for x in (-7, 6.4) for z in (-7, 6.4)]
-    canopy = [box([-24 + i * 8, 48 + (0, 3, 5, 5, 3, 0)[i], -20], [8, 2, 40], "red" if i % 2 else "white") for i in range(6)]
     w(RP, "models/entity/wl_people.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [person("geometry.wl_person", False), person("geometry.wl_gunman", True),
-        {"description": {"identifier": "geometry.wl_crate", "texture_width": 64, "texture_height": 64, "visible_bounds_width": 5, "visible_bounds_height": 6, "visible_bounds_offset": [0, 2, 0]}, "bones": [{"name": "crate", "pivot": [0, 40, 0], "cubes": crate + lines + canopy}]}]})
+        {"description": {"identifier": "geometry.wl_crate", "texture_width": 64, "texture_height": 64, "visible_bounds_width": 5, "visible_bounds_height": 6, "visible_bounds_offset": [0, 2, 0]}, "bones": [{"name": "crate", "pivot": [0, 40, 0], "cubes": [box(list(o), list(z), m) for o, z, m in P.CRATE]}]}]})
     swing = lambda a: f"math.cos(query.modified_distance_moved * 38.17) * {a} * math.min(query.modified_move_speed, 1.0)"
     w(RP, "animations/wl_people.animation.json", {"format_version": "1.8.0", "animations": {k: {"loop": True, "bones": {b: {"rotation": q} for b, q in v.items()}} for k, v in {
         "animation.wl_people.look": {"head": ["query.target_x_rotation", "query.target_y_rotation", 0]}, "animation.wl_people.walk": {"rightLeg": [swing(57.3), 0, 0], "leftLeg": [swing(-57.3), 0, 0]},
@@ -70,11 +66,7 @@ def build(B):
     for k in ("raider", "guard"): client(k, k, "wl_gunman", act("look", "walk", "aim"))
     client("crate", "crate", "wl_crate", act("sway"))
     client("bullet", "crate", "wl_shot"); p = os.path.join(RP, "models/entity/wl_people.geo.json"); j = json.load(open(p)); j["minecraft:geometry"].append({"description": {"identifier": "geometry.wl_shot", "texture_width": 64, "texture_height": 64, "visible_bounds_width": 1, "visible_bounds_height": 1, "visible_bounds_offset": [0, 0, 0]}, "bones": [{"name": "all", "pivot": [0, 0, 0], "cubes": [box([-.5, 0, -.5], [1, 1, 1], "white")]}]}); w(RP, "models/entity/wl_people.geo.json", j)
-    im = C.paint("heli")[0].copy(); px = im.load()                              # the scout helicopter in black, with red where it is olive green
-    for x in range(im.width):
-        for y in range(im.height):
-            a, b, d, o = px[x, y]
-            if o: g = (a + b + d) / 3; px[x, y] = (int(min(255, g * .95 + 26)), int(g * .24), int(g * .22), o) if b > a > d and b - d > 18 else (int(g * .5), int(g * .5), int(g * .54), o)
+    im = P.repaint(C.paint("heli")[0])
     w(RP, "textures/entity/wl/hunter.png", im)
     for k in ("hunter", "wreck"): client(k, "hunter", "wl_heli", {"fly": "animation.wl_car.fly_heli"})
 
