@@ -16,7 +16,11 @@ A running list. Nothing here is in the game until it is ticked off.
   - Work: powered bench 2, ore grinder 3, car charger and fuel pump 2, medical station 3
   - Out in the world: radio 2, elevators, bunker doors, gas pumps, a city power station
   - Trouble: zombies chew on cables, overloading blows the fuse
-  - To decide: which of these come first
+  - Order: 1) wires, poles, generator, solar panel, battery, switch, lamp, spotlight, fence, turret boost. 2) treadmill, garage lift, powered bench, gate, alarm, fuse box. 3) medical station, ore grinder, radio, locked bunkers, power station
+  - Skipped for now: fridge, water pump, tesla coil, elevators, gas pumps
+- [ ] **New materials to find and refine** (still talking about which)
+  - Copper wire, rubber, silicon, plastic, battery acid, circuit boards, titanium, uranium
+  - Machines: crusher, chemistry station, refinery (all need power)
 
 ## Maybe
 **The world fights back**
@@ -45,6 +49,10 @@ A running list. Nothing here is in the game until it is ticked off.
 - [ ] Junk weapons: combine parts
 - [ ] Gut disguise to walk among zombies
 - [ ] Half infected: cure it or keep it
+- [ ] Car upgrades: ram, plates, nitro, roof gun
+- [ ] Armor sets from the new materials
+- [ ] Special ammo: fire, shock, armor piercing
+- [ ] Radiation zones with a gas mask and suit
 - [ ] Big skill perks at levels 10, 25 and 50
 
 **With friends**
