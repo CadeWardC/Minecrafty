@@ -20,4 +20,5 @@ sells = [(k, *q) for k, t in people.TRADERS.items() for q in t["sells"]]
 o += [f"trade\t{k}\t{200 + i}\t{q}\t{n}\t{p}" for i, (k, q, n, p) in enumerate(sells)] + [f"sell\t{301 + i}\t{q}\t{n}\t{p}" for i, (q, n, p) in enumerate(people.BUYS)]
 import guns
 o += [f"gun\t{g}\t{s}\t" + ",".join(f"{k}:{float(v)}" for k, v in guns.stats(g, s).items() if isinstance(v, (int, float))) for g, s in guns.variants()]
+o += [f"part\t{k}\t{guns.SLOTS[d['slot']]}\t{guns.fit_code(3 + i)}\t{','.join(d['fits'])}" for i, (k, d) in enumerate(guns.PARTS.items())]
 open("cases.txt", "w", encoding="utf8", newline="\n").write("\n".join(o) + "\n")

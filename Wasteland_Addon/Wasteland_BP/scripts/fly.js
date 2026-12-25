@@ -117,8 +117,8 @@ function fly(c) {
       if (s.spd < d.stall) to = Math.max(to, F.drop);
       if (hp <= 0) to = F.down;
       if (ok && to > 0 && to <= F.ease) to = Math.min(to, 40 + F.flare * above(c));               // close to the ground it levels out by itself
-      const save = s.pit > 0 && to < s.pit, by = agility(d, s);                                   // out of a dive is quicker
-      ease(s, "pit", "rate", to, save ? Math.floor(by * 1.5) : by, save ? 2 : 1, F.ease_in);
+      const save = s.pit > 0 && to < s.pit, pull = agility(d, s);                                 // out of a dive is quicker
+      ease(s, "pit", "rate", to, save ? Math.floor(pull * 1.5) : pull, save ? 2 : 1, F.ease_in);
       s.spd = clamp(s.spd + s.pit * F.slope / 573, 0, (hp <= 0 ? 1000 : max) * F.dive / 100);
       by = bend(s, d, ok ? input : { x: 0, y: 0 }, look, !!driver, Math.floor(d.turn * F.bend));
     }

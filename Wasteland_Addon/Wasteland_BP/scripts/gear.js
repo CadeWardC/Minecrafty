@@ -65,7 +65,7 @@ function fly() {
 function tick(b) {
   const d = BOMBS.kinds[b.kind], under = attempt(() => b.dim.getBlock({ x: b.at.x, y: b.at.y - 0.45, z: b.at.z })), n = b.fuse--;
   if (under) b.at = { ...b.at, y: passable(under) ? b.at.y - 0.45 : under.location.y + 1.02 };
-  if (!b.it.isValid) { console.warn('LOST ' + n); b.it = attempt(() => b.dim.spawnEntity("wl:" + b.kind + "_flying", b.at), b.it); }
+  if (!b.it.isValid) { b.it = attempt(() => b.dim.spawnEntity("wl:" + b.kind + "_flying", b.at), b.it); }
   attempt(() => b.it.teleport(b.at));
   if (n % (n > 50 ? 12 : n > 20 ? 6 : 3) === 0) attempt(() => {
     b.dim.playSound("note.bit", b.at, { volume: 2, pitch: 2 });

@@ -12,6 +12,8 @@ function wl:gun/make_it with storage wl:gun h
 function wl:gun/stop
 execute if data storage wl:ui o{rail:"laser"} run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Laser"},minecraft:item_model="wl:laser",minecraft:lore=[{"text": "Twice as accurate without aiming", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "laser"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable]
 execute if data storage wl:ui o{rail:"launcher"} run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Grenade Launcher"},minecraft:item_model="wl:launcher",minecraft:lore=[{"text": "Aim and reload to fire a Grenade", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "launcher"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable]
+execute if data storage wl:ui o{rail:"foregrip"} run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Foregrip"},minecraft:item_model="wl:foregrip",minecraft:lore=[{"text": "Half the recoil", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "foregrip"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable]
+execute if data storage wl:ui o{rail:"bipod"} run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Bipod"},minecraft:item_model="wl:bipod",minecraft:lore=[{"text": "Sneak for almost no recoil", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "bipod"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable]
 data modify storage wl:ui d.msg set value "Fitted Flashlight"
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1.3

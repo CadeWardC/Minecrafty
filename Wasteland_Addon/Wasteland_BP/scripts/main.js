@@ -19,7 +19,7 @@ import { spotComponent, startWorld } from "./world.js";
 import { give } from "./util.js";
 
 const KIT = { ...Object.fromEntries(Object.keys(BENCHES).map(k => [k, 1])), steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
-const bare = Object.values(GUNS).filter(g => g.scope === "none" && !g.sil && g.rail === "none");
+const bare = Object.values(GUNS).filter(g => g.scope === "none" && g.muz === "none" && g.rail === "none");
 const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(g => [g.ammo, 128]), ...[...Object.keys(SCOPES), ...Object.keys(PARTS)].map(s => [s, 3]), ["grenade", 16]]);
 
 const KIT_DEFENSE = { barricade_wood: 32, barricade_steel: 32, spikes: 16, wire: 16, mine: 16, turret: 4, repair_kit: 8, ammo_pistol: 64, bandage: 8, medkit: 4 };

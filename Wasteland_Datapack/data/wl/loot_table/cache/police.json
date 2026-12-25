@@ -186,9 +186,11 @@
                     "id": "pistol",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },
@@ -238,9 +240,11 @@
                     "id": "pump",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },
@@ -290,9 +294,11 @@
                     "id": "smg",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },
@@ -342,9 +348,11 @@
                     "id": "magnum",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },

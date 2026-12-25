@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:choke",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_choke",
+      "minecraft:display_name": {
+        "value": "item.wl:choke"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

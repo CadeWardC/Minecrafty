@@ -1,7 +1,7 @@
 """Java guns: held right-click fires, sneak aims, F reloads. Called by build_java.py, which passes its helpers."""
 import guns
 import gear
-from guns import GUNS, SCOPES, PARTS, SPECIAL, NOISE, HEARD, RAILS, looks, variants, vid, stats
+from guns import GUNS, SCOPES, PARTS, SPECIAL, SLOTS, UNSEEN, NOISE, HEARD, RAILS, looks, variants, vid, stats, effects, fit_code
 from java_skills import TAIL, scale
 from PIL import Image, ImageDraw
 
@@ -18,7 +18,7 @@ def build(B):
             hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), noise=NOISE[g], sniper=int(s == "sniper"), overlay=int(s == "scope"),
             slow=0.0 if s == "sniper" else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
     NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay"]
-    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp"]
+    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady"]
     fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
 
     # ---- every tick, every player ----
@@ -41,6 +41,7 @@ def build(B):
     execute if score @s wl.aim matches 1 run function wl:gun/check_slot
     execute if score @s wl.aim matches 0 if score @s wl.rl matches 1.. run function wl:gun/check_slot
     execute if score @s wl.aim matches 0 unless score @s wl.rl matches 1.. if score @s wl.aimt matches 1.. run function wl:gun/check_slot
+    execute if score @s wl.aim matches 1 run scoreboard players add @s wl.steady 1
     scoreboard players set #aiming {V} 0
     execute if predicate wl:sneaking run scoreboard players set #aiming {V} 1
     execute unless score @s wl.aim = #aiming {V} run function wl:gun/aim_change
@@ -73,6 +74,7 @@ def build(B):
     fn("gun/aim_change", f"""
     execute if score #aiming {V} matches 0 run return run function wl:gun/aim_off
     scoreboard players set @s wl.aim 1
+    scoreboard players set @s wl.steady 0
     function wl:gun/save_slot
     function wl:gun/read
     function wl:gun/zoom with storage wl:gun s
@@ -93,18 +95,36 @@ def build(B):
     # ---- reading and writing the gun in hand ----
     fn("gun/read", """
     data modify storage wl:gun h set from entity @s SelectedItem.components."minecraft:custom_data".gun
-    # guns from before 0.7 know nothing about accessories
-    execute unless data storage wl:gun h.rail run data merge storage wl:gun {h:{sil:0,rail:"none",big:0,kind:"none"}}
+    # guns from before 0.7 know nothing about accessories, and those from before 0.8 only a silencer and a bigger magazine
+    execute unless data storage wl:gun h.rail run data merge storage wl:gun {h:{rail:"none",kind:"none"}}
+    execute unless data storage wl:gun h.mz run function wl:gun/older
+    function wl:gun/numbers
+    """)
+    empty = 'mz:"none",mg:"none",tr:"none",ch:"none"'
+    fn("gun/older", f"""
+    data merge storage wl:gun {{h:{{{empty}}}}}
+    execute if data storage wl:gun h{{sil:1}} run data modify storage wl:gun h.mz set value "silencer"
+    execute if data storage wl:gun h{{sil:1b}} run data modify storage wl:gun h.mz set value "silencer"
+    execute if data storage wl:gun h{{big:1}} run data modify storage wl:gun h.mg set value "ext_mag"
+    execute if data storage wl:gun h{{big:1b}} run data modify storage wl:gun h.mg set value "ext_mag"
+    """)
+    # looks up what the gun does and what its parts change
+    field = {**{s: "scope" for s in SCOPES}, **{k: SLOTS[d["slot"]] for k, d in PARTS.items()}}; does = {k: effects(k) for k in PARTS}
+    fn("gun/numbers", f"""
     function wl:gun/lookup with storage wl:gun h
     data modify storage wl:gun s.tag set value ""
-    """ + f"execute store result score #ammo {V} run data get storage wl:gun h.ammo\n" + "\n".join(f"execute store result score #{n} {V} run data get storage wl:gun s.{n}" for n in NUM) + f"""
-    execute if data storage wl:gun h{{sil:1}} run function wl:gun/silenced
-    execute if data storage wl:gun h{{rail:"laser"}} run scoreboard players operation #hip {V} /= #2 {V}
-    execute if data storage wl:gun h{{big:1}} run function wl:gun/big_mag
+    scoreboard players set #slow {V} 0
+    execute store result score #ammo {V} run data get storage wl:gun h.ammo
+    """ + "\n".join(f"execute store result score #{n} {V} run data get storage wl:gun s.{n}" for n in NUM) + "\n" + "\n".join(f'execute if data storage wl:gun h{{{field[k]}:"{k}"}} run function wl:gun/part_{k}' for k in PARTS if does[k] or "slow" in PARTS[k]) + f"""
     scoreboard players set #kind {V} 0
     """ + "\n".join(f'execute if data storage wl:gun h{{kind:"{k}"}} run function wl:gun/kind_{k}' for k in SPECIAL))
-    fn("gun/silenced", f"scoreboard players set #w {V} {round(PARTS['silencer']['damage'] * 100)}\nscoreboard players operation #dmg {V} *= #w {V}\nscoreboard players operation #dmg {V} /= #100 {V}\nscoreboard players set #w {V} {round(PARTS['silencer']['noise'] * 100)}\nscoreboard players operation #noise {V} *= #w {V}\nscoreboard players operation #noise {V} /= #100 {V}\ndata modify storage wl:gun s.sound set value \"silenced\"")
-    fn("gun/big_mag", f"scoreboard players set #w {V} {round(PARTS['ext_mag']['mag'] * 2)}\nscoreboard players operation #mag {V} *= #w {V}\nscoreboard players operation #mag {V} /= #2 {V}")
+    short = dict(damage="dmg", range="rng", range_aim="rng_aim", recoil="rec", recoil_aim="rec_aim")
+    for k in PARTS:
+        # delays are small numbers: rounded, not cut off
+        lines = [f"scoreboard players set #w {V} {round(f * 100)}\nscoreboard players operation #{short.get(q, q)} {V} *= #w {V}\n" + (f"scoreboard players add #{q} {V} 50\n" if q in ("delay", "reload") else "") + f"scoreboard players operation #{short.get(q, q)} {V} /= #100 {V}" for q, f in does[k].items()]
+        if k == "silencer": lines.append('data modify storage wl:gun s.sound set value "silenced"')
+        if "slow" in PARTS[k]: lines.append(f"scoreboard players set #slow {V} {PARTS[k]['slow']}")
+        if lines: fn(f"gun/part_{k}", "\n".join(lines))
     for i, (k, d) in enumerate(SPECIAL.items(), 1): fn(f"gun/kind_{k}", f"""
     scoreboard players set #kind {V} {i}
     data modify storage wl:gun s.ammo set value "{d['item']}"
@@ -162,7 +182,7 @@ def build(B):
     $playsound wl:$(sound) player @a ~ ~ ~ 3
     # aimed shots use the aimed numbers. A sniper scope needs a moment to settle
     scoreboard players set #aimed {V} 0
-    execute if score #sniper {V} matches 0 if score @s wl.aim matches 1 run scoreboard players set #aimed {V} 1
+    execute if score #sniper {V} matches 0 if score @s wl.aim matches 1 if score @s wl.steady >= #slow {V} run scoreboard players set #aimed {V} 1
     execute if score #sniper {V} matches 1 if score @s wl.aimt matches 6.. run scoreboard players set #aimed {V} 1
     execute if score #aimed {V} matches 1 run scoreboard players operation #hip {V} = #aim {V}
     execute if score #aimed {V} matches 1 run scoreboard players operation #rng {V} = #rng_aim {V}
@@ -264,10 +284,22 @@ def build(B):
     execute store result storage wl:gun d.n double 0.01 run scoreboard players get #d {V}
     data modify storage wl:gun d.type set from storage wl:gun s.type
     function wl:gun/hurt with storage wl:gun d
+    execute if data storage wl:gun h{{ch:"lucky_charm"}} if entity @s[type=#wl:hostile] unless data entity @s {{DeathTime:0s,Health:0f}} run tag @s add wl.lives
+    execute if data storage wl:gun h{{ch:"lucky_charm"}} if entity @s[type=#wl:hostile,tag=!wl.lives] run function wl:gun/charm
+    tag @s remove wl.lives
     execute if score #kind {V} matches 1 run data modify entity @s Fire set value {SPECIAL['fire']['burn'] * 20}s
     execute if score #kind {V} matches 2 run function wl:mob/shock
     particle minecraft:damage_indicator ~ ~ ~ .1 .1 .1 .1 2
     """)
+    c = PARTS["lucky_charm"]
+    fn("gun/charm", f"""
+    execute store result score #r {V} run random value 1..100
+    execute if score #r {V} matches {c['luck'] + 1}.. run return 0
+    execute store result storage wl:gun c.n int 1 run random value {c['scrap'][0]}..{c['scrap'][1]}
+    function wl:gun/charm_drop with storage wl:gun c
+    playsound minecraft:entity.experience_orb.pickup player @a ~ ~ ~ .4 1.4
+    """)
+    fn("gun/charm_drop", f"$summon minecraft:item ~ ~.5 ~ {{Item:{J(B['stack']('scrap')).replace('"count":1', '"count":$(n)').replace('"count": 1', '"count":$(n)')},PickupDelay:10}}")
     fn("gun/hard", f"scoreboard players set #w {V} {round(SPECIAL['ap']['hard'] * 2)}\nscoreboard players operation #d {V} *= #w {V}\nscoreboard players operation #d {V} /= #2 {V}")
     who = "@a[tag=wl.shooter,limit=1]"
     fn("gun/ambush", f"""
@@ -392,13 +424,35 @@ def build(B):
     """)
 
     # ---- fitting scopes and accessories at the bench ----
+    # what doesn't show is filled in: $(magn) = how much it holds, $(more) = names behind the others, $(line) = a line of its own when nothing else is fitted
     for g, s, m, u in looks():
-        for big in (0, 1): fn(f"gun/make/{g}_{s}_{m}_{u}_{big}", f'$item replace entity @s weapon.mainhand with minecraft:{B["gun_base"](g, s)}' + B["compstr"](B["gun_comps"](g, s, "@@", m, u, big, "$(kind)")).replace('"@@"', "$(ammo)"))
-    fn("gun/make_it", "$function wl:gun/make/$(id)_$(scope)_$(sil)_$(rail)_$(big) with storage wl:gun h")
+        c = B["gun_comps"](g, s, "@@", m, u, (), "$(kind)"); lore = c["minecraft:lore"]; lore[1]["text"] = lore[1]["text"].split("Magazine")[0] + "Magazine $(magn)"; own = len(lore) == 3
+        if own: lore[2]["text"] += "$(more)"
+        c["minecraft:custom_data"]["gun"] |= {k: f"$({k})" for k in ("mg", "tr", "ch")}
+        t = B["compstr"](c).replace('"@@"', "$(ammo)")
+        if not own: a = J(lore)[:-1]; assert t.count(a) == 1; t = t.replace(a, a + "$(line)")
+        fn(f"gun/make/{vid(g, s, m, u)}", f'$item replace entity @s weapon.mainhand with minecraft:{B["gun_base"](g, s)}' + t)
+    fn("gun/make_it", f"""
+    function wl:gun/numbers
+    execute store result storage wl:gun h.magn int 1 run scoreboard players get #mag {V}
+    data merge storage wl:gun {{h:{{more:"",line:"",vid:""}}}}
+    """ + "\n".join(f'execute if data storage wl:gun h{{{field[k]}:"{k}"}} run function wl:gun/make_name {{n:"{PARTS[k]["name"]}"}}' for k in UNSEEN) + """
+    execute unless data storage wl:gun h{more:""} run function wl:gun/make_line with storage wl:gun h
+    function wl:gun/make_vid with storage wl:gun h
+    """ + "\n".join(f'execute unless data storage wl:gun h{{{f}:"none"}} run function wl:gun/make_vid_{f} with storage wl:gun h' for f in ("scope", "mz", "rail")) + """
+    function wl:gun/make_go with storage wl:gun h
+    """)
+    fn("gun/make_name", '$data modify storage wl:gun h.new set value ", $(n)"\nfunction wl:gun/make_join with storage wl:gun h')
+    fn("gun/make_join", '$data modify storage wl:gun h.more set value "$(more)$(new)"')
+    fn("gun/make_line", 'data modify storage wl:gun h.first set string storage wl:gun h.more 2\nfunction wl:gun/make_line_of with storage wl:gun h')
+    fn("gun/make_line_of", "$data modify storage wl:gun h.line set value ',{\"text\":\"Fitted: $(first)\",\"color\":\"gray\",\"italic\":false}'")
+    fn("gun/make_vid", '$data modify storage wl:gun h.vid set value "$(id)"')
+    for f in ("scope", "mz", "rail"): fn(f"gun/make_vid_{f}", f'$data modify storage wl:gun h.vid set value "$(vid)_$({f})"')
+    fn("gun/make_go", "$function wl:gun/make/$(vid) with storage wl:gun h")
     say = lambda text, col: f'data modify storage wl:ui d.msg set value {J(text)}\ndata modify storage wl:ui d.col set value "{col}"\n'
     bad = "playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1\nfunction wl:bench/fit"
-    ALL = {**SCOPES, **PARTS}; field = {**{s: ("scope", f'"{s}"') for s in SCOPES}, "silencer": ("sil", "1"), "ext_mag": ("big", "1"), **{k: ("rail", f'"{k}"') for k in RAILS}}
-    btns = [B["btn"](T(d["name"]), 51 + i, T(d["tip"], "gray")) for i, d in enumerate(ALL.values())] + [B["btn"](T("Take everything off"), 60, T("Get it all back", "gray"))]
+    ALL = {**SCOPES, **PARTS}; bare = f'scope:"none",rail:"none",{empty}'; field = {k: (f, f'"{k}"') for k, f in field.items()}
+    btns = [B["btn"](T(d["name"]), fit_code(i), T(d["tip"], "gray")) for i, d in enumerate(ALL.values())] + [B["btn"](T("Take everything off"), 60, T("Get it all back", "gray"))]
     fn("bench/fit", f"""
     data modify storage wl:ui d.gun set value "nothing"
     data modify storage wl:ui d.fit set value ""
@@ -434,9 +488,9 @@ def build(B):
     fn("bench/fit_none", f"""
     execute unless items entity @s weapon.mainhand {ISGUN} run return run function wl:bench/fit_hold
     function wl:gun/read
-    execute if data storage wl:gun h{{scope:"none",sil:0,rail:"none",big:0}} run return run function wl:bench/fit_bare
+    execute if data storage wl:gun h{{{bare}}} run return run function wl:bench/fit_bare
     data modify storage wl:ui o set from storage wl:gun h
-    data merge storage wl:gun {{h:{{scope:"none",sil:0,rail:"none",big:0}}}}
+    data merge storage wl:gun {{h:{{{bare}}}}}
     function wl:gun/make_it with storage wl:gun h
     function wl:gun/stop
     {back(field)}

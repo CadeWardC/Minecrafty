@@ -39,9 +39,11 @@ def comps_plain(k):
             "minecraft:item_name": {"text": n}, "minecraft:item_model": f"{NS}:{k}", "minecraft:lore": [{"text": tip, "color": "gray", "italic": False}],
             "minecraft:custom_data": {NS: k}, "minecraft:max_stack_size": stack, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {}}
 def gun_base(g, s): return "spyglass" if s == "sniper" else "music_disc_5"      # the sniper scope uses the spyglass view
-def gun_comps(g, s, ammo=0, m=0, u="none", big=0, kind="none"):
-    c = {"minecraft:item_name": {"text": GUNS[g]["name"]}, "minecraft:item_model": f"{NS}:{guns.vid(g, s, m, u)}", "minecraft:lore": [{"text": x, "color": "gray", "italic": False} for x in guns.tooltip(g, s, m, u, big)],
-         "minecraft:custom_data": {NS: g, "gun": {"id": g, "scope": s, "ammo": ammo, "sil": m, "rail": u, "big": big, "kind": kind}}, "minecraft:max_stack_size": 1, "minecraft:rarity": "common", "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
+def gun_comps(g, s, ammo=0, m="none", u="none", more=(), kind="none"):
+    seen = {q: next((k for k in more if guns.PARTS[k]["slot"] == p), "none") for p, q in guns.SLOTS.items() if p in ("mag", "trigger", "charm")}
+    c = {"minecraft:item_name": {"text": GUNS[g]["name"]}, "minecraft:item_model": f"{NS}:{guns.vid(g, s, m, u)}", "minecraft:lore": [{"text": x, "color": "gray", "italic": False} for x in guns.tooltip(g, s, m, u, more)],
+         "minecraft:custom_data": {NS: g, "gun": {"id": g, "scope": s, "ammo": ammo, "mz": m, "rail": u, **seen, "kind": kind}}, "minecraft:max_stack_size": 1, "minecraft:rarity": "common", "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
+    if m == "bayonet": c["minecraft:attribute_modifiers"] = [{"type": "minecraft:attack_damage", "id": f"{NS}:stab", "amount": guns.PARTS[m]["stab"] - 1, "operation": "add_value", "slot": "mainhand"}, {"type": "minecraft:attack_speed", "id": f"{NS}:stab_speed", "amount": -2, "operation": "add_value", "slot": "mainhand"}]
     if s != "sniper": c.update({"minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "!minecraft:jukebox_playable": {}})
     return c
 # a bench item is a spawn egg that "spawns" a marker; the marker then turns into the bench. The Gunsmithing Bench has no tag of its own: it came first
@@ -241,7 +243,7 @@ for t, (tn, col, rs) in enumerate(TABS):
         playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
         function wl:bench/tab_{t}
         """)
-click += ["execute if score #use wl.v matches 50 run function wl:bench/fit"] + [f"execute if score #use wl.v matches {51 + i} run function wl:bench/fit_{s}" for i, s in enumerate([*guns.SCOPES, *guns.PARTS])] + ["execute if score #use wl.v matches 60 run function wl:bench/fit_none"]
+click += ["execute if score #use wl.v matches 50 run function wl:bench/fit"] + [f"execute if score #use wl.v matches {guns.fit_code(i)} run function wl:bench/fit_{s}" for i, s in enumerate([*guns.SCOPES, *guns.PARTS])] + ["execute if score #use wl.v matches 60 run function wl:bench/fit_none"]
 fn("bench/click", "\n".join(click))
 import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())

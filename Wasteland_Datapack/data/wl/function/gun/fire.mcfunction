@@ -4,7 +4,7 @@ function wl:gun/write
 $playsound wl:$(sound) player @a ~ ~ ~ 3
 # aimed shots use the aimed numbers. A sniper scope needs a moment to settle
 scoreboard players set #aimed wl.v 0
-execute if score #sniper wl.v matches 0 if score @s wl.aim matches 1 run scoreboard players set #aimed wl.v 1
+execute if score #sniper wl.v matches 0 if score @s wl.aim matches 1 if score @s wl.steady >= #slow wl.v run scoreboard players set #aimed wl.v 1
 execute if score #sniper wl.v matches 1 if score @s wl.aimt matches 6.. run scoreboard players set #aimed wl.v 1
 execute if score #aimed wl.v matches 1 run scoreboard players operation #hip wl.v = #aim wl.v
 execute if score #aimed wl.v matches 1 run scoreboard players operation #rng wl.v = #rng_aim wl.v

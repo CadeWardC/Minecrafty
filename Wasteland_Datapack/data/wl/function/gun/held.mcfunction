@@ -2,6 +2,7 @@ scoreboard players set @s wl.on 1
 execute if score @s wl.aim matches 1 run function wl:gun/check_slot
 execute if score @s wl.aim matches 0 if score @s wl.rl matches 1.. run function wl:gun/check_slot
 execute if score @s wl.aim matches 0 unless score @s wl.rl matches 1.. if score @s wl.aimt matches 1.. run function wl:gun/check_slot
+execute if score @s wl.aim matches 1 run scoreboard players add @s wl.steady 1
 scoreboard players set #aiming wl.v 0
 execute if predicate wl:sneaking run scoreboard players set #aiming wl.v 1
 execute unless score @s wl.aim = #aiming wl.v run function wl:gun/aim_change

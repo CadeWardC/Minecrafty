@@ -25,6 +25,9 @@ execute if entity @s[type=#wl:hostile] run scoreboard players operation #gx wl.v
 execute store result storage wl:gun d.n double 0.01 run scoreboard players get #d wl.v
 data modify storage wl:gun d.type set from storage wl:gun s.type
 function wl:gun/hurt with storage wl:gun d
+execute if data storage wl:gun h{ch:"lucky_charm"} if entity @s[type=#wl:hostile] unless data entity @s {DeathTime:0s,Health:0f} run tag @s add wl.lives
+execute if data storage wl:gun h{ch:"lucky_charm"} if entity @s[type=#wl:hostile,tag=!wl.lives] run function wl:gun/charm
+tag @s remove wl.lives
 execute if score #kind wl.v matches 1 run data modify entity @s Fire set value 100s
 execute if score #kind wl.v matches 2 run function wl:mob/shock
 particle minecraft:damage_indicator ~ ~ ~ .1 .1 .1 .1 2

@@ -149,9 +149,11 @@
                     "id": "rifle",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },
@@ -201,9 +203,11 @@
                     "id": "hunting",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },
@@ -253,9 +257,11 @@
                     "id": "auto_shotgun",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },
@@ -305,9 +311,11 @@
                     "id": "lmg",
                     "scope": "none",
                     "ammo": 0,
-                    "sil": 0,
+                    "mz": "none",
                     "rail": "none",
-                    "big": 0,
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
                     "kind": "none"
                   }
                 },

@@ -1,6 +1,6 @@
-function wl:bench/count_14
-execute if score #uranium wl.v matches 4.. if score #titanium wl.v matches 1.. if score #steel wl.v matches 2.. run return run function wl:bench/make_92
-data modify storage wl:ui d.msg set value "Not enough. Fuel Rod needs 4 Uranium, 1 Titanium, 2 Steel Ingot"
+function wl:bench/count_13
+execute if score #steel wl.v matches 5.. if score #scrap wl.v matches 2.. run return run function wl:bench/make_92
+data modify storage wl:ui d.msg set value "Not enough. Propeller needs 5 Steel Ingot, 2 Scrap Metal"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_14
+function wl:bench/tab_13

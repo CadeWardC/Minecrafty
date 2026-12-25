@@ -24,14 +24,28 @@ SCOPES = {
     "sniper":  dict(name="Sniper Scope", spread=0.1, recoil=0.7, range=2.0, zoom=8, tip="Hunting rifle only"),
 }
 NONE = dict(name="No scope", spread=1, recoil=1, range=1, zoom=1.15)
-# accessories, fitted at the bench like scopes. One in each place: at the muzzle, under the barrel, and the magazine
+# accessories, fitted at the bench like scopes. One in each place: at the muzzle, under the barrel, the magazine, the trigger and a charm.
+# Numbers multiply what the gun has: damage, noise, spread without aiming (hip) and aiming (aim), range, recoil (recoil_aim: only while aiming), reload, delay between shots, mag
+PLAIN = ["pistol", "magnum", "smg", "rifle", "hunting", "lmg"]; SHOTGUNS = ["pump", "auto_shotgun"]
 PARTS = {
-    "silencer":   dict(name="Silencer", slot="muzzle", fits=["pistol", "smg", "rifle", "hunting"], damage=.9, noise=.2, tip="Few zombies hear you. 10% less damage"),
-    "ext_mag":    dict(name="Extended Mag", slot="mag", fits=list(GUNS), mag=1.5, tip="Half as many shots again"),
-    "flashlight": dict(name="Flashlight", slot="rail", fits=list(GUNS), reach=20, wide=.3, tip="Lights up the dark. Aim and reload to switch it"),
-    "laser":      dict(name="Laser", slot="rail", fits=list(GUNS), hip=.5, reach=40, tip="Twice as accurate without aiming"),
-    "launcher":   dict(name="Grenade Launcher", slot="rail", fits=["rifle", "lmg"], wait=100, tip="Aim and reload to fire a Grenade"),
+    "silencer":    dict(name="Silencer", slot="muzzle", fits=["pistol", "smg", "rifle", "hunting"], damage=.9, noise=.2, tip="Few zombies hear you. 10% less damage"),
+    "choke":       dict(name="Choke", slot="muzzle", fits=SHOTGUNS, hip=.55, aim=.55, range=1.5, tip="Tighter spread, hits farther"),
+    "long_barrel": dict(name="Long Barrel", slot="muzzle", fits=PLAIN, range=1.4, slow=10, tip="Reaches 40% farther. Takes half a second to aim"),
+    "bayonet":     dict(name="Bayonet", slot="muzzle", fits=["pump", "rifle", "hunting"], stab=9, tip="Punch to stab, even with an empty gun"),
+    "ext_mag":     dict(name="Extended Mag", slot="mag", fits=list(GUNS), mag=1.5, tip="Half as many shots again"),
+    "quick_mag":   dict(name="Quick Mag", slot="mag", fits=PLAIN, reload=.6, tip="Reloads 40% faster"),
+    "shell_holder": dict(name="Shell Holder", slot="mag", fits=SHOTGUNS, reload=.5, tip="Loads shells twice as fast"),
+    "flashlight":  dict(name="Flashlight", slot="rail", fits=list(GUNS), reach=20, wide=.3, tip="Lights up the dark. Aim and reload to switch it"),
+    "laser":       dict(name="Laser", slot="rail", fits=list(GUNS), hip=.5, reach=40, tip="Twice as accurate without aiming"),
+    "launcher":    dict(name="Grenade Launcher", slot="rail", fits=["rifle", "lmg"], wait=100, tip="Aim and reload to fire a Grenade"),
+    "foregrip":    dict(name="Foregrip", slot="rail", fits=["smg", "lmg"], recoil=.5, tip="Half the recoil"),
+    "bipod":       dict(name="Bipod", slot="rail", fits=["rifle", "hunting", "lmg"], recoil_aim=.1, aim=.6, tip="Sneak for almost no recoil"),
+    "rapid_trigger": dict(name="Rapid Trigger", slot="trigger", fits=["pistol", "magnum", "pump", "auto_shotgun", "rifle", "hunting"], delay=.7, recoil=1.4, tip="Shoots faster, kicks harder"),
+    "lucky_charm": dict(name="Lucky Charm", slot="charm", fits=list(GUNS), luck=30, scrap=(1, 2), tip="Now and then a kill leaves a bit more scrap"),
 }
+MUZZLES = [k for k, p in PARTS.items() if p["slot"] == "muzzle"]
+UNSEEN = [k for k, p in PARTS.items() if p["slot"] in ("mag", "trigger", "charm")]     # these don't show on the gun
+SLOTS = {"muzzle": "mz", "rail": "rail", "mag": "mg", "trigger": "tr", "charm": "ch"}  # the short names in a gun's data
 RAILS = [k for k, p in PARTS.items() if p["slot"] == "rail"]
 # how far a shot is heard. Up to `most` zombies come to look, at most once in `every` ticks
 NOISE = dict(pistol=24, magnum=36, smg=24, pump=36, auto_shotgun=36, rifle=32, hunting=44, lmg=36); HEARD = dict(most=3, every=20)
@@ -45,18 +59,26 @@ def variants():
     for g, d in GUNS.items():
         for s in ["none"] + d["scopes"]: yield g, s
 def looks():
-    """Every way a gun can look: gun, scope, silencer or not, what is under the barrel. The magazine does not show."""
+    """Every way a gun can look: gun, scope, what is at the muzzle and under the barrel. The other parts do not show."""
     for g, s in variants():
-        for m in [0, 1] if g in PARTS["silencer"]["fits"] else [0]:
+        for m in ["none"] + [k for k in MUZZLES if g in PARTS[k]["fits"]]:
             for u in ["none"] + [k for k in RAILS if g in PARTS[k]["fits"]]: yield g, s, m, u
-def vid(g, s, m=0, u="none"): return g + (f"_{s}" if s != "none" else "") + ("_silencer" if m else "") + (f"_{u}" if u != "none" else "")
+def vid(g, s, m="none", u="none"): return g + "".join(f"_{k}" for k in (s, m, u) if k != "none")
 def stats(g, s):
     d, a = GUNS[g], SCOPES.get(s, NONE)
     return dict(d, aim=d["aim"] * a["spread"], recoil_aim=d["recoil"] * a["recoil"], range_aim=round(d["range"] * a["range"]), zoom=a["zoom"])
-def mag(g, big=0): return int(GUNS[g]["mag"] * (PARTS["ext_mag"]["mag"] if big else 1))
-def tooltip(g, s, m=0, u="none", big=0):
-    d = GUNS[g]; L = [d["tip"], f"Damage {d['damage']}" + (f" x{d['pellets']}" if d["pellets"] > 1 else "") + (", 10% less" if m else "") + f"   Magazine {mag(g, big)}"]
-    fit = [SCOPES[q]["name"] for q in [s] if q != "none"] + [PARTS["silencer"]["name"]] * bool(m) + [PARTS[q]["name"] for q in [u] if q != "none"] + [PARTS["ext_mag"]["name"]] * bool(big)
+def fit_code(i): return 51 + i + (i >= 9)       # which click fits part number i on Java. 60 takes everything off
+def effects(k):
+    """What a part does to which number, in percent of what it was."""
+    d = PARTS[k]; o = {q: d[q] for q in ("damage", "noise", "hip", "aim", "reload", "delay", "mag") if q in d}
+    if "range" in d: o |= {"range": d["range"], "range_aim": d["range"]}
+    if "recoil" in d: o |= {"recoil": d["recoil"], "recoil_aim": d["recoil"]}
+    if "recoil_aim" in d: o["recoil_aim"] = d["recoil_aim"]
+    return o
+def mag(g, mg="none"): return int(GUNS[g]["mag"] * PARTS.get(mg, {}).get("mag", 1))
+def tooltip(g, s, m="none", u="none", more=()):
+    d = GUNS[g]; L = [d["tip"], f"Damage {d['damage']}" + (f" x{d['pellets']}" if d["pellets"] > 1 else "") + (", 10% less" if m == "silencer" else "") + f"   Magazine {mag(g, 'ext_mag' if 'ext_mag' in more else 'none')}"]
+    fit = [{**SCOPES, **PARTS}[q]["name"] for q in (s, m, u, *more) if q != "none"]
     return L + (["Fitted: " + ", ".join(fit)] if fit else [])
 
 # ---- shapes: boxes seen from the side (z0, y0, z1, y1, half width, colour). The muzzle points to low z; the grip sits near z 10, y 5 ----
@@ -74,9 +96,18 @@ SHAPES = {
 }
 MOUNT = dict(pistol=(9, 11), magnum=(8, 11.6), smg=(9, 11.4), pump=(9, 11.5), auto_shotgun=(8.5, 11.8), rifle=(8, 11.6), hunting=(8, 11.4), lmg=(7, 12.5))   # where a scope sits (z, y)
 RAIL = dict(pistol=(4, 7.4), magnum=(3, 7.6), smg=(4.6, 7.6), pump=(-8.4, 8.5), auto_shotgun=(-8, 7.8), rifle=(-3.4, 8.2), hunting=(-5.4, 8), lmg=(-5.4, 8))      # what hangs under the barrel (middle z, top y)
-MUZZLE = dict(pistol=(1.6, 9.8), smg=(-2.6, 9.7), rifle=(-14.4, 9.95), hunting=(-16, 10.35))
+MUZZLE = dict(pistol=(1.6, 9.8), magnum=(-2.4, 10.2), smg=(-2.6, 9.7), pump=(-12, 10.65), auto_shotgun=(-11, 10.65), rifle=(-14.4, 9.95), hunting=(-16, 10.35), lmg=(-16, 10.1))
 def part_shape(k, z, y):
     P = {"silencer": [(-7.4, -1.05, 0, 1.05, 1.05, "black"), (-7.6, -.6, -7.4, .6, .6, "dark"), (-1.2, -1.15, -.6, 1.15, 1.15, "metal"), (-6.6, -1.12, -6.2, 1.12, 1.12, "dark")],
+         "choke": [(-2.6, -1, 0, 1, 1, "steel"), (-2.9, -1.15, -2.2, 1.15, 1.15, "black"), (-1, -1.1, -.6, 1.1, 1.1, "dark")],
+         "long_barrel": [(-8, -.55, 0, .55, .55, "metal"), (-8.6, -.9, -7.4, .9, .9, "black"), (-1.2, -.9, 0, .9, .9, "dark"), (-7.9, .55, -7.5, 1.3, .25, "light")],
+         "bayonet": [(-9, -1.9, -1, -.9, .22, "light"), (-10.4, -1.6, -9, -1, .15, "light"), (-1, -2.4, -.2, 0, .5, "dark"), (-.2, -2, 3, -1, .45, "black"), (-1.4, -.2, .2, .9, .9, "dark")],
+         "quick_mag": [(-1.3, 0, 1.3, 8, .8, "metal"), (-1.5, 6.6, 1.5, 7.8, .95, "red"), (-1, 8, 1, 8.8, .4, "brass"), (-1.7, -1.4, 1.7, 0, 1, "red"), (-.7, -2.6, .7, -1.4, .5, "red")],
+         "shell_holder": [(-6, -1.4, 6, 1.6, .5, "wood2"), *[(x, -2.4, x + 1.6, 2.2, .8, "red") for x in (-5.4, -3.1, -.8, 1.5, 3.8)], *[(x, -3.2, x + 1.6, -2.4, .85, "brass") for x in (-5.4, -3.1, -.8, 1.5, 3.8)]],
+         "foregrip": [(-1.6, -.5, 1.6, 0, .6, "dark"), (-.9, -4.6, .9, -.5, .7, "black"), (-1.1, -5.2, 1.1, -4.6, .8, "dark")],
+         "bipod": [(-1.4, -.6, 1.4, 0, .8, "dark"), (-4.6, -5.8, -3.6, -.6, 1.5, "metal"), (-3.6, -2.4, -1, -1.2, 1.2, "metal"), (-5, -6.3, -3.2, -5.8, 1.7, "black")],
+         "rapid_trigger": [(-4, 2, 4, 3, .6, "metal"), (-1, -3, .4, 2, .4, "red"), (-2.2, -3.6, -.4, -2.6, .4, "red"), (2, -1, 3.4, 2, .5, "steel"), (-3.4, 3, 3.4, 4.6, .8, "dark")],
+         "lucky_charm": [(-.4, 2.6, .4, 5.4, .2, "steel"), (-1.8, -.4, 1.8, 2.6, .6, "brass"), (-1.1, -1.4, 1.1, -.4, .5, "brass"), (-1.2, .8, -.4, 1.6, .7, "black"), (.4, .8, 1.2, 1.6, .7, "black"), (-.8, -1.2, .8, -.8, .6, "black")],
          "flashlight": [(-1.2, -.5, 1.2, 0, .5, "dark"), (-2.6, -2.1, 2.4, -.5, .8, "black"), (-3.8, -2.4, -2.6, -.2, 1.1, "dark"), (-3.9, -2.1, -3.8, -.5, .8, "light")],
          "laser": [(-1.4, -.5, 1.4, 0, .5, "dark"), (-2.2, -1.7, 2, -.5, .7, "black"), (-2.4, -1.4, -2.2, -.8, .3, "red"), (-.8, -1.75, .6, -.45, .75, "metal")],
          "launcher": [(-3, -.5, 3, 0, .7, "dark"), (-6.4, -3.1, 1.6, -.5, 1.3, "metal"), (-6.8, -3.3, -6.2, -.3, 1.45, "black"), (1.6, -2.9, 4.6, -.6, 1.15, "olive"), (2.4, -4.6, 3, -2.9, .3, "steel"), (-6.85, -2.5, -6.75, -1.1, .7, "black")],
@@ -87,9 +118,9 @@ def scope_shape(s, z, y):
          "scope": [(-2.4, 0, -1.6, .8, .6, "dark"), (1.6, 0, 2.4, .8, .6, "dark"), (-3.4, .8, 3.6, 2.2, .7, "black"), (-5, .5, -3.4, 2.5, 1, "black"), (3.6, .6, 5, 2.4, .9, "black"), (-.6, 2.2, .6, 2.9, .5, "metal"), (-.6, 1.1, .6, 1.9, 1.2, "metal"), (-5.05, .8, -4.9, 2.2, .7, "glass"), (4.9, .9, 5.05, 2.1, .6, "glass")],
          "sniper": [(-3, 0, -2.2, .9, .6, "dark"), (2.2, 0, 3, .9, .6, "dark"), (-4.6, .9, 4.6, 2.4, .75, "black"), (-7.6, .4, -4.6, 2.9, 1.25, "black"), (4.6, .6, 6.6, 2.7, 1.05, "black"), (-.8, 2.4, .8, 3.4, .7, "metal"), (-.8, 1.1, .8, 2.2, 1.5, "metal"), (-7.65, .7, -7.5, 2.6, .95, "glass"), (6.5, .9, 6.65, 2.4, .75, "glass"), (-4.2, 1, -3.8, 2.3, .8, "brass")]}[s]
     return [(z + a, y + b, z + c, y + d, w, k) for a, b, c, d, w, k in P]
-def shape(g, s, m=0, u="none"):
+def shape(g, s, m="none", u="none"):
     b = SHAPES[g] if s == "none" else [p for p in SHAPES[g] if p[1] < MOUNT[g][1] - .11 or p[3] < MOUNT[g][1] + .3] + scope_shape(s, *MOUNT[g])     # a scope replaces the rear sight
-    return b + (part_shape("silencer", *MUZZLE[g]) if m else []) + (part_shape(u, *RAIL[g]) if u != "none" else [])
+    return b + (part_shape(m, *MUZZLE[g]) if m != "none" else []) + (part_shape(u, *RAIL[g]) if u != "none" else [])
 def ends(g): return min(p[0] for p in SHAPES[g]), max(p[2] for p in SHAPES[g])
 
 def palette():

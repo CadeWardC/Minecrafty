@@ -7,28 +7,32 @@ import { shielded, shock } from "./undead.js";
 import { count, give, inventory, take, wall } from "./util.js";
 
 // Hold use to fire, sneak to aim, punch the air (left click) to reload. Punching while aiming works what is under the barrel.
-const AMMO = "wl:ammo", BIG = "wl:big", KIND = "wl:kind";
+const AMMO = "wl:ammo", BIG = "wl:big", MORE = "wl:more", KIND = "wl:kind";
 const HARD = ["wl:tank", "wl:riot"];
-const magOf = (g, big) => big ? Math.floor(g.mag * PARTS.ext_mag.mag) : g.mag;
 const states = new Map();
 const hand = p => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 
-/** A gun item with rounds in it and its numbers in the tooltip. */
-export function makeGun(id, ammo = 0, big = false, kind = "none") {
+/** The parts on a gun that don't show: magazine, trigger and charm. Guns from before 0.8 only know a bigger magazine. */
+const unseen = it => { const t = it.getDynamicProperty(MORE); return t ? t.split(",") : it.getDynamicProperty(BIG) ? ["ext_mag"] : []; };
+const tune = (g, more) => { const o = { ...g }; for (const k of more) for (const [q, f] of Object.entries(PARTS[k].does)) o[q] = q === "mag" ? Math.floor(o[q] * f) : q === "delay" ? Math.max(1, Math.round(o[q] * f)) : o[q] * f; return o; };
+
+/** A gun item with rounds in it and its numbers in the tooltip. `more` = the parts that don't show (true = a bigger magazine). */
+export function makeGun(id, ammo = 0, more = [], kind = "none") {
+  more = more === true ? ["ext_mag"] : more || [];
   const it = new ItemStack(id), g = GUNS[id];
   it.setDynamicProperty(AMMO, ammo);
-  if (big) it.setDynamicProperty(BIG, true);
+  if (more.length) it.setDynamicProperty(MORE, more.join(","));
   if (kind !== "none") it.setDynamicProperty(KIND, kind);
-  const lines = big ? g.tooltip.map(l => l.replace(/Magazine \d+/, "Magazine " + magOf(g, true))) : [...g.tooltip];
-  if (big) { const at = lines.findIndex(l => l.startsWith("Fitted: ")); if (at < 0) lines.push("Fitted: " + PARTS.ext_mag.name); else lines[at] += ", " + PARTS.ext_mag.name; }
+  const lines = g.tooltip.map(l => l.replace(/Magazine \d+/, "Magazine " + tune(g, more).mag)), names = more.map(k => PARTS[k].name).join(", ");
+  if (names) { const at = lines.findIndex(l => l.startsWith("Fitted: ")); if (at < 0) lines.push("Fitted: " + names); else lines[at] += ", " + names; }
   it.setLore(lines.map(l => "§r§7" + l));
   return it;
 }
 
 function newState(p, item) {
-  const gun = GUNS[item.typeId], big = !!item.getDynamicProperty(BIG);
-  return { id: item.typeId, slot: p.selectedSlotIndex, gun, big, mag: magOf(gun, big), kind: item.getDynamicProperty(KIND) ?? "none", ammo: item.getDynamicProperty(AMMO) ?? 0, saved: true, next: 0, using: false, reloadAt: 0, aiming: false, hudAt: 0 };
+  const more = unseen(item), gun = tune(GUNS[item.typeId], more);
+  return { id: item.typeId, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, kind: item.getDynamicProperty(KIND) ?? "none", ammo: item.getDynamicProperty(AMMO) ?? 0, saved: true, next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0 };
 }
 
 /** Rounds are counted here while shooting and written to the item afterwards, because changing the item stops the trigger. */
@@ -44,6 +48,7 @@ function save(p, st) {
 
 function setAim(p, st, on) {
   st.aiming = on;
+  st.aimAt = system.currentTick;
   attempt(() => p.runCommand(on ? `camera @s fov_set ${Math.round(70 / st.gun.zoom)} 0.15 linear` : "camera @s fov_clear 0.1 linear"));
 }
 
@@ -133,8 +138,9 @@ const along = (o, d, t) => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z *
 
 function fire(p, st) {
   const g = st.gun, dim = p.dimension, from = p.getHeadLocation(), view = p.getViewDirection();
-  const range = st.aiming ? g.range_aim : g.range, calm = 1 - perk(p, "steady"), spread = (st.aiming ? g.aim : g.hip) * calm;
-  dim.playSound("wl." + (g.sil ? "silenced" : g.base), p.location, { volume: g.sil ? 1 : 3 });
+  const steady = st.aiming && system.currentTick - st.aimAt >= (g.slow ?? 0);          // a long barrel takes a moment
+  const range = steady ? g.range_aim : g.range, calm = 1 - perk(p, "steady"), spread = (steady ? g.aim : g.hip) * calm;
+  dim.playSound("wl." + (g.muz === "silencer" ? "silenced" : g.base), p.location, { volume: g.muz === "silencer" ? 1 : 3 });
   const kind = SPECIAL[st.kind];
   let clang = false;
   const hits = new Map();
@@ -171,7 +177,9 @@ function fire(p, st) {
   for (const [e, dealt] of hits) attempt(() => {
     const damage = dealt * ambush(p, e);
     if (e.matches({ families: ["monster"] })) xp += Math.min(damage, e.getComponent("minecraft:health").currentValue);
+    const at = e.location, alive = (e.getComponent("minecraft:health")?.currentValue ?? 0) > 0, monster = e.matches({ families: ["monster"] });
     hurt(e, damage, p);
+    if (alive && monster && st.more.includes("lucky_charm") && !(attempt(() => e.getComponent("minecraft:health").currentValue, 0) > 0)) charm(dim, at);
     if (kind?.burn) e.setOnFire(kind.burn, true);
     if (kind?.stun) shock(e);
   });
@@ -182,6 +190,13 @@ function fire(p, st) {
   attempt(() => p.runCommand(`camerashake add @s ${Math.min(0.9, (st.aiming ? g.recoil_aim : g.recoil) * calm * 0.2).toFixed(2)} 0.12 rotational`));
 }
 
+/** A gun with a lucky charm: now and then a kill leaves scrap. */
+function charm(dim, at) {
+  const c = PARTS.lucky_charm;
+  if (Math.random() * 100 >= c.luck) return;
+  dim.spawnItem(new ItemStack("wl:scrap", c.scrap[0] + Math.floor(Math.random() * (c.scrap[1] - c.scrap[0] + 1))), at);
+  attempt(() => dim.playSound("random.orb", at, { volume: 0.4, pitch: 1.4 }));
+}
 export let byScript = false;      // hits from here are not melee
 /** Full damage every time: the game ignores hits that come too soon after another, so the rest is taken off by hand. */
 export function hurt(e, damage, by) {
@@ -228,6 +243,18 @@ export function startGuns() {
     else if (player.isSneaking && rail === "flashlight") { if (system.currentTick >= (st.click ?? 0)) { st.click = system.currentTick + 6; st.hudAt = system.currentTick + 30; switchLight(player); } }
     else startReload(player);
   });
+  // a bayonet stabs whatever is punched. That punch is no reload
+  world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => attempt(() => {
+    const st = p.typeId === "minecraft:player" && states.get(p.id);
+    if (!st?.gun.stab || !e.isValid || e.typeId === "wl:turret") return;
+    st.reloadAt = 0;
+    if (system.currentTick < (st.stabAt ?? 0)) return;
+    st.stabAt = system.currentTick + 10;
+    hurt(e, st.gun.stab, p);
+    p.dimension.playSound("game.player.attack.strong", p.location, { volume: 0.8, pitch: 1.3 });
+    if (e.matches({ families: ["monster"] })) gain(p, "melee", 3);
+    hud(p, st);
+  }));
   world.beforeEvents.playerLeave.subscribe(({ player }) => { const st = states.get(player.id); if (st) attempt(() => save(player, st)); states.delete(player.id); });
   system.runInterval(() => { for (const p of world.getAllPlayers()) attempt(() => tickPlayer(p)); });
 }
@@ -251,12 +278,13 @@ export function launch(p, st) {
 
 // ---- scopes and accessories: a gun with something on it is an item of its own, except for the magazine, which does not show ----
 export const heldGun = p => GUNS[hand(p)?.typeId];
+const HIDDEN = ["mag", "trigger", "charm"];
 const ALL = { ...Object.fromEntries(Object.entries(SCOPES).map(([k, n]) => [k, { name: n, slot: "scope" }])), ...PARTS };
-const idOf = g => `wl:${g.base}` + (g.scope === "none" ? "" : "_" + g.scope) + (g.sil ? "_silencer" : "") + (g.rail === "none" ? "" : "_" + g.rail);
+const idOf = g => "wl:" + [g.base, ...[g.scope, g.muz, g.rail].filter(k => k !== "none")].join("_");
 /** Everything that is on the gun in hand. */
 export function fitted(p) {
   const item = hand(p), g = GUNS[item?.typeId];
-  return g ? [g.scope, g.sil ? "silencer" : "none", g.rail, item.getDynamicProperty(BIG) ? "ext_mag" : "none"].filter(k => k !== "none") : [];
+  return g ? [g.scope, g.muz, g.rail].filter(k => k !== "none").concat(unseen(item)) : [];
 }
 /** Fits something to the gun in hand (or takes everything off with "none") and returns the line to show. */
 export function fitPart(p, key) {
@@ -264,13 +292,13 @@ export function fitPart(p, key) {
   if (!g) return "§cHold the gun in your main hand first";
   if (key === "none" && !on.length) return "§cNothing is fitted to this gun";
   if (on.includes(key)) return `§7It already has a ${ALL[key].name}`;
-  const slot = ALL[key]?.slot, now = key === "none" ? { base: g.base, scope: "none", sil: 0, rail: "none" } : { ...g, ...(slot === "scope" ? { scope: key } : slot === "muzzle" ? { sil: 1 } : slot === "rail" ? { rail: key } : {}) }, id = idOf(now);
+  const slot = ALL[key]?.slot, part = { scope: "scope", muzzle: "muz", rail: "rail" }[slot], now = key === "none" ? { base: g.base, scope: "none", muz: "none", rail: "none" } : { ...g, ...(part ? { [part]: key } : {}) }, id = idOf(now);
   if (key !== "none" && (!GUNS[id] || PARTS[key] && !PARTS[key].fits.includes(g.base))) return `§cThe ${ALL[key].name} does not fit this gun`;
   if (key !== "none" && !count(p, key)) return `§cYou need a ${ALL[key].name}. Build one in the ${slot === "scope" ? "Scopes" : "Accessories"} tab`;
   const st = states.get(p.id), ammo = st ? st.ammo : item.getDynamicProperty(AMMO) ?? 0, kind = st ? st.kind : item.getDynamicProperty(KIND) ?? "none";
   if (st) { st.saved = true; putAway(p, st); }
   if (key !== "none") take(p, key, 1);
-  p.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand, makeGun(id, ammo, key === "ext_mag" || key !== "none" && on.includes("ext_mag"), kind));
+  p.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand, makeGun(id, ammo, key === "none" ? [] : [...on.filter(k => HIDDEN.includes(ALL[k].slot) && ALL[k].slot !== slot), ...(HIDDEN.includes(slot) ? [key] : [])], kind));
   for (const k of on) if (key === "none" || ALL[k].slot === slot) give(p, k, 1);
   p.playSound("smithing_table.use", { pitch: 1.3 });
   return key === "none" ? "§aEverything taken off" : `§aFitted ${ALL[key].name}`;
