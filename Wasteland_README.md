@@ -21,6 +21,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **7. More cars, planes and helicopters, bigger and more varied cities**
 - [x] **8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders**
 - [x] **9. Electricity: cables, generators, solar panels, lamps, electric fences**
+- [x] **10. Machines that work, and car upgrades**
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -31,7 +32,7 @@ Co-op survival in a ruined world, built one module at a time.
 3. Leave the world type on Default and create the world. If Minecraft warns about experimental settings, go ahead (the pack brings its own world and bullet damage).
    A gold "Wasteland" message in chat means it works.
 
-To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_power`, `/function wl:kit_cars`, `/function wl:kit_air` and `/function wl:kit_skills`.
+To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_power`, `/function wl:kit_cars`, `/function wl:kit_upgrades`, `/function wl:kit_air` and `/function wl:kit_skills`.
 For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/function wl:horde/start`.
 
 ## Install: Bedrock
@@ -39,7 +40,7 @@ For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screa
 1. Double-click `Wasteland_Addon/Wasteland.mcaddon`.
 2. Create a **new** world with cheats on and turn on **Wasteland (Behavior)** under Behavior Packs. The resource pack comes with it.
 
-To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_power`, `/wl:kit_cars`, `/wl:kit_air` and `/wl:kit_skills`.
+To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_power`, `/wl:kit_cars`, `/wl:kit_upgrades`, `/wl:kit_air` and `/wl:kit_skills`.
 For zombies: `/summon wl:tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/wl:horde`.
 
 ## Put it on a server
@@ -145,7 +146,7 @@ Build defenses at the Gunsmithing Bench, in the **Defenses** tab:
 
 ## Electricity: how it works
 
-Build it at the Gunsmithing Bench, in the **Power** tab. It works in a world you already have: nothing here needs new land.
+Build it at the Gunsmithing Bench, in the **Power** and **Machines** tabs. It works in a world you already have: nothing here needs new land.
 
 | Machine | Cost | What it does |
 |---|---|---|
@@ -160,15 +161,36 @@ Build it at the Gunsmithing Bench, in the **Power** tab. It works in a world you
 | Lamp x2 | 2 Glass, 2 Copper Wire, 1 Steel Ingot | Light level 15. Uses 5 W |
 | Spotlight x1 | 1 Optic Lens, 1 Circuit Board, 2 Glass, 3 Steel Ingot | Slows zombies up to 15 blocks in front of it. Uses 15 W |
 | Electric Fence x2 | 2 Steel Ingot, 4 Copper Wire, 1 Rubber | 3 damage a second and stuns. Uses 2 W. Pieces that touch share power |
+| Zombie Treadmill x1 | 6 Steel Ingot, 4 Rubber, 2 Wheel, 4 Copper Wire | Makes 40 W while a zombie is caught on it. One zombie lasts 10 minutes. Not for tanks. Turrets and fences leave the runner alone |
+| Fuse Box x1 | 3 Steel Ingot, 1 Circuit Board, 4 Copper Wire | When there is not enough power it picks what stays on. Tap it to choose what comes first: defenses, lamps or machines |
+| Electric Gate x3 | 5 Steel Ingot, 1 Circuit Board, 3 Copper Wire | Opens for people within 5 blocks, 14 in a car. Pieces that touch move together. 1 W each. Tap it to open it without power |
+| Alarm x1 | 2 Steel Ingot, 1 Circuit Board, 1 Car Battery, 2 Copper Wire | Rings 30 seconds before a horde, and when a zombie that is after you is 24 blocks away. Uses 3 W |
+| Powered Bench x1 | 8 Steel Ingot, 8 Scrap Metal, 2 Circuit Board, 6 Copper Wire | A bench that makes twice as much ammo, also at benches within 8 blocks. Uses 20 W |
+| Garage Lift x1 | 12 Steel Ingot, 1 Engine, 1 Circuit Board, 2 Rubber | Repairs vehicles parked within 5 blocks, 3 health a second. Use Fuel Cans on it and it fills the tank too. Uses 15 W |
+| Crusher x1 | 12 Steel Ingot, 1 Engine, 1 Circuit Board, 4 Copper Wire | Tap it with ore or junk, 3 seconds each. Uses 30 W |
 
 - **Connect:** hold a Power Cable, tap one machine, then the next. Tap the same two again to take the cable down. Cables go through walls.
 - **Zombies chew cables** they can reach while they are after somebody. A cable between poles 3 high is safe.
-- **Not enough power?** Everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
+- **Crusher:** 1 Raw Iron → 2 Metal Dust, 2 Scrap Metal → 1 Metal Dust, 1 Raw Copper → 8 Copper Wire, 1 Old Tire → 2 Rubber, 1 Bone → 6 Bone Meal, 1 Gravel → 1 Sand. Metal Dust smelts into steel.
+- **Not enough power?** Without a Fuse Box, everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
 - **Turrets** on a cable use 20 W, shoot twice as fast, do 6 damage and reach 24 blocks. They still need ammo.
 - **Materials:** rubber is smelted from Old Tires (garages, farms, oil rigs, the Mechanic). Silicon is smelted from a Silicon Mix (2 sand and 1 coal, by hand). Battery Acid drops from Spitters. Circuit Boards and wire also turn up in offices and garages.
 - **Pick up:** Java: sneak and punch. Bedrock: mine it. Whole cans of fuel come back, a charge does not.
 
 The numbers are in `tools/wasteland/power.py`.
+
+## Car upgrades
+
+Make them in the **Car Upgrades** tab, hold one and use it on the car. It stays on, even when you pick the car up. They fit every car, but no aircraft.
+
+| Upgrade | Cost | What it does |
+|---|---|---|
+| Spiked Ram | 10 Steel Ingot, 6 Scrap Metal | 60% more ramming damage, a third of the damage and speed loss |
+| Armor Plates | 16 Steel Ingot, 2 Rubber | 50% more health |
+| Nitro | 4 Steel Ingot, 2 Battery Acid, 6 Gunpowder, 2 Copper Wire | Jump, or push forward twice: 40% faster for 3 seconds, then 15 seconds of rest. Burns 3 times the fuel. Fits the Dirt Bike too |
+| Roof Gun | 8 Steel Ingot, 2 Gun Barrel, 1 Gun Receiver, 1 Trigger Group, 1 Circuit Board | Shoots by itself while someone is inside: 8 damage twice a second, 24 blocks. Use Rifle Ammo on the car to load it, up to 256 |
+
+The numbers are in `tools/wasteland/cars.py`.
 
 ## Module 4: how it works
 

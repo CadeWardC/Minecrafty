@@ -7,6 +7,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Dying costs about half of a few random skills
 - [x] New skills: Stealth, Melee, Medic, Digging (0.3.0)
 - [x] Electricity: cables, generators, solar, lamps, electric fences (0.4.0)
+- [x] Machines: treadmill, fuse box, gate, alarm, powered bench, lift, crusher. Car upgrades: ram, plates, nitro, roof gun (0.5.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -20,10 +21,10 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] Fuel generator (loud), solar panel, battery, switch
 - [x] Lamp, spotlight, electric fence, turret boost
 
-**3. A working base**
-- [ ] Zombie treadmill, fuse box, electric gate, alarm
-- [ ] Powered bench, garage lift, crusher (ores and junk into dust)
-- [ ] Car upgrades: spiked ram, armor plates, nitro, roof gun
+**3. A working base** (done)
+- [x] Zombie treadmill, fuse box, electric gate, alarm
+- [x] Powered bench, garage lift, crusher (ores and junk into dust)
+- [x] Car upgrades: spiked ram, armor plates, nitro, roof gun
 
 **4. Oil and chemistry**
 - [ ] Refinery: crude oil into fuel and plastic

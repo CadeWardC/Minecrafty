@@ -59,6 +59,8 @@ def gun(g, s=22):
     return im
 # ---------------------------------------------------------------- the game's own ingredients, in our own drawings
 ART = {
+ "raw_copper": ("k#7a4432 g#c06a48 w#e8a07a b#5f9b83", "........|..gww...|.gwggbk.|.gggbkk.|gwgkggbk|gbggwggk|.kbgggk.|..kkkk.."), "bone": ("k#a9a48e g#dedac6 w#f8f6ea", ".....ww.|.....wgw|....wggk|...wgk..|..wgk...|wwgk....|wggk....|.gk....."),
+ "gravel": ("k#6e6866 g#8f8986 w#b1aba7 b#5a5553", "gwgkkgwg|kggwbggk|gbggwwgg|wwgkggbg|gggwwkgg|kbggwgkw|gwwgbggg|ggkgggwk"),
  "sand": ("k#c9b98a g#dccb9c w#efe2ba", "wgwwgkwg|gwgkwgww|wgggwwgk|gkwgwgwg|wwgwkggw|gwkggwwg|kggwwgkw|wgwgkwgg"),
  "coal": ("k#222428 g#3c4046 w#5d636b", "..gkk...|.gwkgk..|.gkkkkk.|kkgkkgkk|kwkkkkkk|.kkgkkk.|..kkkk..|........"), "gunpowder": ("k#4c4c50 g#77777c w#a2a2a6", "........|...w....|..wgg...|.g.gkw..|.gwgggk.|wggkgggg|.kggggk.|........"),
  "bone_meal": ("k#b9b9a6 g#dcdccb w#f6f6ea", "........|...w....|..wgg...|.gwggw..|.gwgggk.|wggkgwgg|.kggggk.|........"), "flint": ("k#26272b g#4a4c54 w#777a85", "...gk...|..gwkk..|..gwkk..|.gwgkkk.|.gwgkkk.|.ggkkkk.|..kkkk..|...kk..."),
@@ -74,9 +76,11 @@ def icons():
         if not any(x in f for x in ("_red_dot", "_scope", "_sniper")): shutil.copy(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl/{f}", f"{OUT}/i/{f}")
     for k, (pal, rows) in ART.items():
         pal = {q[0]: tuple(int(q[i:i + 2], 16) for i in (2, 4, 6)) + (255,) for q in pal.split()}; im = Image.new("RGBA", (8, 8)); [im.putpixel((x, y), pal[c]) for y, r in enumerate(rows.split("|")) for x, c in enumerate(r) if c != "."]; im.save(f"{OUT}/i/{k}.png")
+def upgrades():
+    import cars as V, numpy as np; a = np.asarray(V.view("truck", 38, 20, 7, more=True)).copy(); a[(a[..., :3] == (196, 184, 160)).all(-1)] = 0; im = Image.fromarray(a); save(im.crop(im.getbbox()), "upgrades")
 def models():
     d = os.environ.get("RENDERS", H + "/out")
     if not os.path.isdir(d): return print("no pictures from render.js, keeping the old ones")
     for f in sorted(os.listdir(d)):
         if f.endswith(".png"): im = Image.open(f"{d}/{f}"); save(fit(im.crop(im.getbbox()), 900, 760), f[:-4])
-if __name__ == "__main__": icons(); models(); ruins(); [save(fit(gun(g), 900, 400), "gun_" + g) for g in G.GUNS]; print(len(os.listdir(OUT)), "pictures,", sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT) for f in fs) // 1024, "KB")
+if __name__ == "__main__": icons(); upgrades(); models(); ruins(); [save(fit(gun(g), 900, 400), "gun_" + g) for g in G.GUNS]; print(len(os.listdir(OUT)), "pictures,", sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT) for f in fs) // 1024, "KB")
