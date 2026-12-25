@@ -6,8 +6,8 @@
         "identifier": "geometry.wl_cable",
         "texture_width": 64,
         "texture_height": 32,
-        "visible_bounds_width": 36,
-        "visible_bounds_height": 36,
+        "visible_bounds_width": 110,
+        "visible_bounds_height": 110,
         "visible_bounds_offset": [
           0,
           0,

@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:rc_car",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_rc_car",
+      "minecraft:display_name": {
+        "value": "item.wl:rc_car"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:interact_button": "Use",
+      "minecraft:durability": {
+        "max_durability": 60
+      }
+    }
+  }
+}

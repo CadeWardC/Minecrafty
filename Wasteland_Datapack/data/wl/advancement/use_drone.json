@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "gadget": "drone"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:gad/use_drone"
+  }
+}

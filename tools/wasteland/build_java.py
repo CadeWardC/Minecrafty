@@ -5,6 +5,7 @@ import art, gear, guns
 from data import *
 from power import AMMO
 import java_skills, skills
+from gadgets import GADGETS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DP, RP = os.path.join(ROOT, "Wasteland_Datapack"), os.path.join(ROOT, "Wasteland_ResourcePack")
@@ -31,6 +32,7 @@ def comps(k):
     if k in PIECES:
         a = PIECES[k]; return {"minecraft:item_name": {"text": n}, "minecraft:item_model": f"{NS}:{k}", "minecraft:lore": [{"text": tip, "color": "gray", "italic": False}], "minecraft:custom_data": {NS: k}, "minecraft:max_stack_size": 1, "minecraft:max_damage": a["wear"], "minecraft:damage": 0, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {},
             "minecraft:equippable": {"slot": a["slot"], "asset_id": f"{NS}:{a['set']}_armor", "equip_sound": "minecraft:item.armor.equip_leather"}, "minecraft:attribute_modifiers": [{"type": "minecraft:armor", "id": f"{NS}:armor_{a['slot']}", "amount": a["points"], "operation": "add_value", "slot": a["slot"]}]}
+    if k in GADGETS: return {**{q: v for q, v in comps_plain(k).items() if q != "minecraft:custom_data"}, "minecraft:custom_data": {NS: k, "gadget": k}, "minecraft:max_damage": GADGETS[k][2], "minecraft:damage": 0, "minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}}
     if k in gear.THROWN: return {**{q: v for q, v in comps_plain(k).items() if q != "minecraft:custom_data"}, "minecraft:custom_data": {NS: k, "bomb": k}, "minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
     return comps_plain(k)
 def comps_plain(k):
@@ -112,6 +114,7 @@ function wl:skill/load
 function wl:world/load
 function wl:raid/load
 function wl:nuke/load
+function wl:gad/load
 """)
 fn("tick", """
 scoreboard players enable @a wl.use
@@ -127,6 +130,7 @@ function wl:skill/tick
 function wl:world/tick
 function wl:raid/tick
 function wl:nuke/tick
+function wl:gad/tick
 """)
 fn("joined", f'''
 tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCHES["workbench"]["name"],"yellow")},{T(" from scrap: every other bench is made there. Your recipe book has the recipes.","gray")}]
@@ -185,7 +189,7 @@ def dialog(title, body, actions, cols, exit): return (f'dialog show @s {{type:"m
     f'],pause:false,after_action:"none",columns:{cols},exit_action:{exit},actions:[{",".join(actions)}]}}')
 fn("bench/open", "playsound minecraft:block.smithing_table.use block @s ~ ~ ~ .6 1.2\n" + "\n".join(f"execute if score #b wl.v matches {i} run function wl:bench/main_{k}" for i, k in enumerate(BENCHES)))
 CODE = 1000            # a click on recipe i is CODE + i
-TIP = {"Benches": "Guns, cars, aircraft, electricity: each has its own", "Vehicle Parts": "Engines, wheels, gearboxes and more", "Aircraft Parts": "Wings, turbines, rotors and more", "Electric Parts": "Wire, circuit boards, motors and transformers", "Accessories": "Silencer, flashlight, laser and more", "Armor": "Scrap armor and plastic armor", "Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, gate, alarm, sensors, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
+TIP = {"Gadgets": "RC car bomb, drone, zip line", "Benches": "Guns, cars, aircraft, electricity: each has its own", "Vehicle Parts": "Engines, wheels, gearboxes and more", "Aircraft Parts": "Wings, turbines, rotors and more", "Electric Parts": "Wire, circuit boards, motors and transformers", "Accessories": "Silencer, flashlight, laser and more", "Armor": "Scrap armor and plastic armor", "Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, gate, alarm, sensors, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
 MAIN = {k: 70 + i for i, k in enumerate(BENCHES)}
 for k, b in BENCHES.items(): fn(f"bench/main_{k}", dialog(T(b["name"], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS) if n in b["tabs"]] + ([btn(T("Work on your Gun", "yellow"), 50, T("Fit a scope or an accessory to the gun in your hand", "gray"))] if k == "attach_bench" else []), 2, f'{{label:{T("Close")}}}'))
 cost = lambda c: ", ".join(f"{n} {name(k)}" for k, n in c.items())
@@ -254,6 +258,7 @@ java_skills.build(globals())
 import java_people; java_people.build(globals())
 import java_world; java_world.build(globals())
 import java_nuclear; java_nuclear.build(globals())
+import java_gadgets; java_gadgets.build(globals())
 
 # ---------------------------------------------------------------- resource pack
 for k, im in art.items().items():

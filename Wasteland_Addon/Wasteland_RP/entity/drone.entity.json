@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:drone",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/drone"
+      },
+      "geometry": {
+        "default": "geometry.wl_drone"
+      },
+      "scripts": {
+        "scale": ".8"
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

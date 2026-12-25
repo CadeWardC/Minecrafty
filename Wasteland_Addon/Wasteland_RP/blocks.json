@@ -117,6 +117,12 @@
   "wl:radio": {
     "sound": "metal"
   },
+  "wl:camera": {
+    "sound": "metal"
+  },
+  "wl:monitor": {
+    "sound": "metal"
+  },
   "wl:keypad": {
     "sound": "metal"
   },

@@ -4,13 +4,13 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_131
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Grenade"},minecraft:item_model="wl:grenade",minecraft:lore=[{"text": "For the Grenade Launcher", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "grenade"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable] 3
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Fire Rounds"},minecraft:item_model="wl:ammo_fire",minecraft:lore=[{"text": "Sets zombies on fire. Fits every gun. Keep it in your hotbar to load it", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "ammo_fire"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 20
 
-data modify storage wl:ui d.msg set value "Made Grenade x3"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Grenade x3 and kept the materials"
+data modify storage wl:ui d.msg set value "Made Fire Rounds x20"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Fire Rounds x20 and kept the materials"
 
-scoreboard players set #xp wl.v 12
+scoreboard players set #xp wl.v 9
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_17
+function wl:bench/tab_18

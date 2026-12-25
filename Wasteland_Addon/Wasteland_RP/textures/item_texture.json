@@ -269,6 +269,15 @@
     "wl_hazard_boots": {
       "textures": "textures/items/wl/hazard_boots"
     },
+    "wl_rc_car": {
+      "textures": "textures/items/wl/rc_car"
+    },
+    "wl_drone": {
+      "textures": "textures/items/wl/drone"
+    },
+    "wl_zip_line": {
+      "textures": "textures/items/wl/zip_line"
+    },
     "wl_raw_titanium": {
       "textures": "textures/items/wl/raw_titanium"
     },

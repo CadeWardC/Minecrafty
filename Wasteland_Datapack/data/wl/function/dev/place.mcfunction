@@ -32,4 +32,6 @@ execute if entity @s[tag=wl.k_vault_lock] run function wl:dev/put_vault_lock
 execute if entity @s[tag=wl.k_reactor] run function wl:dev/put_reactor
 execute if entity @s[tag=wl.k_grid] run function wl:dev/put_grid
 execute if entity @s[tag=wl.k_radio] run function wl:dev/put_radio
+execute if entity @s[tag=wl.k_camera] run function wl:dev/put_camera
+execute if entity @s[tag=wl.k_monitor] run function wl:dev/put_monitor
 execute if entity @s[tag=wl.k_keypad] run function wl:dev/put_keypad

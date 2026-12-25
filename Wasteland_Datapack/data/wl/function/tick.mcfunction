@@ -11,3 +11,4 @@ function wl:skill/tick
 function wl:world/tick
 function wl:raid/tick
 function wl:nuke/tick
+function wl:gad/tick

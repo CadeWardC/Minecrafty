@@ -61,6 +61,8 @@ MACHINES = {
     "reactor":   M("Reactor", "Makes 500 W. A Fuel Rod lasts an hour. If it breaks while it runs, it leaks radiation", 200, "waxed_copper_grate", make=500, turn=2, hook=1.75, box=(1.02, 1.75)),
     "grid":      M("City Power Station", "Fix it, and the street lights and gas pumps around it work again. Makes 300 W", 200, "bedrock", make=300, turn=2, hook=1.95, box=(1.02, 1.95)),
     "radio":     M("Radio", "Tap it once a day. It may tell you where a locked bunker is. Uses 10 W", 60, "waxed_copper_grate", use=10, turn=2, hook=1.4),
+    "camera":    M("Security Camera", "Looks where you look when you place it. See it on a Security Monitor. Uses 2 W", 30, "waxed_lightning_rod", use=2, box=(.7, .9), hook=.85, turn=4),
+    "monitor":   M("Security Monitor", "Shows every camera on the same cables, up to 64 blocks away. Uses 5 W", 60, "waxed_copper_grate", use=5, turn=2),
     "keypad":    M("Keypad", "Opens a locked bunker for whoever knows the code", 200, "bedrock", turn=2),
 }
 TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
@@ -126,6 +128,10 @@ def textures():
         im, d = base((92, 78, 52)); edge(d, (140, 120, 84), (56, 46, 30)); R(d, 2, 2, 13, 6, c); d.line((8, 2, 8, 6), fill=(210, 40, 30, 255))
         for y in (9, 11, 13): R(d, 2, y, 8, y, (44, 38, 28))
         d.ellipse((10, 9, 13, 12), fill=(196, 190, 176, 255)); out[n] = im
+    for n, c, g in (("screen", (26, 30, 34), (40, 46, 50)), ("screen_on", (44, 88, 70), (110, 236, 150))):
+        im, d = base((40, 44, 50)); edge(d, (92, 98, 106), (24, 26, 30)); R(d, 2, 2, 13, 13, c); d.line((7, 2, 7, 13), fill=(30, 34, 38, 255)); d.line((2, 7, 13, 7), fill=(30, 34, 38, 255))
+        for x, y in ((3, 3), (9, 4), (4, 10), (10, 9)): R(d, x, y, x + 1, y + 2, g)
+        out[n] = im
     for n, c in (("keys", (170, 52, 40)), ("keys_on", (90, 230, 100))):
         im, d = base((62, 68, 76)); edge(d, (112, 120, 128), (34, 38, 44)); R(d, 3, 2, 12, 4, c)
         for x in (4, 7, 10):
@@ -171,6 +177,8 @@ def machine(k, on):
     if k == "reactor": return [((-.1, 0, -.1), (16.1, 3, 16.1), "box"), ((1, 3, 1), (15, 23, 15), "core_on" if on else "core"), ((0, 23, 0), (16, 26, 16), "box"), ((4, 26, 4), (12, 28, 12), "live" if on else "dark"), ((5, 8, .4), (11, 14, 1), "trefoil"), ((0, 11, 0), (16, 13, 1), "hazard"), ((0, 3, 0), (2, 23, 2), "gate"), ((14, 3, 0), (16, 23, 2), "gate"), ((0, 3, 14), (2, 23, 16), "gate"), ((14, 3, 14), (16, 23, 16), "gate")]
     if k == "grid": return [((-.1, 0, -.1), (16.1, 2, 16.1), "dark"), ((0, 2, 3), (16, 28, 16), "gate"), ((2, 14, 2), (14, 26, 3), "meter_on" if on else "meter"), ((3, 5, 2), (13, 11, 3), "fuses_on" if on else "fuses"), ((2, 28, 7), (5, 31, 10), "copper"), ((11, 28, 7), (14, 31, 10), "copper"), ((0, 12, 2.4), (16, 13.4, 3), "hazard")]
     if k == "radio": return [((0, 0, 1), (16, 12, 15), "tuner_on" if on else "tuner"), ((-.1, 12, .9), (16.1, 13, 15.1), "dark"), ((13, 13, 12), (14, 26, 13), "shiny"), ((3, 13, 5), (11, 15, 7), "dark")]
+    if k == "camera": return [((5, 0, 5), (11, 1.5, 11), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((5, 8, 3), (11, 13, 13), "white"), ((6, 9, 1.6), (10, 12, 3), "dark"), ((7, 9.7, 1.2), (9, 11.3, 1.6), "panel"), ((9.4, 13, 10), (10.6, 14, 11.2), "live" if on else "red")]
+    if k == "monitor": return [(*FULL, "box"), ((.6, 2, -.6), (15.4, 14.6, 0), "screen_on" if on else "screen"), ((3, 16, 6), (13, 17, 10), "dark")]
     if k == "keypad": return [(*FULL, "box"), ((3, 2, -1), (13, 14, 0), "keys_on" if on else "keys")]
 SHAPES = {k: machine(k, False) for k in MACHINES}
 CABLE = [((7.4, 7.4, 0), (8.6, 8.6, 16), "rubber")]        # one block of cable, stretched to length

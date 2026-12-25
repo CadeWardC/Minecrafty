@@ -24,5 +24,7 @@ execute if entity @s[tag=wl.d_vault_lock] run scoreboard players set #hb wl.v 10
 execute if entity @s[tag=wl.d_reactor] run scoreboard players set #hb wl.v 1750
 execute if entity @s[tag=wl.d_grid] run scoreboard players set #hb wl.v 1950
 execute if entity @s[tag=wl.d_radio] run scoreboard players set #hb wl.v 1400
+execute if entity @s[tag=wl.d_camera] run scoreboard players set #hb wl.v 850
+execute if entity @s[tag=wl.d_monitor] run scoreboard players set #hb wl.v 1000
 execute if entity @s[tag=wl.d_keypad] run scoreboard players set #hb wl.v 1000
 execute if entity @s[tag=wl.d_turret] run scoreboard players set #hb wl.v 950

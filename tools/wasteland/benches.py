@@ -9,7 +9,7 @@ BENCHES = {
     "attach_bench": dict(name="Attachment Bench", tip="Scopes and accessories, and fitting them to your gun", color="light_purple", tabs=["Scopes", "Accessories"]),
     "garage_bench": dict(name="Garage Bench", tip="Cars, bikes, their parts and upgrades", color="aqua", tabs=["Vehicles", "Vehicle Parts", "Car Upgrades"]),
     "air_bench":    dict(name="Aircraft Bench", tip="Planes, helicopters and their parts", color="yellow", tabs=["Aircraft", "Aircraft Parts"]),
-    "elec_bench":   dict(name="Electrical Bench", tip="Cables, lights, generators and machines", color="gold", tabs=["Electric Parts", "Power", "Machines"]),
+    "elec_bench":   dict(name="Electrical Bench", tip="Cables, lights, generators and machines", color="gold", tabs=["Electric Parts", "Power", "Machines", "Gadgets"]),
 }
 PICK_UP = {"java": "Place it, then right-click. Sneak and punch to pick it up"}
 BENCH_OF = {t: k for k, b in BENCHES.items() for t in b["tabs"]}

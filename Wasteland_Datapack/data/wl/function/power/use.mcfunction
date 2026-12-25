@@ -1,6 +1,8 @@
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"cable"}] run return run function wl:power/cable
 execute if entity @s[tag=wl.d_turret] run return 0
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"repair_kit"}] run return run function wl:power/repair
+execute if entity @s[tag=wl.d_pole] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"zip_line"}] run return run function wl:zip/tap
+execute if entity @s[tag=wl.d_pole] if entity @e[type=minecraft:marker,tag=wl.ze,distance=..0.4] unless items entity @a[tag=wl.who,limit=1] weapon.mainhand * run return run function wl:zip/ride
 execute if entity @s[tag=wl.d_pole] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"pole"}] run return run function wl:power/stack_pole
 execute if entity @s[tag=wl.d_fence] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"fence"}] run return run function wl:power/stack_fence
 execute if entity @s[tag=wl.d_gate] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"gate"}] run return run function wl:power/stack_gate
@@ -10,6 +12,8 @@ execute if entity @s[tag=wl.d_power_bench] run scoreboard players set #b wl.v 1
 execute if entity @s[tag=wl.d_power_bench] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:bench/open
 execute if entity @s[tag=wl.d_chem] run function wl:power/solve_now
 execute if entity @s[tag=wl.d_chem,tag=wl.on] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:power/open_chem
+execute if entity @s[tag=wl.d_monitor] run function wl:power/solve_now
+execute if entity @s[tag=wl.d_monitor,tag=wl.on] run return run function wl:cam/open
 execute if entity @s[tag=wl.d_keypad] run return run function wl:bunker/ask
 execute if entity @s[tag=wl.d_grid,tag=!wl.on] run return run function wl:grid/fix
 execute if entity @s[tag=wl.d_radio] run return run function wl:bunker/radio

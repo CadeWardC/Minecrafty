@@ -26,5 +26,9 @@ execute if score #steel wl.v matches 6.. if score #glass wl.v matches 6.. if sco
 data modify storage wl:ui d.c124 set value "dark_gray"
 execute if score #steel wl.v matches 3.. if score #circuit wl.v matches 2.. if score #battery wl.v matches 1.. if score #copper_wire wl.v matches 4.. run data modify storage wl:ui d.c124 set value "white"
 data modify storage wl:ui d.c125 set value "dark_gray"
-execute if score #steel wl.v matches 5.. if score #plastic wl.v matches 4.. if score #medkit wl.v matches 1.. if score #circuit wl.v matches 1.. if score #transformer wl.v matches 1.. run data modify storage wl:ui d.c125 set value "white"
+execute if score #steel wl.v matches 2.. if score #lens wl.v matches 1.. if score #circuit wl.v matches 1.. if score #copper_wire wl.v matches 2.. run data modify storage wl:ui d.c125 set value "white"
+data modify storage wl:ui d.c126 set value "dark_gray"
+execute if score #steel wl.v matches 3.. if score #glass wl.v matches 2.. if score #circuit wl.v matches 2.. if score #plastic wl.v matches 1.. run data modify storage wl:ui d.c126 set value "white"
+data modify storage wl:ui d.c127 set value "dark_gray"
+execute if score #steel wl.v matches 5.. if score #plastic wl.v matches 4.. if score #medkit wl.v matches 1.. if score #circuit wl.v matches 1.. if score #transformer wl.v matches 1.. run data modify storage wl:ui d.c127 set value "white"
 function wl:bench/show_16 with storage wl:ui d

@@ -56,6 +56,10 @@ execute if entity @s[tag=wl.d_grid] if score @s wl.hp matches ..199 run scoreboa
 execute if entity @s[tag=wl.d_grid] run scoreboard players set @s wl.hp 200
 execute if entity @s[tag=wl.d_radio] if score @s wl.hp matches ..59 run scoreboard players set #fixed wl.v 1
 execute if entity @s[tag=wl.d_radio] run scoreboard players set @s wl.hp 60
+execute if entity @s[tag=wl.d_camera] if score @s wl.hp matches ..29 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_camera] run scoreboard players set @s wl.hp 30
+execute if entity @s[tag=wl.d_monitor] if score @s wl.hp matches ..59 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_monitor] run scoreboard players set @s wl.hp 60
 execute if entity @s[tag=wl.d_keypad] if score @s wl.hp matches ..199 run scoreboard players set #fixed wl.v 1
 execute if entity @s[tag=wl.d_keypad] run scoreboard players set @s wl.hp 200
 function wl:dev/check

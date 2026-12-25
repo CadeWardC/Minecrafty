@@ -39,11 +39,13 @@ execute if score #use wl.v matches 75 run function wl:bench/near_elec_bench
 execute if score #use wl.v matches 16 run function wl:bench/near_elec_bench
 execute if score #use wl.v matches 17 run function wl:bench/near_elec_bench
 execute if score #use wl.v matches 18 run function wl:bench/near_elec_bench
+execute if score #use wl.v matches 19 run function wl:bench/near_elec_bench
 execute if score #use wl.v matches 1097..1101 run function wl:bench/near_elec_bench
 execute if score #use wl.v matches 1102..1111 run function wl:bench/near_elec_bench
-execute if score #use wl.v matches 1112..1125 run function wl:bench/near_elec_bench
-execute if score #use wl.v matches 19 run function wl:bench/near_chem
-execute if score #use wl.v matches 1126..1135 run function wl:bench/near_chem
+execute if score #use wl.v matches 1112..1127 run function wl:bench/near_elec_bench
+execute if score #use wl.v matches 1128..1130 run function wl:bench/near_elec_bench
+execute if score #use wl.v matches 20 run function wl:bench/near_chem
+execute if score #use wl.v matches 1131..1140 run function wl:bench/near_chem
 execute if score #near wl.v matches 0 run return run dialog clear @s
 data modify storage wl:ui d.msg set value " "
 data modify storage wl:ui d.col set value "gray"
@@ -196,17 +198,23 @@ execute if score #use wl.v matches 1122 run function wl:bench/craft_122
 execute if score #use wl.v matches 1123 run function wl:bench/craft_123
 execute if score #use wl.v matches 1124 run function wl:bench/craft_124
 execute if score #use wl.v matches 1125 run function wl:bench/craft_125
-execute if score #use wl.v matches 19 run function wl:bench/tab_17
 execute if score #use wl.v matches 1126 run function wl:bench/craft_126
 execute if score #use wl.v matches 1127 run function wl:bench/craft_127
+execute if score #use wl.v matches 19 run function wl:bench/tab_17
 execute if score #use wl.v matches 1128 run function wl:bench/craft_128
 execute if score #use wl.v matches 1129 run function wl:bench/craft_129
 execute if score #use wl.v matches 1130 run function wl:bench/craft_130
+execute if score #use wl.v matches 20 run function wl:bench/tab_18
 execute if score #use wl.v matches 1131 run function wl:bench/craft_131
 execute if score #use wl.v matches 1132 run function wl:bench/craft_132
 execute if score #use wl.v matches 1133 run function wl:bench/craft_133
 execute if score #use wl.v matches 1134 run function wl:bench/craft_134
 execute if score #use wl.v matches 1135 run function wl:bench/craft_135
+execute if score #use wl.v matches 1136 run function wl:bench/craft_136
+execute if score #use wl.v matches 1137 run function wl:bench/craft_137
+execute if score #use wl.v matches 1138 run function wl:bench/craft_138
+execute if score #use wl.v matches 1139 run function wl:bench/craft_139
+execute if score #use wl.v matches 1140 run function wl:bench/craft_140
 execute if score #use wl.v matches 50 run function wl:bench/fit
 execute if score #use wl.v matches 51 run function wl:bench/fit_red_dot
 execute if score #use wl.v matches 52 run function wl:bench/fit_scope

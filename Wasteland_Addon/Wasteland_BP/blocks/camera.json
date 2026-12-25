@@ -1,0 +1,368 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "wl:camera",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "wl:hurt": {
+          "values": {
+            "min": 0,
+            "max": 9
+          }
+        },
+        "wl:on": [
+          0,
+          1
+        ]
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 0
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.wl:camera.name",
+      "minecraft:geometry": "geometry.wl_camera",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "wl_dark",
+          "render_method": "opaque"
+        },
+        "dark": {
+          "texture": "wl_dark",
+          "render_method": "opaque"
+        },
+        "gate": {
+          "texture": "wl_gate",
+          "render_method": "opaque"
+        },
+        "white": {
+          "texture": "wl_white",
+          "render_method": "opaque"
+        },
+        "panel": {
+          "texture": "wl_panel",
+          "render_method": "opaque"
+        },
+        "red": {
+          "texture": "wl_red",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#b98a35",
+      "wl:machine": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 3 && q.block_state('wl:hurt') < 5",
+        "components": {
+          "minecraft:geometry": "geometry.wl_camera",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_1",
+              "render_method": "opaque"
+            },
+            "white": {
+              "texture": "wl_white_1",
+              "render_method": "opaque"
+            },
+            "panel": {
+              "texture": "wl_panel_1",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 5 && q.block_state('wl:hurt') < 8",
+        "components": {
+          "minecraft:geometry": "geometry.wl_camera",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_2",
+              "render_method": "opaque"
+            },
+            "white": {
+              "texture": "wl_white_2",
+              "render_method": "opaque"
+            },
+            "panel": {
+              "texture": "wl_panel_2",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 8 && q.block_state('wl:hurt') < 10",
+        "components": {
+          "minecraft:geometry": "geometry.wl_camera",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_3",
+              "render_method": "opaque"
+            },
+            "white": {
+              "texture": "wl_white_3",
+              "render_method": "opaque"
+            },
+            "panel": {
+              "texture": "wl_panel_3",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 0 && q.block_state('wl:hurt') < 3",
+        "components": {
+          "minecraft:geometry": "geometry.wl_camera_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate",
+              "render_method": "opaque"
+            },
+            "white": {
+              "texture": "wl_white",
+              "render_method": "opaque"
+            },
+            "panel": {
+              "texture": "wl_panel",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 3 && q.block_state('wl:hurt') < 5",
+        "components": {
+          "minecraft:geometry": "geometry.wl_camera_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_1",
+              "render_method": "opaque"
+            },
+            "white": {
+              "texture": "wl_white_1",
+              "render_method": "opaque"
+            },
+            "panel": {
+              "texture": "wl_panel_1",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_1",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 5 && q.block_state('wl:hurt') < 8",
+        "components": {
+          "minecraft:geometry": "geometry.wl_camera_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_2",
+              "render_method": "opaque"
+            },
+            "white": {
+              "texture": "wl_white_2",
+              "render_method": "opaque"
+            },
+            "panel": {
+              "texture": "wl_panel_2",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_2",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 8 && q.block_state('wl:hurt') < 10",
+        "components": {
+          "minecraft:geometry": "geometry.wl_camera_on",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_3",
+              "render_method": "opaque"
+            },
+            "white": {
+              "texture": "wl_white_3",
+              "render_method": "opaque"
+            },
+            "panel": {
+              "texture": "wl_panel_3",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_3",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

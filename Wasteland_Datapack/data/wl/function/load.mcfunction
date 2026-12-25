@@ -10,3 +10,4 @@ function wl:skill/load
 function wl:world/load
 function wl:raid/load
 function wl:nuke/load
+function wl:gad/load

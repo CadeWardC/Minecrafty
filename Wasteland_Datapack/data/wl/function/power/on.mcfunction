@@ -30,4 +30,6 @@ execute if entity @s[tag=wl.d_vault_lock] run function wl:dev/look_vault_lock
 execute if entity @s[tag=wl.d_reactor] run function wl:dev/look_reactor
 execute if entity @s[tag=wl.d_grid] run function wl:dev/look_grid
 execute if entity @s[tag=wl.d_radio] run function wl:dev/look_radio
+execute if entity @s[tag=wl.d_camera] run function wl:dev/look_camera
+execute if entity @s[tag=wl.d_monitor] run function wl:dev/look_monitor
 execute if entity @s[tag=wl.d_keypad] run function wl:dev/look_keypad

@@ -1,0 +1,11 @@
+scoreboard objectives add wl.gad dummy
+scoreboard objectives add wl.gt dummy
+scoreboard objectives add wl.bat dummy
+scoreboard objectives add wl.gs dummy
+scoreboard objectives add wl.gh dummy
+scoreboard objectives add wl.cam dummy
+scoreboard objectives add wl.gm dummy
+scoreboard objectives add wl.gn dummy
+scoreboard objectives add wl.gw dummy
+scoreboard objectives add wl.zf dummy
+scoreboard objectives add wl.left minecraft.custom:minecraft.leave_game

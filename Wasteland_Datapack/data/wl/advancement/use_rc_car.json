@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "gadget": "rc_car"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:gad/use_rc_car"
+  }
+}

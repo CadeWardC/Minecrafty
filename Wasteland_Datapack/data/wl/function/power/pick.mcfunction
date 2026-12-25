@@ -30,4 +30,6 @@ execute if entity @s[tag=wl.d_vault_lock] run return run function wl:dev/mined_v
 execute if entity @s[tag=wl.d_reactor] run return run function wl:dev/mined_reactor
 execute if entity @s[tag=wl.d_grid] run return run function wl:dev/mined_grid
 execute if entity @s[tag=wl.d_radio] run return run function wl:dev/mined_radio
+execute if entity @s[tag=wl.d_camera] run return run function wl:dev/mined_camera
+execute if entity @s[tag=wl.d_monitor] run return run function wl:dev/mined_monitor
 execute if entity @s[tag=wl.d_keypad] run return run function wl:dev/mined_keypad

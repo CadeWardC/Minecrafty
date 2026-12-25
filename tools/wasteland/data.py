@@ -3,6 +3,7 @@ from guns import GUNS, SCOPES, PARTS, SPECIAL
 from undead import DEVICES
 from cars import CARS, UPGRADES
 from gear import BOMBS, PIECES
+from gadgets import ITEMS as GADGETS
 from benches import BENCHES, BENCH_OF
 NS = "wl"
 
@@ -73,6 +74,7 @@ ITEMS = {
     **{k: (d["name"], "music_disc_5", 16, d["tip"]) for k, d in BOMBS.items()},
     **{k: (d["name"], "music_disc_5", 16, d["tip"]) for k, d in PARTS.items()},
     **{k: (d["name"], "music_disc_5", 1, d["tip"]) for k, d in PIECES.items()},
+    **GADGETS,
     # titanium and uranium
     "raw_titanium": ("Raw Titanium", "music_disc_ward", 64, "Deep underground. Smelt into titanium"),
     "titanium":     ("Titanium", "music_disc_5", 64, "Light and very strong. For the best things"),
@@ -272,7 +274,14 @@ TABS = [
         ("refinery", 1, {"steel": 12, "motor": 1, "transformer": 1, "circuit": 1, "glass": 2}),
         ("chem", 1, {"steel": 6, "glass": 6, "circuit": 1, "transformer": 1}),
         ("radio", 1, {"steel": 3, "circuit": 2, "battery": 1, "copper_wire": 4}),
+        ("camera", 2, {"steel": 2, "lens": 1, "circuit": 1, "copper_wire": 2}),
+        ("monitor", 1, {"steel": 3, "glass": 2, "circuit": 2, "plastic": 1}),
         ("medstation", 1, {"steel": 5, "plastic": 4, "medkit": 1, "circuit": 1, "transformer": 1}),
+    ]),
+    ("Gadgets", "aqua", [
+        ("rc_car", 1, {"steel": 2, "wheel": 1, "motor": 1, "battery": 1, "circuit": 1, "gunpowder": 8}),
+        ("drone", 1, {"titanium": 2, "plastic": 4, "motor": 2, "battery": 1, "circuit": 2, "lens": 1}),
+        ("zip_line", 1, {"steel": 2, "copper_wire": 6, "rubber": 1}),
     ]),
     ("Chemistry", "dark_aqua", [
         ("ammo_fire", 20, {"steel": 2, "gunpowder": 3, "fat": 2}),

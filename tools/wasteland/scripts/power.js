@@ -5,6 +5,7 @@ import { hurt } from "./guns.js";
 import { CARS, DEVICES, IDS, NAMES, NUKE, POWER, RULES, SKILL_RULES } from "./config.js";
 import { askCode, feedReactor, fixGrid, listen, newCode, openVault, reactorGone, startNuclear, streetLights } from "./nuclear.js";
 import { all, playersNear } from "./roster.js";
+import { chargeBags, openCams, poleGone, rideZip, tapZip } from "./gadgets.js";
 import { gain, lucky } from "./skills.js";
 import { asleep, hunt, unaware, wake } from "./undead.js";
 import { count, give, take } from "./util.js";
@@ -18,7 +19,7 @@ const say = (p, text) => p.onScreenDisplay.setActionBar(text);
 const DIRS = { x: [[1, 0, 0], [-1, 0, 0]], y: [[0, 1, 0], [0, -1, 0]], z: [[0, 0, 1], [0, 0, -1]] };
 const spot = (dim, l) => `${dim.id ?? dim},${Math.floor(l.x)},${Math.floor(l.y)},${Math.floor(l.z)}`;
 const spec = k => k === "turret" ? POWER.turret : POWER.machines[k];
-const middle = (n, up = 0.5) => ({ x: n.at.x + 0.5, y: n.at.y + up, z: n.at.z + 0.5 });
+export const middle = (n, up = 0.5) => ({ x: n.at.x + 0.5, y: n.at.y + up, z: n.at.z + 0.5 });
 const from = new Map();        // player id -> the machine they are running a cable from
 let next = 1, ready = false;
 
@@ -104,6 +105,7 @@ function gone(n) {
   const dim = world.getDimension(n.dim), at = middle(n), drop = (k, many) => attempt(() => dim.spawnItem(new ItemStack(`wl:${k}`, many), at));
   for (const c of [...n.cables]) { cut(c); drop("cable", 1); }
   if (n.k === "treadmill") free(n);
+  if (n.k === "pole") poleGone(n);
   if (n.many) attempt(() => dim.spawnItem(new ItemStack(IDS[n.item][0], n.many), at));
   if (n.k === "reactor") reactorGone(n, at);
   else if (n.k !== "treadmill" && n.k !== "gas_pump" && n.fuel >= POWER.can) drop("fuel_can", Math.floor(n.fuel / POWER.can));
@@ -141,7 +143,7 @@ function runCable(p, n) {
 const here = n => n.here;
 const SENSOR = new Set(["tripwire", "motion"]), TOUCH = new Set(["fence", "gate", "tripwire"]);                                  // pieces next to each other are joined
 /** Everything joined to this machine. An open switch, or a sensor that sees nothing, belongs to the first side that finds it and lets nothing through. */
-function reach(n, seen) {
+export function reach(n, seen) {
   const net = [], todo = [n];
   seen.add(n);
   while (todo.length) {
@@ -333,6 +335,7 @@ function flow(n, c, beat) {
 const parked = (n, range, f) => all("wl_car").filter(q => q.dimension.id === n.dim && far(q.location, middle(n)) <= range && !state.get(q.id)?.spd && !broken(q) && f(q)).sort((a, b) => far(a.location, middle(n)) - far(b.location, middle(n)))[0];
 const electric = q => !!CARS[q.typeId].electric;
 function charge(n, beat) {
+  chargeBags(n);
   const C = POWER.charger, c = parked(n, C.range, q => electric(q) && fuel(q) < tank(q));
   if (!c) return;
   c.setDynamicProperty("wl:fuel", Math.min(tank(c), fuel(c) + tank(c) / C.time));
@@ -395,7 +398,7 @@ export function alarmed(p) {
 
 // ---- tapping a machine ----
 const min = n => `${Math.ceil(n.fuel / 60)} min`;
-const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "refinery" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold a Can of Crude Oil   ") : n.k === "gas_pump" ? `§f${Math.floor(n.fuel / POWER.can)}§7 cans left   ` : n.k === "charger" ? (c => c ? `§7Battery §f${Math.floor(fuel(c) / tank(c) * 100)}%   ` : "§ePark an electric car or bike next to it   ")(parked(n, POWER.charger.range, electric)) : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
+const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "refinery" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold a Can of Crude Oil   ") : n.k === "gas_pump" ? `§f${Math.floor(n.fuel / POWER.can)}§7 cans left   ` : n.k === "charger" ? (c => c ? `§7Battery §f${Math.floor(fuel(c) / tank(c) * 100)}%   ` : "§ePark an electric car or bike next to it, or carry a drone here   ")(parked(n, POWER.charger.range, electric)) : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
 function tell(p, n) {
   if (!n.here) return;
   const s = sum(reach(n, new Set())), own = n.k === "reactor" && !n.fuel ? "§eNeeds a Fuel Rod   " : n.k !== "generator" && n.k !== "reactor" && n.k !== "switch" ? extra(n) : n.k !== "switch" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.on ? "§aOn   " : "§cOff   ";
@@ -431,6 +434,8 @@ export function tapMachine(p, block) {
   n.here = true;
   if (held === "wl:cable") return runCable(p, n);
   if (held === "wl:repair_kit") return repair(p, block);
+  if (n.k === "pole" && held === "wl:zip_line") return tapZip(p, n);
+  if (n.k === "pole" && !held && rideZip(p, n)) return;
   if (held === block.typeId && (n.k === "pole" || n.k === "fence" || n.k === "gate")) return stack(p, block);
   if (n.k === "gas_pump" && held === "wl:empty_can") {
     second(false);
@@ -443,6 +448,7 @@ export function tapMachine(p, block) {
     p.dimension.playSound("bucket.fill_water", middle(n), { pitch: 0.7 });
     return tell(p, n);
   }
+  if (n.k === "monitor") { second(false); if (n.on) return openCams(p, n); }
   if (n.k === "keypad") return void askCode(p, n, m => turn(m, true), loud).catch(e => console.error("keypad: " + e));
   if (n.k === "grid" && !n.on) { fixGrid(p, n, turn); return second(false); }
   if (n.k === "radio") { second(false); return listen(p, n); }

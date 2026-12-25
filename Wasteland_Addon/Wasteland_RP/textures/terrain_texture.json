@@ -610,6 +610,30 @@
     "wl_tuner_on_3": {
       "textures": "textures/blocks/wl/tuner_on_3"
     },
+    "wl_screen": {
+      "textures": "textures/blocks/wl/screen"
+    },
+    "wl_screen_1": {
+      "textures": "textures/blocks/wl/screen_1"
+    },
+    "wl_screen_2": {
+      "textures": "textures/blocks/wl/screen_2"
+    },
+    "wl_screen_3": {
+      "textures": "textures/blocks/wl/screen_3"
+    },
+    "wl_screen_on": {
+      "textures": "textures/blocks/wl/screen_on"
+    },
+    "wl_screen_on_1": {
+      "textures": "textures/blocks/wl/screen_on_1"
+    },
+    "wl_screen_on_2": {
+      "textures": "textures/blocks/wl/screen_on_2"
+    },
+    "wl_screen_on_3": {
+      "textures": "textures/blocks/wl/screen_on_3"
+    },
     "wl_keys": {
       "textures": "textures/blocks/wl/keys"
     },

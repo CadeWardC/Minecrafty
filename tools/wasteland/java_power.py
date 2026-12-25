@@ -1,6 +1,6 @@
 """Java side of power.py. A machine is a real block under an item_display (like the other devices) with a click box around it. Each cable is four
 stretched pieces, a marker at both ends that knows where the other end is, and markers along the way that zombies can bite."""
-import nuclear as X, power as P, undead as U
+import gadgets, nuclear as X, power as P, undead as U
 from data import name
 from power import MACHINES
 V = "wl.v"
@@ -80,6 +80,8 @@ def build(B):
     execute {held('cable')} run return run function wl:power/cable
     execute if entity @s[tag=wl.d_turret] run return 0
     execute {held('repair_kit')} run return run function wl:power/repair
+    execute if entity @s[tag=wl.d_pole] {held('zip_line')} run return run function wl:zip/tap
+    execute if entity @s[tag=wl.d_pole] if entity @e[type=minecraft:marker,tag=wl.ze,distance=..0.4] unless items entity {WHO} weapon.mainhand * run return run function wl:zip/ride
     execute if entity @s[tag=wl.d_pole] {held('pole')} run return run function wl:power/stack_pole
     execute if entity @s[tag=wl.d_fence] {held('fence')} run return run function wl:power/stack_fence
     execute if entity @s[tag=wl.d_gate] {held('gate')} run return run function wl:power/stack_gate
@@ -89,6 +91,8 @@ def build(B):
     execute if entity @s[tag=wl.d_power_bench] run return run execute as {WHO} at @s run function wl:bench/open
     execute if entity @s[tag=wl.d_chem] run function wl:power/solve_now
     execute if entity @s[tag=wl.d_chem,tag=wl.on] run return run execute as {WHO} at @s run function wl:power/open_chem
+    execute if entity @s[tag=wl.d_monitor] run function wl:power/solve_now
+    execute if entity @s[tag=wl.d_monitor,tag=wl.on] run return run function wl:cam/open
     execute if entity @s[tag=wl.d_keypad] run return run function wl:bunker/ask
     execute if entity @s[tag=wl.d_grid,tag=!wl.on] run return run function wl:grid/fix
     execute if entity @s[tag=wl.d_radio] run return run function wl:bunker/radio
@@ -179,6 +183,7 @@ def build(B):
     execute positioned ~ ~-.51 ~ run kill @e[type=minecraft:interaction,tag=wl.tap,distance=..0.3]
     execute unless entity @s[tag=wl.m] run return 0
     execute as @e[type=minecraft:marker,tag=wl.end,distance=..0.4] run function wl:power/lose
+    execute as @e[type=minecraft:marker,tag=wl.ze,distance=..0.4] run function wl:zip/lose
     execute if score @s wl.tank matches {P.CAN}.. if entity @s[tag=!wl.d_treadmill,tag=!wl.d_gas_pump,tag=!wl.d_reactor] run function wl:power/cans
     execute if entity @s[tag=wl.d_reactor] run function wl:reactor/gone
     execute if entity @s[tag=wl.d_treadmill] run function wl:power/free
@@ -254,6 +259,7 @@ def build(B):
     scoreboard players operation #o {V} /= #k {V}
     scoreboard players operation #sag {V} += #o {V}
     scoreboard players set #k {V} {round(1 / P.SAG)}
+    execute if score #zip {V} matches 1 run scoreboard players set #k {V} {round(1 / gadgets.ZIP["sag"])}
     scoreboard players operation #sag {V} /= #k {V}
     scoreboard players operation #dy {V} += #hb {V}
     scoreboard players operation #dy {V} -= #ha {V}
@@ -277,6 +283,7 @@ def build(B):
     scoreboard players set @e[type=minecraft:marker,tag=wl.main,tag=wl.fresh] wl.bites 0
     scoreboard players operation @e[type=minecraft:marker,tag=wl.fresh] wl.id = #cid {V}
     scoreboard players operation @e[type=minecraft:item_display,tag=wl.fresh] wl.id = #cid {V}
+    execute if score #zip {V} matches 1 run function wl:zip/turn
     tag @e[type=minecraft:marker,tag=wl.fresh] remove wl.fresh
     tag @e[type=minecraft:item_display,tag=wl.fresh] remove wl.fresh
     """)
@@ -435,7 +442,7 @@ def build(B):
     # ------------------------------------------------------------ what a tap says
     has = lambda text, col="gray": T(text, col)
     front = {"no_rod": T("Needs a Fuel Rod   ", "yellow"), **{f"box_{i}": T("First " + ", then ".join(P.GROUPS[g] for g in o) + "   ", "yellow") for i, o in enumerate(P.ORDERS)}, "tread_on": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min left   ", "gray")}', "tread_off": T("Needs a zombie   ", "yellow"),
-             "lift": f'{num("#min")},{T(" cans in it   ", "gray")}', "pump": f'{num("#min")},{T(" cans left   ", "gray")}', "charging": f'{T("Battery ", "gray")},{num("#min")},{T("%   ", "white")}', "no_car": T("Park an electric car or bike next to it   ", "yellow"), "crush_empty": T("Hold ore, scrap or old tires   ", "yellow"), "oil_empty": T("Hold a Can of Crude Oil   ", "yellow"), **{f"crush_{i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.CRUSH)}, "run": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "idle": f'{T("Off", "yellow")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "empty": T("No fuel   ", "red"), "seen": f'{T("Zombies! ", "red")},{T("Power is on   ", "gray")}', "quiet": T("Quiet   ", "green"), "closed": T("On   ", "green"), "open": T("Off   ", "red"), "none": '""'}
+             "lift": f'{num("#min")},{T(" cans in it   ", "gray")}', "pump": f'{num("#min")},{T(" cans left   ", "gray")}', "charging": f'{T("Battery ", "gray")},{num("#min")},{T("%   ", "white")}', "no_car": T("Park an electric car or bike next to it, or carry a drone here   ", "yellow"), "crush_empty": T("Hold ore, scrap or old tires   ", "yellow"), "oil_empty": T("Hold a Can of Crude Oil   ", "yellow"), **{f"crush_{i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.CRUSH)}, "run": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "idle": f'{T("Off", "yellow")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "empty": T("No fuel   ", "red"), "seen": f'{T("Zombies! ", "red")},{T("Power is on   ", "gray")}', "quiet": T("Quiet   ", "green"), "closed": T("On   ", "green"), "open": T("Off   ", "red"), "none": '""'}
     def show(f, bank, dark): return f"title @a[tag=wl.who] actionbar [\"\",{front[f]},{T('Makes ', 'gray')},{num('#make')},{T(' W   needs ', 'gray')},{num('#use').replace('white', 'red') if dark else num('#use')},{T(' W', 'gray')}" + (f",{T('   stored ', 'gray')},{num('#full')},{T('%', 'white')}" if bank else "") + (f",{T('   Not enough power', 'red')}" if dark else "") + "]"
     fn("power/tell", f"""
     scoreboard players operation #net {V} = @s wl.net
@@ -665,7 +672,7 @@ def build(B):
 
     # ------------------------------------------------------------ charging station and gas pump
     C, G = P.CHARGER, P.PUMP; parked = lambda r, ev: f"@e[type=minecraft:pig,tag=wl.car,tag={ev}wl.ev,tag=!wl.broken,distance=..{r},scores={{wl.spd=0}},sort=nearest"
-    fn("power/charge", f"scoreboard players set #lifted {V} 0\nexecute as {parked(C['range'], '')}] at @s if score #lifted {V} matches 0 run function wl:power/juice")
+    fn("power/charge", f"execute as @a[distance=..{gadgets.CHARGE['range']}] at @s run function wl:gad/charge\nscoreboard players set #lifted {V} 0\nexecute as {parked(C['range'], '')}] at @s if score #lifted {V} matches 0 run function wl:power/juice")
     fn("power/juice", f"""
     function wl:car/stats
     execute if score @s wl.fuel >= #tank {V} run return 0

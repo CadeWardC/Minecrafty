@@ -1,6 +1,7 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { benchComponent } from "./bench.js";
-import { BENCHES, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
+import { startGadgets } from "./gadgets.js";
+import { BENCHES, GUNS, IDS, KIT_AIR, KIT_GADGETS, KIT_CARS, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
 import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
@@ -42,6 +43,7 @@ system.beforeEvents.startup.subscribe(e => {
   kit("wl:kit_guns", "Testing: every gun, scopes, accessories and plenty of ammo", KIT_GUNS);
   kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
   kit("wl:kit_power", "Testing: generators, cables and everything on them", KIT_POWER);
+  kit("wl:kit_gadgets", "Testing: gadgets and what they need", KIT_GADGETS);
   kit("wl:kit_oil", "Testing: bombs, special ammo, armor and medicine", KIT_OIL);
   kit("wl:kit_cars", "Testing: every car, fuel and repairs", KIT_CARS);
   kit("wl:kit_upgrades", "Testing: car upgrades, enough for every car", KIT_UP);
@@ -92,3 +94,4 @@ startWorld();
 startHavens();
 startTrade();
 startRaids();
+startGadgets();

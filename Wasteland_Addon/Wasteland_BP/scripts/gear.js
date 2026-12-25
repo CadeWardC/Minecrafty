@@ -77,6 +77,9 @@ function tick(b) {
   attempt(() => land(b, d));
   return true;
 }
+/** A bomb that somebody lets go somewhere else. */
+export function dropBomb(p, dim, at, kind) { flying.push({ it: dim.spawnEntity("wl:" + kind + "_flying", at), kind, dim, at, pitch: 88, yaw: 0, left: BOMBS.fly, by: p }); }
+export function blast(dim, at, by, d) { land({ dim, at, by }, d); }
 function land(b, d) {
   const { dim, at } = b, by = b.by?.isValid ? b.by : undefined;
   if (by) attempt(() => noise(by, d.heard));

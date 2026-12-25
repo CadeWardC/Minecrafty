@@ -1,0 +1,10 @@
+execute if score #h wl.v matches 1 if score #t wl.v matches 1 run rotate @s ~1 8
+execute if score #h wl.v matches 1 if score #t wl.v matches -1 run rotate @s ~-1 8
+execute if score #h wl.v matches 2 if score #t wl.v matches 1 run rotate @s ~2 8
+execute if score #h wl.v matches 2 if score #t wl.v matches -1 run rotate @s ~-2 8
+execute if score #h wl.v matches 3 if score #t wl.v matches 1 run rotate @s ~3 8
+execute if score #h wl.v matches 3 if score #t wl.v matches -1 run rotate @s ~-3 8
+execute if score #h wl.v matches 4 if score #t wl.v matches 1 run rotate @s ~4 8
+execute if score #h wl.v matches 4 if score #t wl.v matches -1 run rotate @s ~-4 8
+execute if score #h wl.v matches 5 if score #t wl.v matches 1 run rotate @s ~5 8
+execute if score #h wl.v matches 5 if score #t wl.v matches -1 run rotate @s ~-5 8

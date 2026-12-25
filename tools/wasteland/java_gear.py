@@ -1,5 +1,5 @@
 """Java bombs and armor: things that fly in a curve and blow up or burn, and what armor looks like. Called by build_java.py, which passes its helpers."""
-import gear
+import gadgets, gear
 from cars import HITS
 from gear import BOMBS, THROWN, WAIT, FLY, ARMOR
 
@@ -17,7 +17,7 @@ def build(B):
         execute at @s run playsound minecraft:entity.snowball.throw player @a ~ ~ ~ 1 .7
         execute at @s run function wl:bomb/go_{k}
         """)
-    for k, d in BOMBS.items():
+    def throw(k, d):
         fn(f"bomb/go_{k}", f"""
         execute anchored eyes positioned ^ ^-.1 ^.4 run summon minecraft:item_display ~ ~ ~ {{Tags:["wl.bomb","wl.b_{k}","wl.new"],teleport_duration:1,item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{k}"}}}},transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[.55f,.55f,.55f]}}}}
         execute anchored eyes positioned ^ ^-.1 ^.4 run tp {NEW} ~ ~ ~ ~ ~
@@ -31,6 +31,8 @@ def build(B):
         execute if score #p {V} matches ..{int(88 - d['drop'])} run return run tp @s ^ ^ ^{d['speed']} ~ ~{d['drop']}
         tp @s ^ ^ ^{d['speed']}
         """)
+    for k, d in {**BOMBS, "rc_car": gadgets.BLAST}.items():
+        if "speed" in d: throw(k, d)
         # it lies there, beeps quicker and quicker, zombies run to it, then it goes off. A bat nobody can see is what they are after: they need something alive
         if "fuse" in d:
             fn(f"bomb/arm_{k}", f"""

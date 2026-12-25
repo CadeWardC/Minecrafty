@@ -41,14 +41,15 @@ def build(B):
         bones.append({"name": f"part{i}", "pivot": [0, 0, 0], "cubes": [{"origin": [a[0] - 8, a[1] - 8, a[2] - 8], "size": s, "uv": [0, 0]}]})
         moves[f"part{i}"] = {"position": [0, f"16 * ({rise} * {at} - {sag} * {P.DROP[i]})", f"-16 * {far} * {at}"], "rotation": [f"-math.atan2({up}, {run})", 0, 0], "scale": [1, 1, f"math.sqrt({up} * {up} + {run} * {run})"]}
     from PIL import Image
-    w(RP, "textures/entity/wl/cable.png", Image.new("RGBA", (64, 32), (30, 30, 34, 255)))
-    w(RP, "models/entity/wl_cable.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.wl_cable", "texture_width": 64, "texture_height": 32, "visible_bounds_width": 36, "visible_bounds_height": 36, "visible_bounds_offset": [0, 0, 0]}, "bones": bones}]})
-    w(RP, "animations/wl_cable.animation.json", {"format_version": "1.8.0", "animations": {"animation.wl_cable.hang": {"loop": True, "bones": moves}}})
-    w(RP, "entity/cable.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "wl:cable", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/wl/cable"}, "geometry": {"default": "geometry.wl_cable"}, "animations": {"hang": "animation.wl_cable.hang"}, "scripts": {"animate": ["hang"]}, "render_controllers": ["controller.render.wl_simple"]}}})
-    prop = lambda lo, hi: {"type": "float", "range": [lo, hi], "default": 0.0, "client_sync": True}
-    w(BP, "entities/cable.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "wl:cable", "is_spawnable": False, "is_summonable": True, "properties": {"wl:far": prop(0., 20.), "wl:rise": prop(-20., 20.), "wl:sag": prop(0., 4.)}},
-        "components": {"minecraft:type_family": {"family": ["wl_cable", "inanimate"]}, "minecraft:collision_box": {"width": .1, "height": .1}, "minecraft:health": {"value": 1, "max": 1}, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:persistent": {},
-            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
+    for id, col, most in (("cable", (30, 30, 34, 255), 20.), ("zip", (176, 184, 192, 255), 50.)):
+        w(RP, f"textures/entity/wl/{id}.png", Image.new("RGBA", (64, 32), col))
+        w(RP, "models/entity/wl_cable.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.wl_cable", "texture_width": 64, "texture_height": 32, "visible_bounds_width": 110, "visible_bounds_height": 110, "visible_bounds_offset": [0, 0, 0]}, "bones": bones}]})
+        w(RP, "animations/wl_cable.animation.json", {"format_version": "1.8.0", "animations": {"animation.wl_cable.hang": {"loop": True, "bones": moves}}})
+        w(RP, f"entity/{id}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"wl:{id}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/wl/{id}"}, "geometry": {"default": "geometry.wl_cable"}, "animations": {"hang": "animation.wl_cable.hang"}, "scripts": {"animate": ["hang"]}, "render_controllers": ["controller.render.wl_simple"]}}})
+        prop = lambda lo, hi: {"type": "float", "range": [lo, hi], "default": 0.0, "client_sync": True}
+        w(BP, f"entities/{id}.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": f"wl:{id}", "is_spawnable": False, "is_summonable": True, "properties": {"wl:far": prop(0., most), "wl:rise": prop(-most, most), "wl:sag": prop(0., 4.)}},
+            "components": {"minecraft:type_family": {"family": [f"wl_{id}", "inanimate"]}, "minecraft:collision_box": {"width": .1, "height": .1}, "minecraft:health": {"value": 1, "max": 1}, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:persistent": {},
+                "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
     # ore: a plain block. The script gives out what is in it, so that only a good pickaxe gets something
     for k, im in X.textures().items():
         add(k, im); blocks[f"wl:{k}"] = {"sound": "deepslate" if k == "titanium_ore" else "stone"}; lang.append(f"tile.wl:{k}.name={X.ORE[k]['name']}")
@@ -57,7 +58,7 @@ def build(B):
     w(BP, "features/titanium.json", {"format_version": "1.17.0", "minecraft:ore_feature": {"description": {"identifier": "wl:titanium"}, "count": X.VEIN["size"], "replace_rules": [{"places_block": "wl:titanium_ore", "may_replace": [{"name": "minecraft:deepslate"}, {"name": "minecraft:tuff"}]}]}})
     w(BP, "feature_rules/titanium_rule.json", {"format_version": "1.21.60", "minecraft:feature_rules": {"description": {"identifier": "wl:titanium_rule", "places_feature": "wl:titanium"}, "conditions": {"placement_pass": "underground_pass", "minecraft:biome_filter": [{"test": "has_biome_tag", "operator": "==", "value": "wl_wasteland"}]},
         "distribution": {"iterations": X.VEIN["count"], "x": {"distribution": "uniform", "extent": [0, 16]}, "y": {"distribution": "uniform", "extent": [X.VEIN["low"], X.VEIN["high"]]}, "z": {"distribution": "uniform", "extent": [0, 16]}}}})
-    lang.append("entity.wl:cable.name=Power Cable")
+    lang += ["entity.wl:cable.name=Power Cable", "entity.wl:zip.name=Zip Line", "entity.wl:zip_seat.name=Zip Line", "entity.wl:rc_car.name=RC Car Bomb", "entity.wl:drone.name=Drone"]
     turret = P.TURRET
     cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, charger=P.CHARGER, pump=P.PUMP, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, refine=P.REFINE, refineTime=P.REFINE_TIME, plastic=P.PLASTIC, medic=P.MEDIC, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT, NUKE=dict(rad={**X.RAD, "suit": X.SUIT}, reactor=X.REACTOR, grid=X.GRID, radio=X.RADIO, bunker=X.BUNKER, solid=X.SOLID, ore={k: dict(drop=d["drop"], many=d["many"]) for k, d in X.ORE.items()}))
     return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg)

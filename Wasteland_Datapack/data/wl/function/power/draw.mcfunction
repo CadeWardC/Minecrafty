@@ -33,6 +33,7 @@ scoreboard players set #k wl.v 10
 scoreboard players operation #o wl.v /= #k wl.v
 scoreboard players operation #sag wl.v += #o wl.v
 scoreboard players set #k wl.v 20
+execute if score #zip wl.v matches 1 run scoreboard players set #k wl.v 100
 scoreboard players operation #sag wl.v /= #k wl.v
 scoreboard players operation #dy wl.v += #hb wl.v
 scoreboard players operation #dy wl.v -= #ha wl.v
@@ -647,5 +648,6 @@ tag @e[type=minecraft:marker,tag=wl.far] remove wl.far
 scoreboard players set @e[type=minecraft:marker,tag=wl.main,tag=wl.fresh] wl.bites 0
 scoreboard players operation @e[type=minecraft:marker,tag=wl.fresh] wl.id = #cid wl.v
 scoreboard players operation @e[type=minecraft:item_display,tag=wl.fresh] wl.id = #cid wl.v
+execute if score #zip wl.v matches 1 run function wl:zip/turn
 tag @e[type=minecraft:marker,tag=wl.fresh] remove wl.fresh
 tag @e[type=minecraft:item_display,tag=wl.fresh] remove wl.fresh
