@@ -10,6 +10,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Machines: treadmill, fuse box, gate, alarm, powered bench, lift, crusher. Car upgrades: ram, plates, nitro, roof gun (0.5.0)
 - [x] Sensors: tripwire and motion sensor (0.5.1)
 - [x] Electric dirt bike and car, charging station, gas pumps (0.6.0)
+- [x] Oil and chemistry: refinery, special ammo, bombs, armor, gun accessories, riot zombies, sleepwalkers (0.7.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -36,19 +37,19 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] Charging station that runs on base power
 - [x] Gas pumps: power the pumps at ruined gas stations to get fuel, with room for a charger next to them
 
-**5. Oil and chemistry**
-- [ ] Refinery: crude oil into fuel and plastic
-- [ ] Chemistry station: acid, bombs, medicine. Medical station
-- [ ] Special ammo: fire, shock, armor piercing
-- [ ] Scrap and plastic armor
-- [ ] Gun accessories, the first five, fitted at the bench like scopes:
-  - [ ] Silencer: far fewer zombies hear you, slightly less damage
-  - [ ] Flashlight: lights up the dark, wakes sleepwalkers
-  - [ ] Extended mag: more shots before reloading
-  - [ ] Laser: better accuracy without aiming
-  - [ ] Grenade launcher: one big shot, then a slow reload
-- [ ] Riot zombie: shield blocks bullets from the front, so flank it, blow it up or shock it (goes with shock ammo)
-- [ ] Sleepwalkers: harmless unless you shine a light on them (goes with the flashlight)
+**5. Oil and chemistry** (done)
+- [x] Refinery: crude oil into fuel and plastic
+- [x] Chemistry station: acid, bombs, medicine. Medical station
+- [x] Special ammo: fire, shock, armor piercing
+- [x] Scrap and plastic armor
+- [x] Gun accessories, the first five, fitted at the bench like scopes:
+  - [x] Silencer: far fewer zombies hear you, slightly less damage
+  - [x] Flashlight: lights up the dark, wakes sleepwalkers
+  - [x] Extended mag: more shots before reloading
+  - [x] Laser: better accuracy without aiming
+  - [x] Grenade launcher: one big shot, then a slow reload
+- [x] Riot zombie: shield blocks bullets from the front, so flank it, blow it up or shock it (goes with shock ammo)
+- [x] Sleepwalkers: harmless unless you shine a light on them (goes with the flashlight)
 
 **6. The deep end**
 - [ ] Titanium: ore and crashed aircraft. Titanium armor and aircraft parts

@@ -23,6 +23,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **9. Electricity: cables, generators, solar panels, lamps, electric fences**
 - [x] **10. Machines that work, and car upgrades**
 - [x] **11. Electric bike and car, charging station, gas pumps**
+- [x] **12. Refinery and chemistry, special ammo, bombs, armor, gun accessories, riot zombies and sleepwalkers**
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -33,16 +34,16 @@ Co-op survival in a ruined world, built one module at a time.
 3. Leave the world type on Default and create the world. If Minecraft warns about experimental settings, go ahead (the pack brings its own world and bullet damage).
    A gold "Wasteland" message in chat means it works.
 
-To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_power`, `/function wl:kit_cars`, `/function wl:kit_upgrades`, `/function wl:kit_air` and `/function wl:kit_skills`.
-For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/function wl:horde/start`.
+To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_power`, `/function wl:kit_cars`, `/function wl:kit_upgrades`, `/function wl:kit_air`, `/function wl:kit_oil` and `/function wl:kit_skills`.
+For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screamer`, `riot`, `sleeper`, `walker`) and `/function wl:horde/start`.
 
 ## Install: Bedrock
 
 1. Double-click `Wasteland_Addon/Wasteland.mcaddon`.
 2. Create a **new** world with cheats on and turn on **Wasteland (Behavior)** under Behavior Packs. The resource pack comes with it.
 
-To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_power`, `/wl:kit_cars`, `/wl:kit_upgrades`, `/wl:kit_air` and `/wl:kit_skills`.
-For zombies: `/summon wl:tank` (or `runner`, `spitter`, `bomber`, `screamer`, `walker`) and `/wl:horde`.
+To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_power`, `/wl:kit_cars`, `/wl:kit_upgrades`, `/wl:kit_air`, `/wl:kit_oil` and `/wl:kit_skills`.
+For zombies: `/summon wl:tank` (or `runner`, `spitter`, `bomber`, `screamer`, `riot`, `sleeper`, `walker`) and `/wl:horde`.
 
 ## Put it on a server
 
@@ -80,7 +81,7 @@ Java: sneak and punch to pick it up. Bedrock: mine it.
 | Aim | Sneak | Sneak |
 | Reload | F (swap hands), or fire an empty gun | Punch the air, or fire an empty gun |
 
-Build guns, scopes and ammo at the bench. Guns come empty. To put a scope on, hold the gun and choose **Fit a Scope**.
+Build guns, scopes and ammo at the bench. Guns come empty. To put a scope on, hold the gun and choose **Work on your Gun**. Accessories go on the same way.
 
 | Gun | Damage | Magazine | Fire | Range | Ammo | Scopes |
 |---|---|---|---|---|---|---|
@@ -106,22 +107,38 @@ Bullets don't hurt other players.
 - **Java zoom** needs *FOV Effects* at 100% (Options > Accessibility). Aiming also slows you down, because that is how the zoom works.
 - **Bedrock:** guns show as flat items in the hand and scopes zoom without a scope circle. Recoil is a camera shake.
 
+**Accessories:** one at the muzzle, one under the barrel, one magazine. Made in the Accessories tab.
+
+| Accessory | Made from | What it does |
+|---|---|---|
+| Silencer | 3 Steel Ingot, 2 Plastic | Zombies hear you from a fifth of the way. 10% less damage. Pistol, SMG and both rifles |
+| Extended Mag | 1 Magazine, 1 Steel Ingot, 2 Plastic | Half as many shots again |
+| Flashlight | 1 Optic Lens, 1 Glass, 2 Copper Wire, 1 Plastic | Lights up 20 blocks. Wakes Sleepwalkers |
+| Laser | 2 Optic Lens, 1 Circuit Board, 2 Copper Wire, 1 Plastic | Twice as accurate from the hip |
+| Grenade Launcher | 2 Gun Barrel, 1 Trigger Group, 6 Steel Ingot, 3 Plastic | Fires Grenades, one every 5 seconds. Assault Rifle and LMG |
+
+To switch the flashlight or fire the launcher, aim and reload: sneak + F on Java, sneak + punch on Bedrock.
+**Noise:** a shot brings up to 3 zombies that hear it, from 24 blocks for a pistol up to 44 for the Hunting Rifle.
+**Special ammo** fits every gun. Put it in your hotbar and reload: it goes in first, and your old rounds come back. Fire burns for 5 seconds, shock stuns for 4, piercing goes through 2 more bodies and riot shields and does 50% more to Tanks and Riot Zombies.
+
 ## Module 3: how it works
 
 Zombies no longer burn in daylight. Every new zombie has a chance to be a special one:
 
 | Zombie | Chance | Health | What it does |
 |---|---|---|---|
-| Walker | 70% | 20 | The usual one |
+| Walker | 62% | 20 | The usual one |
 | Runner | 14% | 14 | Fast, but weak |
 | Spitter | 6% | 18 | Spits acid that leaves a burning puddle for 6 seconds |
 | Bomber | 5% | 12 | Hisses for a second next to you or your wall, then blows a hole. Shot from afar it only hurts what is close, other zombies too |
 | Screamer | 3.5% | 16 | Screams for 2.5 seconds, then 6 more zombies come. Kill it first |
+| Riot Zombie | 3.5% | 34 | Its shield stops bullets from the front. Get behind it, blow it up, or use shock or piercing rounds |
+| Sleepwalker | 4.5% | 26 | Leaves you alone until you hit it or shine a light on it. Then it runs. Never in hordes |
 | Tank | 1.5% | 200 | Throws rocks and smashes walls 8 times as fast |
 
 **Hordes:** every 10 to 20 minutes, 10 to 18 zombies gather 40 blocks (Bedrock: about 32) from a random player and attack. You hear them first. Not on Peaceful. With more than 4 players online there is one horde for every 4, in different places. Every friend within 96 blocks of you brings 5 more.
 
-**Nights:** from sunset to sunrise (about 8 minutes) zombies are 20% faster and notice you from 48 blocks, not 28. 40% are special kinds instead of 30%, hordes are 40% bigger, and kills give double Scavenging XP. Chat warns you when the sun goes down. The numbers are `NIGHT` and `HORDE` in `tools/wasteland/undead.py`.
+**Nights:** from sunset to sunrise (about 8 minutes) zombies are 20% faster and notice you from 48 blocks, not 28. About half are special kinds instead of 38%, hordes are 40% bigger, and kills give double Scavenging XP. Chat warns you when the sun goes down. The numbers are `NIGHT` and `HORDE` in `tools/wasteland/undead.py`.
 
 To keep servers fast, hordes and screamers add no zombies once there are 60 around a player or 250 in the world.
 
@@ -172,14 +189,34 @@ Build it at the Gunsmithing Bench, in the **Power** and **Machines** tabs. It wo
 | Tripwire x4 | 1 Steel Ingot, 3 Copper Wire | Lets power through when a zombie walks over it. Pieces that touch work as one. You can walk through it |
 | Motion Sensor x1 | 2 Steel Ingot, 1 Circuit Board, 1 Optic Lens, 2 Copper Wire | Lets power through when a zombie is within 12 blocks |
 | Charging Station x1 | 6 Steel Ingot, 1 Car Battery, 2 Circuit Board, 8 Copper Wire, 2 Rubber | Charges electric cars and bikes within 5 blocks, full in 3 minutes. Uses 30 W |
+| Refinery | 14 Steel Ingot, 1 Engine, 2 Circuit Board, 6 Copper Wire, 2 Glass | Turns crude oil into fuel and plastic. Uses 40 W |
+| Chemistry Station | 8 Steel Ingot, 6 Glass, 1 Circuit Board, 4 Copper Wire | Makes special ammo, bombs and medicine. Uses 25 W |
+| Medical Station | 6 Steel Ingot, 4 Plastic, 1 First Aid Kit, 2 Circuit Board, 4 Copper Wire | Heals everybody within 4 blocks, half a heart a second. Uses 15 W |
 
 - **Connect:** hold a Power Cable, tap one machine, then the next. Tap the same two again to take the cable down. Cables go through walls.
 - **Zombies chew cables** they can reach while they are after somebody. A cable between poles 3 high is safe.
 - **Sensors** go between the power and what they switch on: generator, cable, sensor, cable, lamps or fences. Power gets through when a zombie comes, and for 10 seconds after the last one.
 - **Crusher:** 1 Raw Iron → 2 Metal Dust, 2 Scrap Metal → 1 Metal Dust, 1 Raw Copper → 8 Copper Wire, 1 Old Tire → 2 Rubber, 1 Bone → 6 Bone Meal, 1 Gravel → 1 Sand. Metal Dust smelts into steel.
+- **Refinery:** 1 Can of Crude Oil → 1 Fuel Can and 4 Plastic, 8 seconds each.
+- **Chemistry Station:** tap it for its own menu. It makes everything in the table below, and only while it has power.
 - **Gas Pumps** stand at gas stations and can’t be moved. Bring 10 W to one, then tap it with an Empty Can or park within 4 blocks. A new can comes up every 3 minutes, up to 8.
 - **Not enough power?** Without a Fuse Box, everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
 - **Turrets** on a cable use 20 W, shoot twice as fast, do 6 damage and reach 24 blocks. They still need ammo.
+
+| At the Chemistry Station | Made from | |
+|---|---|---|
+| Fire Rounds x20 | 2 Steel Ingot, 3 Gunpowder, 2 Animal Fat | Sets zombies on fire |
+| Shock Rounds x20 | 2 Steel Ingot, 2 Gunpowder, 4 Copper Wire, 1 Battery Acid | Stuns zombies, lowers riot shields |
+| Piercing Rounds x20 | 5 Steel Ingot, 4 Gunpowder | Goes through bodies and shields |
+| Pipe Bomb x2 | 2 Steel Ingot, 5 Gunpowder, 1 Copper Wire | Throw it: 40 damage, 26 farther out, 4.5 blocks. Blocks are safe |
+| Firebomb x2 | 2 Glass, 3 Animal Fat, 1 Paper | Throw it: the ground burns for 8 seconds |
+| Grenade x3 | 3 Steel Ingot, 6 Gunpowder, 1 Plastic | For the Grenade Launcher: 60 damage, 30 farther out, 5 blocks |
+| First Aid Kit | 3 Bandage, 1 Battery Acid, 1 Plastic | Heals 10 hearts |
+| Painkillers x2 | 2 Bone Meal, 1 Redstone, 1 Plastic | 20% less damage for a minute |
+| Adrenaline | 1 Battery Acid, 2 Redstone, 1 Plastic | Much faster for 30 seconds |
+| Battery Acid x2 | 2 Gunpowder, 1 Copper Ingot, 1 Glass | For battery banks |
+
+**Armor:** Scrap (12 points for a full set) needs scrap and leather. Plastic (17, iron has 15) needs plastic, steel and leather. Both are in the Armor tab. You wear them like any other armor.
 - **Materials:** rubber is smelted from Old Tires (garages, farms, oil rigs, the Mechanic). Silicon is smelted from a Silicon Mix (2 sand and 1 coal, by hand). Battery Acid drops from Spitters. Circuit Boards and wire also turn up in offices and garages.
 - **Pick up:** Java: sneak and punch. Bedrock: mine it. Whole cans of fuel come back, a charge does not.
 

@@ -74,7 +74,7 @@ ART = {
  "gun_bench": ("k#3b3f47 g#7e8796 w#cea042 b#76502e", "wwwwwwww|kgkkkggk|kkkkkkkk|bbbbbbbb|bkkbbggb|bkkbbbbb|bbbbbbbb|kb....bk")}
 def icons():
     for f in os.listdir(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl"):
-        if not any(x in f for x in ("_red_dot", "_scope", "_sniper")): shutil.copy(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl/{f}", f"{OUT}/i/{f}")
+        if not any(x in f for x in ("_red_dot", "_scope", "_sniper", "_silencer", "_flashlight", "_laser", "_launcher")): shutil.copy(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl/{f}", f"{OUT}/i/{f}")
     for k, (pal, rows) in ART.items():
         pal = {q[0]: tuple(int(q[i:i + 2], 16) for i in (2, 4, 6)) + (255,) for q in pal.split()}; im = Image.new("RGBA", (8, 8)); [im.putpixel((x, y), pal[c]) for y, r in enumerate(rows.split("|")) for x, c in enumerate(r) if c != "."]; im.save(f"{OUT}/i/{k}.png")
 def upgrades():

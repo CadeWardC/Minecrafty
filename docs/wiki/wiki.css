@@ -104,3 +104,4 @@ ul.skills{margin-top:24px;background:var(--panel);border-radius:12px}.skills>li{
 @media(max-width:480px){.brand a{font-size:0;gap:0}.brand a img{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tile>img{transition:none}.tile:hover>img{transform:none}}
 @media print{aside,.find,.sort{display:none}body{display:block}}
+.in>p+ul.big{margin-top:26px}
