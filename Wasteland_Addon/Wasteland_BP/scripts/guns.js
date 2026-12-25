@@ -56,10 +56,14 @@ function save(p, st) {
 /** The count changed. */
 function counted(st) { st.saved = false; unsaved.set(st.no, { ammo: st.ammo, kind: st.kind }); }
 
+/** How wide the view is while aiming, in degrees. Nothing says that every phone shows less than 30, so a strong scope goes to 30 first. */
+export const viewOf = gun => Math.round(70 / gun.zoom);
 function setAim(p, st, on) {
   st.aiming = on;
   st.aimAt = system.currentTick;
-  attempt(() => p.runCommand(on ? `camera @s fov_set ${Math.round(70 / st.gun.zoom)} 0.15 linear` : "camera @s fov_clear 0.1 linear"));
+  const fov = viewOf(st.gun);
+  if (on && fov < 30) attempt(() => p.runCommand("camera @s fov_set 30 0.1 linear"));
+  attempt(() => p.runCommand(on ? `camera @s fov_set ${fov} 0.15 linear` : "camera @s fov_clear 0.1 linear"));
 }
 
 function putAway(p, st) {

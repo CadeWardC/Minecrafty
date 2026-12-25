@@ -2136,70 +2136,7 @@
       }
     ]
   },
-  "panel_top_half": {
-    "controls": [
-      {
-        "container_label@data_driven_container.container_label": {
-          "layer": 9
-        }
-      },
-      {
-        "item_grid@data_driven_container.item_grid": {
-          "offset": [
-            7,
-            10
-          ],
-          "ignored": "(($container_title = 'wl.ui.gun_bench') or ($container_title = 'wl.ui.garage_bench') or ($container_title = 'wl.ui.air_bench') or ($container_title = 'wl.ui.elec_bench') or ($container_title = 'wl.ui.attach_bench'))"
-        }
-      },
-      {
-        "wl_gun_bench@data_driven_container.wl_gun_bench": {
-          "offset": [
-            0,
-            -11
-          ],
-          "ignored": "(not ($container_title = 'wl.ui.gun_bench'))"
-        }
-      },
-      {
-        "wl_garage_bench@data_driven_container.wl_garage_bench": {
-          "offset": [
-            0,
-            -11
-          ],
-          "ignored": "(not ($container_title = 'wl.ui.garage_bench'))"
-        }
-      },
-      {
-        "wl_air_bench@data_driven_container.wl_air_bench": {
-          "offset": [
-            0,
-            -11
-          ],
-          "ignored": "(not ($container_title = 'wl.ui.air_bench'))"
-        }
-      },
-      {
-        "wl_elec_bench@data_driven_container.wl_elec_bench": {
-          "offset": [
-            0,
-            -11
-          ],
-          "ignored": "(not ($container_title = 'wl.ui.elec_bench'))"
-        }
-      },
-      {
-        "wl_attach_bench@data_driven_container.wl_attach_bench": {
-          "offset": [
-            0,
-            -11
-          ],
-          "ignored": "(not ($container_title = 'wl.ui.attach_bench'))"
-        }
-      }
-    ]
-  },
-  "wl_touch_half": {
+  "wl_gun_bench_half": {
     "type": "panel",
     "size": [
       "50%",
@@ -2215,41 +2152,313 @@
       {
         "wl_gun_bench_touch@data_driven_container.wl_gun_bench_touch": {
           "anchor_from": "center",
-          "anchor_to": "center",
-          "ignored": "(not ($container_title = 'wl.ui.gun_bench'))"
-        }
-      },
-      {
-        "wl_garage_bench_touch@data_driven_container.wl_garage_bench_touch": {
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "ignored": "(not ($container_title = 'wl.ui.garage_bench'))"
-        }
-      },
-      {
-        "wl_air_bench_touch@data_driven_container.wl_air_bench_touch": {
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "ignored": "(not ($container_title = 'wl.ui.air_bench'))"
-        }
-      },
-      {
-        "wl_elec_bench_touch@data_driven_container.wl_elec_bench_touch": {
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "ignored": "(not ($container_title = 'wl.ui.elec_bench'))"
-        }
-      },
-      {
-        "wl_attach_bench_touch@data_driven_container.wl_attach_bench_touch": {
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "ignored": "(not ($container_title = 'wl.ui.attach_bench'))"
+          "anchor_to": "center"
         }
       }
     ]
   },
+  "wl_gun_bench_top": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "wl_gun_bench@data_driven_container.wl_gun_bench": {
+          "offset": [
+            0,
+            -11
+          ]
+        }
+      }
+    ]
+  },
+  "wl_garage_bench_half": {
+    "type": "panel",
+    "size": [
+      "50%",
+      "100%-27px"
+    ],
+    "offset": [
+      0,
+      27
+    ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "wl_garage_bench_touch@data_driven_container.wl_garage_bench_touch": {
+          "anchor_from": "center",
+          "anchor_to": "center"
+        }
+      }
+    ]
+  },
+  "wl_garage_bench_top": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "wl_garage_bench@data_driven_container.wl_garage_bench": {
+          "offset": [
+            0,
+            -11
+          ]
+        }
+      }
+    ]
+  },
+  "wl_air_bench_half": {
+    "type": "panel",
+    "size": [
+      "50%",
+      "100%-27px"
+    ],
+    "offset": [
+      0,
+      27
+    ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "wl_air_bench_touch@data_driven_container.wl_air_bench_touch": {
+          "anchor_from": "center",
+          "anchor_to": "center"
+        }
+      }
+    ]
+  },
+  "wl_air_bench_top": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "wl_air_bench@data_driven_container.wl_air_bench": {
+          "offset": [
+            0,
+            -11
+          ]
+        }
+      }
+    ]
+  },
+  "wl_elec_bench_half": {
+    "type": "panel",
+    "size": [
+      "50%",
+      "100%-27px"
+    ],
+    "offset": [
+      0,
+      27
+    ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "wl_elec_bench_touch@data_driven_container.wl_elec_bench_touch": {
+          "anchor_from": "center",
+          "anchor_to": "center"
+        }
+      }
+    ]
+  },
+  "wl_elec_bench_top": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "wl_elec_bench@data_driven_container.wl_elec_bench": {
+          "offset": [
+            0,
+            -11
+          ]
+        }
+      }
+    ]
+  },
+  "wl_attach_bench_half": {
+    "type": "panel",
+    "size": [
+      "50%",
+      "100%-27px"
+    ],
+    "offset": [
+      0,
+      27
+    ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "wl_attach_bench_touch@data_driven_container.wl_attach_bench_touch": {
+          "anchor_from": "center",
+          "anchor_to": "center"
+        }
+      }
+    ]
+  },
+  "wl_attach_bench_top": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "wl_attach_bench@data_driven_container.wl_attach_bench": {
+          "offset": [
+            0,
+            -11
+          ]
+        }
+      }
+    ]
+  },
+  "wl_any_half@data_driven_container.pocket_half_screen": {
+    "anchor_from": "top_middle",
+    "$pane_collection": "container_items"
+  },
+  "wl_any_top": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "item_grid@data_driven_container.item_grid": {
+          "offset": [
+            7,
+            10
+          ]
+        }
+      }
+    ]
+  },
+  "panel_top_half": {
+    "controls": [
+      {
+        "container_label@data_driven_container.container_label": {
+          "layer": 9
+        }
+      },
+      {
+        "slots@$wl_top": {}
+      }
+    ]
+  },
+  "desktop_panel": {
+    "$wl_top|default": "data_driven_container.wl_any_top",
+    "variables": [
+      {
+        "requires": "$container_rows_1",
+        "$wl_top": "data_driven_container.wl_attach_bench_top",
+        "$container_root_size": [
+          176,
+          148
+        ],
+        "$container_top_half_size": [
+          "100%",
+          60
+        ]
+      },
+      {
+        "requires": "$container_rows_2",
+        "$wl_top": "data_driven_container.wl_gun_bench_top",
+        "$container_root_size": [
+          176,
+          148
+        ],
+        "$container_top_half_size": [
+          "100%",
+          60
+        ]
+      },
+      {
+        "requires": "$container_rows_3",
+        "$wl_top": "data_driven_container.wl_garage_bench_top",
+        "$container_root_size": [
+          176,
+          148
+        ],
+        "$container_top_half_size": [
+          "100%",
+          60
+        ]
+      },
+      {
+        "requires": "$container_rows_4",
+        "$wl_top": "data_driven_container.wl_air_bench_top",
+        "$container_root_size": [
+          176,
+          148
+        ],
+        "$container_top_half_size": [
+          "100%",
+          60
+        ]
+      },
+      {
+        "requires": "$container_rows_5",
+        "$wl_top": "data_driven_container.wl_elec_bench_top",
+        "$container_root_size": [
+          176,
+          148
+        ],
+        "$container_top_half_size": [
+          "100%",
+          60
+        ]
+      },
+      {
+        "requires": "$container_rows_6",
+        "$container_root_size": [
+          176,
+          220
+        ],
+        "$container_top_half_size": [
+          "100%",
+          132
+        ]
+      }
+    ]
+  },
   "pocket_panel": {
+    "$wl_half|default": "data_driven_container.wl_any_half",
+    "variables": [
+      {
+        "requires": "$container_rows_1",
+        "$wl_half": "data_driven_container.wl_attach_bench_half"
+      },
+      {
+        "requires": "$container_rows_2",
+        "$wl_half": "data_driven_container.wl_gun_bench_half"
+      },
+      {
+        "requires": "$container_rows_3",
+        "$wl_half": "data_driven_container.wl_garage_bench_half"
+      },
+      {
+        "requires": "$container_rows_4",
+        "$wl_half": "data_driven_container.wl_air_bench_half"
+      },
+      {
+        "requires": "$container_rows_5",
+        "$wl_half": "data_driven_container.wl_elec_bench_half"
+      }
+    ],
     "controls": [
       {
         "container_gamepad_helpers@common.container_gamepad_helpers": {
@@ -2273,16 +2482,8 @@
         }
       },
       {
-        "container@data_driven_container.pocket_half_screen": {
-          "anchor_from": "top_middle",
-          "$pane_collection": "container_items",
-          "ignored": "(($container_title = 'wl.ui.gun_bench') or ($container_title = 'wl.ui.garage_bench') or ($container_title = 'wl.ui.air_bench') or ($container_title = 'wl.ui.elec_bench') or ($container_title = 'wl.ui.attach_bench'))"
-        }
-      },
-      {
-        "wl_bench@data_driven_container.wl_touch_half": {
-          "layer": 4,
-          "ignored": "(not (($container_title = 'wl.ui.gun_bench') or ($container_title = 'wl.ui.garage_bench') or ($container_title = 'wl.ui.air_bench') or ($container_title = 'wl.ui.elec_bench') or ($container_title = 'wl.ui.attach_bench')))"
+        "container@$wl_half": {
+          "layer": 4
         }
       },
       {

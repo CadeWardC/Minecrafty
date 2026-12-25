@@ -61,7 +61,7 @@
       "minecraft:map_color": "#5a6470",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 10,
+          "slot_count": 9,
           "title": "wl.ui.attach_bench",
           "show_ui_on_interaction": true
         }

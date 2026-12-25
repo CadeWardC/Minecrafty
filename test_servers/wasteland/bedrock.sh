@@ -10,7 +10,7 @@ if [ ! -d $D ] && [ -z "$NEW" ] && [ "$(uname)" != Linux ]; then echo "no folder
 if [ ! -d $D ]; then cp -r ../bedrock $D; rm -rf $D/behavior_packs/BedWars_BP $D/resource_packs/BedWars_RP; fi
 rm -rf $D/worlds $D/behavior_packs/Wasteland_BP $D/resource_packs/Wasteland_RP $D/out.txt; cp -r ../bedrock/worlds $D/worlds; rm -rf "$D/worlds/Bedrock level/db"; cp -r $R/Wasteland_BP $D/behavior_packs/; cp -r $R/Wasteland_RP $D/resource_packs/
 [ ${s%2} = world ] || rm -rf $D/behavior_packs/Wasteland_BP/{biomes,feature_rules,worldgen}
-sed -i "s/^server-port=.*/server-port=$((19588+i*2))/;s/^server-portv6=.*/server-portv6=$((19589+i*2))/" $D/server.properties
+sed -i "s/^server-port=.*/server-port=$((${PORT:-19588}+i*2))/;s/^server-portv6=.*/server-portv6=$((${PORT:-19588}+1+i*2))/" $D/server.properties
 python - $D $s <<'P'
 import sys,struct,json; sys.path.insert(0,'../../tools/wasteland'); from data import *
 d=sys.argv[1]; f=d+'/worlds/Bedrock level/level.dat'; b=bytearray(open(f,'rb').read())

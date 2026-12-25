@@ -61,7 +61,7 @@
       "minecraft:map_color": "#5a6470",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 11,
+          "slot_count": 27,
           "title": "wl.ui.garage_bench",
           "show_ui_on_interaction": true
         }

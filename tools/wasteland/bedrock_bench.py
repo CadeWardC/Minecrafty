@@ -3,7 +3,9 @@ import benchui as U, guns, skills
 from data import BENCHES, BENCH_OF, GRIDS, LETTERS, RECIPES, TABS, name
 from PIL import Image, ImageDraw
 
-def slots(k): return max(10, len(U.SLOTS[k]) + (k != "attach_bench") * 2)          # its slots, the recipe book and the result. At least ten: two rows, so the screen has room for the picture
+# Every bench has a different number of rows. The screens can only tell them apart by that: the game does not let them look at the title.
+ROWS = {k: i + 1 for i, k in enumerate(("attach_bench", "gun_bench", "garage_bench", "air_bench", "elec_bench"))}
+def slots(k): return ROWS[k] * 9                          # its slots, the recipe book and the result come first. The rest is never seen, and what lands there is put where it belongs
 def opens(k):
     """What happens when somebody taps the bench."""
     if k == "workbench": return {"minecraft:crafting_table": {"table_name": f"tile.wl:{k}.name", "crafting_tags": ["wl_workbench", "crafting_table"]}}
@@ -11,7 +13,7 @@ def opens(k):
 def config(B):
     long = {v: k for k, v in guns.SLOTS.items()}; out = {}
     for b, s in U.SLOTS.items():
-        out[b] = dict(slots=[dict(id=long.get(i, i), label=n, fits=a, **({"gun": True} if i == "gun" else {})) for i, (n, _, a) in s.items()], makes=[])
+        out[b] = dict(slots=[dict(id=long.get(i, i), label=n, fits=a, **({"gun": True} if i == "gun" else {})) for i, (n, _, a) in s.items()], makes=[], size=slots(b))
         for i, r, n, p in U.MAKES.get(b, ()):
             t = TABS[RECIPES[i][0]][0]; out[b]["makes"].append(dict(item=r, n=n, parts={q: list(v) for q, v in p.items()}, skill=skills.TAB_SKILL.get(t, "mechanics"), xp=skills.craft_xp({k: x for k, x in p.values()}), icon=B["icon"](r)))
     return out
@@ -39,15 +41,21 @@ def build(B):
             {"slots": {"type": "collection_panel", "collection_name": "container_items", "size": ["100%", "100%"], "layer": 2, "controls": l}}]}
         screens[f"wl_{k}"] = panel([U.W, U.H], k, [one(i, (U.xy(q)[0] - 1, U.xy(q)[1] - 1), "common.container_item", {}) for i, q in enumerate(cells)])
         screens[f"wl_{k}_touch"] = panel(list(U.TOUCH), f"{k}_touch", [one(i, U.touch_xy(k, q), "common.pocket_ui_container_item", {"size": [26, 26], "$cell_image_size": [26, 26], "$item_renderer_panel_size": [26, 26]}) for i, q in enumerate(cells)])
-    ours = " or ".join(f"($container_title = 'wl.ui.{k}')" for k in U.SLOTS); other = lambda k: f"(not ($container_title = 'wl.ui.{k}'))"
+    half = {"type": "panel", "size": ["50%", "100%-27px"], "offset": [0, 27], "anchor_from": "top_middle", "anchor_to": "top_left"}
+    for k in U.SLOTS:
+        screens[f"wl_{k}_half"] = {**half, "controls": [{f"wl_{k}_touch@data_driven_container.wl_{k}_touch": {"anchor_from": "center", "anchor_to": "center"}}]}
+        screens[f"wl_{k}_top"] = {"type": "panel", "size": ["100%", "100%"], "controls": [{f"wl_{k}@data_driven_container.wl_{k}": {"offset": [0, -11]}}]}
+    screens["wl_any_half@data_driven_container.pocket_half_screen"] = {"anchor_from": "top_middle", "$pane_collection": "container_items"}
+    screens["wl_any_top"] = {"type": "panel", "size": ["100%", "100%"], "controls": [{"item_grid@data_driven_container.item_grid": {"offset": [7, 10]}}]}
+    # the same switch the game uses for the height of its own panel. Anything with six rows looks as always
+    pick = lambda what, more: [{"requires": f"$container_rows_{n}", f"$wl_{what}": f"data_driven_container.wl_{k}_{what}", **more} for k, n in ROWS.items()]
     w(RP, "ui/data_driven_container_screen.json", {"namespace": "data_driven_container", **screens,
-        "panel_top_half": {"controls": [{"container_label@data_driven_container.container_label": {"layer": 9}}, {"item_grid@data_driven_container.item_grid": {"offset": [7, 10], "ignored": f"({ours})"}},
-            *({f"wl_{k}@data_driven_container.wl_{k}": {"offset": [0, -11], "ignored": other(k)}} for k in U.SLOTS)]},
-        "wl_touch_half": {"type": "panel", "size": ["50%", "100%-27px"], "offset": [0, 27], "anchor_from": "top_middle", "anchor_to": "top_left", "controls": [{f"wl_{k}_touch@data_driven_container.wl_{k}_touch": {"anchor_from": "center", "anchor_to": "center", "ignored": other(k)}} for k in U.SLOTS]},
-        "pocket_panel": {"controls": [
+        "panel_top_half": {"controls": [{"container_label@data_driven_container.container_label": {"layer": 9}}, {"slots@$wl_top": {}}]},
+        "desktop_panel": {"$wl_top|default": "data_driven_container.wl_any_top", "variables": pick("top", {"$container_root_size": [176, 148], "$container_top_half_size": ["100%", 60]}) + [{"requires": "$container_rows_6", "$container_root_size": [176, 220], "$container_top_half_size": ["100%", 132]}]},
+        "pocket_panel": {"$wl_half|default": "data_driven_container.wl_any_half", "variables": pick("half", {}), "controls": [
             {"container_gamepad_helpers@common.container_gamepad_helpers": {"layer": 3}}, {"header@data_driven_container.pocket_header_area": {"layer": 2}}, {"bg@data_driven_container.pocket_background_panel": {"layer": 0}},
             {"inventory@data_driven_container.pocket_half_screen": {"$container_size": 36, "$pane_collection": "combined_hotbar_and_inventory_items"}},
-            {"container@data_driven_container.pocket_half_screen": {"anchor_from": "top_middle", "$pane_collection": "container_items", "ignored": f"({ours})"}}, {"wl_bench@data_driven_container.wl_touch_half": {"layer": 4, "ignored": f"(not ({ours}))"}},
+            {"container@$wl_half": {"layer": 4}},
             {"selected_item_details_factory@common.selected_item_details_factory": {}}, {"item_lock_notification_factory@common.item_lock_notification_factory": {"$offset": [0, "85%"]}}, {"gamepad_cursor@common.gamepad_cursor_button": {}},
             {"inventory_selected_icon_button@common.inventory_selected_icon_button": {}}, {"hold_icon@common.inventory_take_progress_icon_button": {}}, {"flying_item_renderer@common.flying_item_renderer": {"layer": 12}}]}})
     return [f"wl.ui.{k}={BENCHES[k]['name']}" for k in U.SLOTS] + ["item.wl:ui_book=Recipes", "item.wl:ui_more=Something is missing"]

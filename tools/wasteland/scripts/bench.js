@@ -233,6 +233,16 @@ export async function openList(block, player) {
 }
 const wants = new Map();                // place of a bench -> what was picked in the list
 
+/** Puts a bench down anew, with what is in it. */
+export function renew(block) {
+  const look = block.permutation, old = box(block), inside = [];
+  for (let i = 0; i < (old?.size ?? 0); i++) { const it = old.getItem(i); if (it && !markOf(it)) inside.push([i, it]); old.setItem(i); }
+  open.delete(keyOf(block));
+  block.setType("minecraft:air");
+  block.setPermutation(look);
+  const c = box(block);
+  for (const [i, it] of inside) if (c) c.setItem(i, it); else block.dimension.spawnItem(it, block.center());
+}
 export function startBenches() {
   world.beforeEvents.playerInteractWithBlock.subscribe(e => {
     const { block, player, isFirstEvent } = e;
@@ -241,7 +251,8 @@ export function startBenches() {
     if (!UI[kindOf(block)]) return;
     if (player.isSneaking && kindOf(block) !== "attach_bench" && !player.getComponent("minecraft:equippable").getEquipment("Mainhand")) { e.cancel = true; if (isFirstEvent) system.run(() => openList(block, player).catch(x => console.error("bench: " + x))); return; }
     // a bench from before 0.9 has no slots yet: it is put down anew
-    if (!box(block)) { e.cancel = true; if (isFirstEvent) system.run(() => attempt(() => { const look = block.permutation; block.setType("minecraft:air"); block.setPermutation(look); player.onScreenDisplay.setActionBar("§eThis bench got slots. Open it again"); })); return; }
+    // and one from before 0.9.1 has fewer of them. What lies in it stays
+    if (box(block)?.size !== UI[kindOf(block)].size) { e.cancel = true; if (isFirstEvent) system.run(() => attempt(() => { renew(block); player.onScreenDisplay.setActionBar("§eThis bench is up to date now. Open it again"); })); return; }
     if (isFirstEvent) system.runTimeout(() => attempt(() => openBench(block, player)), 2);
   });
   world.afterEvents.blockContainerOpened.subscribe(({ block, openSource }) => { const p = openSource.entity; if (p?.typeId === "minecraft:player") openBench(block, p); });
