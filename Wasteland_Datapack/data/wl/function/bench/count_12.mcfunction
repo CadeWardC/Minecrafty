@@ -8,3 +8,4 @@ execute store result storage wl:ui d.battery int 1 store result score #battery w
 execute store result storage wl:ui d.turbine int 1 store result score #turbine wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"turbine"}] 0
 execute store result storage wl:ui d.rotor int 1 store result score #rotor wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"rotor"}] 0
 execute store result storage wl:ui d.steel int 1 store result score #steel wl.v run clear @s minecraft:music_disc_otherside[minecraft:custom_data~{wl:"steel"}] 0
+execute store result storage wl:ui d.titanium int 1 store result score #titanium wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"titanium"}] 0

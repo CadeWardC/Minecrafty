@@ -1,0 +1,60 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "wl:cross_s0_military",
+        "processors": {
+          "processors": []
+        },
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "wl:cross_s1_military",
+        "processors": {
+          "processors": []
+        },
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "wl:cross_s2_military",
+        "processors": {
+          "processors": []
+        },
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "wl:cross_s3_military",
+        "processors": {
+          "processors": []
+        },
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "wl:cross_s4_military",
+        "processors": {
+          "processors": []
+        },
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

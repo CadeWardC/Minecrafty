@@ -1,0 +1,22 @@
+{
+  "format_version": "1.17.0",
+  "minecraft:ore_feature": {
+    "description": {
+      "identifier": "wl:titanium"
+    },
+    "count": 4,
+    "replace_rules": [
+      {
+        "places_block": "wl:titanium_ore",
+        "may_replace": [
+          {
+            "name": "minecraft:deepslate"
+          },
+          {
+            "name": "minecraft:tuff"
+          }
+        ]
+      }
+    ]
+  }
+}

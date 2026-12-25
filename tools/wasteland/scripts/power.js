@@ -2,7 +2,8 @@ import { ItemStack, system, world } from "@minecraft/server";
 import { openBench, openChem } from "./bench.js";
 import { broken, fuel, full, health, state, tank } from "./cars.js";
 import { hurt } from "./guns.js";
-import { CARS, DEVICES, IDS, NAMES, POWER, RULES, SKILL_RULES } from "./config.js";
+import { CARS, DEVICES, IDS, NAMES, NUKE, POWER, RULES, SKILL_RULES } from "./config.js";
+import { askCode, feedReactor, fixGrid, listen, newCode, openVault, reactorGone, startNuclear, streetLights } from "./nuclear.js";
 import { all, playersNear } from "./roster.js";
 import { gain, lucky } from "./skills.js";
 import { asleep, hunt, unaware, wake } from "./undead.js";
@@ -35,6 +36,7 @@ export function load() {
 function add(key, k, rest = {}) {
   const [dim, x, y, z] = key.split(","), n = { key, dim, at: { x: +x, y: +y, z: +z }, k, on: k === "switch" || k === "pole", fuel: 0, store: 0, dry: false, mode: 0, item: undefined, many: 0, hand: false, cables: new Set(), ...rest };
   if (k === "gas_pump" && rest.fuel === undefined) { const [lo, hi] = POWER.pump.start; n.fuel = POWER.can * (lo + Math.floor(Math.random() * (hi - lo + 1))); }
+  if (k === "keypad" && !n.mode) n.mode = newCode();
   nodes.set(key, n);
   return n;
 }
@@ -65,7 +67,9 @@ function show(n, block = blockOf(n)) {
   if (n.k === "turret" || !block || block.typeId !== `wl:${n.k}` || block.permutation.getState("wl:on") === looks) return;
   block.setPermutation(block.permutation.withState("wl:on", looks));
 }
-function turn(n, on) { if (n.on !== on) { n.on = on; show(n); keep(n); } }
+/** Gas pumps close to a working power station need no cable. */
+const cityPower = n => { for (const m of nodes.values()) if (m.k === "grid" && m.on && m.dim === n.dim && Math.hypot(m.at.x - n.at.x, m.at.y - n.at.y, m.at.z - n.at.z) <= NUKE.grid.range) return true; return false; };
+function turn(n, on) { if (n.k === "gas_pump" && !on) on = cityPower(n); if (n.on !== on) { n.on = on; show(n); keep(n); } }
 
 // ---- cables ----
 export const height = n => spec(n.k).hook;
@@ -101,7 +105,8 @@ function gone(n) {
   for (const c of [...n.cables]) { cut(c); drop("cable", 1); }
   if (n.k === "treadmill") free(n);
   if (n.many) attempt(() => dim.spawnItem(new ItemStack(IDS[n.item][0], n.many), at));
-  if (n.k !== "treadmill" && n.k !== "gas_pump" && n.fuel >= POWER.can) drop("fuel_can", Math.floor(n.fuel / POWER.can));
+  if (n.k === "reactor") reactorGone(n, at);
+  else if (n.k !== "treadmill" && n.k !== "gas_pump" && n.fuel >= POWER.can) drop("fuel_can", Math.floor(n.fuel / POWER.can));
   nodes.delete(n.key);
   for (const [id, key] of from) if (key === n.key) from.delete(id);
   world.setDynamicProperty(`wl:pn:${n.key}`, undefined);
@@ -191,6 +196,9 @@ function second(real = true) {
     if (n.k === "lift") attempt(() => lift(n, beat));
     if (n.k === "charger") attempt(() => charge(n, beat));
     if (n.k === "gas_pump") attempt(() => serve(n, beat));
+    if (n.k === "reactor") attempt(() => burn(n, beat));
+    if (n.k === "vault_lock" && !n.mode) attempt(() => openVault(n, keep));
+    if (n.k === "grid" && beat % 2 === 0) streetLights(n);
     if (n.k === "crusher") attempt(() => crush(n, beat));
     if (n.k === "refinery") attempt(() => crush(n, beat));
     if (n.k === "medstation" && beat % 2 === 0) attempt(() => treat(n));
@@ -213,6 +221,18 @@ function second(real = true) {
     for (const m of net) if (m.k === "fusebox") turn(m, on); else if (spec(m.k).use) turn(m, on || fed.has(spec(m.k).group));
   }
 }
+/** The reactor: like a generator, without the noise. */
+function burn(n, beat) {
+  const dim = world.getDimension(n.dim), at = middle(n, 1);
+  if (--n.fuel <= 0) { n.fuel = 0; turn(n, false); dim.playSound("random.fizz", at, { pitch: 0.6 }); return; }
+  if (beat % 5 === 0) dim.playSound("beacon.ambient", at, { volume: 0.7, pitch: 0.6 });
+  if (beat % 10 === 0) keep(n);
+}
+const loud = n => {
+  const dim = world.getDimension(n.dim), at = middle(n, 1);
+  const N = POWER.noise, ears = dim.getEntities({ location: at, maxDistance: N.range, families: ["wl_undead"] }).filter(e => unaware(e) && !asleep(e));
+  for (let i = 0; i < N.most && ears.length; i++) hunt(ears.splice(Math.floor(Math.random() * ears.length), 1)[0], RULES.chase * 3);
+};
 function run(n, beat) {
   const dim = world.getDimension(n.dim), at = middle(n, 1);
   if (--n.fuel <= 0) { n.fuel = 0; turn(n, false); dim.playSound("random.fizz", at); return; }
@@ -222,8 +242,7 @@ function run(n, beat) {
   keep(n);
   // loud: whoever hears it comes to look
   if (!playersNear(dim, at, 48).length) return;
-  const N = POWER.noise, ears = dim.getEntities({ location: at, maxDistance: N.range, families: ["wl_undead"] }).filter(e => unaware(e) && !asleep(e));
-  for (let i = 0; i < N.most && ears.length; i++) hunt(ears.splice(Math.floor(Math.random() * ears.length), 1)[0], RULES.chase * 3);
+  loud(n);
 }
 
 // ---- zombies on treadmills ----
@@ -379,7 +398,7 @@ const min = n => `${Math.ceil(n.fuel / 60)} min`;
 const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "refinery" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold a Can of Crude Oil   ") : n.k === "gas_pump" ? `§f${Math.floor(n.fuel / POWER.can)}§7 cans left   ` : n.k === "charger" ? (c => c ? `§7Battery §f${Math.floor(fuel(c) / tank(c) * 100)}%   ` : "§ePark an electric car or bike next to it   ")(parked(n, POWER.charger.range, electric)) : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
 function tell(p, n) {
   if (!n.here) return;
-  const s = sum(reach(n, new Set())), own = n.k !== "generator" && n.k !== "switch" ? extra(n) : n.k === "generator" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.k === "switch" ? (n.on ? "§aOn   " : "§cOff   ") : "";
+  const s = sum(reach(n, new Set())), own = n.k === "reactor" && !n.fuel ? "§eNeeds a Fuel Rod   " : n.k !== "generator" && n.k !== "reactor" && n.k !== "switch" ? extra(n) : n.k !== "switch" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.on ? "§aOn   " : "§cOff   ";
   const dark = s.make < s.use && (!s.banks || s.dry || s.store <= 0);
   say(p, `${own}§7Makes §f${s.make} W§7   needs ${dark ? "§c" : "§f"}${s.use} W${s.banks ? `§7   stored §f${Math.floor(s.store / s.banks / POWER.bank * 100)}%` : ""}${dark ? "   §cNot enough power" : ""}`);
 }
@@ -423,6 +442,13 @@ export function tapMachine(p, block) {
     give(p, "fuel_can", 1);
     p.dimension.playSound("bucket.fill_water", middle(n), { pitch: 0.7 });
     return tell(p, n);
+  }
+  if (n.k === "keypad") return void askCode(p, n, m => turn(m, true), loud).catch(e => console.error("keypad: " + e));
+  if (n.k === "grid" && !n.on) { fixGrid(p, n, turn); return second(false); }
+  if (n.k === "radio") { second(false); return listen(p, n); }
+  if (n.k === "reactor") {
+    if (held === "wl:uranium_rod") { if (!feedReactor(p, n, keep, middle)) return; }
+    else if (n.on || n.fuel > 0) { turn(n, !n.on); p.dimension.playSound(n.on ? "random.click" : "random.fizz", middle(n)); }
   }
   if (n.k === "power_bench") { second(false); return void openBench(p, block).catch(e => console.error("bench: " + e)); }
   if (n.k === "chem") { second(false); if (n.on) return void openChem(p, block).catch(e => console.error("chem: " + e)); }
@@ -517,6 +543,13 @@ function tidy() {
 }
 
 export function startPower() {
+  startNuclear(() => [...nodes.values()]);
+  world.beforeEvents.playerBreakBlock.subscribe(e => {
+    if (e.block.typeId !== "wl:reactor" || !nodes.get(spot(e.block.dimension, e.block.location))?.on) return;
+    e.cancel = true;
+    const p = e.player;
+    system.run(() => say(p, "§cIt is running. Tap it to switch it off first"));
+  });
   system.run(load);
   system.runInterval(() => { if (ready && nodes.size) second(); }, 20);
   system.runInterval(() => { if (nodes.size) half(); }, 10);

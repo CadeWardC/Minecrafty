@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:hazard_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:hazard_armor"
+      }
+    ]
+  }
+}

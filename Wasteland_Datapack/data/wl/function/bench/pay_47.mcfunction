@@ -1,2 +1,3 @@
-clear @s minecraft:glass 2
-clear @s minecraft:copper_ingot 1
+clear @s #minecraft:coals 1
+clear @s minecraft:bone_meal 2
+clear @s minecraft:flint 1

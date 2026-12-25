@@ -1,0 +1,409 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_relic",
+          "weight": 26,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Scrap Metal"
+                },
+                "minecraft:item_model": "wl:scrap",
+                "minecraft:lore": [
+                  {
+                    "text": "Rusty, but it melts",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "scrap"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 16,
+                "max": 40
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 18,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 10,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 4,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "LMG"
+                },
+                "minecraft:item_model": "wl:lmg",
+                "minecraft:lore": [
+                  {
+                    "text": "100 rounds, slow to reload",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "Damage 6   Magazine 100",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "lmg",
+                  "gun": {
+                    "id": "lmg",
+                    "scope": "none",
+                    "ammo": 0,
+                    "sil": 0,
+                    "rail": "none",
+                    "big": 0,
+                    "kind": "none"
+                  }
+                },
+                "minecraft:max_stack_size": 1,
+                "minecraft:rarity": "common",
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 6,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Assault Rifle"
+                },
+                "minecraft:item_model": "wl:rifle",
+                "minecraft:lore": [
+                  {
+                    "text": "Good at everything",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "Damage 7   Magazine 40",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "rifle",
+                  "gun": {
+                    "id": "rifle",
+                    "scope": "none",
+                    "ammo": 0,
+                    "sil": 0,
+                    "rail": "none",
+                    "big": 0,
+                    "kind": "none"
+                  }
+                },
+                "minecraft:max_stack_size": 1,
+                "minecraft:rarity": "common",
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Sniper Scope"
+                },
+                "minecraft:item_model": "wl:sniper",
+                "minecraft:lore": [
+                  {
+                    "text": "Hunting rifle only",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "sniper"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Laser"
+                },
+                "minecraft:item_model": "wl:laser",
+                "minecraft:lore": [
+                  {
+                    "text": "Twice as accurate without aiming",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "laser"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 9,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Piercing Rounds"
+                },
+                "minecraft:item_model": "wl:ammo_ap",
+                "minecraft:lore": [
+                  {
+                    "text": "Goes through bodies and riot shields. Fits every gun. Keep it in your hotbar to load it",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "ammo_ap"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 16,
+                "max": 32
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 8,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Circuit Board"
+                },
+                "minecraft:item_model": "wl:circuit",
+                "minecraft:lore": [
+                  {
+                    "text": "The brain of a machine",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "circuit"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 7,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:consumable": {
+                  "consume_seconds": 2.8,
+                  "animation": "bow",
+                  "sound": "minecraft:item.armor.equip_leather",
+                  "has_consume_particles": false,
+                  "on_consume_effects": [
+                    {
+                      "type": "minecraft:apply_effects",
+                      "effects": [
+                        {
+                          "id": "minecraft:instant_health",
+                          "amplifier": 1,
+                          "duration": 1,
+                          "show_particles": false
+                        },
+                        {
+                          "id": "minecraft:regeneration",
+                          "amplifier": 1,
+                          "duration": 300,
+                          "show_particles": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "minecraft:item_name": {
+                  "text": "First Aid Kit"
+                },
+                "minecraft:item_model": "wl:medkit",
+                "minecraft:lore": [
+                  {
+                    "text": "Hold right-click to heal 10 hearts",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "medkit"
+                },
+                "minecraft:max_stack_size": 4,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

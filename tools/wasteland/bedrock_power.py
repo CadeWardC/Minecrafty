@@ -1,5 +1,5 @@
 """Bedrock side of power.py: the machines as real blocks, and the cable as one long thin entity that hangs through."""
-import power as P, undead as U
+import nuclear as X, power as P, undead as U
 FACES = (("north", 0), ("west", 90), ("south", 180), ("east", 270))
 
 def build(B):
@@ -29,6 +29,7 @@ def build(B):
         if k == "gate": per.append({"condition": "q.block_state('wl:on') == 1", "components": {"minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-8, 0, -2], "size": [16, 2, 4]}}})
         if q["turn"]: per += [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{f}'", "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}} for f, r in FACES]
         if k == "tripwire": comp["minecraft:collision_box"] = False
+        if k in X.SOLID: comp["minecraft:destructible_by_mining"] = False; comp["minecraft:destructible_by_explosion"] = False
         if k == "gas_pump": comp["minecraft:destructible_by_mining"] = {"seconds_to_destroy": 5}; comp["minecraft:loot"] = "loot_tables/wl/gas_pump.json"; w(BP, "loot_tables/wl/gas_pump.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "wl:steel", "weight": 1, "functions": [{"function": "set_count", "count": 3}]}]}]})      # nobody takes a gas pump home
         w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": desc, "components": comp, "permutations": per}})
 
@@ -48,7 +49,15 @@ def build(B):
     w(BP, "entities/cable.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "wl:cable", "is_spawnable": False, "is_summonable": True, "properties": {"wl:far": prop(0., 20.), "wl:rise": prop(-20., 20.), "wl:sag": prop(0., 4.)}},
         "components": {"minecraft:type_family": {"family": ["wl_cable", "inanimate"]}, "minecraft:collision_box": {"width": .1, "height": .1}, "minecraft:health": {"value": 1, "max": 1}, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:persistent": {},
             "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
+    # ore: a plain block. The script gives out what is in it, so that only a good pickaxe gets something
+    for k, im in X.textures().items():
+        add(k, im); blocks[f"wl:{k}"] = {"sound": "deepslate" if k == "titanium_ore" else "stone"}; lang.append(f"tile.wl:{k}.name={X.ORE[k]['name']}")
+        w(BP, "loot_tables/wl/nothing.json", {"pools": []}); w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": {"identifier": f"wl:{k}", "menu_category": {"category": "nature"}}, "components": {"minecraft:display_name": f"tile.wl:{k}.name", "minecraft:geometry": "minecraft:geometry.full_block", "minecraft:material_instances": {"*": {"texture": f"wl_{k}", "render_method": "opaque"}},
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": 15, "item_specific_speeds": [{"item": {"tags": f"q.any_tag('minecraft:{t}_tier') && q.any_tag('minecraft:is_pickaxe')"}, "destroy_speed": s} for t, s in (("stone", 5), ("iron", 1.1), ("diamond", .8), ("netherite", .7))]}, "minecraft:destructible_by_explosion": {"explosion_resistance": 3}, "minecraft:loot": "loot_tables/wl/nothing.json"}}})
+    w(BP, "features/titanium.json", {"format_version": "1.17.0", "minecraft:ore_feature": {"description": {"identifier": "wl:titanium"}, "count": X.VEIN["size"], "replace_rules": [{"places_block": "wl:titanium_ore", "may_replace": [{"name": "minecraft:deepslate"}, {"name": "minecraft:tuff"}]}]}})
+    w(BP, "feature_rules/titanium_rule.json", {"format_version": "1.21.60", "minecraft:feature_rules": {"description": {"identifier": "wl:titanium_rule", "places_feature": "wl:titanium"}, "conditions": {"placement_pass": "underground_pass", "minecraft:biome_filter": [{"test": "has_biome_tag", "operator": "==", "value": "wl_wasteland"}]},
+        "distribution": {"iterations": X.VEIN["count"], "x": {"distribution": "uniform", "extent": [0, 16]}, "y": {"distribution": "uniform", "extent": [X.VEIN["low"], X.VEIN["high"]]}, "z": {"distribution": "uniform", "extent": [0, 16]}}}})
     lang.append("entity.wl:cable.name=Power Cable")
     turret = P.TURRET
-    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, charger=P.CHARGER, pump=P.PUMP, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, refine=P.REFINE, refineTime=P.REFINE_TIME, plastic=P.PLASTIC, medic=P.MEDIC, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT)
+    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, charger=P.CHARGER, pump=P.PUMP, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, refine=P.REFINE, refineTime=P.REFINE_TIME, plastic=P.PLASTIC, medic=P.MEDIC, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT, NUKE=dict(rad={**X.RAD, "suit": X.SUIT}, reactor=X.REACTOR, grid=X.GRID, radio=X.RADIO, bunker=X.BUNKER, solid=X.SOLID, ore={k: dict(drop=d["drop"], many=d["many"]) for k, d in X.ORE.items()}))
     return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg)

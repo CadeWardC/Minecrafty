@@ -25,7 +25,7 @@ SKILLS = {
 XP = dict(kill=8, loot=15, repair=10, fix=5, ram=3, trip=20, drive=2,
           sneak=4, ambush=5, heal=3, dig=1, ore=6)     # sneak = every 2 seconds close to a zombie, heal = per point of health (half a heart), fix = car health per XP, trip = blocks per payout of "drive", ram = per point of damage the car takes
 AMMO = ("ammo_pistol", 6, 12)
-WORTH = {"steel": 2, "stick": .25, "bone_meal": .25, "paper": .25, "barrel": 5, "receiver": 5, "trigger": 5, "stock": 5, "magazine": 5, "lens": 5, "engine": 5, "wheel": 5, "battery": 5, "chassis": 5, "wing": 5, "propeller": 5, "rotor": 8, "copper_wire": .25, "circuit": 3, "plastic": .5, "rifled_barrel": 6, "bolt": 5, "gearbox": 6, "suspension": 5, "v8": 10, "turbine": 9, "landing_gear": 8, "control_panel": 5, "motor": 4, "transformer": 5}
+WORTH = {"steel": 2, "stick": .25, "bone_meal": .25, "paper": .25, "barrel": 5, "receiver": 5, "trigger": 5, "stock": 5, "magazine": 5, "lens": 5, "engine": 5, "wheel": 5, "battery": 5, "chassis": 5, "wing": 5, "propeller": 5, "rotor": 8, "copper_wire": .25, "circuit": 3, "plastic": .5, "rifled_barrel": 6, "bolt": 5, "gearbox": 6, "suspension": 5, "v8": 10, "turbine": 9, "landing_gear": 8, "control_panel": 5, "motor": 4, "transformer": 5, "titanium": 4, "uranium": 4, "uranium_rod": 10}
 def craft_xp(cost): return max(1, round(sum(WORTH.get(k, 1) * n for k, n in cost.items())))
 TAB_SKILL = {"Defenses": "building", "Power": "building", "Machines": "building", "Electric Parts": "building", "Salvage": "scavenging"}   # every other bench tab is mechanics
 DEATH = dict(skills=(3, 5), percent=(40, 60))      # a death hits this many skills at random, and each of them loses this much of its levels. Skills at level 0 are not picked
@@ -34,6 +34,6 @@ SHARE = 6                               # blocks: how far a medic reaches
 STEP = dict(dig=.2, quiet=.05)          # Bedrock has no finer steps for these two
 # what counts as digging. Ores: what comes out of them, how many, and the least the pickaxe has to be (0 any, 1 stone, 2 iron)
 GROUND = "stone deepslate granite diorite andesite tuff calcite dirt coarse_dirt grass_block sand red_sand gravel clay sandstone red_sandstone netherrack".split()
-ORES = dict(coal=("coal", 1, 0), copper=("raw_copper", 3, 1), iron=("raw_iron", 1, 1), lapis=("lapis_lazuli", 5, 1), gold=("raw_gold", 1, 2), redstone=("redstone", 4, 2), emerald=("emerald", 1, 2), diamond=("diamond", 1, 2))
+ORES = dict(coal=("coal", 1, 0), copper=("raw_copper", 3, 1), iron=("raw_iron", 1, 1), lapis=("lapis_lazuli", 5, 1), gold=("raw_gold", 1, 2), redstone=("redstone", 4, 2), diamond=("diamond", 1, 2), titanium=("raw_titanium", 1, 2), uranium=("uranium", 1, 2))
 PICKS = [["wooden", "golden"], ["stone", "copper"], ["iron", "diamond", "netherite"]]
-def ore_blocks(k): return [f"{k}_ore", f"deepslate_{k}_ore"]
+def ore_blocks(k): return ["deepslate_emerald_ore"] if k == "titanium" else ["emerald_ore"] if k == "uranium" else [f"{k}_ore", f"deepslate_{k}_ore"]

@@ -17,10 +17,12 @@ SLOTS = dict(helmet=("head", "Helmet"), chestplate=("chest", "Chestplate"), legg
 ARMOR = {
     "scrap":   dict(name="Scrap", points=(2, 5, 4, 1), wear=(130, 190, 180, 150), tip="Rusty plates and leather"),
     "plastic": dict(name="Plastic", points=(3, 7, 5, 2), wear=(230, 340, 320, 270), tip="Light, and tougher than iron"),
+    "titanium": dict(name="Titanium", points=(4, 8, 6, 3), wear=(480, 700, 660, 560), tip="The best there is"),
+    "hazard":  dict(name="Hazard", points=(1, 4, 3, 1), wear=(140, 200, 190, 160), tip="All four pieces keep radiation out"),
 }
 PIECES = {f"{a}_{s}": dict(name=f"{d['name']} {SLOTS[s][1]}", set=a, piece=s, slot=SLOTS[s][0], points=d["points"][i], wear=d["wear"][i], tip=f"{d['tip']}. Armor {d['points'][i]}") for a, d in ARMOR.items() for i, s in enumerate(SLOTS)}
 
-COL = {"scrap": ((122, 72, 44), (150, 158, 170), (70, 60, 54)), "plastic": ((54, 74, 92), (232, 150, 44), (32, 40, 50))}
+COL = {"scrap": ((122, 72, 44), (150, 158, 170), (70, 60, 54)), "plastic": ((54, 74, 92), (232, 150, 44), (32, 40, 50)), "titanium": ((168, 178, 192), (64, 120, 176), (52, 58, 70)), "hazard": ((226, 188, 40), (40, 42, 44), (28, 30, 32))}
 FACES = lambda u, v, w, h, d: ((u + d, v, w, d), (u, v + d, d, h), (u + d, v + d, w, h), (u + d + w, v + d, d, h), (u + 2 * d + w, v + d, w, h))
 def worn(a, legs):
     """The 64x32 sheet everybody's armor uses. Layer 1 is helmet, chest and boots, layer 2 the leggings."""

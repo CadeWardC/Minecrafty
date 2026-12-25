@@ -10,6 +10,11 @@ execute if entity @s[tag=wl.d_power_bench] run scoreboard players set #b wl.v 1
 execute if entity @s[tag=wl.d_power_bench] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:bench/open
 execute if entity @s[tag=wl.d_chem] run function wl:power/solve_now
 execute if entity @s[tag=wl.d_chem,tag=wl.on] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:power/open_chem
+execute if entity @s[tag=wl.d_keypad] run return run function wl:bunker/ask
+execute if entity @s[tag=wl.d_grid,tag=!wl.on] run return run function wl:grid/fix
+execute if entity @s[tag=wl.d_radio] run return run function wl:bunker/radio
+execute if entity @s[tag=wl.d_reactor] run function wl:reactor/tap
+execute if entity @s[tag=wl.d_reactor] if score #fed wl.v matches 1 run return 0
 execute if entity @s[tag=wl.d_crusher] run function wl:power/feed
 execute if entity @s[tag=wl.d_crusher] if score #fed wl.v matches 1 run return 0
 execute if entity @s[tag=wl.d_refinery] run function wl:power/feed_oil

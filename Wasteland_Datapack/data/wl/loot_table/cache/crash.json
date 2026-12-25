@@ -1,0 +1,535 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 26,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Titanium"
+                },
+                "minecraft:item_model": "wl:titanium",
+                "minecraft:lore": [
+                  {
+                    "text": "Light and very strong. For the best things",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "titanium"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_ward",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Raw Titanium"
+                },
+                "minecraft:item_model": "wl:raw_titanium",
+                "minecraft:lore": [
+                  {
+                    "text": "Deep underground. Smelt into titanium",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "raw_titanium"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_relic",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Scrap Metal"
+                },
+                "minecraft:item_model": "wl:scrap",
+                "minecraft:lore": [
+                  {
+                    "text": "Rusty, but it melts",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "scrap"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_otherside",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Steel Ingot"
+                },
+                "minecraft:item_model": "wl:steel",
+                "minecraft:lore": [
+                  {
+                    "text": "Guns, cars and walls start here",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "steel"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Wing Panel"
+                },
+                "minecraft:item_model": "wl:wing",
+                "minecraft:lore": [
+                  {
+                    "text": "Aircraft part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "wing"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Landing Gear"
+                },
+                "minecraft:item_model": "wl:landing_gear",
+                "minecraft:lore": [
+                  {
+                    "text": "Plane part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "landing_gear"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Turbine"
+                },
+                "minecraft:item_model": "wl:turbine",
+                "minecraft:lore": [
+                  {
+                    "text": "Helicopter part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "turbine"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Control Panel"
+                },
+                "minecraft:item_model": "wl:control_panel",
+                "minecraft:lore": [
+                  {
+                    "text": "Aircraft part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "control_panel"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Copper Wire"
+                },
+                "minecraft:item_model": "wl:copper_wire",
+                "minecraft:lore": [
+                  {
+                    "text": "For cables and machines",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "copper_wire"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Circuit Board"
+                },
+                "minecraft:item_model": "wl:circuit",
+                "minecraft:lore": [
+                  {
+                    "text": "The brain of a machine",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "circuit"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 9,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:consumable": {
+                  "consume_seconds": 1.6,
+                  "animation": "bow",
+                  "sound": "minecraft:item.armor.equip_leather",
+                  "has_consume_particles": false,
+                  "on_consume_effects": [
+                    {
+                      "type": "minecraft:apply_effects",
+                      "effects": [
+                        {
+                          "id": "minecraft:instant_health",
+                          "amplifier": 0,
+                          "duration": 1,
+                          "show_particles": false
+                        },
+                        {
+                          "id": "minecraft:regeneration",
+                          "amplifier": 1,
+                          "duration": 100,
+                          "show_particles": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "minecraft:item_name": {
+                  "text": "Bandage"
+                },
+                "minecraft:item_model": "wl:bandage",
+                "minecraft:lore": [
+                  {
+                    "text": "Hold right-click to heal 4 hearts",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "bandage"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:consumable": {
+                  "consume_seconds": 2.8,
+                  "animation": "bow",
+                  "sound": "minecraft:item.armor.equip_leather",
+                  "has_consume_particles": false,
+                  "on_consume_effects": [
+                    {
+                      "type": "minecraft:apply_effects",
+                      "effects": [
+                        {
+                          "id": "minecraft:instant_health",
+                          "amplifier": 1,
+                          "duration": 1,
+                          "show_particles": false
+                        },
+                        {
+                          "id": "minecraft:regeneration",
+                          "amplifier": 1,
+                          "duration": 300,
+                          "show_particles": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "minecraft:item_name": {
+                  "text": "First Aid Kit"
+                },
+                "minecraft:item_model": "wl:medkit",
+                "minecraft:lore": [
+                  {
+                    "text": "Hold right-click to heal 10 hearts",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "medkit"
+                },
+                "minecraft:max_stack_size": 4,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 9,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Plastic"
+                },
+                "minecraft:item_model": "wl:plastic",
+                "minecraft:lore": [
+                  {
+                    "text": "Out of a refinery. Gun parts, armor, medicine",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "plastic"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -218,6 +218,42 @@
     "wl_plastic_boots": {
       "textures": "textures/items/wl/plastic_boots"
     },
+    "wl_titanium_helmet": {
+      "textures": "textures/items/wl/titanium_helmet"
+    },
+    "wl_titanium_chestplate": {
+      "textures": "textures/items/wl/titanium_chestplate"
+    },
+    "wl_titanium_leggings": {
+      "textures": "textures/items/wl/titanium_leggings"
+    },
+    "wl_titanium_boots": {
+      "textures": "textures/items/wl/titanium_boots"
+    },
+    "wl_hazard_helmet": {
+      "textures": "textures/items/wl/hazard_helmet"
+    },
+    "wl_hazard_chestplate": {
+      "textures": "textures/items/wl/hazard_chestplate"
+    },
+    "wl_hazard_leggings": {
+      "textures": "textures/items/wl/hazard_leggings"
+    },
+    "wl_hazard_boots": {
+      "textures": "textures/items/wl/hazard_boots"
+    },
+    "wl_raw_titanium": {
+      "textures": "textures/items/wl/raw_titanium"
+    },
+    "wl_titanium": {
+      "textures": "textures/items/wl/titanium"
+    },
+    "wl_uranium": {
+      "textures": "textures/items/wl/uranium"
+    },
+    "wl_uranium_rod": {
+      "textures": "textures/items/wl/uranium_rod"
+    },
     "wl_spiked_ram": {
       "textures": "textures/items/wl/spiked_ram"
     },

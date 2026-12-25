@@ -1,14 +1,14 @@
 """The wasteland world, shared by both editions: every ruin block by block, what is in the containers, and where things stand.
 Run `python world.py out.png` for a picture of all ruins."""
 import json, random, sys
-import nbt
+import nbt, nuclear
 sys.modules["world"] = sys.modules[__name__]
 
 # ---------------------------------------------------------------- blocks: our name -> (java, bedrock). A string means both use minecraft:<string>
 SAME = """stone_bricks cracked_stone_bricks cobblestone mossy_cobblestone smooth_stone andesite polished_andesite tuff gravel coarse_dirt dirt sand gray_concrete light_gray_concrete white_concrete black_concrete
 yellow_concrete red_concrete cyan_terracotta brown_terracotta orange_terracotta red_terracotta white_terracotta light_gray_terracotta oak_planks spruce_planks dark_oak_planks bookshelf crafting_table glass
 light_gray_stained_glass gray_stained_glass iron_bars glass_pane oak_fence redstone_lamp cobbled_deepslate blackstone gray_wool green_wool white_wool red_wool polished_blackstone sandstone short_dry_grass tall_dry_grass air
-blue_concrete green_concrete black_wool blue_wool obsidian reinforced_deepslate iron_block gold_block coal_block moss_block moss_carpet gray_carpet mossy_stone_bricks polished_blackstone_bricks cracked_polished_blackstone_bricks short_grass fern stone grass_block""".split()
+blue_concrete green_concrete black_wool blue_wool obsidian reinforced_deepslate iron_block gold_block coal_block moss_block moss_carpet gray_carpet mossy_stone_bricks polished_blackstone_bricks cracked_polished_blackstone_bricks short_grass fern stone grass_block lime_concrete""".split()
 BLOCKS = {k: ((k, {}), (k, {})) for k in SAME}
 BLOCKS |= {"bricks": (("bricks", {}), ("brick_block", {})), "terracotta": (("terracotta", {}), ("hardened_clay", {})), "cobweb": (("cobweb", {}), ("web", {})), "dead_bush": (("dead_bush", {}), ("deadbush", {})),
     "water": (("water", {"level": "0"}), ("water", {"liquid_depth": 0})), "furnace": (("furnace", {"facing": "north", "lit": "false"}), ("furnace", {"minecraft:cardinal_direction": "north"})), "cauldron": (("cauldron", {}), ("cauldron", {"cauldron_liquid": "water", "fill_level": 0})),
@@ -21,17 +21,19 @@ BLOCKS |= {"quartz_block": (("quartz_block", {}), ("quartz_block", {"pillar_axis
 for d, face, bit in (("north", 2, 4), ("south", 3, 1), ("west", 4, 2), ("east", 5, 8)):
     BLOCKS[f"sign_{d}"] = (("oak_wall_sign", {"facing": d, "waterlogged": "false"}), ("wall_sign", {"facing_direction": face}))
     BLOCKS[f"vine_{d}"] = (("vine", {q: "true" if q == d else "false" for q in ("north", "south", "west", "east", "up")}), ("vine", {"vine_direction_bits": bit}))      # d: the side its wall is on
+BLOCKS |= {"lantern_up": (("lantern", {"hanging": "true", "waterlogged": "false"}), ("lantern", {"hanging": nbt.Byte(1)})), "uranium_ore": (("emerald_ore", {}), ("wl:uranium_ore", {})),
+    "street_lamp": (("waxed_weathered_copper_bulb", {"lit": "false", "powered": "false"}), ("waxed_weathered_copper_bulb", {"lit": nbt.Byte(0), "powered_bit": nbt.Byte(0)}))}      # street lamps come on when somebody fixes the city's power station
 for a in "xyz": BLOCKS[f"log_{a}"] = (("oak_log", {"axis": a}), ("oak_log", {"pillar_axis": a}))
 for i, (d, face) in enumerate((("east", 5), ("west", 4), ("south", 3), ("north", 2))):
     for s in ("stone_brick", "brick", "oak", "spruce"): BLOCKS[f"{s}_stairs_{d}"] = ((f"{s}_stairs", {"facing": d, "half": "bottom", "shape": "straight", "waterlogged": "false"}), (f"{s}_stairs", {"weirdo_direction": i, "upside_down_bit": nbt.Byte(0)}))
     BLOCKS[f"ladder_{d}"] = (("ladder", {"facing": d, "waterlogged": "false"}), ("ladder", {"facing_direction": face}))
-THIN = {"glass_pane", "iron_bars", "oak_fence"}; NOTFULL = THIN | {"air", "cobweb", "dead_bush", "water", "campfire", "fire", "lantern", "slab", "cobble_slab", "plank_slab", "short_dry_grass", "tall_dry_grass", "cauldron", "moss_carpet", "gray_carpet", "short_grass", "fern", "rail", "sand_slab"}
+THIN = {"glass_pane", "iron_bars", "oak_fence"}; NOTFULL = THIN | {"air", "cobweb", "dead_bush", "water", "campfire", "fire", "lantern", "lantern_up", "slab", "cobble_slab", "plank_slab", "short_dry_grass", "tall_dry_grass", "cauldron", "moss_carpet", "gray_carpet", "short_grass", "fern", "rail", "sand_slab"}
 full = lambda k: k is not None and k not in NOTFULL and "stairs" not in k and not k.startswith(("ladder", "sign", "vine"))
 SIDES = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
 # ---------------------------------------------------------------- containers
 RESTOCK = dict(normal=72000, oil=24000)          # ticks: an hour, and 20 minutes at oil pumps
-ROLLS = dict(kitchen=(2, 4), home=(2, 4), office=(2, 3), shop=(3, 5), medical=(2, 4), police=(3, 5), military=(3, 6), garage=(2, 4), oil=(1, 2), farm=(3, 5), hangar=(3, 5), hardware=(3, 6), vault=(4, 6))
+ROLLS = dict(kitchen=(2, 4), home=(2, 4), office=(2, 3), shop=(3, 5), medical=(2, 4), police=(3, 5), military=(3, 6), garage=(2, 4), oil=(1, 2), farm=(3, 5), hangar=(3, 5), hardware=(3, 6), vault=(4, 6), crash=(3, 5), reactor=(2, 4), bunker=(4, 6))
 # kind -> [(item, weight, min, max)]. Ours by their key, the game's own with "minecraft:" in front
 M = "minecraft:"
 LOOT = {
@@ -48,14 +50,17 @@ LOOT = {
     "farm":     [(M+"wheat_seeds", 16, 2, 6), (M+"potato", 14, 2, 5), (M+"carrot", 14, 2, 5), (M+"beetroot_seeds", 6, 2, 5), (M+"oak_sapling", 8, 1, 3), (M+"bone_meal", 10, 2, 6), (M+"leather", 12, 2, 5), ("fat", 14, 2, 5), (M+"bucket", 5, 1, 1), ("scrap", 10, 1, 4), ("ammo_shell", 6, 2, 8), (M+"wheat", 8, 2, 6), ("old_tire", 7, 1, 2)],
     "hardware": [("steel", 16, 1, 4), ("scrap", 16, 2, 6), (M+"stick", 10, 4, 10), ("copper_wire", 14, 4, 12), ("cable", 10, 2, 6), ("repair_kit", 10, 1, 2), ("motor", 5, 1, 1), ("transformer", 3, 1, 1), ("circuit", 6, 1, 2), (M+"glass", 8, 2, 6), ("rubber", 9, 1, 4), ("silicon", 7, 1, 3), (M+"torch", 8, 4, 12), ("barricade_wood", 7, 2, 5), ("barricade_steel", 5, 2, 4), ("wire", 5, 2, 4), ("lamp", 5, 1, 2), ("battery", 4, 1, 1), ("flashlight", 4, 1, 1), ("tripwire", 4, 2, 4), (M+"iron_pickaxe", 3, 1, 1), (M+"redstone", 8, 2, 6)],
     "vault":    [("scrap", 26, 16, 40), (M+"gold_ingot", 18, 4, 10), (M+"diamond", 10, 1, 4), (M+"emerald", 10, 2, 6), ("lmg", 4, 1, 1), ("rifle", 6, 1, 1), ("sniper", 5, 1, 1), ("laser", 5, 1, 1), ("ammo_ap", 9, 16, 32), ("circuit", 8, 3, 6), ("medkit", 7, 1, 2), (M+"golden_apple", 5, 1, 2)],
+    "crash":    [("titanium", 26, 1, 3), ("raw_titanium", 12, 1, 3), ("scrap", 14, 3, 8), ("steel", 10, 2, 5), ("wing", 5, 1, 1), ("landing_gear", 5, 1, 1), ("turbine", 4, 1, 1), ("control_panel", 5, 1, 1), ("copper_wire", 10, 4, 10), ("circuit", 7, 1, 3), ("bandage", 9, 1, 3), ("medkit", 4, 1, 1), (M+"leather", 7, 1, 4), (M+"bread", 8, 1, 4), ("plastic", 9, 2, 5)],
+    "reactor":  [("uranium", 18, 1, 3), ("uranium_rod", 3, 1, 1), ("hazard_helmet", 5, 1, 1), ("hazard_chestplate", 4, 1, 1), ("hazard_leggings", 4, 1, 1), ("hazard_boots", 5, 1, 1), ("transformer", 9, 1, 1), ("motor", 8, 1, 2), ("circuit", 12, 1, 3), ("copper_wire", 12, 4, 12), ("plastic", 10, 2, 5), ("rubber", 9, 2, 5), ("control_panel", 5, 1, 1), ("titanium", 6, 1, 2), ("painkillers", 7, 1, 2)],
+    "bunker":   [("titanium", 16, 3, 7), ("uranium_rod", 6, 1, 1), ("lmg", 5, 1, 1), ("rifle", 6, 1, 1), ("hunting", 5, 1, 1), ("auto_shotgun", 5, 1, 1), ("launcher", 5, 1, 1), ("grenade", 9, 3, 8), ("ammo_ap", 10, 16, 40), ("ammo_fire", 8, 16, 40), ("ammo_rifle", 12, 24, 64), ("medkit", 9, 1, 2), ("adrenaline", 6, 1, 3), ("turret", 5, 1, 1), ("transformer", 7, 1, 2), ("titanium_helmet", 2, 1, 1), ("titanium_chestplate", 2, 1, 1), ("titanium_leggings", 2, 1, 1), ("titanium_boots", 2, 1, 1), ("generator", 4, 1, 1), ("v8", 4, 1, 1), ("turbine", 4, 1, 1), (M+"golden_apple", 5, 1, 2)],
 }
 KINDS = list(LOOT); SPOTS = ["zombie", "buggy", "truck", "bike", "muscle", "van", "armored", "heli", "chopper", "plane", "cargo"]
 POSTS = ["haven", "guns", "garage", "doctor", "guard"]       # in a safe zone: its middle, and where its people stand
 # A chance of something rare: kind of spot -> (what, percent, what stands there otherwise). They come after the others, so that spots in worlds from before keep their number
 LUCKY = {"lucky_garage": ("ebike", 15, "buggy"), "lucky_gas": ("ebike", 12, None), "lucky_deck": ("ecar", 25, "muscle"), "lucky_mall": ("ecar", 15, None)}
 ALL_SPOTS = [*SPOTS, *POSTS, *LUCKY, "gas_pump"]
-LUCKY |= {"lucky_dealer": ("ecar", 35, "muscle"), "lucky_base": ("armored", 30, None)}; FIXED = ["gas_pump", "vault_lock"]      # FIXED: machines that belong to a place
-ALL_SPOTS += ["lucky_dealer", "lucky_base", "vault_lock", "sleeper"]
+LUCKY |= {"lucky_dealer": ("ecar", 35, "muscle"), "lucky_base": ("armored", 30, None)}; FIXED = [*nuclear.FIXED]      # FIXED: machines that belong to a place
+ALL_SPOTS += ["lucky_dealer", "lucky_base", "vault_lock", "sleeper", "rad", "grid", "keypad"]
 WRECK_HP = (20, 70); WRECK_FUEL = (0, 250)      # cars found in garages: a little health and a few blocks of fuel
 
 # ---------------------------------------------------------------- drawing
@@ -495,7 +500,7 @@ def clutter(p, zone, x, z):
     q = p.r.random()
     if q < .3:
         for y in range(1, 5): p.set(x, y, z, "iron_bars")
-        p.set(x, 5, z, "redstone_lamp")
+        p.set(x, 5, z, "street_lamp")
     elif q < .45: p.set(x, 0, z, "dirt"); [p.set(x, y, z, "log_y") for y in range(1, p.r.randint(3, 6))]
     elif q < .6: p.set(x, 1, z, p.r.choice(("cobble_slab", "slab", "cobblestone")))
 def street(seed, zone, n, lots):
@@ -530,7 +535,7 @@ def cross(seed, zone, ways="nesw"):
     if len(ways) > 2 and zone != "s":
         for x, z in ((0, 0), (w - 1, w - 1)):
             for y in range(1, 5): p.set(x, y, z, "iron_bars")
-            p.set(x, 5, z, "redstone_lamp")
+            p.set(x, 5, z, "street_lamp")
     if zone == "d" and p.r.random() < .5: wreck(p, m - 1, m - 2)
     if len(ways) == 1:
         for x in range(w):
@@ -794,7 +799,10 @@ STRUCTURES = {"city": S_("center", 7, depth=10, reach=116), "town": S_("town_cen
 SETS = {"sites": (16, 7, 82540117, [k for k in STRUCTURES if k != "scraps"]), "scraps": (5, 2, 61309284, ["scraps"])}
 
 # ---------------------------------------------------------------- files
+EXTRA = {}                                       # pieces without a pool, for the scripts
 import city; city.extend(sys.modules[__name__])
+import sites; sites.extend(sys.modules[__name__])
+SETS["sites"][3][:] = [k for k in STRUCTURES if k != "scraps"]
 def _size(p): lo = [min(q[i] for q in p.b) for i in range(3)]; hi = [max(q[i] for q in p.b) for i in range(3)]; hi[1] = max(hi[1], p.tall - 1); return lo, [hi[i] - lo[i] + 1 for i in range(3)]
 FACING = {"north": 2, "south": 3, "west": 4, "east": 5}
 def java_nbt(p, version, spots, new=False):
@@ -819,7 +827,7 @@ def java_nbt(p, version, spots, new=False):
         if e: at = [x - lo[0], y - lo[1], z - lo[2]]; ents.append({"pos": [at[0] + .5, float(at[1]) + (.5 if k.startswith("loot") else 0), at[2] + .5], "blockPos": at, "nbt": e})
     return nbt.java({"DataVersion": version, "size": size, "palette": pal, "blocks": blocks, "entities": ents})
 def bedrock_nbt(p):
-    lo, (X, Y, Z_) = _size(p); pal, key, data = [], {}, {}; idx = [-1] * (X * Y * Z_); link = {q[:3]: q[3:] for q in p.links}; b = {q: (("minecraft:" + BLOCKS[k][1][0], BLOCKS[k][1][1])) for q, k in p.b.items()}
+    lo, (X, Y, Z_) = _size(p); pal, key, data = [], {}, {}; idx = [-1] * (X * Y * Z_); link = {q[:3]: q[3:] for q in p.links}; b = {q: ((BLOCKS[k][1][0] if ":" in BLOCKS[k][1][0] else "minecraft:" + BLOCKS[k][1][0], BLOCKS[k][1][1])) for q, k in p.b.items()}
     for x, y, z, k in p.marks:                   # the block under a container knows what belongs in it, and a spot turns into its zombie or car
         if k.startswith("loot:"): b[x, y - 1, z] = ("wl:cache", {"wl:kind": KINDS.index(k[5:])})
         else: b[x, y, z] = ("wl:spot", {"wl:kind": ALL_SPOTS.index(k) % 16, "wl:more": ALL_SPOTS.index(k) // 16})
@@ -836,8 +844,16 @@ def bedrock_nbt(p):
         idx[i] = key[j]
     return nbt.bedrock({"format_version": 1, "size": [X, Y, Z_], "structure": {"block_indices": [idx, [-1] * len(idx)], "entities": [], "palette": {"default": {"block_palette": pal, "block_position_data": data}}}, "structure_world_origin": [0, 0, 0]})
 
+def every(work=None):
+    """All pieces by name, or what work(name, piece) makes of them, on as many cores as there are. Drawing them all takes a while."""
+    global _TODO; _TODO = ({k: f for q in (*POOLS.values(), EXTRA) for k, f in ((k, v[1] if isinstance(v, tuple) else v) for k, v in q.items())}, work)
+    try: import multiprocessing as mp; ctx = mp.get_context("fork")
+    except ValueError: return dict(map(_one, _TODO[0]))
+    with ctx.Pool() as pool: return dict(pool.imap_unordered(_one, _TODO[0], 4))
+def _one(k): f, work = _TODO; p = f[k](); return k, work(k, p) if work else p
+
 # ---------------------------------------------------------------- picture
-COLORS = {"quartz_block": (232, 226, 218), "obsidian": (24, 18, 38), "reinforced_deepslate": (92, 100, 94), "iron_block": (220, 220, 220), "gold_block": (246, 208, 62), "coal_block": (22, 22, 24), "moss_block": (90, 110, 46), "moss_carpet": (90, 110, 46), "gray_carpet": (70, 74, 78), "leaves": (62, 100, 36), "grass_block": (112, 138, 66), "short_grass": (112, 142, 62), "fern": (88, 122, 54), "mossy_stone_bricks": (112, 120, 98), "mossy_cobblestone": (108, 118, 92), "polished_blackstone_bricks": (50, 45, 52),
+COLORS = {"lime_concrete": (94, 168, 24), "uranium_ore": (120, 236, 70), "street_lamp": (100, 160, 120), "lantern_up": (240, 180, 80), "quartz_block": (232, 226, 218), "obsidian": (24, 18, 38), "reinforced_deepslate": (92, 100, 94), "iron_block": (220, 220, 220), "gold_block": (246, 208, 62), "coal_block": (22, 22, 24), "moss_block": (90, 110, 46), "moss_carpet": (90, 110, 46), "gray_carpet": (70, 74, 78), "leaves": (62, 100, 36), "grass_block": (112, 138, 66), "short_grass": (112, 142, 62), "fern": (88, 122, 54), "mossy_stone_bricks": (112, 120, 98), "mossy_cobblestone": (108, 118, 92), "polished_blackstone_bricks": (50, 45, 52),
           "cracked_polished_blackstone_bricks": (46, 40, 48), "blackstone": (44, 38, 44), "basalt": (78, 78, 82), "blue_concrete": (45, 47, 143), "green_concrete": (73, 91, 36), "black_wool": (24, 24, 28), "blue_wool": (54, 58, 158), "red_wool": (160, 40, 34), "green_wool": (84, 108, 28), "gray_wool": (62, 68, 72), "white_wool": (232, 236, 236), "sandstone": (216, 202, 156), "sand_slab": (216, 202, 156), "rail": (126, 110, 84), "stone": (125, 125, 125), "tuff": (108, 109, 102), "orange_terracotta": (162, 84, 38), "gray_stained_glass": (70, 76, 82), "fire": (250, 140, 40), "dark_oak_planks": (66, 43, 21), **{f"vine_{d}": (70, 108, 40) for d in SIDES}, **{f"sign_{d}": (180, 148, 92) for d in SIDES},
           "gray_concrete": (74, 78, 82), "cobbled_deepslate": (84, 84, 88), "gravel": (132, 126, 124), "coarse_dirt": (120, 86, 60), "dirt": (134, 96, 67), "smooth_stone": (158, 158, 158), "andesite": (136, 136, 136), "yellow_concrete": (240, 175, 22), "white_concrete": (207, 213, 214), "light_gray_concrete": (125, 125, 115), "stone_bricks": (122, 121, 122), "cracked_stone_bricks": (110, 109, 108), "bricks": (150, 97, 83), "terracotta": (152, 94, 67),
           "light_gray_stained_glass": (190, 205, 215), "glass_pane": (190, 220, 230), "red_concrete": (142, 32, 32), "oak_planks": (162, 130, 78), "spruce_planks": (114, 84, 48), "barrel": (240, 60, 220), "cobblestone": (127, 127, 127), "iron_bars": (110, 115, 115), "redstone_lamp": (120, 60, 40), "polished_andesite": (150, 155, 155), "black_concrete": (12, 14, 18), "cyan_terracotta": (86, 91, 91), "water": (60, 90, 200), "white_terracotta": (209, 178, 161), "light_gray_terracotta": (135, 106, 97), "brown_terracotta": (77, 51, 35), "green_wool": (84, 109, 27), "gray_wool": (62, 68, 71), "hay": (190, 160, 30), "sand": (219, 207, 163)}

@@ -1,4 +1,8 @@
 execute if entity @s[tag=wl.d_gas_pump] run return run title @a[tag=wl.who] actionbar {"text": "It is bolted to the ground", "color": "yellow"}
+execute if entity @s[tag=wl.d_vault_lock] run return run title @a[tag=wl.who] actionbar {"text": "It is bolted to the ground", "color": "yellow"}
+execute if entity @s[tag=wl.d_grid] run return run title @a[tag=wl.who] actionbar {"text": "It is bolted to the ground", "color": "yellow"}
+execute if entity @s[tag=wl.d_keypad] run return run title @a[tag=wl.who] actionbar {"text": "It is bolted to the ground", "color": "yellow"}
+execute if entity @s[tag=wl.d_reactor,tag=wl.on] run return run title @a[tag=wl.who] actionbar {"text": "It is running. Tap it to switch it off first", "color": "red"}
 setblock ~ ~ ~ minecraft:air
 execute if entity @s[tag=wl.d_generator] run return run function wl:dev/mined_generator
 execute if entity @s[tag=wl.d_solar] run return run function wl:dev/mined_solar
@@ -22,3 +26,8 @@ execute if entity @s[tag=wl.d_chem] run return run function wl:dev/mined_chem
 execute if entity @s[tag=wl.d_medstation] run return run function wl:dev/mined_medstation
 execute if entity @s[tag=wl.d_tripwire] run return run function wl:dev/mined_tripwire
 execute if entity @s[tag=wl.d_motion] run return run function wl:dev/mined_motion
+execute if entity @s[tag=wl.d_vault_lock] run return run function wl:dev/mined_vault_lock
+execute if entity @s[tag=wl.d_reactor] run return run function wl:dev/mined_reactor
+execute if entity @s[tag=wl.d_grid] run return run function wl:dev/mined_grid
+execute if entity @s[tag=wl.d_radio] run return run function wl:dev/mined_radio
+execute if entity @s[tag=wl.d_keypad] run return run function wl:dev/mined_keypad

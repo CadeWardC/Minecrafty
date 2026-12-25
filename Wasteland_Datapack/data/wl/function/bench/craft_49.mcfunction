@@ -1,6 +1,6 @@
-function wl:bench/count_8
-execute if score #magazine wl.v matches 1.. if score #steel wl.v matches 1.. if score #plastic wl.v matches 2.. run return run function wl:bench/make_49
-data modify storage wl:ui d.msg set value "Not enough. Extended Mag needs 1 Magazine, 1 Steel Ingot, 2 Plastic"
+function wl:bench/count_6
+execute if score #steel wl.v matches 1.. if score #gunpowder wl.v matches 3.. run return run function wl:bench/make_49
+data modify storage wl:ui d.msg set value "Not enough. Magnum Ammo x12 needs 1 Steel Ingot, 3 Gunpowder"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_8
+function wl:bench/tab_6

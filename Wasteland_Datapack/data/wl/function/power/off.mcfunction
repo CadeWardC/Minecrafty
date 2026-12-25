@@ -1,4 +1,5 @@
 execute unless entity @s[tag=wl.on] run return 0
+execute if entity @s[tag=wl.d_gas_pump] at @s if entity @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_grid,tag=wl.on,distance=..100] run return 0
 tag @s remove wl.on
 execute if entity @s[tag=wl.d_lamp] at @s run setblock ~ ~ ~ minecraft:waxed_copper_bulb[lit=false]
 execute if entity @s[tag=wl.d_lamp] run data modify entity @s brightness set value {sky:15,block:6}
@@ -26,3 +27,8 @@ execute if entity @s[tag=wl.d_chem] run function wl:dev/look_chem
 execute if entity @s[tag=wl.d_medstation] run function wl:dev/look_medstation
 execute if entity @s[tag=wl.d_tripwire] run function wl:dev/look_tripwire
 execute if entity @s[tag=wl.d_motion] run function wl:dev/look_motion
+execute if entity @s[tag=wl.d_vault_lock] run function wl:dev/look_vault_lock
+execute if entity @s[tag=wl.d_reactor] run function wl:dev/look_reactor
+execute if entity @s[tag=wl.d_grid] run function wl:dev/look_grid
+execute if entity @s[tag=wl.d_radio] run function wl:dev/look_radio
+execute if entity @s[tag=wl.d_keypad] run function wl:dev/look_keypad

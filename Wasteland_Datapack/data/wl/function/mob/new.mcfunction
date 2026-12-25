@@ -6,6 +6,7 @@ scoreboard players set @s wl.pw 0
 execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set 28
 execute if score #sly wl.v matches 1 unless entity @s[tag=wl.horde] run function wl:mob/notice
 execute if entity @s[type=!minecraft:zombie] run return 0
+execute if entity @s[tag=wl.nap] run return run function wl:mob/make/sleeper
 execute if entity @s[tag=wl.typed] run return 0
 execute if data entity @s {NoAI:1b} run return 0
 execute if data entity @s {IsBaby:1b} run return 0

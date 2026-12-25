@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:template_pool": {
+    "description": {
+      "identifier": "wl:center_burned"
+    },
+    "elements": [
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "wl/plaza_burned",
+          "projection": "rigid"
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -47,5 +47,7 @@
   "death.attack.wl.ram": "%1$s was run over",
   "death.attack.wl.ram.player": "%1$s was run over by %2$s",
   "death.attack.wl.raid": "%1$s was shot",
-  "death.attack.wl.raid.player": "%1$s was shot by %2$s"
+  "death.attack.wl.raid.player": "%1$s was shot by %2$s",
+  "death.attack.wl.radiation": "%1$s died of radiation",
+  "death.attack.wl.radiation.player": "%1$s died of radiation"
 }

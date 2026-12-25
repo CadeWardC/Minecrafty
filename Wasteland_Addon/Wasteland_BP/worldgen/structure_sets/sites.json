@@ -14,11 +14,11 @@
     "structures": [
       {
         "structure": "wl:city",
-        "weight": 7
+        "weight": 5
       },
       {
         "structure": "wl:town",
-        "weight": 5
+        "weight": 9
       },
       {
         "structure": "wl:farm",
@@ -47,6 +47,26 @@
       {
         "structure": "wl:airfield",
         "weight": 4
+      },
+      {
+        "structure": "wl:city_burned",
+        "weight": 3
+      },
+      {
+        "structure": "wl:city_overgrown",
+        "weight": 3
+      },
+      {
+        "structure": "wl:city_military",
+        "weight": 3
+      },
+      {
+        "structure": "wl:crash",
+        "weight": 4
+      },
+      {
+        "structure": "wl:reactor",
+        "weight": 3
       }
     ]
   }

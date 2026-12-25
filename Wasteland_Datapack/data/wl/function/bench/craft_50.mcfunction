@@ -1,6 +1,6 @@
-function wl:bench/count_8
-execute if score #lens wl.v matches 1.. if score #glass wl.v matches 1.. if score #copper_wire wl.v matches 2.. if score #plastic wl.v matches 1.. run return run function wl:bench/make_50
-data modify storage wl:ui d.msg set value "Not enough. Flashlight needs 1 Optic Lens, 1 Glass, 2 Copper Wire, 1 Plastic"
+function wl:bench/count_6
+execute if score #scrap wl.v matches 2.. if score #gunpowder wl.v matches 2.. if score #paper wl.v matches 2.. run return run function wl:bench/make_50
+data modify storage wl:ui d.msg set value "Not enough. Shotgun Shells x8 needs 2 Scrap Metal, 2 Gunpowder, 2 Paper"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_8
+function wl:bench/tab_6

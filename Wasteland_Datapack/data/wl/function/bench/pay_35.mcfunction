@@ -1,2 +1,4 @@
-clear @s minecraft:stick 6
-clear @s minecraft:leather 1
+clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"barrel"}] 2
+clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"receiver"}] 1
+clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"trigger"}] 1
+clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"stock"}] 1

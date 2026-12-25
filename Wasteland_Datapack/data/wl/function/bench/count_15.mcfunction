@@ -10,3 +10,7 @@ execute store result storage wl:ui d.acid int 1 store result score #acid wl.v ru
 execute store result storage wl:ui d.stick int 1 store result score #stick wl.v run clear @s minecraft:stick 0
 execute store result storage wl:ui d.redstone int 1 store result score #redstone wl.v run clear @s minecraft:redstone 0
 execute store result storage wl:ui d.lens int 1 store result score #lens wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"lens"}] 0
+execute store result storage wl:ui d.titanium int 1 store result score #titanium wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"titanium"}] 0
+execute store result storage wl:ui d.transformer int 1 store result score #transformer wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"transformer"}] 0
+execute store result storage wl:ui d.control_panel int 1 store result score #control_panel wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"control_panel"}] 0
+execute store result storage wl:ui d.motor int 1 store result score #motor wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"motor"}] 0

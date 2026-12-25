@@ -9,3 +9,4 @@ function wl:car/load
 function wl:skill/load
 function wl:world/load
 function wl:raid/load
+function wl:nuke/load

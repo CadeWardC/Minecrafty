@@ -48,5 +48,15 @@ execute if entity @s[tag=wl.d_tripwire] if score @s wl.hp matches ..19 run score
 execute if entity @s[tag=wl.d_tripwire] run scoreboard players set @s wl.hp 20
 execute if entity @s[tag=wl.d_motion] if score @s wl.hp matches ..39 run scoreboard players set #fixed wl.v 1
 execute if entity @s[tag=wl.d_motion] run scoreboard players set @s wl.hp 40
+execute if entity @s[tag=wl.d_vault_lock] if score @s wl.hp matches ..199 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_vault_lock] run scoreboard players set @s wl.hp 200
+execute if entity @s[tag=wl.d_reactor] if score @s wl.hp matches ..199 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_reactor] run scoreboard players set @s wl.hp 200
+execute if entity @s[tag=wl.d_grid] if score @s wl.hp matches ..199 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_grid] run scoreboard players set @s wl.hp 200
+execute if entity @s[tag=wl.d_radio] if score @s wl.hp matches ..59 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_radio] run scoreboard players set @s wl.hp 60
+execute if entity @s[tag=wl.d_keypad] if score @s wl.hp matches ..199 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_keypad] run scoreboard players set @s wl.hp 200
 function wl:dev/check
 execute if score #fixed wl.v matches 1 run playsound minecraft:block.anvil.use block @a ~ ~ ~ .6 1.3

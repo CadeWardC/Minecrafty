@@ -22,7 +22,7 @@
     "start_height": {
       "type": "constant",
       "value": {
-        "absolute": -8
+        "absolute": -19
       }
     },
     "heightmap_projection": "world_surface",

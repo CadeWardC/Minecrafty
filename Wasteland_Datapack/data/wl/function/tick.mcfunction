@@ -10,3 +10,4 @@ execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
 function wl:skill/tick
 function wl:world/tick
 function wl:raid/tick
+function wl:nuke/tick

@@ -23,6 +23,9 @@ execute if entity @s[tag=wl.d_tripwire,tag=wl.on] run return run function wl:pow
 execute if entity @s[tag=wl.d_tripwire] run return run function wl:power/tell_quiet
 execute if entity @s[tag=wl.d_motion,tag=wl.on] run return run function wl:power/tell_seen
 execute if entity @s[tag=wl.d_motion] run return run function wl:power/tell_quiet
+execute if entity @s[tag=wl.d_reactor,tag=wl.on] run return run function wl:power/tell_run
+execute if entity @s[tag=wl.d_reactor] if score @s wl.tank matches 1.. run return run function wl:power/tell_idle
+execute if entity @s[tag=wl.d_reactor] run return run function wl:power/tell_no_rod
 execute if entity @s[tag=wl.d_treadmill,tag=wl.on] run return run function wl:power/tell_tread_on
 execute if entity @s[tag=wl.d_treadmill] run return run function wl:power/tell_tread_off
 execute if entity @s[tag=wl.d_lift] run function wl:power/cans_left

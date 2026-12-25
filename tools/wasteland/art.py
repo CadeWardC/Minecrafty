@@ -114,6 +114,15 @@ def metal_dust(r, d):
     d.polygon([(1, 13), (5, 7), (8, 5), (11, 8), (14, 13)], STEEL[1] + (255,)); d.polygon([(4, 11), (7, 6), (9, 8), (7, 12)], STEEL[2] + (255,))
     for x, y in ((8, 6), (6, 9), (10, 10), (4, 12), (12, 12), (8, 12), (7, 7)): r(x, y, x, y, STEEL[3])
     for x, y in ((9, 9), (5, 11), (11, 12), (3, 13)): r(x, y, x, y, RUST[2] if len(RUST) > 2 else RUST[0])
+def raw_titanium(r, d):
+    d.polygon([(2, 9), (4, 4), (9, 3), (13, 7), (12, 12), (6, 13)], (112, 118, 132, 255)); d.polygon([(4, 4), (9, 3), (7, 8)], (176, 186, 204, 255))
+    for x, y in ((5, 8), (9, 6), (10, 10), (7, 11), (4, 10)): r(x, y, x + 1, y, (226, 234, 246))
+def titanium(r, d):
+    d.polygon([(2, 10), (5, 5), (13, 5), (10, 10)], (208, 218, 232, 255)); d.polygon([(2, 10), (10, 10), (10, 12), (2, 12)], (150, 164, 188, 255)); d.polygon([(10, 10), (13, 5), (13, 8), (10, 12)], (108, 122, 148, 255)); d.line((5, 6, 11, 6), (246, 250, 255, 255)); r(4, 11, 7, 11, (92, 150, 210))
+def uranium(r, d):
+    d.polygon([(3, 10), (4, 5), (8, 2), (12, 5), (13, 10), (8, 13)], (62, 140, 40, 255)); d.polygon([(4, 5), (8, 2), (8, 7)], (170, 250, 110, 255)); d.polygon([(8, 7), (12, 5), (13, 10)], (104, 206, 60, 255)); d.polygon([(8, 7), (13, 10), (8, 13)], (44, 100, 30, 255)); r(6, 6, 6, 7, (226, 255, 190))
+def uranium_rod(r, d):
+    r(5, 1, 10, 2, STEEL[2]); r(5, 13, 10, 14, STEEL[1]); r(6, 3, 9, 12, (120, 236, 70)); r(6, 3, 6, 12, (206, 255, 150)); r(9, 3, 9, 12, (60, 150, 40)); r(5, 7, 10, 8, STEEL[1])
 def spiked_ram(r, d):
     r(2, 9, 13, 12, STEEL[1]); r(2, 9, 13, 9, STEEL[3]); r(3, 13, 4, 14, DARK[2]); r(11, 13, 12, 14, DARK[2])
     for x in (2, 6, 10): d.polygon([(x, 8), (x + 3, 8), (x + 1, 2)], STEEL[2] + (255,)); r(x + 1, 3, x + 1, 7, STEEL[3])
@@ -183,7 +192,7 @@ def transformer(r, d):
         for y in (6, 8, 10, 12): r(x, y, x + 2, y, (246, 176, 130))
         r(x + 1, 1, x + 1, 4, (232, 232, 226)); r(x, 2, x + 2, 2, (180, 184, 180))
 FIRE, BLUE, BLACK = ([(120, 30, 14), (206, 70, 24), (246, 132, 40), (255, 206, 96)], [(20, 60, 110), (40, 130, 210), (96, 200, 255), (206, 246, 255)], [(20, 22, 26), (52, 56, 66), (90, 96, 110), (150, 158, 172)])
-ART = dict(rifled_barrel=rifled_barrel, bolt=bolt, gearbox=gearbox, suspension=suspension, v8=v8, turbine=turbine, landing_gear=landing_gear, control_panel=control_panel, motor=motor, transformer=transformer, plastic=plastic, painkillers=painkillers, adrenaline=adrenaline, pipe_bomb=pipe_bomb, molotov=molotov, grenade=grenade, ammo_fire=rounds((2, 7, 12), 6, 2, FIRE), ammo_shock=rounds((2, 7, 12), 6, 2, BLUE), ammo_ap=rounds((2, 7, 12), 6, 2, BLACK), **{k: worn(d["set"], d["piece"]) for k, d in gear.PIECES.items()}, metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
+ART = dict(raw_titanium=raw_titanium, titanium=titanium, uranium=uranium, uranium_rod=uranium_rod, rifled_barrel=rifled_barrel, bolt=bolt, gearbox=gearbox, suspension=suspension, v8=v8, turbine=turbine, landing_gear=landing_gear, control_panel=control_panel, motor=motor, transformer=transformer, plastic=plastic, painkillers=painkillers, adrenaline=adrenaline, pipe_bomb=pipe_bomb, molotov=molotov, grenade=grenade, ammo_fire=rounds((2, 7, 12), 6, 2, FIRE), ammo_shock=rounds((2, 7, 12), 6, 2, BLUE), ammo_ap=rounds((2, 7, 12), 6, 2, BLACK), **{k: worn(d["set"], d["piece"]) for k, d in gear.PIECES.items()}, metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
     barrel=barrel, receiver=receiver, trigger=trigger, stock=stock, magazine=magazine, lens=lens, ammo_pistol=rounds((2, 7, 12), 8, 2, RUST), ammo_magnum=rounds((3, 9), 8, 4, STEEL), ammo_shell=shell,
     ammo_rifle=rounds((2, 7, 12), 5, 2, RUST), engine=engine, wheel=wheel, battery=battery, chassis=chassis, wing=wing, propeller=propeller, rotor=rotor, repair_kit=repair_kit, bandage=bandage, medkit=medkit)
 assert {*ART, *guns.SCOPES, *guns.PARTS} == set(ITEMS)

@@ -526,6 +526,138 @@
     "wl_gas_pump_on_3": {
       "textures": "textures/blocks/wl/gas_pump_on_3"
     },
+    "wl_lock": {
+      "textures": "textures/blocks/wl/lock"
+    },
+    "wl_lock_1": {
+      "textures": "textures/blocks/wl/lock_1"
+    },
+    "wl_lock_2": {
+      "textures": "textures/blocks/wl/lock_2"
+    },
+    "wl_lock_3": {
+      "textures": "textures/blocks/wl/lock_3"
+    },
+    "wl_lock_on": {
+      "textures": "textures/blocks/wl/lock_on"
+    },
+    "wl_lock_on_1": {
+      "textures": "textures/blocks/wl/lock_on_1"
+    },
+    "wl_lock_on_2": {
+      "textures": "textures/blocks/wl/lock_on_2"
+    },
+    "wl_lock_on_3": {
+      "textures": "textures/blocks/wl/lock_on_3"
+    },
+    "wl_core": {
+      "textures": "textures/blocks/wl/core"
+    },
+    "wl_core_1": {
+      "textures": "textures/blocks/wl/core_1"
+    },
+    "wl_core_2": {
+      "textures": "textures/blocks/wl/core_2"
+    },
+    "wl_core_3": {
+      "textures": "textures/blocks/wl/core_3"
+    },
+    "wl_core_on": {
+      "textures": "textures/blocks/wl/core_on"
+    },
+    "wl_core_on_1": {
+      "textures": "textures/blocks/wl/core_on_1"
+    },
+    "wl_core_on_2": {
+      "textures": "textures/blocks/wl/core_on_2"
+    },
+    "wl_core_on_3": {
+      "textures": "textures/blocks/wl/core_on_3"
+    },
+    "wl_trefoil": {
+      "textures": "textures/blocks/wl/trefoil"
+    },
+    "wl_trefoil_1": {
+      "textures": "textures/blocks/wl/trefoil_1"
+    },
+    "wl_trefoil_2": {
+      "textures": "textures/blocks/wl/trefoil_2"
+    },
+    "wl_trefoil_3": {
+      "textures": "textures/blocks/wl/trefoil_3"
+    },
+    "wl_tuner": {
+      "textures": "textures/blocks/wl/tuner"
+    },
+    "wl_tuner_1": {
+      "textures": "textures/blocks/wl/tuner_1"
+    },
+    "wl_tuner_2": {
+      "textures": "textures/blocks/wl/tuner_2"
+    },
+    "wl_tuner_3": {
+      "textures": "textures/blocks/wl/tuner_3"
+    },
+    "wl_tuner_on": {
+      "textures": "textures/blocks/wl/tuner_on"
+    },
+    "wl_tuner_on_1": {
+      "textures": "textures/blocks/wl/tuner_on_1"
+    },
+    "wl_tuner_on_2": {
+      "textures": "textures/blocks/wl/tuner_on_2"
+    },
+    "wl_tuner_on_3": {
+      "textures": "textures/blocks/wl/tuner_on_3"
+    },
+    "wl_keys": {
+      "textures": "textures/blocks/wl/keys"
+    },
+    "wl_keys_1": {
+      "textures": "textures/blocks/wl/keys_1"
+    },
+    "wl_keys_2": {
+      "textures": "textures/blocks/wl/keys_2"
+    },
+    "wl_keys_3": {
+      "textures": "textures/blocks/wl/keys_3"
+    },
+    "wl_keys_on": {
+      "textures": "textures/blocks/wl/keys_on"
+    },
+    "wl_keys_on_1": {
+      "textures": "textures/blocks/wl/keys_on_1"
+    },
+    "wl_keys_on_2": {
+      "textures": "textures/blocks/wl/keys_on_2"
+    },
+    "wl_keys_on_3": {
+      "textures": "textures/blocks/wl/keys_on_3"
+    },
+    "wl_meter": {
+      "textures": "textures/blocks/wl/meter"
+    },
+    "wl_meter_1": {
+      "textures": "textures/blocks/wl/meter_1"
+    },
+    "wl_meter_2": {
+      "textures": "textures/blocks/wl/meter_2"
+    },
+    "wl_meter_3": {
+      "textures": "textures/blocks/wl/meter_3"
+    },
+    "wl_meter_on": {
+      "textures": "textures/blocks/wl/meter_on"
+    },
+    "wl_meter_on_1": {
+      "textures": "textures/blocks/wl/meter_on_1"
+    },
+    "wl_meter_on_2": {
+      "textures": "textures/blocks/wl/meter_on_2"
+    },
+    "wl_meter_on_3": {
+      "textures": "textures/blocks/wl/meter_on_3"
+    },
     "wl_gauge": {
       "textures": "textures/blocks/wl/gauge"
     },
@@ -609,6 +741,12 @@
     },
     "wl_vat_3": {
       "textures": "textures/blocks/wl/vat_3"
+    },
+    "wl_titanium_ore": {
+      "textures": "textures/blocks/wl/titanium_ore"
+    },
+    "wl_uranium_ore": {
+      "textures": "textures/blocks/wl/uranium_ore"
     }
   }
 }

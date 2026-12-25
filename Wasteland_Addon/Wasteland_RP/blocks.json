@@ -104,5 +104,26 @@
   },
   "wl:motion": {
     "sound": "metal"
+  },
+  "wl:vault_lock": {
+    "sound": "metal"
+  },
+  "wl:reactor": {
+    "sound": "metal"
+  },
+  "wl:grid": {
+    "sound": "metal"
+  },
+  "wl:radio": {
+    "sound": "metal"
+  },
+  "wl:keypad": {
+    "sound": "metal"
+  },
+  "wl:titanium_ore": {
+    "sound": "deepslate"
+  },
+  "wl:uranium_ore": {
+    "sound": "stone"
   }
 }

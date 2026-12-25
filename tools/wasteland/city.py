@@ -420,6 +420,7 @@ def extend(w):
             def g():
                 p = f(); q = themed(p, t, seed); q.links = [(*l[:6], l[6] + "_" + t if l[6] in LINKS else l[6], l[7]) for l in q.links]; return road_works(q, t, seed) if q.tall else q
             return g
+        w.dressed = lambda f, seed, theme: dress(f, seed, theme)
         pools = {"center": {"plaza": (1, deep("square" if t == "military" else "park", s))},
                  "street_d": {"street_d0": (3, L(w.street, s + 1, "d", 42, (10, 31))), "street_d1": (3, L(w.street, s + 2, "d", 38, (18,)))}, "street_m": {"street_m0": (3, L(w.street, s + 3, "m", 40, (10, 30))), "street_m1": (3, L(w.street, s + 4, "m", 28, (14,)))},
                  "street_s": {"street_s0": (3, L(w.street, s + 5, "s", 38, (9, 28))), "street_s1": (3, L(w.street, s + 6, "s", 24, (12,))), "street_s2": (2, L(w.jog, s + 7, "s", 9, 26))},

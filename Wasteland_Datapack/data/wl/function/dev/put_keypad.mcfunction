@@ -1,0 +1,9 @@
+execute unless block ~ ~ ~ #minecraft:replaceable run return run summon minecraft:item ~ ~ ~ {PickupDelay:5,Item:{"id": "minecraft:music_disc_otherside", "count": 3, "components": {"minecraft:item_name": {"text": "Steel Ingot"}, "minecraft:item_model": "wl:steel", "minecraft:lore": [{"text": "Guns, cars and walls start here", "color": "gray", "italic": false}], "minecraft:custom_data": {"wl": "steel"}, "minecraft:max_stack_size": 64, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {}}}}
+execute if block ~ ~ ~ minecraft:light positioned ~ ~.5 ~ if entity @e[type=minecraft:item_display,tag=wl.dev,distance=..0.4] run return run summon minecraft:item ~ ~ ~ {PickupDelay:5,Item:{"id": "minecraft:music_disc_otherside", "count": 3, "components": {"minecraft:item_name": {"text": "Steel Ingot"}, "minecraft:item_model": "wl:steel", "minecraft:lore": [{"text": "Guns, cars and walls start here", "color": "gray", "italic": false}], "minecraft:custom_data": {"wl": "steel"}, "minecraft:max_stack_size": 64, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {}}}}
+setblock ~ ~ ~ minecraft:bedrock
+summon minecraft:item_display ~ ~.5 ~ {Tags:["wl.dev","wl.d_keypad","wl.new"],item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:keypad"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.004f,1.004f,1.004f]}}
+scoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.hp 200
+scoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.pw 0
+execute as @e[type=minecraft:item_display,tag=wl.new,distance=..1] at @s run function wl:power/new_keypad
+tag @e[type=minecraft:item_display,tag=wl.new,distance=..1] remove wl.new
+playsound minecraft:block.anvil.place block @a ~ ~ ~ .4 1.6

@@ -5,7 +5,7 @@ import { SAFE } from "./config.js";
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 const posts = new Map(), inside = new Set();
 const HOME = "minecraft:overworld", key = l => `wl:p${l.x},${l.y},${l.z}`;
-const zones = () => [...posts.values()].filter(q => q.kind === "haven");
+export const zones = () => [...posts.values()].filter(q => q.kind === "haven");
 const add = (kind, l) => posts.set(key(l), { kind, x: l.x, y: l.y, z: l.z });
 
 /** Is this place inside a safe zone (or closer than `more` blocks to one)? */

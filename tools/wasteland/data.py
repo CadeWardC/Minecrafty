@@ -73,6 +73,11 @@ ITEMS = {
     **{k: (d["name"], "music_disc_5", 16, d["tip"]) for k, d in BOMBS.items()},
     **{k: (d["name"], "music_disc_5", 16, d["tip"]) for k, d in PARTS.items()},
     **{k: (d["name"], "music_disc_5", 1, d["tip"]) for k, d in PIECES.items()},
+    # titanium and uranium
+    "raw_titanium": ("Raw Titanium", "music_disc_ward", 64, "Deep underground. Smelt into titanium"),
+    "titanium":     ("Titanium", "music_disc_5", 64, "Light and very strong. For the best things"),
+    "uranium":      ("Uranium", "music_disc_5", 64, "Burns whoever carries it without a Hazard Suit"),
+    "uranium_rod":  ("Fuel Rod", "music_disc_5", 16, "Runs a Reactor for an hour. Safe to carry"),
     # car upgrades: use one on a car and it stays on
     **{k: (u["name"], "music_disc_5", 16, u["tip"]) for k, u in UPGRADES.items()},
 }
@@ -124,6 +129,14 @@ TABS = [
         ("plastic_chestplate", 1, {"plastic": 9, "steel": 3, "leather": 1}),
         ("plastic_leggings", 1, {"plastic": 7, "steel": 2, "leather": 1}),
         ("plastic_boots", 1, {"plastic": 4, "steel": 1, "leather": 1}),
+        ("titanium_helmet", 1, {"titanium": 5, "plastic": 2}),
+        ("titanium_chestplate", 1, {"titanium": 8, "plastic": 4}),
+        ("titanium_leggings", 1, {"titanium": 7, "plastic": 3}),
+        ("titanium_boots", 1, {"titanium": 4, "plastic": 2}),
+        ("hazard_helmet", 1, {"plastic": 3, "rubber": 2, "glass": 1}),
+        ("hazard_chestplate", 1, {"plastic": 4, "rubber": 4}),
+        ("hazard_leggings", 1, {"plastic": 3, "rubber": 3}),
+        ("hazard_boots", 1, {"plastic": 2, "rubber": 3}),
     ]),
     ("Defenses", "blue", [
         ("barricade_wood", 2, {"stick": 8, "scrap": 2}),
@@ -206,8 +219,8 @@ TABS = [
     ("Aircraft", "yellow", [
         ("plane", 1, {"chassis": 1, "engine": 1, "propeller": 1, "wing": 2, "control_panel": 1, "landing_gear": 1, "battery": 1}),
         ("heli", 1, {"chassis": 1, "turbine": 1, "rotor": 1, "control_panel": 1, "battery": 1, "steel": 4}),
-        ("cargo", 1, {"chassis": 3, "engine": 2, "propeller": 2, "wing": 4, "control_panel": 1, "landing_gear": 2, "battery": 2, "steel": 14}),
-        ("chopper", 1, {"chassis": 2, "turbine": 2, "rotor": 2, "control_panel": 1, "battery": 2, "steel": 16}),
+        ("cargo", 1, {"chassis": 3, "engine": 2, "propeller": 2, "wing": 4, "control_panel": 1, "landing_gear": 2, "battery": 2, "titanium": 8, "steel": 6}),
+        ("chopper", 1, {"chassis": 2, "turbine": 2, "rotor": 2, "control_panel": 1, "battery": 2, "titanium": 10, "steel": 6}),
     ]),
     ("Aircraft Parts", "yellow", [
         ("wing", 1, {"steel": 6, "leather": 2, "stick": 4}),
@@ -222,6 +235,7 @@ TABS = [
         ("circuit", 1, {"silicon": 1, "copper_wire": 3, "redstone": 1}),
         ("motor", 1, {"steel": 2, "copper_wire": 6, "redstone": 2}),
         ("transformer", 1, {"steel": 3, "copper_wire": 8, "rubber": 1}),
+        ("uranium_rod", 1, {"uranium": 4, "titanium": 1, "steel": 2}),
     ]),
     ("Power", "gold", [
         ("cable", 2, {"copper_wire": 3, "rubber": 1}),
@@ -233,6 +247,7 @@ TABS = [
         ("lamp", 2, {"glass": 2, "copper_wire": 2, "steel": 1}),
         ("spotlight", 1, {"lens": 1, "circuit": 1, "glass": 2, "steel": 3}),
         ("fence", 2, {"steel": 2, "copper_wire": 4, "rubber": 1}),
+        ("reactor", 1, {"titanium": 6, "steel": 20, "transformer": 3, "control_panel": 1, "motor": 1}),
     ]),
     ("Machines", "yellow", [
         ("treadmill", 1, {"steel": 5, "rubber": 4, "wheel": 2, "motor": 1}),
@@ -247,6 +262,7 @@ TABS = [
         ("charger", 1, {"steel": 5, "battery": 1, "circuit": 1, "transformer": 1, "rubber": 2}),
         ("refinery", 1, {"steel": 12, "motor": 1, "transformer": 1, "circuit": 1, "glass": 2}),
         ("chem", 1, {"steel": 6, "glass": 6, "circuit": 1, "transformer": 1}),
+        ("radio", 1, {"steel": 3, "circuit": 2, "battery": 1, "copper_wire": 4}),
         ("medstation", 1, {"steel": 5, "plastic": 4, "medkit": 1, "circuit": 1, "transformer": 1}),
     ]),
     ("Chemistry", "dark_aqua", [
@@ -283,7 +299,7 @@ CRAFT = {
     "workbench":           ("workbench", 1, ["SSS", "PCP", "P P"], {"S": "scrap", "P": "planks", "C": "crafting_table"}),
 }
 # furnace and blast furnace (twice as fast): input -> (output, experience)
-SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7), "metal_dust": ("steel", 0.7)}
+SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7), "metal_dust": ("steel", 0.7), "raw_titanium": ("titanium", 1.0)}
 
 # ---- extra mob drops: mob -> (item, chance %, min, max) ----
 DROPS = {"cow": ("fat", 75, 1, 3), "pig": ("fat", 100, 1, 3), "sheep": ("fat", 60, 1, 2), "chicken": ("fat", 40, 1, 1),

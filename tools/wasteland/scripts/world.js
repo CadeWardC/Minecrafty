@@ -5,6 +5,7 @@ import { makeGun } from "./guns.js";
 import { gain, heal } from "./skills.js";
 import { wreck } from "./cars.js";
 import { settle } from "./havens.js";
+import { contaminate } from "./nuclear.js";
 import { randomKind, room } from "./undead.js";
 
 const attempt = f => { try { return f(); } catch { /* the place unloaded or the thing is gone */ } };
@@ -43,15 +44,17 @@ export const spotComponent = {
     if (!dim.getPlayers({ location: at, maxDistance: NEAR, closest: 1 }).length) return;
     let what = WORLD.spots[block.permutation.getState("wl:kind") + 16 * (block.permutation.getState("wl:more") ?? 0)], rare = false;
     if (WORLD.lucky[what]) { const [find, chance, other] = WORLD.lucky[what]; rare = Math.random() * 100 < chance; what = rare ? find : other; }      // a rare find, or what stands there otherwise
-    if (what === "zombie" && (world.getDifficulty() === "Peaceful" || room(dim) <= 0)) return;       // it waits until there is room
+    if ((what === "zombie" || what === "sleeper") && (world.getDifficulty() === "Peaceful" || room(dim) <= 0)) return;       // it waits until there is room
     block.setPermutation(BlockPermutation.resolve("minecraft:air"));
     if (!what) return;
-    if (what === "gas_pump") {                                                             // its back is to the pillar of the roof
-      const face = [["south", "north"], ["north", "south"], ["east", "west"], ["west", "east"]].find(([d]) => block[d]()?.typeId === "minecraft:polished_andesite")?.[1] ?? "north";
-      block.setPermutation(BlockPermutation.resolve("wl:gas_pump", { "minecraft:cardinal_direction": face }));
+    if (WORLD.back[what]) {                                                                // its back is to the wall it belongs to
+      const face = [["south", "north"], ["north", "south"], ["east", "west"], ["west", "east"]].find(([d]) => block[d]()?.typeId === "minecraft:" + WORLD.back[what])?.[1] ?? "north";
+      block.setPermutation(BlockPermutation.resolve("wl:" + what, { "minecraft:cardinal_direction": face }));
       return;
     }
     if (WORLD.posts.includes(what)) { settle(what, dim, block.location); return; }
+    if (what === "rad") { contaminate(dim, block.location); return; }
+    if (what === "sleeper") { dim.spawnEntity("wl:sleeper", at).triggerEvent("wl:stay"); return; }
     if (what === "zombie") { dim.spawnEntity(randomKind(), at).triggerEvent("wl:stay"); return; }
     const car = dim.spawnEntity("wl:" + what, at);
     if (rare) { wreck(car); return; }

@@ -1,0 +1,2 @@
+playsound minecraft:block.note_block.bit block @a ~ ~ ~ 1 1.6
+tellraw @a[distance=..24] ["",{"text": "[Radio] ", "color": "gold"},{"text": "...locked bunker at x ", "color": "gray"},{score:{name:"#bk_x",objective:"wl.v"},color:"yellow"},{"text": ", z ", "color": "gray"},{score:{name:"#bk_z",objective:"wl.v"},color:"yellow"},{"text": ". Look for a mast with a red flag. The code is ", "color": "gray"},{score:{name:"#bk_code",objective:"wl.v"},color:"green"}]

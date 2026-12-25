@@ -49,7 +49,7 @@ def build(B):
     V = "1.21.20"
     for pool, pieces in W.POOLS.items():
         w(BP, f"worldgen/template_pools/{pool}.json", {"format_version": V, "minecraft:template_pool": {"description": {"identifier": f"wl:{pool}"}, "elements": [{"element": {"element_type": "minecraft:single_pool_element", "location": f"wl/{k}", "projection": "terrain_matching" if W.follows(k) else "rigid"}, "weight": n} for k, (n, _) in pieces.items()], **({"fallback": f"wl:{W.FALLBACK[pool]}"} if pool in W.FALLBACK else {})}})
-        for k, (_, f) in pieces.items(): put(k, W.bedrock_nbt(f()))
+    for k, data in W.every(lambda k, p: W.bedrock_nbt(p)).items(): put(k, data)
     for k, (pool, depth, reach, height, land, _) in W.STRUCTURES.items():
         w(BP, f"worldgen/structures/{k}.json", {"format_version": V, "minecraft:jigsaw": {"description": {"identifier": f"wl:{k}"}, "biome_filters": tag("wl_wasteland"), "step": "raw_generation" if k == "scraps" else "surface_structures", "terrain_adaptation": land, "start_pool": f"wl:{pool}", "max_depth": depth, "max_distance_from_center": {"horizontal": reach, "vertical": 80}, "start_height": {"type": "constant", "value": {"absolute": height}}, "heightmap_projection": "world_surface", "liquid_settings": "ignore_waterlogging"}})
     for k, (spacing, gap, salt, names) in W.SETS.items(): w(BP, f"worldgen/structure_sets/{k}.json", {"format_version": V, "minecraft:structure_set": {"description": {"identifier": f"wl:{k}"}, "placement": {"type": "minecraft:random_spread", "salt": salt, "separation": gap, "spacing": spacing, "spread_type": "linear"}, "structures": [{"structure": f"wl:{n}", "weight": W.STRUCTURES[n][5]} for n in names]}})
@@ -67,4 +67,4 @@ def build(B):
         p = os.path.join(BP, f"items/{k}.json"); j = json.load(open(p)); j["minecraft:item"]["components"].update({"minecraft:food": {"nutrition": 0, "saturation_modifier": 0.0, "can_always_eat": True}, "minecraft:use_animation": "bow", "minecraft:use_modifiers": {"use_duration": d["time"], "movement_modifier": .5}}); w(BP, f"items/{k}.json", j)
     own = lambda k: k if ":" in k else "wl:" + k
     return dict(terrain={"wl_floor": {"textures": "textures/blocks/wl/floor"}, "wl_blank": {"textures": "textures/blocks/wl/blank"}}, lang=["tile.wl:cache.name=Floor"], blocks={"wl:cache": {"sound": "stone"}, "wl:spot": {"sound": "stone"}},
-        cfg=dict(WORLD=dict(kinds=W.KINDS, spots=W.ALL_SPOTS, posts=W.POSTS, lucky=W.LUCKY, rolls=W.ROLLS, restock=W.RESTOCK, hp=W.WRECK_HP, fuel=W.WRECK_FUEL, loot={k: [[own(i), n, lo, hi] for i, n, lo, hi in v] for k, v in W.LOOT.items()}), MEDS={f"wl:{k}": d["effects"] for k, d in MEDS.items()}))
+        cfg=dict(WORLD=dict(kinds=W.KINDS, spots=W.ALL_SPOTS, posts=W.POSTS, back=W.nuclear.BACK, lucky=W.LUCKY, rolls=W.ROLLS, restock=W.RESTOCK, hp=W.WRECK_HP, fuel=W.WRECK_FUEL, loot={k: [[own(i), n, lo, hi] for i, n, lo, hi in v] for k, v in W.LOOT.items()}), MEDS={f"wl:{k}": d["effects"] for k, d in MEDS.items()}))

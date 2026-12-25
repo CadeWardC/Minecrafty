@@ -1,0 +1,4 @@
+execute if entity @s[tag=wl.on] run return run title @a[tag=wl.who] actionbar {"text": "It is open", "color": "gray"}
+scoreboard players enable @a[tag=wl.who] wl.pin
+playsound minecraft:block.lever.click block @a ~ ~ ~ .6 1.6
+execute as @a[tag=wl.who,limit=1] run dialog show @s {type:"minecraft:multi_action",title:{"text": "Keypad", "color": "gold", "bold": true},body:[{type:"minecraft:plain_message",contents:{"text": "Four numbers. A radio may tell you the code", "color": "gray"},width:300}],inputs:[{type:"minecraft:text",key:"pin",label:{"text": "Code", "color": "white"},max_length:4,width:100}],pause:false,after_action:"close",columns:1,exit_action:{label:{"text": "Close", "color": "white"}},actions:[{label:{"text": "Open", "color": "white"},width:150,action:{type:"minecraft:dynamic/run_command",template:"trigger wl.pin set $(pin)"}}]}

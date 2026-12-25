@@ -1,0 +1,50 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:template_pool": {
+    "description": {
+      "identifier": "wl:cross_s_military"
+    },
+    "elements": [
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "wl/cross_s0_military",
+          "projection": "terrain_matching"
+        },
+        "weight": 3
+      },
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "wl/cross_s1_military",
+          "projection": "terrain_matching"
+        },
+        "weight": 3
+      },
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "wl/cross_s2_military",
+          "projection": "terrain_matching"
+        },
+        "weight": 3
+      },
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "wl/cross_s3_military",
+          "projection": "terrain_matching"
+        },
+        "weight": 3
+      },
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "wl/cross_s4_military",
+          "projection": "terrain_matching"
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

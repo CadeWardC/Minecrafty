@@ -65,6 +65,36 @@
       "conditions": {
         "loot_tables": "wl:cache/farm"
       }
+    },
+    "hardware": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/hardware"
+      }
+    },
+    "vault": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/vault"
+      }
+    },
+    "crash": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/crash"
+      }
+    },
+    "reactor": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/reactor"
+      }
+    },
+    "bunker": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "wl:cache/bunker"
+      }
     }
   },
   "requirements": [
@@ -79,7 +109,12 @@
       "garage",
       "hangar",
       "oil",
-      "farm"
+      "farm",
+      "hardware",
+      "vault",
+      "crash",
+      "reactor",
+      "bunker"
     ]
   ],
   "rewards": {

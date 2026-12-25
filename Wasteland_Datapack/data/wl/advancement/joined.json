@@ -26,7 +26,9 @@
       "wl:silicon_smelting_silicon_mix",
       "wl:silicon_blasting_silicon_mix",
       "wl:steel_smelting_metal_dust",
-      "wl:steel_blasting_metal_dust"
+      "wl:steel_blasting_metal_dust",
+      "wl:titanium_smelting_raw_titanium",
+      "wl:titanium_blasting_raw_titanium"
     ]
   }
 }

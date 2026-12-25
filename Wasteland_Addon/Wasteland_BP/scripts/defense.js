@@ -1,5 +1,5 @@
 import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
-import { DEVICES, POWER, RULES, SKILL_RULES } from "./config.js";
+import { DEVICES, NUKE, POWER, RULES, SKILL_RULES } from "./config.js";
 import { hurt } from "./guns.js";
 import { boosted, wireTurret } from "./power.js";
 import { due } from "./roster.js";
@@ -9,10 +9,12 @@ import { blocked, count, take } from "./util.js";
 
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 const hand = p => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+const SOLID = new Set(NUKE.solid.map(k => "wl:" + k));             // these belong to a place and don't break
 const parts = new Map();       // damage that does not fill a whole tenth yet
 
 // ---- barricades: the block itself remembers its health in tenths ----
 export function hitBarricade(block, power) {
+  if (SOLID.has(block.typeId)) return;
   const l = block.location, key = `${block.dimension.id},${l.x},${l.y},${l.z}`, tenth = DEVICES[block.typeId].hp / 10;
   const damage = (parts.get(key) ?? 0) + power, steps = Math.floor(damage / tenth), state = block.permutation.getState("wl:hurt") + steps;
   if (state > 9) {

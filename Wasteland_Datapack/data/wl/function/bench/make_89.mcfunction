@@ -4,13 +4,13 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 function wl:bench/pay_89
-give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Power Switch"},minecraft:item_model="wl:switch",minecraft:lore=[{"text": "Tap it to cut or join the power", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "switch"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_switch"]}] 1
-execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Power Switch"},minecraft:item_model="wl:switch",minecraft:lore=[{"text": "Tap it to cut or join the power", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "switch"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_switch"]}] 1
-data modify storage wl:ui d.msg set value "Made Power Switch"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Power Switch x2, twice as much"
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Circuit Board"},minecraft:item_model="wl:circuit",minecraft:lore=[{"text": "The brain of a machine", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "circuit"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+execute if score #lucky wl.v matches 1 run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Circuit Board"},minecraft:item_model="wl:circuit",minecraft:lore=[{"text": "The brain of a machine", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "circuit"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+data modify storage wl:ui d.msg set value "Made Circuit Board"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Circuit Board x2, twice as much"
 
-scoreboard players set #xp wl.v 4
+scoreboard players set #xp wl.v 3
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_15
+function wl:bench/tab_14

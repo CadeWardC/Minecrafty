@@ -1,7 +1,7 @@
 """Java world: dry land, winding roads, ruins and containers that fill up again. Called by build_java.py, which passes its helpers.
 The game's own files are read from both versions and changed in a few places, because their formats differ."""
 import copy, json, os, random, zipfile
-import people as P, world as W
+import nuclear, people as P, world as W
 from skills import XP
 
 BIOMES = {   # name: temperature range, sky, fog, grass, (cow, pig, sheep, chicken), dust
@@ -52,6 +52,9 @@ def build(B):
         def placed(name, src, feature, chance):
             d = read("placed_feature/" + src); d["feature"] = feature; d["placement"] = [{"type": "minecraft:rarity_filter", "chance": chance}] + [p for p in d["placement"] if p["type"] not in ("minecraft:rarity_filter",) and not (p["type"] == "minecraft:count" and src != "patch_dry_grass_badlands")]; put(f"wl/worldgen/placed_feature/{name}", d)
         placed("dead_trees", "trees_plains", "wl:dead_tree", 2); placed("few_dead_trees", "trees_plains", "wl:dead_tree", 9); placed("fallen_trees", "trees_plains", "wl:fallen_tree", 9); placed("rocks", "forest_rock", "wl:rock", 14); placed("dry_grass", "patch_dry_grass_badlands", "minecraft:dry_grass", 2)
+        # ---- titanium, deep down
+        X = nuclear.VEIN; src = read(F + "/ore_iron_small"); c = conf(src); c["size"] = X["size"]; c["targets"] = [{**q, "state": st("deepslate_emerald_ore")} for q in c["targets"] if "deepslate_iron_ore" in json.dumps(q)]; assert c["targets"]; put(f"wl/worldgen/{F}/titanium", src)
+        put("wl/worldgen/placed_feature/titanium", {"feature": "wl:titanium", "placement": [{"type": "minecraft:count", "count": X["count"]}, {"type": "minecraft:in_square"}, {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": X["low"]}, "max_inclusive": {"absolute": X["high"]}}}, {"type": "minecraft:biome"}]})
         # ---- biomes
         for name, (_, sky, fog, grass, animals) in BIOMES.items():
             d = read("biome/desert"); d["has_precipitation"] = False; d["temperature"] = 1.2; d["downfall"] = 0.0
@@ -59,7 +62,7 @@ def build(B):
             d["attributes"].update({"minecraft:visual/sky_color": sky, "minecraft:visual/fog_color": fog, "minecraft:visual/ambient_particles": [{"particle": {"type": "minecraft:ash" if name == "ash" else "minecraft:white_ash"}, "probability": .006 if name == "ash" else .0015}]})
             veg = {"wastes": ["wl:dry_grass", "minecraft:patch_dead_bush_2", "wl:few_dead_trees", "wl:fallen_trees", "wl:rocks"], "dunes": ["wl:dry_grass", "minecraft:patch_dead_bush_2", "wl:rocks"], "ash": ["minecraft:patch_dead_bush_2", "wl:dead_trees", "wl:fallen_trees", "wl:rocks"]}[name]
             order = ["minecraft:patch_dead_bush_2", "wl:dry_grass", "wl:dead_trees", "wl:few_dead_trees", "wl:fallen_trees", "wl:rocks"]
-            d["features"] = [[q for q in x if q not in ("minecraft:lake_lava_surface", "minecraft:desert_well")] for x in d["features"]]; d["features"][9] = ["minecraft:glow_lichen"] + [q for q in order if q in veg]
+            d["features"] = [[q for q in x if q not in ("minecraft:lake_lava_surface", "minecraft:desert_well")] for x in d["features"]]; d["features"][6] = [*d["features"][6], "wl:titanium"]; d["features"][9] = ["minecraft:glow_lichen"] + [q for q in order if q in veg]
             zombie = [("husk", 100, 2, 4)] if name == "dunes" else [("zombie", 100, 2, 4)]
             mobs = {"monster": zombie + [("spider", 8, 1, 2), ("skeleton", 8, 1, 2), ("creeper", 5, 1, 1)], "creature": [(m, n, 2, 3) for m, n in zip(("cow", "pig", "sheep", "chicken"), animals) if n] + [("rabbit", 3, 1, 2)], "ambient": [("bat", 10, 2, 4)]}
             if new: d["attributes"]["minecraft:gameplay/natural_mob_spawns"] = {"argument": {"spawn_costs": {}, "spawns_by_category": {c: [{"type": "minecraft:" + m, "weight": n, "count": {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}} for m, n, lo, hi in x] for c, x in mobs.items()}}, "modifier": "overlay"}
@@ -84,16 +87,20 @@ def build(B):
         if k.startswith("loot:"): k = k[5:]; return {"id": "minecraft:marker", "Tags": ["wl.cache", "wl.oil" if k == "oil" else "wl.normal"], "data": {"table": "wl:cache/" + k}}
         if k == "haven": return {"id": "minecraft:marker", "Tags": ["wl.haven"]}
         if k in W.POSTS: return {"id": "minecraft:marker", "Tags": ["wl.post", "wl.w_" + k]}
-        if k == "gas_pump": return {"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_gas_pump"]}
+        if k in W.FIXED: return {"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_" + k]}
+        if k == "rad": return {"id": "minecraft:marker", "Tags": ["wl.rad"]}
+        if k == "sleeper": return {"id": "minecraft:zombie", "Tags": ["wl.nap"], "PersistenceRequired": True}
         if k in W.LUCKY: return {"id": "minecraft:marker", "Tags": ["wl.put_car", "wl.lucky", "wl.k_" + k], "data": {"hp": rnd.randint(*W.WRECK_HP), "fuel": rnd.randint(*W.WRECK_FUEL) * 1000}}
         if k == "zombie": return {"id": "minecraft:zombie", "PersistenceRequired": True}
         return {"id": "minecraft:marker", "Tags": ["wl.put_car", "wl.k_" + k], "data": {"hp": rnd.randint(*W.WRECK_HP), "fuel": rnd.randint(*W.WRECK_FUEL) * 1000}}
     for pool, pieces in W.POOLS.items():
         w(DP, f"data/wl/worldgen/template_pool/{pool}.json", {"fallback": f"wl:{W.FALLBACK[pool]}" if pool in W.FALLBACK else "minecraft:empty", "elements": [{"weight": n, "element": {"element_type": "minecraft:single_pool_element", "location": f"wl:{k}", "processors": {"processors": []}, "projection": "terrain_matching" if W.follows(k) else "rigid"}} for k, (n, _) in pieces.items()]})
-        for k, (_, f) in pieces.items():
-            piece, state = f(), rnd.getstate()
-            for root, ver, new in (("", first_version, False), (OV + "/", data_version, True)):
-                rnd.setstate(state); p = os.path.join(DP, f"{root}data/wl/structure/{k}.nbt"); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "wb").write(W.java_nbt(piece, ver, spots, new))
+    def both(k, piece):
+        rnd.seed(k); state = rnd.getstate(); out = []
+        for ver, new in ((first_version, False), (data_version, True)): rnd.setstate(state); out.append(W.java_nbt(piece, ver, spots, new))
+        return out
+    for k, data in sorted(W.every(both).items()):
+        for root, d in zip(("", OV + "/"), data): p = os.path.join(DP, f"{root}data/wl/structure/{k}.nbt"); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "wb").write(d)
     for k, (pool, depth, reach, height, land, _) in W.STRUCTURES.items():
         w(DP, f"data/wl/worldgen/structure/{k}.json", {"type": "minecraft:jigsaw", "biomes": "#wl:wasteland", "step": "raw_generation" if k == "scraps" else "surface_structures", "spawn_overrides": {}, "terrain_adaptation": land, "start_pool": f"wl:{pool}", "size": depth, "start_height": {"absolute": height}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": reach, "use_expansion_hack": False, "liquid_settings": "ignore_waterlogging"})
     for k, (spacing, gap, salt, names) in W.SETS.items(): w(DP, f"data/wl/worldgen/structure_set/{k}.json", {"placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": gap, "salt": salt}, "structures": [{"structure": f"wl:{n}", "weight": W.STRUCTURES[n][5]} for n in names]})

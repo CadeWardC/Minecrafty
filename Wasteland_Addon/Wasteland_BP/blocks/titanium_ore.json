@@ -1,0 +1,54 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "wl:titanium_ore",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.wl:titanium_ore.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "wl_titanium_ore",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 15,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:stone_tier') && q.any_tag('minecraft:is_pickaxe')"
+            },
+            "destroy_speed": 5
+          },
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:iron_tier') && q.any_tag('minecraft:is_pickaxe')"
+            },
+            "destroy_speed": 1.1
+          },
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:diamond_tier') && q.any_tag('minecraft:is_pickaxe')"
+            },
+            "destroy_speed": 0.8
+          },
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:netherite_tier') && q.any_tag('minecraft:is_pickaxe')"
+            },
+            "destroy_speed": 0.7
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:loot": "loot_tables/wl/nothing.json"
+    }
+  }
+}

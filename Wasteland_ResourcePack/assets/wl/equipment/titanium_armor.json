@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:titanium_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:titanium_armor"
+      }
+    ]
+  }
+}

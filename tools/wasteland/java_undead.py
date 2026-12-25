@@ -1,6 +1,6 @@
 """Java zombies, hordes, base damage, barricades, traps and turrets. Called by build_java.py, which passes its helpers."""
 import json, os, zipfile
-import power as P
+import nuclear, power as P
 import guns, gear
 import undead as U
 from java_skills import PERK
@@ -61,6 +61,7 @@ def build(B):
     execute unless entity @s[tag=wl.horde] run attribute @s minecraft:follow_range base set {NIGHT['sight'][0]}
     execute if score #sly {V} matches 1 unless entity @s[tag=wl.horde] run function wl:mob/notice
     execute if entity @s[type=!minecraft:zombie] run return 0
+    execute if entity @s[tag=wl.nap] run return run function wl:mob/make/sleeper
     execute if entity @s[tag=wl.typed] run return 0
     execute if data entity @s {{NoAI:1b}} run return 0
     execute if data entity @s {{IsBaby:1b}} run return 0
@@ -468,7 +469,7 @@ def build(B):
     """)
 
     # ------------------------------------------------------------ barricades, traps and turrets: a real block under a model
-    fall = lambda k: f"summon minecraft:item ~ ~ ~ {{PickupDelay:5,Item:{J(stack('steel', 3) if k == 'gas_pump' else stack(k))}}}"      # nobody takes a gas pump home
+    fall = lambda k: f"summon minecraft:item ~ ~ ~ {{PickupDelay:5,Item:{J(stack('steel', 3) if k in nuclear.FIXED else stack(k))}}}"      # nobody takes a gas pump home
     fn("dev/place", "kill @s\nscoreboard players set #put " + V + " 0\n" + "\n".join(f"execute if entity @s[tag=wl.k_{k}] run function wl:dev/put_{k}" for k in DEVICES))
     for k, d in DEVICES.items():
         ground = f"execute if block ~ ~-1 ~ #minecraft:replaceable run return run {fall(k)}\n" if d["floor"] else ""
@@ -487,7 +488,7 @@ def build(B):
             tagged = "wl.open" if k == "gate" else "wl.on"; both_looks = lambda on: "\n".join(f'execute if entity @s[tag={"" if on else "!"}{tagged}] if score #s {V} matches {i} run data modify entity @s item.components."minecraft:item_model" set value "wl:{k}{"_on" if on else ""}{f"_{i}" if i else ""}"' for i in range(4))
             if "power" in d: fn(f"dev/look_{k}", f"scoreboard players set #s {V} 0\n" + "\n".join(f"execute if score @s wl.hp matches ..{d['hp'] * f // 100} run scoreboard players set #s {V} {i}" for i, f in ((1, 75), (2, 50), (3, 25))) + "\n" + both_looks(True) + "\n" + both_looks(False)); continue
             fn(f"dev/look_{k}", f"scoreboard players set #s {V} 0\n" + "\n".join(f"execute if score @s wl.hp matches ..{d['hp'] * f // 100} run scoreboard players set #s {V} {i}" for i, f in ((1, 75), (2, 50), (3, 25))) + f'\ndata modify entity {me} item.components."minecraft:item_model" set value "wl:{k}"\n' + "\n".join(f'execute if score #s {V} matches {i} run data modify entity {me} item.components."minecraft:item_model" set value "wl:{k}_{i}"' for i in (1, 2, 3)))
-    fn("dev/hurt", f"scoreboard players operation @s wl.hp -= #pow {V}\nfunction wl:dev/check")
+    fn("dev/hurt", "\n".join(f"execute if entity @s[tag=wl.d_{k}] run return 0" for k in nuclear.SOLID) + f"\nscoreboard players operation @s wl.hp -= #pow {V}\nfunction wl:dev/check")
     fn("dev/check", "\n".join(f"execute if entity @s[tag=wl.d_{k}] if score @s wl.hp matches ..0 run return run function wl:dev/gone_{k}" for k in DEVICES) + "\n" + "\n".join(f"execute if entity @s[tag=wl.d_{k}] run function wl:dev/look_{k}" for k, d in DEVICES.items() if not d["floor"]))
     on = "positioned ~-.5 ~-.5 ~-.5"
     for k, wait in (("spikes", 2), ("wire", 4)):

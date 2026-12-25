@@ -1,16 +1,16 @@
-scoreboard players set #m wl.v 5
-scoreboard players operation #m wl.v *= @s wl.mechanics
+scoreboard players set #m wl.v 10
+scoreboard players operation #m wl.v *= @s wl.scavenging
 execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
-execute if score #lucky wl.v matches 0 run function wl:bench/pay_29
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Assault Rifle"},minecraft:item_model="wl:rifle",minecraft:lore=[{"text": "Good at everything", "color": "gray", "italic": false}, {"text": "Damage 7   Magazine 40", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "rifle", "gun": {"id": "rifle", "scope": "none", "ammo": 0, "sil": 0, "rail": "none", "big": 0, "kind": "none"}},minecraft:max_stack_size=1,minecraft:rarity="common",minecraft:use_effects={"can_sprint": true, "speed_multiplier": 1.0},minecraft:consumable={"consume_seconds": 100000, "animation": "none", "has_consume_particles": false},!minecraft:jukebox_playable] 1
+function wl:bench/pay_29
+give @s minecraft:music_disc_relic[minecraft:item_name={"text": "Scrap Metal"},minecraft:item_model="wl:scrap",minecraft:lore=[{"text": "Rusty, but it melts", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "scrap"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 4
+execute if score #lucky wl.v matches 1 run give @s minecraft:music_disc_relic[minecraft:item_name={"text": "Scrap Metal"},minecraft:item_model="wl:scrap",minecraft:lore=[{"text": "Rusty, but it melts", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "scrap"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 4
+data modify storage wl:ui d.msg set value "Made Scrap Metal x4"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Scrap Metal x8, twice as much"
 
-data modify storage wl:ui d.msg set value "Made Assault Rifle"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Assault Rifle and kept the materials"
-
-scoreboard players set #xp wl.v 36
-function wl:skill/gain_mechanics
+scoreboard players set #xp wl.v 8
+function wl:skill/gain_scavenging
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_4
+function wl:bench/tab_3

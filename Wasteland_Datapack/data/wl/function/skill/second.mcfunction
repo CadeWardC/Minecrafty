@@ -32,7 +32,7 @@ execute as @a[scores={wl.d_gold_ore=1..}] run function wl:skill/dug_ore {b:gold_
 execute as @a[scores={wl.d_deepslate_gold_ore=1..}] run function wl:skill/dug_ore {b:deepslate_gold_ore,k:gold}
 execute as @a[scores={wl.d_redstone_ore=1..}] run function wl:skill/dug_ore {b:redstone_ore,k:redstone}
 execute as @a[scores={wl.d_deepslate_redstone_ore=1..}] run function wl:skill/dug_ore {b:deepslate_redstone_ore,k:redstone}
-execute as @a[scores={wl.d_emerald_ore=1..}] run function wl:skill/dug_ore {b:emerald_ore,k:emerald}
-execute as @a[scores={wl.d_deepslate_emerald_ore=1..}] run function wl:skill/dug_ore {b:deepslate_emerald_ore,k:emerald}
 execute as @a[scores={wl.d_diamond_ore=1..}] run function wl:skill/dug_ore {b:diamond_ore,k:diamond}
 execute as @a[scores={wl.d_deepslate_diamond_ore=1..}] run function wl:skill/dug_ore {b:deepslate_diamond_ore,k:diamond}
+execute as @a[scores={wl.d_deepslate_emerald_ore=1..}] run function wl:skill/dug_ore {b:deepslate_emerald_ore,k:titanium}
+execute as @a[scores={wl.d_emerald_ore=1..}] run function wl:skill/dug_ore {b:emerald_ore,k:uranium}

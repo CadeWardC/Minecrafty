@@ -4,13 +4,13 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_45
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Rifle Scope"},minecraft:item_model="wl:scope",minecraft:lore=[{"text": "Magnum, rifles and LMG", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "scope"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Rifled Barrel"},minecraft:item_model="wl:rifled_barrel",minecraft:lore=[{"text": "For the big guns", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "rifled_barrel"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
 
-data modify storage wl:ui d.msg set value "Made Rifle Scope"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Rifle Scope and kept the materials"
+data modify storage wl:ui d.msg set value "Made Rifled Barrel"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Rifled Barrel and kept the materials"
 
-scoreboard players set #xp wl.v 14
+scoreboard players set #xp wl.v 9
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_7
+function wl:bench/tab_5

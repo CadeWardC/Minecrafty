@@ -61,10 +61,10 @@ scoreboard objectives add wl.d_gold_ore minecraft.mined:minecraft.gold_ore
 scoreboard objectives add wl.d_deepslate_gold_ore minecraft.mined:minecraft.deepslate_gold_ore
 scoreboard objectives add wl.d_redstone_ore minecraft.mined:minecraft.redstone_ore
 scoreboard objectives add wl.d_deepslate_redstone_ore minecraft.mined:minecraft.deepslate_redstone_ore
-scoreboard objectives add wl.d_emerald_ore minecraft.mined:minecraft.emerald_ore
-scoreboard objectives add wl.d_deepslate_emerald_ore minecraft.mined:minecraft.deepslate_emerald_ore
 scoreboard objectives add wl.d_diamond_ore minecraft.mined:minecraft.diamond_ore
 scoreboard objectives add wl.d_deepslate_diamond_ore minecraft.mined:minecraft.deepslate_diamond_ore
+scoreboard objectives add wl.d_deepslate_emerald_ore minecraft.mined:minecraft.deepslate_emerald_ore
+scoreboard objectives add wl.d_emerald_ore minecraft.mined:minecraft.emerald_ore
 scoreboard players set #1000 wl.v 1000
 scoreboard players set #100 wl.v 100
 scoreboard players set #24000 wl.v 24000

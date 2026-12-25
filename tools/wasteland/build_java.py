@@ -109,6 +109,7 @@ function wl:car/load
 function wl:skill/load
 function wl:world/load
 function wl:raid/load
+function wl:nuke/load
 """)
 fn("tick", """
 scoreboard players enable @a wl.use
@@ -123,6 +124,7 @@ execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
 function wl:skill/tick
 function wl:world/tick
 function wl:raid/tick
+function wl:nuke/tick
 """)
 fn("joined", f'''
 tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCHES["workbench"]["name"],"yellow")},{T(" from scrap: every other bench is made there. Your recipe book has the recipes.","gray")}]
@@ -249,6 +251,7 @@ import java_cars; java_cars.build(globals())
 java_skills.build(globals())
 import java_people; java_people.build(globals())
 import java_world; java_world.build(globals())
+import java_nuclear; java_nuclear.build(globals())
 
 # ---------------------------------------------------------------- resource pack
 for k, im in art.items().items():

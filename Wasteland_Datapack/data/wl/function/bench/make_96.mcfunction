@@ -4,13 +4,13 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 function wl:bench/pay_96
-give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Alarm"},minecraft:item_model="wl:alarm",minecraft:lore=[{"text": "Rings when zombies hunt you, and 30 seconds before a horde. Uses 3 W", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "alarm"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_alarm"]}] 1
-execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Alarm"},minecraft:item_model="wl:alarm",minecraft:lore=[{"text": "Rings when zombies hunt you, and 30 seconds before a horde. Uses 3 W", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "alarm"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_alarm"]}] 1
-data modify storage wl:ui d.msg set value "Made Alarm"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Alarm x2, twice as much"
+give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Battery Bank"},minecraft:item_model="wl:bank",minecraft:lore=[{"text": "Stores power for the night", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "bank"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_bank"]}] 1
+execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Battery Bank"},minecraft:item_model="wl:bank",minecraft:lore=[{"text": "Stores power for the night", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "bank"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_bank"]}] 1
+data modify storage wl:ui d.msg set value "Made Battery Bank"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Battery Bank x2, twice as much"
 
-scoreboard players set #xp wl.v 12
+scoreboard players set #xp wl.v 22
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_16
+function wl:bench/tab_15

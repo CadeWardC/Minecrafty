@@ -57,6 +57,11 @@ MACHINES = {
     "medstation": M("Medical Station", "Heals everybody within 4 blocks. Uses 15 W", 80, "waxed_copper_grate", use=15, turn=2, hook=1.5, box=(1.02, 1.5)),
     "tripwire":  M("Tripwire", "Lets power through when a zombie walks over it. Pieces that touch work as one", 20, "light[level=0]", box=(1.02, .3), hook=.2, turn=2),
     "motion":    M("Motion Sensor", "Lets power through when a zombie is within 12 blocks", 40, "waxed_lightning_rod", box=(.7, 1.02), hook=.95, turn=2),
+    "vault_lock": M("Vault Lock", "Opens the vault next to it when it gets power. Uses 40 W", 200, "bedrock", use=40, turn=2, hook=1.05),
+    "reactor":   M("Reactor", "Makes 500 W. A Fuel Rod lasts an hour. If it breaks while it runs, it leaks radiation", 200, "waxed_copper_grate", make=500, turn=2, hook=1.75, box=(1.02, 1.75)),
+    "grid":      M("City Power Station", "Fix it, and the street lights and gas pumps around it work again. Makes 300 W", 200, "bedrock", make=300, turn=2, hook=1.95, box=(1.02, 1.95)),
+    "radio":     M("Radio", "Tap it once a day. It may tell you where a locked bunker is. Uses 10 W", 60, "waxed_copper_grate", use=10, turn=2, hook=1.4),
+    "keypad":    M("Keypad", "Opens a locked bunker for whoever knows the code", 200, "bedrock", turn=2),
 }
 TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
 
@@ -110,6 +115,24 @@ def textures():
         im, d = base((214, 218, 218), 4); edge(d, (244, 246, 246), (150, 156, 158)); R(d, 3, 2, 12, 12, (34, 38, 44)); d.polygon([(9, 3), (5, 8), (7, 8), (6, 11), (10, 6), (8, 6)], fill=c + (255,)); out[n] = im
     for n, c in (("gas_pump", (52, 58, 52)), ("gas_pump_on", (150, 236, 130))):
         im, d = base((172, 44, 38)); edge(d, (214, 86, 74), (104, 24, 22)); R(d, 3, 2, 12, 7, (30, 32, 34)); R(d, 4, 3, 11, 4, c); R(d, 4, 6, 8, 6, c); R(d, 3, 10, 12, 13, (206, 200, 186)); out[n] = im
+    for n, c in (("lock", (150, 40, 34)), ("lock_on", (90, 230, 100))):
+        im, d = base((74, 80, 88)); edge(d, (126, 134, 142), (40, 44, 50)); d.ellipse((3, 3, 12, 12), fill=(150, 158, 166, 255)); d.ellipse((5, 5, 10, 10), fill=(52, 56, 62, 255)); d.line((8, 3, 8, 12), fill=(196, 202, 208, 255)); d.line((3, 8, 12, 8), fill=(196, 202, 208, 255)); R(d, 7, 7, 8, 8, c); out[n] = im
+    for n, c in (("core", (52, 74, 48)), ("core_on", (150, 255, 90))):
+        im, d = base((60, 66, 70)); edge(d, (110, 118, 124), (34, 38, 42)); R(d, 3, 2, 12, 13, (26, 32, 28))
+        for x in (4, 7, 10): R(d, x, 3, x + 1, 12, c)
+        out[n] = im
+    im, d = base((236, 200, 36)); d.ellipse((2, 2, 13, 13), fill=(30, 30, 30, 255)); d.pieslice((3, 3, 12, 12), 60, 120, fill=(236, 200, 36, 255)); d.pieslice((3, 3, 12, 12), 180, 240, fill=(236, 200, 36, 255)); d.pieslice((3, 3, 12, 12), 300, 360, fill=(236, 200, 36, 255)); out["trefoil"] = im
+    for n, c in (("tuner", (70, 60, 40)), ("tuner_on", (255, 190, 80))):
+        im, d = base((92, 78, 52)); edge(d, (140, 120, 84), (56, 46, 30)); R(d, 2, 2, 13, 6, c); d.line((8, 2, 8, 6), fill=(210, 40, 30, 255))
+        for y in (9, 11, 13): R(d, 2, y, 8, y, (44, 38, 28))
+        d.ellipse((10, 9, 13, 12), fill=(196, 190, 176, 255)); out[n] = im
+    for n, c in (("keys", (170, 52, 40)), ("keys_on", (90, 230, 100))):
+        im, d = base((62, 68, 76)); edge(d, (112, 120, 128), (34, 38, 44)); R(d, 3, 2, 12, 4, c)
+        for x in (4, 7, 10):
+            for y in (6, 9, 12): R(d, x, y, x + 1, y + 1, (206, 210, 206))
+        out[n] = im
+    for n, c in (("meter", (96, 34, 30)), ("meter_on", (110, 236, 120))):
+        im, d = base((120, 128, 130)); edge(d, (176, 184, 186), (70, 76, 78)); R(d, 3, 3, 12, 8, (28, 32, 34)); R(d, 4, 4, 5, 7, c); R(d, 7, 5, 8, 7, c); R(d, 10, 4, 11, 7, c); R(d, 3, 11, 12, 12, (232, 196, 40)); out[n] = im
     for n, c in (("gauge", (44, 48, 54)), ("gauge_on", (240, 170, 60))):
         im, d = base((150, 154, 150)); edge(d, (200, 204, 200), (92, 96, 94)); d.ellipse((3, 3, 12, 12), fill=(24, 26, 30, 255)); d.ellipse((5, 5, 10, 10), fill=c + (255,)); d.line((8, 8, 11, 4), fill=(230, 60, 50, 255)); out[n] = im
     for n, c in (("brew", (72, 88, 80)), ("brew_on", (150, 236, 90))):
@@ -144,6 +167,11 @@ def machine(k, on):
     if k == "medstation": return [((1, 0, 3), (15, 3, 13), "dark"), ((2, 3, 4), (14, 24, 12), "white"), ((3, 11, 3.2), (13, 21, 4), "cross_on" if on else "cross"), ((3, 5, 3.4), (13, 8, 4), "dial_on" if on else "dial"), ((14, 14, 6), (15.6, 20, 10), "dark"), ((2, 24, 5), (14, 25, 11), "live" if on else "dark")]
     if k == "tripwire": return [((x, 0, 7), (x + 2, 4, 9), "hazard") for x in (0, 14)] + [((2, 2.4, 7.7), (14, 3, 8.3), "siren_on" if on else "rubber")]
     if k == "motion": return [((4, 0, 4), (12, 1.5, 12), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((3.5, 8, 5), (12.5, 15, 11), "box"), ((5, 9.5, 4), (11, 13.5, 5), "siren_on" if on else "green")]
+    if k == "vault_lock": return [(*FULL, "box"), ((1, 1, -2), (15, 15, 0), "lock_on" if on else "lock"), ((7, 3, -3), (9, 13, -2), "shiny"), ((3, 7, -3), (13, 9, -2), "shiny")]
+    if k == "reactor": return [((-.1, 0, -.1), (16.1, 3, 16.1), "box"), ((1, 3, 1), (15, 23, 15), "core_on" if on else "core"), ((0, 23, 0), (16, 26, 16), "box"), ((4, 26, 4), (12, 28, 12), "live" if on else "dark"), ((5, 8, .4), (11, 14, 1), "trefoil"), ((0, 11, 0), (16, 13, 1), "hazard"), ((0, 3, 0), (2, 23, 2), "gate"), ((14, 3, 0), (16, 23, 2), "gate"), ((0, 3, 14), (2, 23, 16), "gate"), ((14, 3, 14), (16, 23, 16), "gate")]
+    if k == "grid": return [((-.1, 0, -.1), (16.1, 2, 16.1), "dark"), ((0, 2, 3), (16, 28, 16), "gate"), ((2, 14, 2), (14, 26, 3), "meter_on" if on else "meter"), ((3, 5, 2), (13, 11, 3), "fuses_on" if on else "fuses"), ((2, 28, 7), (5, 31, 10), "copper"), ((11, 28, 7), (14, 31, 10), "copper"), ((0, 12, 2.4), (16, 13.4, 3), "hazard")]
+    if k == "radio": return [((0, 0, 1), (16, 12, 15), "tuner_on" if on else "tuner"), ((-.1, 12, .9), (16.1, 13, 15.1), "dark"), ((13, 13, 12), (14, 26, 13), "shiny"), ((3, 13, 5), (11, 15, 7), "dark")]
+    if k == "keypad": return [(*FULL, "box"), ((3, 2, -1), (13, 14, 0), "keys_on" if on else "keys")]
 SHAPES = {k: machine(k, False) for k in MACHINES}
 CABLE = [((7.4, 7.4, 0), (8.6, 8.6, 16), "rubber")]        # one block of cable, stretched to length
 PARTS = 4                                                  # straight pieces a hanging cable is made of
@@ -151,4 +179,4 @@ SAG = .05                                                  # how far the middle 
 DROP = (.375, .875, .875, .375)                            # how much of that the middle of each piece hangs, and how steep it is
 SLOPE = (-.75, -.25, .25, .75)
 def lit(k): return [b for b in machine(k, True)] != SHAPES[k]
-KIT = {**{k: 4 for k in MACHINES}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}
+KIT = {"uranium_rod": 4, "transformer": 4, "motor": 2, "copper_wire": 32, "uranium": 4, "hazard_helmet": 1, "hazard_chestplate": 1, "hazard_leggings": 1, "hazard_boots": 1, **{k: 4 for k in MACHINES}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}

@@ -1,16 +1,16 @@
 scoreboard players set #m wl.v 5
-scoreboard players operation #m wl.v *= @s wl.building
+scoreboard players operation #m wl.v *= @s wl.mechanics
 execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
-function wl:bench/pay_16
-give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Barbed Wire"},minecraft:item_model="wl:wire",minecraft:lore=[{"text": "Slows and cuts zombies", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "wire"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_wire"]}] 3
-execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Barbed Wire"},minecraft:item_model="wl:wire",minecraft:lore=[{"text": "Slows and cuts zombies", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "wire"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_wire"]}] 3
-data modify storage wl:ui d.msg set value "Made Barbed Wire x3"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Barbed Wire x6, twice as much"
+execute if score #lucky wl.v matches 0 run function wl:bench/pay_16
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Titanium Boots"},minecraft:item_model="wl:titanium_boots",minecraft:lore=[{"text": "The best there is. Armor 3", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "titanium_boots"},minecraft:max_stack_size=1,minecraft:max_damage=560,minecraft:damage=0,minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:equippable={"slot": "feet", "asset_id": "wl:titanium_armor", "equip_sound": "minecraft:item.armor.equip_leather"},minecraft:attribute_modifiers=[{"type": "minecraft:armor", "id": "wl:armor_feet", "amount": 3, "operation": "add_value", "slot": "feet"}]] 1
 
-scoreboard players set #xp wl.v 4
-function wl:skill/gain_building
+data modify storage wl:ui d.msg set value "Made Titanium Boots"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Titanium Boots and kept the materials"
+
+scoreboard players set #xp wl.v 17
+function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_2
+function wl:bench/tab_1
