@@ -3,7 +3,8 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 import io, contextlib
 with contextlib.redirect_stdout(io.StringIO()): import build_java as B
 from data import *
-o = [f"arg\t{k}\t{B.arg(k)}" for k in [*ITEMS, *GUNS, *DEVICES, *CARS, "gun_bench"]]
+o = [f"arg\t{k}\t{B.arg(k)}" for k in [*ITEMS, *GUNS, *DEVICES, *CARS, *BENCHES]]
+o += [f"station\t{k}\t{b['name']}\t{','.join(b['tabs'])}\t{B.MAIN[k]}" for k, b in BENCHES.items()]
 sub = lambda k: {"planks": "oak_planks", "copper": "copper_ingot"}.get(k, k)
 o.append("arg\tcopper\tminecraft:copper_ingot")
 for r, n, shape, i in CRAFT.values():

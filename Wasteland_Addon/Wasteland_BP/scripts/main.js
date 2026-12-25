@@ -1,6 +1,6 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { benchComponent } from "./bench.js";
-import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
+import { BENCHES, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
 import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
@@ -18,8 +18,7 @@ import { bringHorde, startUndead } from "./undead.js";
 import { spotComponent, startWorld } from "./world.js";
 import { give } from "./util.js";
 
-IDS.gun_bench = ["wl:gun_bench"];
-const KIT = { gun_bench: 1, steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
+const KIT = { ...Object.fromEntries(Object.keys(BENCHES).map(k => [k, 1])), steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
 const bare = Object.values(GUNS).filter(g => g.scope === "none" && !g.sil && g.rail === "none");
 const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(g => [g.ammo, 128]), ...[...Object.keys(SCOPES), ...Object.keys(PARTS)].map(s => [s, 3]), ["grenade", 16]]);
 
@@ -39,7 +38,7 @@ system.beforeEvents.startup.subscribe(e => {
     system.run(() => { for (const [k, n] of Object.entries(items)) give(p, k, n); });
     return { status: CustomCommandStatus.Success };
   });
-  kit("wl:kit", "Testing: a bench and enough material to try everything", KIT);
+  kit("wl:kit", "Testing: every bench and enough material to try everything", KIT);
   kit("wl:kit_guns", "Testing: every gun, scopes, accessories and plenty of ammo", KIT_GUNS);
   kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
   kit("wl:kit_power", "Testing: generators, cables and everything on them", KIT_POWER);
@@ -69,7 +68,7 @@ system.beforeEvents.startup.subscribe(e => {
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn || player.getDynamicProperty("wl:joined")) return;
   player.setDynamicProperty("wl:joined", true);
-  player.sendMessage(`§6§lWasteland§r§7: make §fsteel§7 by smelting iron mixed with coal, or bundles of scrap. Then craft a §e${BENCH}§7. Your recipe book has the recipes.`);
+  player.sendMessage(`§6§lWasteland§r§7: make §fsteel§7 by smelting iron mixed with coal, or bundles of scrap. Then craft a §e${BENCHES.workbench.name}§7 from scrap: every other bench is made there. Your recipe book has the recipes.`);
   player.sendMessage("§7You get better at what you do. See your skills any time with §e/wl:skills§7. Dying costs you levels.");
 });
 

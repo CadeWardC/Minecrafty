@@ -1,6 +1,6 @@
 function wl:bench/count_4
-execute if score #scrap wl.v matches 2.. if score #gunpowder wl.v matches 2.. if score #paper wl.v matches 2.. run return run function wl:bench/make_27
-data modify storage wl:ui d.msg set value "Not enough. Shotgun Shells x8 needs 2 Scrap Metal, 2 Gunpowder, 2 Paper"
+execute if score #barrel wl.v matches 2.. if score #receiver wl.v matches 1.. if score #trigger wl.v matches 1.. if score #stock wl.v matches 1.. run return run function wl:bench/make_27
+data modify storage wl:ui d.msg set value "Not enough. Pump Shotgun needs 2 Gun Barrel, 1 Gun Receiver, 1 Trigger Group, 1 Gun Stock"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_4

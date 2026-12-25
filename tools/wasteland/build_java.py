@@ -44,12 +44,17 @@ def gun_comps(g, s, ammo=0, m=0, u="none", big=0, kind="none"):
          "minecraft:custom_data": {NS: g, "gun": {"id": g, "scope": s, "ammo": ammo, "sil": m, "rail": u, "big": big, "kind": kind}}, "minecraft:max_stack_size": 1, "minecraft:rarity": "common", "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
     if s != "sniper": c.update({"minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "!minecraft:jukebox_playable": {}})
     return c
-# the bench item is a spawn egg that "spawns" a marker; the marker then turns into the bench
+# a bench item is a spawn egg that "spawns" a marker; the marker then turns into the bench. The Gunsmithing Bench has no tag of its own: it came first
 BENCH_ID = "minecraft:bat_spawn_egg"
-BENCH_COMPS = {"minecraft:item_name": {"text": BENCH[0]}, "minecraft:item_model": f"{NS}:gun_bench", "minecraft:lore": [{"text": BENCH[1], "color": "gray", "italic": False}], "minecraft:rarity": "common",
+import benches
+BENCH_COMPS = {"minecraft:item_name": {"text": BENCHES["gun_bench"]["name"]}, "minecraft:item_model": f"{NS}:gun_bench", "minecraft:lore": [{"text": BENCHES["gun_bench"]["tip"], "color": "gray", "italic": False}, {"text": benches.PICK_UP["java"], "color": "gray", "italic": False}], "minecraft:rarity": "common",
                "minecraft:custom_data": {NS: "gun_bench"}, "minecraft:max_stack_size": 16, "minecraft:entity_data": {"id": "minecraft:marker", "Tags": ["wl.place"]}}
+def bench_comps(k):
+    if k == "gun_bench": return BENCH_COMPS
+    return {**BENCH_COMPS, "minecraft:item_name": {"text": BENCHES[k]["name"]}, "minecraft:item_model": f"{NS}:{k}", "minecraft:lore": [{"text": BENCHES[k]["tip"], "color": "gray", "italic": False}, BENCH_COMPS["minecraft:lore"][1]],
+            "minecraft:custom_data": {NS: k}, "minecraft:entity_data": {"id": "minecraft:marker", "Tags": ["wl.place", "wl.b", f"wl.b_{k}"]}}
 def stack(k, n=1):
-    if k == "gun_bench": return {"id": BENCH_ID, "count": n, "components": BENCH_COMPS}
+    if k in BENCHES: return {"id": BENCH_ID, "count": n, "components": bench_comps(k)}
     if k in DEVICES or k in CARS: return {"id": BENCH_ID, "count": n, "components": comps(k)}
     if k in GUNS or k in ITEMS: return {"id": "minecraft:" + ("music_disc_5" if k in GUNS else ITEMS[k][1]), "count": n, "components": comps(k)}
     return {"id": VANILLA[k][1], "count": n}
@@ -120,31 +125,34 @@ function wl:world/tick
 function wl:raid/tick
 """)
 fn("joined", f'''
-tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCH[0],"yellow")},{T(". Your recipe book has the recipes.","gray")}]
+tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCHES["workbench"]["name"],"yellow")},{T(" from scrap: every other bench is made there. Your recipe book has the recipes.","gray")}]
 tellraw @s [{T("You get better at what you do. See your ","gray")},{J({"text":"[Skills]","color":"yellow","click_event":{"action":"run_command","command":"trigger wl.skills"}})},{T(" any time with /trigger wl.skills. Dying costs you levels.","gray")}]
 ''')
-fn("kit", "# testing: hands you a bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(gun_bench=1, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
+fn("kit", "# testing: hands you every bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(**{k: 1 for k in BENCHES}, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
 for t, f in (("load", "load"), ("tick", "tick")): w(DP, f"data/minecraft/tags/function/{t}.json", {"values": [f"{NS}:{f}"]})
 
 # ---------------------------------------------------------------- the bench in the world: jukebox (solid, pistons can't move it) + model + click box
-drop = f"summon minecraft:item ~ ~.4 ~ {{PickupDelay:5,Item:{J(stack('gun_bench'))}}}"
-fn("bench/place", f"""
-kill @s
-execute unless block ~ ~ ~ #minecraft:replaceable run return run {drop}
+drop = lambda k: f"summon minecraft:item ~ ~.4 ~ {{PickupDelay:5,Item:{J(stack(k))}}}"
+own = [k for k in BENCHES if k != "gun_bench"]
+fn("bench/place", "kill @s\n" + "\n".join(f"execute if entity @s[tag=wl.b_{k}] run return run function wl:bench/place_{k}" for k in own) + "\nfunction wl:bench/place_gun_bench")
+for bk in BENCHES: fn(f"bench/place_{bk}", f"""
+execute unless block ~ ~ ~ #minecraft:replaceable run return run {drop(bk)}
 scoreboard players set #rot wl.v 0
 execute store result score #rot wl.v run data get entity @p[distance=..12] Rotation[0]
 scoreboard players add #rot wl.v 405
 scoreboard players operation #rot wl.v %= #180 wl.v
 scoreboard players operation #rot wl.v /= #90 wl.v
 setblock ~ ~ ~ minecraft:jukebox
-summon minecraft:interaction ~ ~-.01 ~ {{width:1.02f,height:1.02f,response:true,Tags:["wl.bench"]}}
-summon minecraft:item_display ~ ~1 ~ {{Tags:["wl.bench_model","wl.new"],item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:gun_bench"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.5f,0f],scale:[1.004f,1.004f,1.004f]}}}}
+summon minecraft:interaction ~ ~-.01 ~ {{width:1.02f,height:1.02f,response:true,Tags:["wl.bench"{"" if bk == "gun_bench" else f',"wl.b","wl.b_{bk}"'}]}}
+summon minecraft:item_display ~ ~1 ~ {{Tags:["wl.bench_model","wl.new"],item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{bk}"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.5f,0f],scale:[1.004f,1.004f,1.004f]}}}}
 execute if score #rot wl.v matches 1 run data modify entity @e[type=item_display,tag=wl.new,distance=..2,limit=1] Rotation set value [90f,0f]
 tag @e[type=item_display,tag=wl.new,distance=..2] remove wl.new
 playsound minecraft:block.anvil.place block @a ~ ~ ~ .5 1.4
 """)
 fn("bench/tick", """
 execute unless block ~ ~.5 ~ minecraft:jukebox run return run function wl:bench/broken
+scoreboard players set #b wl.v 1
+""" + "\n".join(f"execute if entity @s[tag=wl.b_{k}] run scoreboard players set #b wl.v {i}" for i, k in enumerate(BENCHES) if k in own) + """
 execute if data entity @s interaction on target at @s run function wl:bench/open
 data remove entity @s interaction
 execute unless data entity @s attack run return 0
@@ -161,7 +169,8 @@ w(DP, f"{OV}/data/{NS}/predicate/sneaking.json", {"type": "minecraft:entity_prop
 fn("bench/broken", f"""
 kill @e[type=item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:jukebox"}}}}]
 kill @e[type=item_display,tag=wl.bench_model,distance=..1.5,limit=1,sort=nearest]
-{drop}
+{chr(10).join(f"execute if entity @s[tag=wl.b_{k}] run {drop(k)}" for k in own)}
+execute unless entity @s[tag=wl.b] run {drop("gun_bench")}
 playsound minecraft:block.anvil.break block @a ~ ~ ~ .5 1.4
 kill @s
 """)
@@ -170,20 +179,25 @@ kill @s
 def btn(label, code, tip, width=190): return f'{{label:{label},tooltip:{tip},width:{width},action:{{type:"minecraft:run_command",command:"trigger wl.use set {code}"}}}}'
 def dialog(title, body, actions, cols, exit): return (f'dialog show @s {{type:"minecraft:multi_action",title:{title},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:400}}' for b in body) +
     f'],pause:false,after_action:"none",columns:{cols},exit_action:{exit},actions:[{",".join(actions)}]}}')
-fn("bench/open", "playsound minecraft:block.smithing_table.use block @s ~ ~ ~ .6 1.2\nfunction wl:bench/main")
+fn("bench/open", "playsound minecraft:block.smithing_table.use block @s ~ ~ ~ .6 1.2\n" + "\n".join(f"execute if score #b wl.v matches {i} run function wl:bench/main_{k}" for i, k in enumerate(BENCHES)))
 CODE = 1000            # a click on recipe i is CODE + i
-TIP = {"Accessories": "Silencer, flashlight, laser and more", "Armor": "Scrap armor and plastic armor", "Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, gate, alarm, sensors, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
-fn("bench/main", dialog(T(BENCH[0], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS) if n != CHEM] + [btn(T("Work on your Gun", "yellow"), 50, T("Fit a scope or an accessory to the gun in your hand", "gray"))], 2, f'{{label:{T("Close")}}}'))
+TIP = {"Benches": "Guns, cars, aircraft, electricity: each has its own", "Vehicle Parts": "Engines, wheels, gearboxes and more", "Aircraft Parts": "Wings, turbines, rotors and more", "Electric Parts": "Wire, circuit boards, motors and transformers", "Accessories": "Silencer, flashlight, laser and more", "Armor": "Scrap armor and plastic armor", "Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, gate, alarm, sensors, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
+MAIN = {k: 70 + i for i, k in enumerate(BENCHES)}
+for k, b in BENCHES.items(): fn(f"bench/main_{k}", dialog(T(b["name"], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS) if n in b["tabs"]] + ([btn(T("Work on your Gun", "yellow"), 50, T("Fit a scope or an accessory to the gun in your hand", "gray"))] if k == "attach_bench" else []), 2, f'{{label:{T("Close")}}}'))
 cost = lambda c: ", ".join(f"{n} {name(k)}" for k, n in c.items())
 can = lambda c: " ".join(f"if score #{k} wl.v matches {n}.." for k, n in c.items())
-CH = [100 + 2 + i for i, (n, _, _) in enumerate(TABS) if n == CHEM][0] - 100; CI = [CODE + i for i, r in enumerate(RECIPES) if TABS[r[0]][0] == CHEM]
-click = ["scoreboard players operation #use wl.v = @s wl.use", "scoreboard players set @s wl.use 0",
-         "scoreboard players set #chem wl.v 0", f"execute if score #use wl.v matches {CH} run scoreboard players set #chem wl.v 1", f"execute if score #use wl.v matches {CI[0]}..{CI[-1]} run scoreboard players set #chem wl.v 1",
-         "execute if score #chem wl.v matches 1 unless entity @e[type=item_display,tag=wl.d_chem,tag=wl.on,distance=..8] run dialog clear @s",
-         f'execute if score #chem wl.v matches 1 unless entity @e[type=item_display,tag=wl.d_chem,tag=wl.on,distance=..8] run return run title @s actionbar {T("You need to be next to a chemistry station with power", "red")}',
-         "execute if score #chem wl.v matches 0 unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run dialog clear @s",
-         f'execute if score #chem wl.v matches 0 unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run return run title @s actionbar {T("You need to be next to a gunsmithing bench", "red")}',
-         'data modify storage wl:ui d.msg set value " "', 'data modify storage wl:ui d.col set value "gray"', "execute if score #use wl.v matches 1 run function wl:bench/main"]
+CH = 2 + [n for n, _, _ in TABS].index(CHEM)
+codes = {k: [(MAIN[k], MAIN[k])] + ([(50, 69)] if k == "attach_bench" else []) + [(2 + t, 2 + t) for t, q in enumerate(TABS) if q[0] in b["tabs"]] + [(CODE + min(m), CODE + max(m)) for t, q in enumerate(TABS) if q[0] in b["tabs"] for m in [[i for i, r in enumerate(RECIPES) if r[0] == t]]] for k, b in {**BENCHES, "chem": {"tabs": [CHEM]}}.items() if k != "chem"}
+codes["chem"] = [(CH, CH), (CODE + min(i for i, r in enumerate(RECIPES) if r[0] == CH - 2), CODE + max(i for i, r in enumerate(RECIPES) if r[0] == CH - 2))]
+FAR = {k: "You need to be next to " + ("a chemistry station with power" if k == "chem" else ("an " if b[0] in "aeiou" else "a ") + b) for k, b in {**{k: b["name"].lower() for k, b in BENCHES.items()}, "chem": "chem"}.items()}
+# which bench a click belongs to has to stand close by. A Powered Bench is a Gunsmithing Bench too
+click = ["scoreboard players operation #use wl.v = @s wl.use", "scoreboard players set @s wl.use 0", "scoreboard players set #near wl.v 0"]
+for k, q in codes.items():
+    at = {"chem": ["type=item_display,tag=wl.d_chem,tag=wl.on"], "gun_bench": ["type=interaction,tag=wl.bench,tag=!wl.b", "type=item_display,tag=wl.d_power_bench"]}.get(k, [f"type=interaction,tag=wl.b_{k}"])
+    fn(f"bench/near_{k}", "\n".join(f"execute if entity @e[{a},distance=..8] run return run scoreboard players set #near wl.v 1" for a in at) + f'\ntitle @s actionbar {T(FAR[k], "red")}')
+    click += [f"execute if score #use wl.v matches {a}{'' if a == b else f'..{b}'} run function wl:bench/near_{k}" for a, b in q]
+click += ["execute if score #near wl.v matches 0 run return run dialog clear @s",
+         'data modify storage wl:ui d.msg set value " "', 'data modify storage wl:ui d.col set value "gray"', *(f"execute if score #use wl.v matches {c} run function wl:bench/main_{k}" for k, c in MAIN.items())]
 for t, (tn, col, rs) in enumerate(TABS):
     mats = list(dict.fromkeys(k for _, _, c in rs for k in c)); mine = [(i, r) for i, r in enumerate(RECIPES) if r[0] == t]
     click.append(f"execute if score #use wl.v matches {2 + t} run function wl:bench/tab_{t}")
@@ -191,7 +205,7 @@ for t, (tn, col, rs) in enumerate(TABS):
     fn(f"bench/tab_{t}", f"function wl:bench/count_{t}\n" + "\n".join(f'data modify storage wl:ui d.c{i} set value "dark_gray"\nexecute {can(c)} run data modify storage wl:ui d.c{i} set value "white"' for i, (_, _, _, c) in mine) + f"\nfunction wl:bench/show_{t} with storage wl:ui d")
     have = "[" + T("You have:  ", "gray") + "," + ",".join(f'{T(name(k) + " ", "gray")},{{text:"$({k})   ",color:"yellow"}}' for k in mats) + "]"
     fn(f"bench/show_{t}", "$" + dialog(T(tn, col, bold=True), [have, '{text:"$(msg)",color:"$(col)"}'], [btn(f'{{text:{J(label(t, r, n, c))},color:"$(c{i})"}}', CODE + i, T("Needs " + cost(c), "gray")) for i, (_, r, n, c) in mine], 2,
-        f'{{label:{T("Close")}}}' if tn == CHEM else f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set 1"}}}}'))
+        f'{{label:{T("Close")}}}' if tn == CHEM else f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set {MAIN[BENCH_OF.get(tn, "gun_bench")]}"}}}}'))
     for i, (_, r, n, c) in mine:
         made = name(r) + (f" x{n}" if n > 1 else "")
         click.append(f"execute if score #use wl.v matches {CODE + i} run function wl:bench/craft_{i}")
@@ -244,9 +258,11 @@ for k, im in art.items().items():
 for k, im in art.bench().items(): w(RP, f"assets/{NS}/textures/block/{k}.png", im)
 face = lambda t: {"texture": "#" + t, "uv": [0, 0, 16, 16]}
 def part(a, b, t): return {"from": a, "to": b, "faces": {f: {"texture": "#" + t, "uv": [0, 0, u, v]} for f, u, v in (("north", b[0]-a[0], b[1]-a[1]), ("south", b[0]-a[0], b[1]-a[1]), ("east", b[2]-a[2], b[1]-a[1]), ("west", b[2]-a[2], b[1]-a[1]), ("up", b[0]-a[0], b[2]-a[2]))}}
-w(RP, f"assets/{NS}/models/block/gun_bench.json", {"parent": "minecraft:block/block", "textures": {"particle": "#side", **{t: f"{NS}:block/gun_bench_{t}" for t in ("top", "side", "front", "metal", "brass")}},
-    "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"up": face("top"), "down": face("metal"), "north": face("front"), "south": face("front"), "east": face("side"), "west": face("side")}}] + [part(*p) for p in art.BENCH_PARTS]})
-w(RP, f"assets/{NS}/items/gun_bench.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/gun_bench"}})
+for k in BENCHES:
+    parts, tex = art.bench_shape(k)
+    w(RP, f"assets/{NS}/models/block/{k}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#side", **{t: f"{NS}:block/{k}_{t}" for t in tex}},
+        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"up": face("top"), "down": face("metal"), "north": face("front"), "south": face("front"), "east": face("side"), "west": face("side")}}] + [part(*p) for p in parts]})
+    w(RP, f"assets/{NS}/items/{k}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{k}"}})
 
 w(DP, "pack.mcmeta", {"pack": {"description": "Wasteland: co-op survival (26.2 to 26.4.1)", "min_format": [107, 1], "max_format": 129}, "overlays": {"entries": [{"directory": OV, "min_format": 121, "max_format": 129}]}})
 w(RP, "pack.mcmeta", {"pack": {"description": "Wasteland models and textures (26.2 to 26.4.1)", "min_format": 88, "max_format": 104}})

@@ -21,7 +21,7 @@ for r,n,s,i in CRAFT.values():
     if s: g=[sub(i[c]) if c!=' ' else '-' for row in s for c in row]; w,h=len(s[0]),len(s)
     else: g=[sub(x) for x in i]; w,h=3,(len(g)+2)//3
     T.append([r,n,w,h,g])
-c=dict(table=T,smelt=[[a,b[0]] for a,b in SMELT.items()],names={k:name(k) for k in [*ITEMS,*VANILLA,*GUNS,*DEVICES,*CARS]})
+c=dict(table=T,smelt=[[a,b[0]] for a,b in SMELT.items()],names={k:name(k) for k in [*ITEMS,*VANILLA,*GUNS,*DEVICES,*CARS,*BENCHES]})
 open(B+'scripts/test.js','w',encoding='utf8').write(open('bedrock_test.js',encoding='utf8').read().replace('__CASES__',json.dumps(c)).replace('__SCN__',sys.argv[2])); open(B+'scripts/main.js','a').write('\nimport "./test.js";\n')
 P
 (cd $D; { for k in $(seq $((${LIMIT:-125}-20))); do sleep 1; grep -q "T RESULT" out.txt 2>/dev/null && break; done; echo stop; sleep 2; } | LD_LIBRARY_PATH=. timeout ${LIMIT:-125} ./bedrock_server$([ "$(uname)" = Linux ] || echo .exe) > out.txt 2>&1) & done; wait

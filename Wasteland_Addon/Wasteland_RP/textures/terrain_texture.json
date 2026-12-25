@@ -19,6 +19,117 @@
     "wl_gun_bench_brass": {
       "textures": "textures/blocks/wl/gun_bench_brass"
     },
+    "wl_workbench_top": {
+      "textures": "textures/blocks/wl/workbench_top"
+    },
+    "wl_workbench_side": {
+      "textures": "textures/blocks/wl/workbench_side"
+    },
+    "wl_workbench_front": {
+      "textures": "textures/blocks/wl/workbench_front"
+    },
+    "wl_workbench_metal": {
+      "textures": "textures/blocks/wl/workbench_metal"
+    },
+    "wl_workbench_steel": {
+      "textures": "textures/blocks/wl/workbench_steel"
+    },
+    "wl_workbench_wood": {
+      "textures": "textures/blocks/wl/workbench_wood"
+    },
+    "wl_attach_bench_top": {
+      "textures": "textures/blocks/wl/attach_bench_top"
+    },
+    "wl_attach_bench_side": {
+      "textures": "textures/blocks/wl/attach_bench_side"
+    },
+    "wl_attach_bench_front": {
+      "textures": "textures/blocks/wl/attach_bench_front"
+    },
+    "wl_attach_bench_metal": {
+      "textures": "textures/blocks/wl/attach_bench_metal"
+    },
+    "wl_attach_bench_plum": {
+      "textures": "textures/blocks/wl/attach_bench_plum"
+    },
+    "wl_attach_bench_glass": {
+      "textures": "textures/blocks/wl/attach_bench_glass"
+    },
+    "wl_attach_bench_steel": {
+      "textures": "textures/blocks/wl/attach_bench_steel"
+    },
+    "wl_garage_bench_top": {
+      "textures": "textures/blocks/wl/garage_bench_top"
+    },
+    "wl_garage_bench_side": {
+      "textures": "textures/blocks/wl/garage_bench_side"
+    },
+    "wl_garage_bench_front": {
+      "textures": "textures/blocks/wl/garage_bench_front"
+    },
+    "wl_garage_bench_metal": {
+      "textures": "textures/blocks/wl/garage_bench_metal"
+    },
+    "wl_garage_bench_steel": {
+      "textures": "textures/blocks/wl/garage_bench_steel"
+    },
+    "wl_garage_bench_red": {
+      "textures": "textures/blocks/wl/garage_bench_red"
+    },
+    "wl_garage_bench_brass": {
+      "textures": "textures/blocks/wl/garage_bench_brass"
+    },
+    "wl_air_bench_top": {
+      "textures": "textures/blocks/wl/air_bench_top"
+    },
+    "wl_air_bench_side": {
+      "textures": "textures/blocks/wl/air_bench_side"
+    },
+    "wl_air_bench_front": {
+      "textures": "textures/blocks/wl/air_bench_front"
+    },
+    "wl_air_bench_metal": {
+      "textures": "textures/blocks/wl/air_bench_metal"
+    },
+    "wl_air_bench_yellow": {
+      "textures": "textures/blocks/wl/air_bench_yellow"
+    },
+    "wl_air_bench_red": {
+      "textures": "textures/blocks/wl/air_bench_red"
+    },
+    "wl_air_bench_olive": {
+      "textures": "textures/blocks/wl/air_bench_olive"
+    },
+    "wl_elec_bench_top": {
+      "textures": "textures/blocks/wl/elec_bench_top"
+    },
+    "wl_elec_bench_side": {
+      "textures": "textures/blocks/wl/elec_bench_side"
+    },
+    "wl_elec_bench_front": {
+      "textures": "textures/blocks/wl/elec_bench_front"
+    },
+    "wl_elec_bench_metal": {
+      "textures": "textures/blocks/wl/elec_bench_metal"
+    },
+    "wl_elec_bench_copper": {
+      "textures": "textures/blocks/wl/elec_bench_copper"
+    },
+    "wl_elec_bench_steel": {
+      "textures": "textures/blocks/wl/elec_bench_steel"
+    },
+    "wl_elec_bench_red": {
+      "textures": "textures/blocks/wl/elec_bench_red"
+    },
+    "wl_elec_bench_blue": {
+      "textures": "textures/blocks/wl/elec_bench_blue"
+    },
+    "wl_elec_bench_olive": {
+      "textures": "textures/blocks/wl/elec_bench_olive"
+    },
+    "wl_elec_bench_yellow": {
+      "textures": "textures/blocks/wl/elec_bench_yellow"
+    },
     "wl_barricade_wood": {
       "textures": "textures/blocks/wl/barricade_wood"
     },

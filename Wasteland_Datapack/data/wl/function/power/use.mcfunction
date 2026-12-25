@@ -6,6 +6,7 @@ execute if entity @s[tag=wl.d_fence] if items entity @a[tag=wl.who,limit=1] weap
 execute if entity @s[tag=wl.d_gate] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"gate"}] run return run function wl:power/stack_gate
 execute if entity @s[tag=wl.d_gate,tag=!wl.on] run return run function wl:power/by_hand
 execute if entity @s[tag=wl.d_gas_pump] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_creator_music_box[minecraft:custom_data~{wl:"empty_can"}] run return run function wl:power/draw_can
+execute if entity @s[tag=wl.d_power_bench] run scoreboard players set #b wl.v 1
 execute if entity @s[tag=wl.d_power_bench] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:bench/open
 execute if entity @s[tag=wl.d_chem] run function wl:power/solve_now
 execute if entity @s[tag=wl.d_chem,tag=wl.on] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:power/open_chem

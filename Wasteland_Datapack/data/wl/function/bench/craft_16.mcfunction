@@ -1,6 +1,6 @@
-function wl:bench/count_3
-execute if score #scrap wl.v matches 6.. if score #leather wl.v matches 1.. run return run function wl:bench/make_16
-data modify storage wl:ui d.msg set value "Not enough. Scrap Helmet needs 6 Scrap Metal, 1 Leather"
+function wl:bench/count_2
+execute if score #steel wl.v matches 1.. if score #scrap wl.v matches 2.. run return run function wl:bench/make_16
+data modify storage wl:ui d.msg set value "Not enough. Barbed Wire x3 needs 1 Steel Ingot, 2 Scrap Metal"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_3
+function wl:bench/tab_2

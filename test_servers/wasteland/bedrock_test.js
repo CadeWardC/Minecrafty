@@ -2,7 +2,7 @@
 import { BlockPermutation, InputPermissionCategory, ItemStack, system, world, GameMode, EntityDamageCause } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import * as GT from "@minecraft/server-gametest";
-import { TABS, IDS, DROPS, GUNS } from "./config.js";
+import { BENCHES, BENCH_OF, TABS, IDS, DROPS, GUNS } from "./config.js";
 import { fitPart, fitted, launch, makeGun } from "./guns.js";
 import { lamps } from "./gear.js";
 import { count, give, inventory } from "./util.js";
@@ -19,9 +19,9 @@ import { RULES, SKILLS, SKILL_RULES } from "./config.js";
 const CASES = __CASES__;
 let fails = 0; const L = (...a) => console.warn("T " + a.join(" ")), ok = (c, m) => { if (!c) fails++; L(c ? "  ok  " : "  FAIL", m); };
 const W = n => system.waitTicks(n), ow = () => world.getDimension("overworld");
-let picks = [], shown = [];
+let picks = [], shown = [], BUTTONS = [];
 const oB = ActionFormData.prototype.button, oBody = ActionFormData.prototype.body, bt = new WeakMap();
-ActionFormData.prototype.button = function (t, i) { const l = bt.get(this) ?? []; l.push(t); bt.set(this, l); return oB.call(this, t, i); };
+ActionFormData.prototype.button = function (t, i) { const l = bt.get(this) ?? []; l.push(t); BUTTONS.push(t); bt.set(this, l); return oB.call(this, t, i); };
 ActionFormData.prototype.body = function (t) { this.__b = t; try { bt.set(this, bt.get(this) ?? []); } catch {} shown.push(t); return oBody.call(this, t); };
 ActionFormData.prototype.show = async function () { const w = picks.shift(); if (w === undefined) return { canceled: true }; const i = (bt.get(this) ?? []).findIndex(t => t.replace(/§./g, "").split("\n")[0] === w); if (i < 0) { ok(false, "no button " + w + " in " + bt.get(this)); return { canceled: true }; } return { canceled: false, selection: i }; };
 const ground = id => ow().getEntities({ type: "minecraft:item" }).reduce((n, e) => { const s = e.getComponent("minecraft:item").itemStack; return n + (s.typeId === id ? s.amount : 0); }, 0);
@@ -39,10 +39,11 @@ async function run() {
   // the bench block
   inv.clearAll(); p.selectedSlotIndex = 0; inv.setItem(0, new ItemStack("wl:gun_bench")); p.lookAtBlock({ x: 2, y: 149, z: 3 }); await W(5); p.useItemInSlotOnBlock(0, { x: 2, y: 149, z: 3 }, "Up"); await W(5); const B = { x: 2, y: 150, z: 3 }; ok(d.getBlock(B).typeId === "wl:gun_bench" && !inv.getItem(0), "bench placed " + d.getBlock(B).typeId + " " + JSON.stringify(d.getBlock(B).permutation.getAllStates()));
   shown = []; p.interactWithBlock(B, "North"); await W(5); ok(shown.length === 1 && shown[0].startsWith("What do you"), "right-click opens the menu once " + shown.length);
-  for (const t of TABS) if (t.name !== CHEM) for (const r of t.recipes) { const nm = r.label, cost = Object.entries(r.cost);
+  for (const [k, b] of Object.entries(BENCHES)) { d.getBlock(B).setType("wl:" + k); shown = []; BUTTONS = []; p.interactWithBlock(B, "North"); await W(5); const want = b.tabs, has = BUTTONS.map(x => x.replace(/§./g, "")); ok(want.every(x => has.includes(x)) && has.length === want.length + (k === "attach_bench" ? 1 : 0), `${b.name}: ${has.join(", ")}`); }
+  for (const t of TABS) if (t.name !== CHEM) for (const r of t.recipes) { const nm = r.label, cost = Object.entries(r.cost); d.getBlock(B).setType("wl:" + BENCH_OF[t.name]);
     inv.clearAll(); cost.forEach(([k, n], i) => { const m = n - (i ? 0 : 1); if (m) give(p, k, m); }); const b0 = count(p, r.item); shown = []; picks = [t.name, nm]; p.interactWithBlock(B, "North"); await W(6); const no = count(p, r.item) === b0 && shown.some(s => s.includes("Not enough"));
     inv.clearAll(); for (const [k, n] of cost) give(p, k, n); shown = []; picks = [t.name, nm]; p.interactWithBlock(B, "North"); await W(6); const left = cost.reduce((a, [k]) => a + (k === r.item ? 0 : count(p, k)), 0); ok(no && count(p, r.item) === r.n && !left && shown.some(s => s.includes("Made")), `bench ${nm} for ${JSON.stringify(r.cost)} got ${count(p, r.item)} left ${left}${no ? "" : " (refusal missing)"}`); }
-  inv.clearAll(); inv.setItem(0, new ItemStack("minecraft:charcoal")); give(p, "bone_meal", 2); give(p, "flint", 1); picks = ["Ammo", "Gunpowder x3"]; p.interactWithBlock(B, "North"); await W(6); ok(count(p, "gunpowder") === 3, "charcoal works as coal");
+  inv.clearAll(); inv.setItem(0, new ItemStack("minecraft:charcoal")); give(p, "bone_meal", 2); give(p, "flint", 1); picks = ["Ammo", "Gunpowder x3"]; d.getBlock(B).setType("wl:gun_bench"); p.interactWithBlock(B, "North"); await W(6); ok(count(p, "gunpowder") === 3, "charcoal works as coal");
   inv.clearAll(); clearItems(); p.breakBlock(B); await W(80); ok(d.getBlock(B).typeId === "minecraft:air" && ground("wl:gun_bench") + (inv.getItem(0)?.typeId === "wl:gun_bench" ? 1 : 0) === 1, "mining the bench gives it back " + d.getBlock(B).typeId + " ground " + ground("wl:gun_bench"));
   // full inventory
   inv.clearAll(); for (let i = 0; i < inv.size; i++) inv.setItem(i, new ItemStack("minecraft:dirt", 64)); clearItems(); give(p, "steel", 100); await W(1); ok(ground("wl:steel") === 100, "full inventory drops the rest " + ground("wl:steel")); inv.clearAll(); clearItems(); p.teleport({ x: 18, y: 150, z: -8 });

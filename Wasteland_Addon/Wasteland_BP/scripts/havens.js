@@ -36,7 +36,7 @@ export function expel(e) {
 
 const PLACES = /(^wl:turret$)|door|bed$|bucket$|boat|minecart|sign$|flint_and_steel|fire_charge|_spawn_egg|painting|item_frame|seeds$|^wl:(bike|buggy|muscle|truck|van|armored|heli|chopper|plane|cargo)$/;
 const builds = id => PLACES.test(id) || !!attempt(() => BlockTypes.get(id));
-const OPENS = /^wl:gun_bench$|barrel|chest|crafting_table|furnace|door|gate|button|lever/;
+const OPENS = /^wl:\w*bench$|barrel|chest|crafting_table|furnace|door|gate|button|lever/;
 const boss = p => p.getGameMode() === GameMode.Creative;
 const no = p => system.run(() => attempt(() => p.onScreenDisplay.setActionBar("§eNothing can be built or broken in a safe zone")));
 

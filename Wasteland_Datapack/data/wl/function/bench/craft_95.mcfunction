@@ -1,6 +1,6 @@
-function wl:bench/count_12
-execute if score #acid wl.v matches 1.. if score #redstone wl.v matches 2.. if score #plastic wl.v matches 1.. run return run function wl:bench/make_95
-data modify storage wl:ui d.msg set value "Not enough. Adrenaline needs 1 Battery Acid, 2 Redstone, 1 Plastic"
+function wl:bench/count_16
+execute if score #steel wl.v matches 4.. if score #circuit wl.v matches 1.. if score #motor wl.v matches 1.. run return run function wl:bench/make_95
+data modify storage wl:ui d.msg set value "Not enough. Electric Gate x3 needs 4 Steel Ingot, 1 Circuit Board, 1 Electric Motor"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_12
+function wl:bench/tab_16

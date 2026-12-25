@@ -407,7 +407,7 @@ def build(B):
     """)
     fn("bench/fit_name", "function wl:gun/read\ndata modify storage wl:ui d.gun set from storage wl:gun s.name\n" + "\n".join(f'execute if data storage wl:gun h{{{f}:{v}}} run function wl:bench/fit_add {{n:"{ALL[k]["name"]}"}}' for k, (f, v) in field.items()))
     fn("bench/fit_add", '$data modify storage wl:ui d.new set value "$(n)"\nfunction wl:bench/fit_join with storage wl:ui d'); fn("bench/fit_join", '$data modify storage wl:ui d.fit set value "$(fit)   + $(new)"')
-    fn("bench/fit_show", "$" + B["dialog"](T("Work on your Gun", "yellow", bold=True), ["[" + T("In your hand:  ", "gray") + ',{text:"$(gun)$(fit)",color:"yellow"}]', '{text:"$(msg)",color:"$(col)"}'], btns, 2, f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set 1"}}}}'))
+    fn("bench/fit_show", "$" + B["dialog"](T("Work on your Gun", "yellow", bold=True), ["[" + T("In your hand:  ", "gray") + ',{text:"$(gun)$(fit)",color:"yellow"}]', '{text:"$(msg)",color:"$(col)"}'], btns, 2, f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set {B["MAIN"]["attach_bench"]}"}}}}'))
     back = lambda keys: "\n".join(f"execute if data storage wl:ui o{{{field[k][0]}:{field[k][1]}}} run give @s {arg(k)}" for k in keys)
     for k, (f, v) in field.items():
         nice = ALL[k]["name"]; same = [q for q in field if field[q][0] == f and q != k]

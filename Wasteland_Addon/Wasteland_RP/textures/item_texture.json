@@ -44,6 +44,12 @@
     "wl_lens": {
       "textures": "textures/items/wl/lens"
     },
+    "wl_rifled_barrel": {
+      "textures": "textures/items/wl/rifled_barrel"
+    },
+    "wl_bolt": {
+      "textures": "textures/items/wl/bolt"
+    },
     "wl_red_dot": {
       "textures": "textures/items/wl/red_dot"
     },
@@ -91,6 +97,30 @@
     },
     "wl_rotor": {
       "textures": "textures/items/wl/rotor"
+    },
+    "wl_gearbox": {
+      "textures": "textures/items/wl/gearbox"
+    },
+    "wl_suspension": {
+      "textures": "textures/items/wl/suspension"
+    },
+    "wl_v8": {
+      "textures": "textures/items/wl/v8"
+    },
+    "wl_turbine": {
+      "textures": "textures/items/wl/turbine"
+    },
+    "wl_landing_gear": {
+      "textures": "textures/items/wl/landing_gear"
+    },
+    "wl_control_panel": {
+      "textures": "textures/items/wl/control_panel"
+    },
+    "wl_motor": {
+      "textures": "textures/items/wl/motor"
+    },
+    "wl_transformer": {
+      "textures": "textures/items/wl/transformer"
     },
     "wl_repair_kit": {
       "textures": "textures/items/wl/repair_kit"

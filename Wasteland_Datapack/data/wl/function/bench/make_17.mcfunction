@@ -1,16 +1,16 @@
 scoreboard players set #m wl.v 5
-scoreboard players operation #m wl.v *= @s wl.mechanics
+scoreboard players operation #m wl.v *= @s wl.building
 execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
-execute if score #lucky wl.v matches 0 run function wl:bench/pay_17
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Scrap Chestplate"},minecraft:item_model="wl:scrap_chestplate",minecraft:lore=[{"text": "Rusty plates and leather. Armor 5", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "scrap_chestplate"},minecraft:max_stack_size=1,minecraft:max_damage=190,minecraft:damage=0,minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:equippable={"slot": "chest", "asset_id": "wl:scrap_armor", "equip_sound": "minecraft:item.armor.equip_leather"},minecraft:attribute_modifiers=[{"type": "minecraft:armor", "id": "wl:armor_chest", "amount": 5, "operation": "add_value", "slot": "chest"}]] 1
+function wl:bench/pay_17
+give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Land Mine"},minecraft:item_model="wl:mine",minecraft:lore=[{"text": "Blows up once under a zombie. Leaves blocks alone", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "mine"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_mine"]}] 2
+execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Land Mine"},minecraft:item_model="wl:mine",minecraft:lore=[{"text": "Blows up once under a zombie. Leaves blocks alone", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "mine"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_mine"]}] 2
+data modify storage wl:ui d.msg set value "Made Land Mine x2"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Land Mine x4, twice as much"
 
-data modify storage wl:ui d.msg set value "Made Scrap Chestplate"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Scrap Chestplate and kept the materials"
-
-scoreboard players set #xp wl.v 15
-function wl:skill/gain_mechanics
+scoreboard players set #xp wl.v 7
+function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_3
+function wl:bench/tab_2

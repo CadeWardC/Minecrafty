@@ -85,6 +85,7 @@ def build(B):
     execute if entity @s[tag=wl.d_gate] {held('gate')} run return run function wl:power/stack_gate
     execute if entity @s[tag=wl.d_gate,tag=!wl.on] run return run function wl:power/by_hand
     execute if entity @s[tag=wl.d_gas_pump] if items entity {WHO} weapon.mainhand {pred('empty_can')} run return run function wl:power/draw_can
+    execute if entity @s[tag=wl.d_power_bench] run scoreboard players set #b wl.v 1
     execute if entity @s[tag=wl.d_power_bench] run return run execute as {WHO} at @s run function wl:bench/open
     execute if entity @s[tag=wl.d_chem] run function wl:power/solve_now
     execute if entity @s[tag=wl.d_chem,tag=wl.on] run return run execute as {WHO} at @s run function wl:power/open_chem

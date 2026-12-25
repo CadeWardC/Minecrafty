@@ -4,12 +4,12 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_25
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Pistol Ammo"},minecraft:item_model="wl:ammo_pistol",minecraft:lore=[{"text": "Pistol and SMG", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "ammo_pistol"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 24
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Magnum"},minecraft:item_model="wl:magnum",minecraft:lore=[{"text": "Goes through two bodies", "color": "gray", "italic": false}, {"text": "Damage 16   Magazine 8", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "magnum", "gun": {"id": "magnum", "scope": "none", "ammo": 0, "sil": 0, "rail": "none", "big": 0, "kind": "none"}},minecraft:max_stack_size=1,minecraft:rarity="common",minecraft:use_effects={"can_sprint": true, "speed_multiplier": 1.0},minecraft:consumable={"consume_seconds": 100000, "animation": "none", "has_consume_particles": false},!minecraft:jukebox_playable] 1
 
-data modify storage wl:ui d.msg set value "Made Pistol Ammo x24"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Pistol Ammo x24 and kept the materials"
-execute if entity @e[type=item_display,tag=wl.d_power_bench,tag=wl.on,distance=..8] run function wl:bench/more_25
-scoreboard players set #xp wl.v 4
+data modify storage wl:ui d.msg set value "Made Magnum"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Magnum and kept the materials"
+
+scoreboard players set #xp wl.v 23
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1

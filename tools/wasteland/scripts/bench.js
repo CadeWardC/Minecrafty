@@ -1,5 +1,5 @@
 import { ActionFormData } from "@minecraft/server-ui";
-import { BENCH, CHEM, NAMES, PARTS, POWER, SCOPES, TABS } from "./config.js";
+import { BENCHES, BENCH_OF, CHEM, NAMES, PARTS, POWER, SCOPES, TABS } from "./config.js";
 import { fitPart, fitted, heldGun } from "./guns.js";
 import { gain, lucky } from "./skills.js";
 import { benchNear, powered } from "./power.js";
@@ -9,27 +9,31 @@ const made = r => NAMES[r.item] + (r.n > 1 ? ` x${r.n}` : "");
 const cost = r => Object.entries(r.cost).map(([k, n]) => `${n} ${NAMES[k]}`).join(", ");
 const canMake = (p, r) => Object.entries(r.cost).every(([k, n]) => count(p, k) >= n);
 
+/** Which bench a block is. A Powered Bench is a Gunsmithing Bench too. */
+const kindOf = block => block.typeId === "wl:power_bench" ? "gun_bench" : block.typeId.slice(3);
+
 /** True while the bench still stands and the player is next to it. */
 function inReach(player, block) {
   try {
     const a = player.location, b = block.location;
-    return player.dimension.id === block.dimension.id && (["wl:gun_bench", "wl:power_bench"].includes(block.typeId) || block.typeId === "wl:chem" && powered(block)) && Math.hypot(a.x - b.x - 0.5, a.y - b.y, a.z - b.z - 0.5) <= 8;
+    return player.dimension.id === block.dimension.id && (BENCHES[kindOf(block)] || block.typeId === "wl:chem" && powered(block)) && Math.hypot(a.x - b.x - 0.5, a.y - b.y, a.z - b.z - 0.5) <= 8;
   } catch { return false; }
 }
 
 export async function openBench(player, block) {
-  const form = new ActionFormData().title(BENCH).body("What do you want to work on?");
-  const tabs = TABS.filter(t => t.name !== CHEM);
+  const kind = kindOf(block), bench = BENCHES[kind], fit = kind === "attach_bench";
+  const form = new ActionFormData().title(bench.name).body("What do you want to work on?");
+  const tabs = TABS.filter(t => bench.tabs.includes(t.name));
   for (const t of tabs) form.button(t.color + t.name, t.icon);
-  form.button("§6Work on your Gun", "textures/items/wl/scope");
+  if (fit) form.button("§6Work on your Gun", "textures/items/wl/scope");
   const res = await form.show(player);
   if (res.canceled) return;
-  if (res.selection === tabs.length) return openFit(player, block, "");
+  if (fit && res.selection === tabs.length) return openFit(player, block, "");
   await openTab(player, block, tabs[res.selection], "");
 }
 /** Chemistry has a station of its own. */
 export const openChem = (player, block) => { player.dimension.playSound("block.brewing_stand.brew", block.center(), { volume: 0.8 }); return openTab(player, block, TABS.find(t => t.name === CHEM), ""); };
-const away = tab => tab?.name === CHEM ? "§cYou need to be next to a chemistry station with power" : "§cYou need to be next to a gunsmithing bench";
+const away = tab => tab?.name === CHEM ? "§cYou need to be next to a chemistry station with power" : (n => `§cYou need to be next to ${/^[aeiou]/.test(n) ? "an" : "a"} ${n}`)(BENCHES[tab ? BENCH_OF[tab.name] : "attach_bench"].name.toLowerCase());
 
 async function openFit(player, block, message) {
   const g = heldGun(player), names = { ...SCOPES, ...Object.fromEntries(Object.entries(PARTS).map(([k, d]) => [k, d.name])) }, keys = Object.keys(names);

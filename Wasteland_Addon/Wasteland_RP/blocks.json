@@ -1,6 +1,21 @@
 {
   "format_version": "1.21.40",
+  "wl:workbench": {
+    "sound": "wood"
+  },
   "wl:gun_bench": {
+    "sound": "metal"
+  },
+  "wl:attach_bench": {
+    "sound": "metal"
+  },
+  "wl:garage_bench": {
+    "sound": "metal"
+  },
+  "wl:air_bench": {
+    "sound": "metal"
+  },
+  "wl:elec_bench": {
     "sound": "metal"
   },
   "wl:barricade_wood": {

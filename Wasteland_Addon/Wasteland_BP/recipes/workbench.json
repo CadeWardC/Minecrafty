@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shaped": {
     "description": {
-      "identifier": "wl:gun_bench"
+      "identifier": "wl:workbench"
     },
     "tags": [
       "crafting_table"
@@ -14,7 +14,7 @@
     ],
     "key": {
       "S": {
-        "item": "wl:steel"
+        "item": "wl:scrap"
       },
       "P": {
         "tag": "minecraft:planks"
@@ -24,7 +24,7 @@
       }
     },
     "result": {
-      "item": "wl:gun_bench",
+      "item": "wl:workbench",
       "count": 1
     },
     "unlock": {

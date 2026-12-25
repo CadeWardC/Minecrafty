@@ -1,6 +1,6 @@
-function wl:bench/count_7
-execute if score #steel wl.v matches 1.. if score #copper_wire wl.v matches 2.. if score #redstone wl.v matches 1.. run return run function wl:bench/make_48
-data modify storage wl:ui d.msg set value "Not enough. Power Switch needs 1 Steel Ingot, 2 Copper Wire, 1 Redstone"
+function wl:bench/count_8
+execute if score #steel wl.v matches 3.. if score #plastic wl.v matches 2.. run return run function wl:bench/make_48
+data modify storage wl:ui d.msg set value "Not enough. Silencer needs 3 Steel Ingot, 2 Plastic"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_7
+function wl:bench/tab_8

@@ -1,6 +1,6 @@
 function wl:bench/count_5
-execute if score #stick wl.v matches 6.. if score #leather wl.v matches 1.. run return run function wl:bench/make_32
-data modify storage wl:ui d.msg set value "Not enough. Gun Stock needs 6 Stick, 1 Leather"
+execute if score #steel wl.v matches 3.. run return run function wl:bench/make_32
+data modify storage wl:ui d.msg set value "Not enough. Gun Barrel needs 3 Steel Ingot"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_5

@@ -146,14 +146,53 @@ def worn(a, piece):
         elif piece == "leggings": r(4, 2, 11, 5, main[1]); r(4, 2, 11, 2, dark[1]); r(4, 5, 6, 13, main[1]); r(9, 5, 11, 13, main[1]); r(4, 3, 4, 13, main[2]); r(11, 3, 11, 13, main[0]); r(4, 9, 6, 10, trim[1]); r(9, 9, 11, 10, trim[1])
         else: r(3, 6, 6, 12, main[1]); r(9, 6, 12, 12, main[1]); r(2, 10, 6, 12, main[1]); r(9, 10, 13, 12, main[1]); r(3, 6, 6, 6, trim[1]); r(9, 6, 12, 6, trim[1]); r(2, 13, 6, 13, dark[1]); r(9, 13, 13, 13, dark[1])
     return f
+def rifled_barrel(r, d):
+    for i in range(10): r(3 + i, 12 - i, 5 + i, 14 - i, DARK[2] if i % 3 else BRASS[2]); r(3 + i, 11 - i, 3 + i, 12 - i, STEEL[3])
+    r(12, 2, 14, 4, DARK[0]); r(13, 3, 13, 3, STEEL[3]); r(2, 12, 5, 14, STEEL[1])
+def bolt(r, d):
+    r(1, 6, 11, 9, STEEL[2]); r(1, 6, 11, 6, STEEL[3]); r(1, 9, 11, 9, STEEL[0]); r(12, 5, 14, 10, DARK[2]); r(12, 5, 14, 5, DARK[3]); r(4, 7, 7, 8, DARK[1]); d.line((10, 10, 8, 13), STEEL[2] + (255,), 2); r(6, 12, 8, 14, DARK[1]); r(6, 12, 7, 12, DARK[3])
+def cog(d, x, y, n, c):
+    d.ellipse((x - n, y - n, x + n, y + n), c[1] + (255,)); q = n + 1
+    for a, b in ((0, -q), (0, q), (-q, 0), (q, 0), (-n, -n), (n, n), (-n, n), (n, -n)): d.point((x + a, y + b), c[2] + (255,))
+    d.ellipse((x - 1, y - 1, x + 1, y + 1), DARK[0] + (255,)); d.arc((x - n, y - n, x + n, y + n), 180, 290, c[3] + (255,))
+def gearbox(r, d): r(1, 4, 14, 14, DARK[1]); r(1, 4, 14, 4, DARK[3]); r(1, 14, 14, 14, DARK[0]); cog(d, 5, 9, 3, STEEL); cog(d, 11, 9, 2, BRASS); r(7, 1, 8, 4, STEEL[2]); r(6, 1, 9, 1, RED[2])
+def suspension(r, d):
+    r(7, 1, 8, 14, STEEL[2]); r(6, 1, 9, 2, DARK[2]); r(6, 13, 9, 14, DARK[2])
+    for y in (4, 6, 8, 10): d.line((4, y + 1, 11, y), RED[2] + (255,)); r(4, y + 1, 4, y + 1, RED[1]); r(11, y, 11, y, RED[3])
+def v8(r, d):
+    r(3, 8, 12, 13, STEEL[1]); r(3, 8, 12, 8, STEEL[3]); d.polygon([(1, 7), (4, 2), (7, 4), (5, 9)], RED[1] + (255,)); d.polygon([(14, 7), (11, 2), (8, 4), (10, 9)], RED[1] + (255,)); d.line((1, 7, 4, 2), RED[3] + (255,)); d.line((8, 4, 11, 2), RED[3] + (255,)); r(6, 1, 9, 3, DARK[2]); r(6, 1, 9, 1, DARK[3]); d.ellipse((5, 8, 10, 13), DARK[1] + (255,)); r(7, 10, 8, 11, BRASS[2])
+def turbine(r, d):
+    r(3, 3, 14, 12, STEEL[1]); r(3, 3, 14, 3, STEEL[3]); r(3, 12, 14, 12, STEEL[0]); d.ellipse((0, 2, 8, 13), DARK[1] + (255,)); r(12, 5, 15, 10, RUST[2]); r(14, 6, 15, 9, RUST[3])
+    for a in ((4, 3, 4, 12), (1, 7, 7, 8), (2, 4, 6, 11), (6, 4, 2, 11)): d.line(a, STEEL[2] + (255,))
+    r(3, 7, 5, 8, BRASS[2])
+def landing_gear(r, d):
+    r(7, 1, 8, 9, STEEL[2]); d.line((3, 1, 7, 6), STEEL[1] + (255,)); r(2, 0, 11, 1, DARK[2]); r(4, 9, 11, 10, STEEL[1])
+    for x in (1, 10): d.ellipse((x, 9, x + 5, 14), DARK[1] + (255,)); r(x + 2, 11, x + 3, 12, STEEL[3])
+def control_panel(r, d):
+    r(1, 3, 14, 12, DARK[2]); r(1, 3, 14, 3, DARK[3]); r(1, 12, 14, 12, DARK[0]); r(4, 13, 11, 14, DARK[1])
+    for x in (2, 7): d.ellipse((x, 4, x + 4, 8), (224, 228, 220, 255)); d.line((x + 2, 6, x + 3, 5), RED[2] + (255,))
+    r(12, 5, 13, 7, (90, 200, 220)); r(2, 10, 3, 10, RED[2]); r(5, 10, 6, 10, GREEN[3]); r(8, 10, 9, 10, BRASS[2]); r(11, 9, 13, 10, STEEL[2])
+def motor(r, d):
+    r(3, 4, 12, 12, (52, 104, 150)); r(3, 4, 12, 4, (124, 178, 220)); r(3, 12, 12, 12, (28, 62, 96)); r(12, 7, 15, 9, STEEL[2]); r(12, 7, 15, 7, STEEL[3]); r(1, 5, 3, 11, DARK[2]); r(4, 13, 6, 14, DARK[1]); r(9, 13, 11, 14, DARK[1])
+    for x in (5, 7, 9): r(x, 6, x, 10, (28, 62, 96))
+    r(6, 2, 8, 3, (206, 120, 78))
+def transformer(r, d):
+    r(2, 4, 13, 14, STEEL[0]); r(2, 4, 13, 4, STEEL[2])
+    for x in (4, 9):
+        r(x, 6, x + 2, 12, (166, 86, 52))
+        for y in (6, 8, 10, 12): r(x, y, x + 2, y, (246, 176, 130))
+        r(x + 1, 1, x + 1, 4, (232, 232, 226)); r(x, 2, x + 2, 2, (180, 184, 180))
 FIRE, BLUE, BLACK = ([(120, 30, 14), (206, 70, 24), (246, 132, 40), (255, 206, 96)], [(20, 60, 110), (40, 130, 210), (96, 200, 255), (206, 246, 255)], [(20, 22, 26), (52, 56, 66), (90, 96, 110), (150, 158, 172)])
-ART = dict(plastic=plastic, painkillers=painkillers, adrenaline=adrenaline, pipe_bomb=pipe_bomb, molotov=molotov, grenade=grenade, ammo_fire=rounds((2, 7, 12), 6, 2, FIRE), ammo_shock=rounds((2, 7, 12), 6, 2, BLUE), ammo_ap=rounds((2, 7, 12), 6, 2, BLACK), **{k: worn(d["set"], d["piece"]) for k, d in gear.PIECES.items()}, metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
+ART = dict(rifled_barrel=rifled_barrel, bolt=bolt, gearbox=gearbox, suspension=suspension, v8=v8, turbine=turbine, landing_gear=landing_gear, control_panel=control_panel, motor=motor, transformer=transformer, plastic=plastic, painkillers=painkillers, adrenaline=adrenaline, pipe_bomb=pipe_bomb, molotov=molotov, grenade=grenade, ammo_fire=rounds((2, 7, 12), 6, 2, FIRE), ammo_shock=rounds((2, 7, 12), 6, 2, BLUE), ammo_ap=rounds((2, 7, 12), 6, 2, BLACK), **{k: worn(d["set"], d["piece"]) for k, d in gear.PIECES.items()}, metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
     barrel=barrel, receiver=receiver, trigger=trigger, stock=stock, magazine=magazine, lens=lens, ammo_pistol=rounds((2, 7, 12), 8, 2, RUST), ammo_magnum=rounds((3, 9), 8, 4, STEEL), ammo_shell=shell,
     ammo_rifle=rounds((2, 7, 12), 5, 2, RUST), engine=engine, wheel=wheel, battery=battery, chassis=chassis, wing=wing, propeller=propeller, rotor=rotor, repair_kit=repair_kit, bandage=bandage, medkit=medkit)
 assert {*ART, *guns.SCOPES, *guns.PARTS} == set(ITEMS)
 def items(): return {**{k: item(f) for k, f in ART.items()}, **{k: guns.side(guns.scope_shape(k, 0, 0)) for k in guns.SCOPES}, **{k: guns.side(guns.part_shape(k, 0, 0)) for k in guns.PARTS}}
 
 def bench():
+    import benches
+    return {**gun_bench(), **{a: b for k in benches.PARTS for a, b in benches.textures(k).items()}}
+def gun_bench():
     rnd = random.Random(7); out = {}
     def base(cols):
         im = Image.new("RGBA", (16, 16)); p = im.load()
@@ -179,6 +218,12 @@ def bench():
     return {"gun_bench_" + k: v for k, v in out.items()}
 # bench shape, shared by both editions: (from, to, texture). The big cube has its own faces.
 BENCH_PARTS = [((3, 16, 6), (11, 17.5, 8), "metal"), ((3, 16, 8), (5, 17.2, 11), "metal"), ((12, 16, 3), (14, 19, 5), "metal"), ((12, 16, 11), (13, 18, 12), "brass"), ((10, 16, 11), (11, 18, 12), "brass"), ((8, 16, 11), (9, 18, 12), "brass")]
+
+def bench_shape(k):
+    """(its parts, the pictures it uses)"""
+    import benches
+    p = BENCH_PARTS if k == "gun_bench" else benches.PARTS[k]
+    return p, ["top", "side", "front", *dict.fromkeys(["metal"] + [q[2] for q in p])]
 
 def icon():
     im = Image.new("RGBA", (16, 16), (112, 84, 60, 255)); d = ImageDraw.Draw(im); R = lambda a, b, c, e, f: d.rectangle((a, b, c, e), f + (255,))

@@ -1,16 +1,16 @@
-scoreboard players set #m wl.v 5
-scoreboard players operation #m wl.v *= @s wl.mechanics
+scoreboard players set #m wl.v 10
+scoreboard players operation #m wl.v *= @s wl.scavenging
 execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
-execute if score #lucky wl.v matches 0 run function wl:bench/pay_20
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Plastic Helmet"},minecraft:item_model="wl:plastic_helmet",minecraft:lore=[{"text": "Light, and tougher than iron. Armor 3", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "plastic_helmet"},minecraft:max_stack_size=1,minecraft:max_damage=230,minecraft:damage=0,minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:equippable={"slot": "head", "asset_id": "wl:plastic_armor", "equip_sound": "minecraft:item.armor.equip_leather"},minecraft:attribute_modifiers=[{"type": "minecraft:armor", "id": "wl:armor_head", "amount": 3, "operation": "add_value", "slot": "head"}]] 1
+function wl:bench/pay_20
+give @s minecraft:music_disc_relic[minecraft:item_name={"text": "Scrap Metal"},minecraft:item_model="wl:scrap",minecraft:lore=[{"text": "Rusty, but it melts", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "scrap"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 2
+execute if score #lucky wl.v matches 1 run give @s minecraft:music_disc_relic[minecraft:item_name={"text": "Scrap Metal"},minecraft:item_model="wl:scrap",minecraft:lore=[{"text": "Rusty, but it melts", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "scrap"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 2
+data modify storage wl:ui d.msg set value "Made Scrap Metal x2"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Scrap Metal x4, twice as much"
 
-data modify storage wl:ui d.msg set value "Made Plastic Helmet"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Plastic Helmet and kept the materials"
-
-scoreboard players set #xp wl.v 6
-function wl:skill/gain_mechanics
+scoreboard players set #xp wl.v 4
+function wl:skill/gain_scavenging
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
 function wl:bench/tab_3

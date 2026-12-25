@@ -3,6 +3,7 @@ from guns import GUNS, SCOPES, PARTS, SPECIAL
 from undead import DEVICES
 from cars import CARS, UPGRADES
 from gear import BOMBS, PIECES
+from benches import BENCHES, BENCH_OF
 NS = "wl"
 
 # ---- items: key -> (name, java base item, stack size, tooltip) ----
@@ -25,6 +26,8 @@ ITEMS = {
     "stock":        ("Gun Stock", "music_disc_5", 64, "Gun part"),
     "magazine":     ("Magazine", "music_disc_5", 64, "Gun part"),
     "lens":         ("Optic Lens", "music_disc_5", 64, "Scope part"),
+    "rifled_barrel": ("Rifled Barrel", "music_disc_5", 64, "For the big guns"),
+    "bolt":         ("Bolt Assembly", "music_disc_5", 64, "For the big guns"),
     # scopes, fitted to a gun at the bench
     **{k: (v["name"], "music_disc_5", 16, v["tip"]) for k, v in SCOPES.items()},
     # ammo
@@ -43,6 +46,14 @@ ITEMS = {
     "wing":         ("Wing Panel", "music_disc_5", 16, "Aircraft part"),
     "propeller":    ("Propeller", "music_disc_5", 16, "Aircraft part"),
     "rotor":        ("Rotor Blades", "music_disc_5", 16, "Aircraft part"),
+    "gearbox":      ("Gearbox", "music_disc_5", 16, "Vehicle part"),
+    "suspension":   ("Suspension", "music_disc_5", 16, "Vehicle part"),
+    "v8":           ("V8 Engine", "music_disc_5", 16, "For the Muscle Car and the Armored Car"),
+    "turbine":      ("Turbine", "music_disc_5", 16, "Helicopter part"),
+    "landing_gear": ("Landing Gear", "music_disc_5", 16, "Plane part"),
+    "control_panel": ("Control Panel", "music_disc_5", 16, "Aircraft part"),
+    "motor":        ("Electric Motor", "music_disc_5", 16, "For machines that move"),
+    "transformer":  ("Transformer", "music_disc_5", 16, "For machines that need a lot of power"),
     "repair_kit":   ("Repair Kit", "music_disc_5", 16, "Repairs barricades, machines and vehicles"),
     # electricity
     "old_tire":     ("Old Tire", "music_disc_bounce", 64, "Smelt into rubber"),
@@ -70,7 +81,6 @@ MEDS = {"bandage": dict(time=1.6, effects=[("instant_health", 0, 1), ("regenerat
         "medkit":  dict(time=2.8, effects=[("instant_health", 1, 1), ("regeneration", 1, 300)]),
         "painkillers": dict(time=1.2, effects=[("resistance", 0, 1200), ("absorption", 0, 1200)]),
         "adrenaline":  dict(time=.8, effects=[("speed", 2, 600), ("jump_boost", 0, 600)])}
-BENCH = ("Gunsmithing Bench", "Place it, then right-click. Sneak and punch to pick it up")
 
 # ---- vanilla ingredients: key -> (name, java item or tag, bedrock ids) ----
 VANILLA = {
@@ -94,31 +104,16 @@ VANILLA = {
     "gravel":    ("Gravel", "minecraft:gravel", ["gravel"]),
     "sand":      ("Sand", "minecraft:sand", ["sand"]),
 }
-def name(k): return CARS[k]["name"] if k in CARS else DEVICES[k]["name"] if k in DEVICES else GUNS[k]["name"] if k in GUNS else ITEMS[k][0] if k in ITEMS else VANILLA[k][0]
+def name(k): return BENCHES[k]["name"] if k in BENCHES else CARS[k]["name"] if k in CARS else DEVICES[k]["name"] if k in DEVICES else GUNS[k]["name"] if k in GUNS else ITEMS[k][0] if k in ITEMS else VANILLA[k][0]
 
-# ---- gun bench: tab -> [(result, amount, {ingredient: amount})] ----
+# ---- benches (benches.py says which bench has which tab): tab -> [(result, amount, {ingredient: amount})] ----
 TABS = [
-    ("Guns", "dark_aqua", [
-        ("pistol", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "magazine": 1}),
-        ("magnum", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "steel": 4}),
-        ("smg", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "magazine": 2, "scrap": 4}),
-        ("pump", 1, {"barrel": 2, "receiver": 1, "trigger": 1, "stock": 1}),
-        ("auto_shotgun", 1, {"barrel": 2, "receiver": 2, "trigger": 1, "stock": 1, "magazine": 1}),
-        ("rifle", 1, {"barrel": 2, "receiver": 2, "trigger": 1, "stock": 1, "magazine": 2}),
-        ("hunting", 1, {"barrel": 3, "receiver": 1, "trigger": 1, "stock": 1, "magazine": 1}),
-        ("lmg", 1, {"barrel": 3, "receiver": 3, "trigger": 1, "stock": 1, "magazine": 4}),
-    ]),
-    ("Scopes", "light_purple", [
-        ("red_dot", 1, {"steel": 1, "lens": 1, "redstone": 2}),
-        ("scope", 1, {"steel": 2, "lens": 2}),
-        ("sniper", 1, {"steel": 3, "lens": 4}),
-    ]),
-    ("Accessories", "light_purple", [
-        ("silencer", 1, {"steel": 3, "plastic": 2}),
-        ("ext_mag", 1, {"magazine": 1, "steel": 1, "plastic": 2}),
-        ("flashlight", 1, {"lens": 1, "glass": 1, "copper_wire": 2, "plastic": 1}),
-        ("laser", 1, {"lens": 2, "circuit": 1, "copper_wire": 2, "plastic": 1}),
-        ("launcher", 1, {"barrel": 2, "trigger": 1, "steel": 6, "plastic": 3}),
+    ("Benches", "gold", [
+        ("gun_bench", 1, {"steel": 4, "scrap": 4, "stick": 8}),
+        ("attach_bench", 1, {"steel": 4, "lens": 1, "stick": 8}),
+        ("garage_bench", 1, {"steel": 8, "scrap": 10}),
+        ("elec_bench", 1, {"steel": 5, "copper": 6, "redstone": 4}),
+        ("air_bench", 1, {"steel": 12, "scrap": 8, "circuit": 1}),
     ]),
     ("Armor", "blue", [
         ("scrap_helmet", 1, {"scrap": 6, "leather": 1}),
@@ -130,21 +125,6 @@ TABS = [
         ("plastic_leggings", 1, {"plastic": 7, "steel": 2, "leather": 1}),
         ("plastic_boots", 1, {"plastic": 4, "steel": 1, "leather": 1}),
     ]),
-    ("Ammo", "gold", [
-        ("gunpowder", 3, {"coal": 1, "bone_meal": 2, "flint": 1}),
-        ("ammo_pistol", 24, {"steel": 1, "gunpowder": 2}),
-        ("ammo_magnum", 12, {"steel": 1, "gunpowder": 3}),
-        ("ammo_shell", 8, {"scrap": 2, "gunpowder": 2, "paper": 2}),
-        ("ammo_rifle", 20, {"steel": 2, "gunpowder": 3}),
-    ]),
-    ("Gun Parts", "red", [
-        ("barrel", 1, {"steel": 3}),
-        ("receiver", 1, {"steel": 4, "scrap": 2}),
-        ("trigger", 1, {"steel": 1, "scrap": 2}),
-        ("stock", 1, {"stick": 6, "leather": 1}),
-        ("magazine", 1, {"steel": 1, "scrap": 1}),
-        ("lens", 1, {"glass": 2, "copper": 1}),
-    ]),
     ("Defenses", "blue", [
         ("barricade_wood", 2, {"stick": 8, "scrap": 2}),
         ("barricade_steel", 2, {"steel": 3, "scrap": 2}),
@@ -152,11 +132,99 @@ TABS = [
         ("wire", 3, {"steel": 1, "scrap": 2}),
         ("mine", 2, {"steel": 1, "gunpowder": 4, "redstone": 1}),
         ("turret", 1, {"steel": 8, "barrel": 1, "receiver": 1, "trigger": 1, "redstone": 4}),
+        ("repair_kit", 1, {"steel": 2, "scrap": 3}),
+    ]),
+    # always worth less steel than the iron that went in, so there is no loop
+    ("Salvage", "green", [
+        ("scrap", 2, {"bucket": 1}),
+        ("scrap", 4, {"minecart": 1}),
+        ("scrap", 1, {"iron_door": 1}),
+        ("scrap", 1, {"rail": 4}),
+    ]),
+    ("Guns", "dark_aqua", [
+        ("pistol", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "magazine": 1}),
+        ("magnum", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "steel": 4}),
+        ("smg", 1, {"barrel": 1, "receiver": 1, "trigger": 1, "magazine": 2, "scrap": 4}),
+        ("pump", 1, {"barrel": 2, "receiver": 1, "trigger": 1, "stock": 1}),
+        ("auto_shotgun", 1, {"barrel": 2, "receiver": 1, "bolt": 1, "trigger": 1, "stock": 1, "magazine": 1}),
+        ("rifle", 1, {"rifled_barrel": 1, "receiver": 1, "bolt": 1, "trigger": 1, "stock": 1, "magazine": 2}),
+        ("hunting", 1, {"rifled_barrel": 2, "receiver": 1, "bolt": 1, "trigger": 1, "stock": 1, "magazine": 1}),
+        ("lmg", 1, {"rifled_barrel": 2, "receiver": 2, "bolt": 2, "trigger": 1, "stock": 1, "magazine": 4}),
+    ]),
+    ("Gun Parts", "red", [
+        ("barrel", 1, {"steel": 3}),
+        ("receiver", 1, {"steel": 4, "scrap": 2}),
+        ("trigger", 1, {"steel": 1, "scrap": 2}),
+        ("stock", 1, {"stick": 6, "leather": 1}),
+        ("magazine", 1, {"steel": 1, "scrap": 1}),
+        ("rifled_barrel", 1, {"barrel": 1, "steel": 2}),
+        ("bolt", 1, {"steel": 4, "scrap": 2}),
+    ]),
+    ("Ammo", "gold", [
+        ("gunpowder", 3, {"coal": 1, "bone_meal": 2, "flint": 1}),
+        ("ammo_pistol", 24, {"steel": 1, "gunpowder": 2}),
+        ("ammo_magnum", 12, {"steel": 1, "gunpowder": 3}),
+        ("ammo_shell", 8, {"scrap": 2, "gunpowder": 2, "paper": 2}),
+        ("ammo_rifle", 20, {"steel": 2, "gunpowder": 3}),
+    ]),
+    ("Scopes", "light_purple", [
+        ("red_dot", 1, {"steel": 1, "lens": 1, "redstone": 2}),
+        ("scope", 1, {"steel": 2, "lens": 2}),
+        ("sniper", 1, {"steel": 3, "lens": 4}),
+        ("lens", 1, {"glass": 2, "copper": 1}),
+    ]),
+    ("Accessories", "light_purple", [
+        ("silencer", 1, {"steel": 3, "plastic": 2}),
+        ("ext_mag", 1, {"magazine": 1, "steel": 1, "plastic": 2}),
+        ("flashlight", 1, {"lens": 1, "glass": 1, "copper_wire": 2, "plastic": 1}),
+        ("laser", 1, {"lens": 2, "circuit": 1, "copper_wire": 2, "plastic": 1}),
+        ("launcher", 1, {"barrel": 2, "trigger": 1, "steel": 6, "plastic": 3}),
+    ]),
+    ("Vehicles", "aqua", [
+        ("bike", 1, {"engine": 1, "wheel": 2, "battery": 1, "steel": 3}),
+        ("buggy", 1, {"chassis": 1, "engine": 1, "wheel": 4, "battery": 1, "steel": 4}),
+        ("muscle", 1, {"chassis": 1, "v8": 1, "gearbox": 1, "suspension": 1, "wheel": 4, "battery": 1, "steel": 4}),
+        ("truck", 1, {"chassis": 2, "engine": 2, "gearbox": 1, "suspension": 1, "wheel": 4, "battery": 1, "steel": 8}),
+        ("van", 1, {"chassis": 2, "engine": 1, "gearbox": 1, "suspension": 1, "wheel": 4, "battery": 1, "steel": 12}),
+        ("armored", 1, {"chassis": 3, "v8": 2, "gearbox": 2, "suspension": 2, "wheel": 6, "battery": 2, "steel": 26}),
+    ]),
+    ("Vehicle Parts", "aqua", [
+        ("engine", 1, {"steel": 6, "scrap": 4, "redstone": 2}),
+        ("wheel", 1, {"steel": 1, "leather": 2}),
+        ("battery", 1, {"steel": 1, "copper": 2, "redstone": 2}),
+        ("chassis", 1, {"steel": 8, "scrap": 4}),
+        ("gearbox", 1, {"steel": 4, "scrap": 4}),
+        ("suspension", 1, {"steel": 3, "rubber": 2}),
+        ("v8", 1, {"engine": 2, "steel": 3}),
+    ]),
+    ("Car Upgrades", "red", [
+        ("spiked_ram", 1, {"steel": 10, "scrap": 6}),
+        ("armor_plates", 1, {"steel": 16, "rubber": 2}),
+        ("nitro", 1, {"steel": 4, "acid": 2, "gunpowder": 6, "copper_wire": 2}),
+        ("roof_gun", 1, {"steel": 8, "barrel": 2, "receiver": 1, "trigger": 1, "circuit": 1}),
+    ]),
+    ("Aircraft", "yellow", [
+        ("plane", 1, {"chassis": 1, "engine": 1, "propeller": 1, "wing": 2, "control_panel": 1, "landing_gear": 1, "battery": 1}),
+        ("heli", 1, {"chassis": 1, "turbine": 1, "rotor": 1, "control_panel": 1, "battery": 1, "steel": 4}),
+        ("cargo", 1, {"chassis": 3, "engine": 2, "propeller": 2, "wing": 4, "control_panel": 1, "landing_gear": 2, "battery": 2, "steel": 14}),
+        ("chopper", 1, {"chassis": 2, "turbine": 2, "rotor": 2, "control_panel": 1, "battery": 2, "steel": 16}),
+    ]),
+    ("Aircraft Parts", "yellow", [
+        ("wing", 1, {"steel": 6, "leather": 2, "stick": 4}),
+        ("propeller", 1, {"steel": 5, "scrap": 2}),
+        ("rotor", 1, {"steel": 12, "copper": 4}),
+        ("turbine", 1, {"engine": 1, "steel": 8, "copper": 4}),
+        ("landing_gear", 1, {"wheel": 2, "steel": 3}),
+        ("control_panel", 1, {"circuit": 1, "copper_wire": 4, "glass": 2, "steel": 1}),
+    ]),
+    ("Electric Parts", "green", [
+        ("copper_wire", 4, {"copper": 1}),
+        ("circuit", 1, {"silicon": 1, "copper_wire": 3, "redstone": 1}),
+        ("motor", 1, {"steel": 2, "copper_wire": 6, "redstone": 2}),
+        ("transformer", 1, {"steel": 3, "copper_wire": 8, "rubber": 1}),
     ]),
     ("Power", "gold", [
         ("cable", 2, {"copper_wire": 3, "rubber": 1}),
-        ("copper_wire", 4, {"copper": 1}),
-        ("circuit", 1, {"silicon": 1, "copper_wire": 3, "redstone": 1}),
         ("generator", 1, {"engine": 1, "steel": 6, "copper_wire": 6, "rubber": 2}),
         ("solar", 1, {"silicon": 4, "glass": 3, "circuit": 1, "steel": 2}),
         ("bank", 1, {"battery": 2, "acid": 3, "copper_wire": 4, "steel": 4}),
@@ -167,49 +235,20 @@ TABS = [
         ("fence", 2, {"steel": 2, "copper_wire": 4, "rubber": 1}),
     ]),
     ("Machines", "yellow", [
-        ("treadmill", 1, {"steel": 6, "rubber": 4, "wheel": 2, "copper_wire": 4}),
+        ("treadmill", 1, {"steel": 5, "rubber": 4, "wheel": 2, "motor": 1}),
         ("fusebox", 1, {"steel": 3, "circuit": 1, "copper_wire": 4}),
-        ("gate", 3, {"steel": 5, "circuit": 1, "copper_wire": 3}),
+        ("gate", 3, {"steel": 4, "circuit": 1, "motor": 1}),
         ("alarm", 1, {"steel": 2, "circuit": 1, "battery": 1, "copper_wire": 2}),
-        ("power_bench", 1, {"steel": 8, "scrap": 8, "circuit": 2, "copper_wire": 6}),
-        ("lift", 1, {"steel": 12, "engine": 1, "circuit": 1, "rubber": 2}),
-        ("charger", 1, {"steel": 6, "battery": 1, "circuit": 2, "copper_wire": 8, "rubber": 2}),
-        ("refinery", 1, {"steel": 14, "engine": 1, "circuit": 2, "copper_wire": 6, "glass": 2}),
-        ("chem", 1, {"steel": 8, "glass": 6, "circuit": 1, "copper_wire": 4}),
-        ("medstation", 1, {"steel": 6, "plastic": 4, "medkit": 1, "circuit": 2, "copper_wire": 4}),
-        ("crusher", 1, {"steel": 12, "engine": 1, "circuit": 1, "copper_wire": 4}),
         ("tripwire", 4, {"steel": 1, "copper_wire": 3}),
         ("motion", 1, {"steel": 2, "circuit": 1, "lens": 1, "copper_wire": 2}),
+        ("power_bench", 1, {"steel": 8, "scrap": 8, "circuit": 1, "motor": 1}),
+        ("lift", 1, {"steel": 10, "motor": 2, "circuit": 1, "rubber": 2}),
+        ("crusher", 1, {"steel": 12, "motor": 2, "circuit": 1}),
+        ("charger", 1, {"steel": 5, "battery": 1, "circuit": 1, "transformer": 1, "rubber": 2}),
+        ("refinery", 1, {"steel": 12, "motor": 1, "transformer": 1, "circuit": 1, "glass": 2}),
+        ("chem", 1, {"steel": 6, "glass": 6, "circuit": 1, "transformer": 1}),
+        ("medstation", 1, {"steel": 5, "plastic": 4, "medkit": 1, "circuit": 1, "transformer": 1}),
     ]),
-    ("Vehicles", "aqua", [
-        ("bike", 1, {"engine": 1, "wheel": 2, "battery": 1, "steel": 3}),
-        ("buggy", 1, {"chassis": 1, "engine": 1, "wheel": 4, "battery": 1, "steel": 4}),
-        ("muscle", 1, {"chassis": 1, "engine": 2, "wheel": 4, "battery": 1, "steel": 10}),
-        ("truck", 1, {"chassis": 2, "engine": 2, "wheel": 4, "battery": 1, "steel": 16}),
-        ("van", 1, {"chassis": 2, "engine": 1, "wheel": 4, "battery": 1, "steel": 20}),
-        ("armored", 1, {"chassis": 3, "engine": 3, "wheel": 6, "battery": 2, "steel": 48}),
-        ("engine", 1, {"steel": 6, "scrap": 4, "redstone": 2}),
-        ("wheel", 1, {"steel": 1, "leather": 2}),
-        ("battery", 1, {"steel": 1, "copper": 2, "redstone": 2}),
-        ("chassis", 1, {"steel": 8, "scrap": 4}),
-        ("repair_kit", 1, {"steel": 2, "scrap": 3}),
-    ]),
-    ("Car Upgrades", "red", [
-        ("spiked_ram", 1, {"steel": 10, "scrap": 6}),
-        ("armor_plates", 1, {"steel": 16, "rubber": 2}),
-        ("nitro", 1, {"steel": 4, "acid": 2, "gunpowder": 6, "copper_wire": 2}),
-        ("roof_gun", 1, {"steel": 8, "barrel": 2, "receiver": 1, "trigger": 1, "circuit": 1}),
-    ]),
-    ("Aircraft", "yellow", [
-        ("plane", 1, {"chassis": 1, "engine": 1, "propeller": 1, "wing": 2, "wheel": 2, "battery": 1}),
-        ("heli", 1, {"chassis": 1, "engine": 2, "rotor": 1, "battery": 1, "steel": 10}),
-        ("cargo", 1, {"chassis": 3, "engine": 2, "propeller": 2, "wing": 4, "wheel": 3, "battery": 2, "steel": 24}),
-        ("chopper", 1, {"chassis": 2, "engine": 3, "rotor": 2, "battery": 2, "steel": 30}),
-        ("wing", 1, {"steel": 6, "leather": 2, "stick": 4}),
-        ("propeller", 1, {"steel": 5, "scrap": 2}),
-        ("rotor", 1, {"steel": 12, "copper": 4}),
-    ]),
-    # always worth less steel than the iron that went in, so there is no loop
     ("Chemistry", "dark_aqua", [
         ("ammo_fire", 20, {"steel": 2, "gunpowder": 3, "fat": 2}),
         ("ammo_shock", 20, {"steel": 2, "gunpowder": 2, "copper_wire": 4, "acid": 1}),
@@ -222,14 +261,9 @@ TABS = [
         ("adrenaline", 1, {"acid": 1, "redstone": 2, "plastic": 1}),
         ("acid", 2, {"gunpowder": 2, "copper": 1, "glass": 1}),
     ]),
-    ("Salvage", "green", [
-        ("scrap", 2, {"bucket": 1}),
-        ("scrap", 4, {"minecart": 1}),
-        ("scrap", 1, {"iron_door": 1}),
-        ("scrap", 1, {"rail": 4}),
-    ]),
 ]
 CHEM = "Chemistry"           # this one opens at a Chemistry Station with power, not at the bench
+assert [n for n, _, _ in TABS] == [*BENCH_OF, CHEM]
 RECIPES = [(t, r, n, c) for t, (_, _, rs) in enumerate(TABS) for r, n, c in rs]      # index = recipe id
 
 def label(tab, r, n, c):
@@ -246,7 +280,7 @@ CRAFT = {
     "silicon_mix":         ("silicon_mix", 1, None, ["sand", "sand", "coal"]),
     "biodiesel":           ("fuel_can", 1, None, ["fat"] * 4 + ["coal", "empty_can"]),
     "bandage":             ("bandage", 2, None, ["string", "string", "paper", "paper"]),
-    "gun_bench":           ("gun_bench", 1, ["SSS", "PCP", "P P"], {"S": "steel", "P": "planks", "C": "crafting_table"}),
+    "workbench":           ("workbench", 1, ["SSS", "PCP", "P P"], {"S": "scrap", "P": "planks", "C": "crafting_table"}),
 }
 # furnace and blast furnace (twice as fast): input -> (output, experience)
 SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7), "metal_dust": ("steel", 0.7)}

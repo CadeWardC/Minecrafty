@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:landing_gear",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_landing_gear",
+      "minecraft:display_name": {
+        "value": "item.wl:landing_gear"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

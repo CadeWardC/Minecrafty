@@ -1,16 +1,16 @@
 scoreboard players set #m wl.v 5
-scoreboard players operation #m wl.v *= @s wl.mechanics
+scoreboard players operation #m wl.v *= @s wl.building
 execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
-execute if score #lucky wl.v matches 0 run function wl:bench/pay_86
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Rotor Blades"},minecraft:item_model="wl:rotor",minecraft:lore=[{"text": "Aircraft part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "rotor"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+function wl:bench/pay_86
+give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Solar Panel"},minecraft:item_model="wl:solar",minecraft:lore=[{"text": "Makes 20 W by day, under open sky", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "solar"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_solar"]}] 1
+execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Solar Panel"},minecraft:item_model="wl:solar",minecraft:lore=[{"text": "Makes 20 W by day, under open sky", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "solar"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_solar"]}] 1
+data modify storage wl:ui d.msg set value "Made Solar Panel"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Solar Panel x2, twice as much"
 
-data modify storage wl:ui d.msg set value "Made Rotor Blades"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Rotor Blades and kept the materials"
-
-scoreboard players set #xp wl.v 28
-function wl:skill/gain_mechanics
+scoreboard players set #xp wl.v 14
+function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_11
+function wl:bench/tab_15

@@ -1,6 +1,6 @@
 function wl:bench/count_3
-execute if score #plastic wl.v matches 9.. if score #steel wl.v matches 3.. if score #leather wl.v matches 1.. run return run function wl:bench/make_21
-data modify storage wl:ui d.msg set value "Not enough. Plastic Chestplate needs 9 Plastic, 3 Steel Ingot, 1 Leather"
+execute if score #minecart wl.v matches 1.. run return run function wl:bench/make_21
+data modify storage wl:ui d.msg set value "Not enough. Scrap Metal x4 needs 1 Minecart"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_3

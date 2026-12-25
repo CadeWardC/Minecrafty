@@ -1,2 +1,3 @@
-clear @s minecraft:music_disc_relic[minecraft:custom_data~{wl:"scrap"}] 12
-clear @s minecraft:leather 3
+clear @s minecraft:music_disc_otherside[minecraft:custom_data~{wl:"steel"}] 1
+clear @s minecraft:gunpowder 4
+clear @s minecraft:redstone 1

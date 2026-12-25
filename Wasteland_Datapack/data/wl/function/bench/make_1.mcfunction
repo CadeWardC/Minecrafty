@@ -4,12 +4,12 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_1
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Magnum"},minecraft:item_model="wl:magnum",minecraft:lore=[{"text": "Goes through two bodies", "color": "gray", "italic": false}, {"text": "Damage 16   Magazine 8", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "magnum", "gun": {"id": "magnum", "scope": "none", "ammo": 0, "sil": 0, "rail": "none", "big": 0, "kind": "none"}},minecraft:max_stack_size=1,minecraft:rarity="common",minecraft:use_effects={"can_sprint": true, "speed_multiplier": 1.0},minecraft:consumable={"consume_seconds": 100000, "animation": "none", "has_consume_particles": false},!minecraft:jukebox_playable] 1
+give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Attachment Bench"},minecraft:item_model="wl:attach_bench",minecraft:lore=[{"text": "Scopes and accessories, and fitting them to your gun", "color": "gray", "italic": false}, {"text": "Place it, then right-click. Sneak and punch to pick it up", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "attach_bench"},minecraft:max_stack_size=16,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.place", "wl.b", "wl.b_attach_bench"]}] 1
 
-data modify storage wl:ui d.msg set value "Made Magnum"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Magnum and kept the materials"
+data modify storage wl:ui d.msg set value "Made Attachment Bench"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Attachment Bench and kept the materials"
 
-scoreboard players set #xp wl.v 23
+scoreboard players set #xp wl.v 15
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1

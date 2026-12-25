@@ -4,12 +4,12 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_0
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Pistol"},minecraft:item_model="wl:pistol",minecraft:lore=[{"text": "Quick and cheap", "color": "gray", "italic": false}, {"text": "Damage 6   Magazine 15", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "pistol", "gun": {"id": "pistol", "scope": "none", "ammo": 0, "sil": 0, "rail": "none", "big": 0, "kind": "none"}},minecraft:max_stack_size=1,minecraft:rarity="common",minecraft:use_effects={"can_sprint": true, "speed_multiplier": 1.0},minecraft:consumable={"consume_seconds": 100000, "animation": "none", "has_consume_particles": false},!minecraft:jukebox_playable] 1
+give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Gunsmithing Bench"},minecraft:item_model="wl:gun_bench",minecraft:lore=[{"text": "Guns, gun parts and ammo", "color": "gray", "italic": false}, {"text": "Place it, then right-click. Sneak and punch to pick it up", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "gun_bench"},minecraft:max_stack_size=16,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.place"]}] 1
 
-data modify storage wl:ui d.msg set value "Made Pistol"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Pistol and kept the materials"
+data modify storage wl:ui d.msg set value "Made Gunsmithing Bench"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Gunsmithing Bench and kept the materials"
 
-scoreboard players set #xp wl.v 20
+scoreboard players set #xp wl.v 14
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
