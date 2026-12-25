@@ -30,12 +30,36 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [ ] Chemistry station: acid, bombs, medicine. Medical station
 - [ ] Special ammo: fire, shock, armor piercing
 - [ ] Scrap and plastic armor
+- [ ] Gun accessories, the first five, fitted at the bench like scopes:
+  - [ ] Silencer: far fewer zombies hear you, slightly less damage
+  - [ ] Flashlight: lights up the dark, wakes sleepwalkers
+  - [ ] Extended mag: more shots before reloading
+  - [ ] Laser: better accuracy without aiming
+  - [ ] Grenade launcher: one big shot, then a slow reload
+- [ ] Riot zombie: shield blocks bullets from the front, so flank it, blow it up or shock it (goes with shock ammo)
+- [ ] Sleepwalkers: harmless unless you shine a light on them (goes with the flashlight)
 
 **5. The deep end**
 - [ ] Titanium: ore and crashed aircraft. Titanium armor and aircraft parts
 - [ ] Radiation zones, hazard suit
 - [ ] Radio, locked bunkers, uranium that hurts to carry, reactor
 - [ ] City power station
+
+**6. Gadgets**
+- [ ] RC car bomb: drive it under a horde and press the button, battery charged at your base
+- [ ] Drone: scout ahead or drop a grenade, battery charged at your base
+- [ ] Zip lines: tap two poles to connect them, like cables, then ride down
+- [ ] Security cams: run on power, flip through them from one screen
+- [ ] The other gun accessories:
+  - [ ] Choke: tighter shotgun spread, hits farther
+  - [ ] Long barrel: more range, slower to aim
+  - [ ] Bayonet: stab up close, even with an empty gun
+  - [ ] Foregrip: less recoil on the SMG and LMG
+  - [ ] Bipod: crouch for almost no recoil
+  - [ ] Quick mag: faster reloads
+  - [ ] Shell holder: faster shotgun loading
+  - [ ] Rapid trigger: shoots faster, kicks harder
+  - [ ] Lucky charm: a bit more scrap per kill
 
 Skipped for now: fridge, water pump, tesla coil, elevators, gas pumps.
 In a world that already exists, new places and ores only show up in areas nobody has visited yet.
