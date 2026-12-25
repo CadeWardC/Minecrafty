@@ -770,6 +770,7 @@ def build(B):
     execute at @s run particle minecraft:heart ~ ~2.1 ~ .2 .1 .2 0 1
     """)
     fn("kit_power", "# testing: generators, cables and everything on them\n" + lines(lambda q: f"give @s {arg(q[0])} {q[1]}", P.KIT.items()))
+    fn("kit_nuke", "# testing: titanium, uranium, the reactor and what goes with it\n" + lines(lambda q: f"give @s {arg(q[0])} {q[1]}", P.KIT_NUKE.items()))
 
     # ------------------------------------------------------------ resource pack
     model, put = B["MODEL"], B["PUT"]

@@ -46,7 +46,11 @@ def ruins():
         out = [(ground, 0, 0)]
         for i, p in enumerate(ps): r, c = divmod(i, 3); out.append((p, gap + sum(cols[:c]) + c * gap + (cols[c] - size(p, 0)) // 2, gap + sum(rows[:r]) + r * gap + (rows[r] - size(p, 2)) // 2))
         return out
-    save(fit(ruin(block(city), 6), 1400, 1100), "city"); save(fit(ruin(block(town), 7), 1400, 1000), "town")
+    save(fit(ruin(block(city[::-1]), 6, turn=2), 1400, 1100), "city"); save(fit(ruin(block(town), 7), 1400, 1000), "town")
+    for t in ("burned", "overgrown", "military"):
+        d, m = list(W.POOLS["lots_d_" + t]), list(W.POOLS["lots_m_" + t]); names = [("lots_d_" + t, d[i % len(d)]) for i in range(5)] + [("lots_m_" + t, m[i % len(m)]) for i in range(3)]; names.insert(4, None); ps = block(names[::-1])
+        save(fit(ruin(ps, 6, turn=2), 1300, 1000), "city_" + t)
+    save(fit(ruin([(piece("crash", "crash_1"), 0, 0)], 11), 1000, 900), "crash"); save(fit(ruin([(piece("reactor", "reactor"), 0, 0)], 9), 1000, 900), "reactor_ruin")
     a = piece("airfield", "airfield_1"); save(fit(ruin([(a, 0, 0)], 8), 1300, 900), "airfield")
     for n, pool, k, deep, turn in (("farm", "farm", "farm_1", 0, 0), ("gas_station", "gas_station", "gas_station_1", 0, 0), ("oil_rig", "oil_rig", "oil_rig", 0, 0), ("radio_tower", "radio_tower", "radio_tower", 0, 0), ("camp", "camp", "camp_1", 0, 0), ("safe_zone", "camp", "haven", 0, 0)): save(fit(ruin([(piece(pool, k), 0, 0)], 12, deep, turn), 1000, 900), n)
     save(fit(ruin([(piece("bunker", "bunker_1"), 0, 0)], 12, cut=4), 1000, 900), "bunker")      # without its roof
@@ -74,7 +78,9 @@ ART = {
  "gun_bench": ("k#3b3f47 g#7e8796 w#cea042 b#76502e", "wwwwwwww|kgkkkggk|kkkkkkkk|bbbbbbbb|bkkbbggb|bkkbbbbb|bbbbbbbb|kb....bk")}
 def icons():
     for f in os.listdir(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl"):
-        if not any(x in f for x in ("_red_dot", "_scope", "_sniper", "_silencer", "_flashlight", "_laser", "_launcher")): shutil.copy(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl/{f}", f"{OUT}/i/{f}")
+        if not any(x in f for x in ("_red_dot", "_scope", "_sniper", "_silencer", "_flashlight", "_laser", "_launcher", *(f"_{q}" for q in G.PARTS))): shutil.copy(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl/{f}", f"{OUT}/i/{f}")
+    import benches
+    for k in benches.BENCHES: shutil.copy(f"{R}/Wasteland_ResourcePack/assets/wl/textures/block/{k}_front.png", f"{OUT}/i/{k}.png")
     for k, (pal, rows) in ART.items():
         pal = {q[0]: tuple(int(q[i:i + 2], 16) for i in (2, 4, 6)) + (255,) for q in pal.split()}; im = Image.new("RGBA", (8, 8)); [im.putpixel((x, y), pal[c]) for y, r in enumerate(rows.split("|")) for x, c in enumerate(r) if c != "."]; im.save(f"{OUT}/i/{k}.png")
 def upgrades():

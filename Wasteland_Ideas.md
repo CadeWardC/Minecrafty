@@ -11,6 +11,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Sensors: tripwire and motion sensor (0.5.1)
 - [x] Electric dirt bike and car, charging station, gas pumps (0.6.0)
 - [x] Oil and chemistry: refinery, special ammo, bombs, armor, gun accessories, riot zombies, sleepwalkers (0.7.0)
+- [x] Six benches, better cities, titanium, radiation, reactor, bunkers, gadgets (0.8.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -51,36 +52,44 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] Riot zombie: shield blocks bullets from the front, so flank it, blow it up or shock it (goes with shock ammo)
 - [x] Sleepwalkers: harmless unless you shine a light on them (goes with the flashlight)
 
-**6. The deep end**
-- [ ] Titanium: ore and crashed aircraft. Titanium armor and aircraft parts
-- [ ] Radiation zones, hazard suit
-- [ ] Radio, locked bunkers, uranium that hurts to carry, reactor
-- [ ] City power station
+**6. The deep end** (done)
+- [x] Titanium: ore and crashed aircraft. Titanium armor and aircraft parts
+- [x] Radiation zones, hazard suit
+- [x] Radio, locked bunkers, uranium that hurts to carry, reactor
+- [x] City power station
 
-**7. Gadgets**
-- [ ] RC car bomb: drive it under a horde and press the button, battery charged at your base
-- [ ] Drone: scout ahead or drop a grenade, battery charged at your base
-- [ ] Zip lines: tap two poles to connect them, like cables, then ride down
-- [ ] Security cams: run on power, flip through them from one screen
-- [ ] The other gun accessories:
-  - [ ] Choke: tighter shotgun spread, hits farther
-  - [ ] Long barrel: more range, slower to aim
-  - [ ] Bayonet: stab up close, even with an empty gun
-  - [ ] Foregrip: less recoil on the SMG and LMG
-  - [ ] Bipod: crouch for almost no recoil
-  - [ ] Quick mag: faster reloads
-  - [ ] Shell holder: faster shotgun loading
-  - [ ] Rapid trigger: shoots faster, kicks harder
-  - [ ] Lucky charm: a bit more scrap per kill
+**7. Gadgets** (done)
+- [x] RC car bomb: drive it under a horde and press the button, battery charged at your base
+- [x] Drone: scout ahead or drop a grenade, battery charged at your base
+- [x] Zip lines: tap two poles to connect them, like cables, then ride down
+- [x] Security cams: run on power, flip through them from one screen
+- [x] The other gun accessories:
+  - [x] Choke: tighter shotgun spread, hits farther
+  - [x] Long barrel: more range, slower to aim
+  - [x] Bayonet: stab up close, even with an empty gun
+  - [x] Foregrip: less recoil on the SMG and LMG
+  - [x] Bipod: crouch for almost no recoil
+  - [x] Quick mag: faster reloads
+  - [x] Shell holder: faster shotgun loading
+  - [x] Rapid trigger: shoots faster, kicks harder
+  - [x] Lucky charm: a bit more scrap per kill
 
-**Better cities** (a full update, its place in the order is still open)
-More life in the cities, more difference between them, and more towns. Ideas, none picked yet:
-- [ ] City themes: burned, overgrown, military, factory, buried in sand
-- [ ] New buildings: school, fire station, bank with a vault, movie theater, car dealership (could hold the rare electric car), hardware store
-- [ ] Subway tunnels and sewers, bridges between rooftops
-- [ ] 3 or 4 versions each of the hospital, mall and police station
-- [ ] More color: signs, billboards, graffiti, shop fronts
-- [ ] More life: survivors in trouble, a wandering trader van, smoke on the horizon, animals
+**8. Better cities** (done)
+- [x] City themes: burned, overgrown, military
+- [x] New buildings: school, fire station, bank with a vault, car dealership, hardware store and more
+- [x] Subway tunnels under the streets
+- [x] Several versions of the hospital, mall and police station
+- [x] Signs, billboards and shop fronts
+
+**9. Benches** (done)
+- [x] A bench for each thing: guns, attachments, cars, aircraft, electricity
+- [x] Deeper recipes for the big things
+
+**10. Benches that work like a crafting table** (being talked through, not started)
+- [ ] A grid at each bench: put the parts in by hand, the right layout gives the item
+- [ ] A list at the bench that shows every layout
+
+Still open for the cities: factory and buried themes, sewers, rooftop bridges, movie theater, survivors in trouble, a trader van, smoke on the horizon, animals.
 
 Skipped for now: fridge, water pump, tesla coil, elevators.
 In a world that already exists, new places and ores only show up in areas nobody has visited yet.

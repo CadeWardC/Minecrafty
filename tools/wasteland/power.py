@@ -187,4 +187,6 @@ SAG = .05                                                  # how far the middle 
 DROP = (.375, .875, .875, .375)                            # how much of that the middle of each piece hangs, and how steep it is
 SLOPE = (-.75, -.25, .25, .75)
 def lit(k): return [b for b in machine(k, True)] != SHAPES[k]
-KIT = {"uranium_rod": 4, "transformer": 4, "motor": 2, "copper_wire": 32, "uranium": 4, "hazard_helmet": 1, "hazard_chestplate": 1, "hazard_leggings": 1, "hazard_boots": 1, **{k: 4 for k in MACHINES}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}
+NUKE = ("reactor", "grid", "radio", "vault_lock", "keypad")
+KIT_NUKE = {**{k: 2 for k in NUKE}, "uranium_rod": 4, "transformer": 4, "motor": 2, "copper_wire": 32, "uranium": 4, "raw_titanium": 16, "titanium": 16, "hazard_helmet": 1, "hazard_chestplate": 1, "hazard_leggings": 1, "hazard_boots": 1, "cable": 16, "lamp": 8}
+KIT = {**{k: 4 for k in MACHINES if k not in (*NUKE, "camera", "monitor")}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}
