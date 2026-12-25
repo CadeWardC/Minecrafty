@@ -1,12 +1,14 @@
 """The wasteland world, shared by both editions: every ruin block by block, what is in the containers, and where things stand.
 Run `python world.py out.png` for a picture of all ruins."""
-import json, random
+import json, random, sys
 import nbt
+sys.modules["world"] = sys.modules[__name__]
 
 # ---------------------------------------------------------------- blocks: our name -> (java, bedrock). A string means both use minecraft:<string>
 SAME = """stone_bricks cracked_stone_bricks cobblestone mossy_cobblestone smooth_stone andesite polished_andesite tuff gravel coarse_dirt dirt sand gray_concrete light_gray_concrete white_concrete black_concrete
 yellow_concrete red_concrete cyan_terracotta brown_terracotta orange_terracotta red_terracotta white_terracotta light_gray_terracotta oak_planks spruce_planks dark_oak_planks bookshelf crafting_table glass
-light_gray_stained_glass gray_stained_glass iron_bars glass_pane oak_fence redstone_lamp cobbled_deepslate blackstone gray_wool green_wool white_wool red_wool polished_blackstone sandstone short_dry_grass tall_dry_grass air""".split()
+light_gray_stained_glass gray_stained_glass iron_bars glass_pane oak_fence redstone_lamp cobbled_deepslate blackstone gray_wool green_wool white_wool red_wool polished_blackstone sandstone short_dry_grass tall_dry_grass air
+blue_concrete green_concrete black_wool blue_wool obsidian reinforced_deepslate iron_block gold_block coal_block moss_block moss_carpet gray_carpet mossy_stone_bricks polished_blackstone_bricks cracked_polished_blackstone_bricks short_grass fern stone grass_block""".split()
 BLOCKS = {k: ((k, {}), (k, {})) for k in SAME}
 BLOCKS |= {"bricks": (("bricks", {}), ("brick_block", {})), "terracotta": (("terracotta", {}), ("hardened_clay", {})), "cobweb": (("cobweb", {}), ("web", {})), "dead_bush": (("dead_bush", {}), ("deadbush", {})),
     "water": (("water", {"level": "0"}), ("water", {"liquid_depth": 0})), "furnace": (("furnace", {"facing": "north", "lit": "false"}), ("furnace", {"minecraft:cardinal_direction": "north"})), "cauldron": (("cauldron", {}), ("cauldron", {"cauldron_liquid": "water", "fill_level": 0})),
@@ -14,17 +16,22 @@ BLOCKS |= {"bricks": (("bricks", {}), ("brick_block", {})), "terracotta": (("ter
     "fire": (("campfire", {"facing": "north", "lit": "true", "signal_fire": "false", "waterlogged": "false"}), ("campfire", {"minecraft:cardinal_direction": "north", "extinguished": nbt.Byte(0)})), "lantern": (("lantern", {"hanging": "false", "waterlogged": "false"}), ("lantern", {"hanging": nbt.Byte(0)})),
     "hay": (("hay_block", {"axis": "y"}), ("hay_block", {"deprecated": 0, "pillar_axis": "y"})), "slab": (("smooth_stone_slab", {"type": "bottom", "waterlogged": "false"}), ("smooth_stone_slab", {"minecraft:vertical_half": "bottom"})),
     "cobble_slab": (("cobblestone_slab", {"type": "bottom", "waterlogged": "false"}), ("cobblestone_slab", {"minecraft:vertical_half": "bottom"})), "plank_slab": (("oak_slab", {"type": "bottom", "waterlogged": "false"}), ("oak_slab", {"minecraft:vertical_half": "bottom"}))}
+BLOCKS |= {"quartz_block": (("quartz_block", {}), ("quartz_block", {"pillar_axis": "y"})), "basalt": (("basalt", {"axis": "y"}), ("basalt", {"pillar_axis": "y"})), "rail": (("rail", {"shape": "north_south", "waterlogged": "false"}), ("rail", {"rail_direction": 0})), "sand_slab": (("sandstone_slab", {"type": "bottom", "waterlogged": "false"}), ("sandstone_slab", {"minecraft:vertical_half": "bottom"})),
+    "leaves": (("oak_leaves", {"distance": "7", "persistent": "true", "waterlogged": "false"}), ("oak_leaves", {"persistent_bit": nbt.Byte(1), "update_bit": nbt.Byte(0)}))}
+for d, face, bit in (("north", 2, 4), ("south", 3, 1), ("west", 4, 2), ("east", 5, 8)):
+    BLOCKS[f"sign_{d}"] = (("oak_wall_sign", {"facing": d, "waterlogged": "false"}), ("wall_sign", {"facing_direction": face}))
+    BLOCKS[f"vine_{d}"] = (("vine", {q: "true" if q == d else "false" for q in ("north", "south", "west", "east", "up")}), ("vine", {"vine_direction_bits": bit}))      # d: the side its wall is on
 for a in "xyz": BLOCKS[f"log_{a}"] = (("oak_log", {"axis": a}), ("oak_log", {"pillar_axis": a}))
 for i, (d, face) in enumerate((("east", 5), ("west", 4), ("south", 3), ("north", 2))):
     for s in ("stone_brick", "brick", "oak", "spruce"): BLOCKS[f"{s}_stairs_{d}"] = ((f"{s}_stairs", {"facing": d, "half": "bottom", "shape": "straight", "waterlogged": "false"}), (f"{s}_stairs", {"weirdo_direction": i, "upside_down_bit": nbt.Byte(0)}))
     BLOCKS[f"ladder_{d}"] = (("ladder", {"facing": d, "waterlogged": "false"}), ("ladder", {"facing_direction": face}))
-THIN = {"glass_pane", "iron_bars", "oak_fence"}; NOTFULL = THIN | {"air", "cobweb", "dead_bush", "water", "campfire", "fire", "lantern", "slab", "cobble_slab", "plank_slab", "short_dry_grass", "tall_dry_grass", "cauldron"}
-full = lambda k: k is not None and k not in NOTFULL and "stairs" not in k and "ladder" not in k
+THIN = {"glass_pane", "iron_bars", "oak_fence"}; NOTFULL = THIN | {"air", "cobweb", "dead_bush", "water", "campfire", "fire", "lantern", "slab", "cobble_slab", "plank_slab", "short_dry_grass", "tall_dry_grass", "cauldron", "moss_carpet", "gray_carpet", "short_grass", "fern", "rail", "sand_slab"}
+full = lambda k: k is not None and k not in NOTFULL and "stairs" not in k and not k.startswith(("ladder", "sign", "vine"))
 SIDES = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
 # ---------------------------------------------------------------- containers
 RESTOCK = dict(normal=72000, oil=24000)          # ticks: an hour, and 20 minutes at oil pumps
-ROLLS = dict(kitchen=(2, 4), home=(2, 4), office=(2, 3), shop=(3, 5), medical=(2, 4), police=(3, 5), military=(3, 6), garage=(2, 4), oil=(1, 2), farm=(3, 5), hangar=(3, 5))
+ROLLS = dict(kitchen=(2, 4), home=(2, 4), office=(2, 3), shop=(3, 5), medical=(2, 4), police=(3, 5), military=(3, 6), garage=(2, 4), oil=(1, 2), farm=(3, 5), hangar=(3, 5), hardware=(3, 6), vault=(4, 6))
 # kind -> [(item, weight, min, max)]. Ours by their key, the game's own with "minecraft:" in front
 M = "minecraft:"
 LOOT = {
@@ -39,17 +46,21 @@ LOOT = {
     "hangar":   [("scrap", 18, 2, 6), ("steel", 16, 2, 6), ("fuel_can", 14, 1, 2), ("empty_can", 8, 1, 2), ("repair_kit", 14, 1, 2), ("wing", 9, 1, 1), ("propeller", 6, 1, 1), ("rotor", 5, 1, 1), ("engine", 6, 1, 1), ("battery", 6, 1, 1), ("ammo_rifle", 5, 8, 20), ("copper_wire", 10, 4, 10), ("circuit", 6, 1, 2), ("old_tire", 8, 1, 3), ("cable", 6, 2, 5), ("generator", 3, 1, 1), ("turbine", 4, 1, 1), ("landing_gear", 7, 1, 1), ("control_panel", 7, 1, 1), ("motor", 4, 1, 1), ("transformer", 3, 1, 1)],
     "oil":      [("crude_oil", 40, 1, 2), ("empty_can", 12, 1, 1), ("scrap", 12, 1, 3), ("old_tire", 8, 1, 2)],
     "farm":     [(M+"wheat_seeds", 16, 2, 6), (M+"potato", 14, 2, 5), (M+"carrot", 14, 2, 5), (M+"beetroot_seeds", 6, 2, 5), (M+"oak_sapling", 8, 1, 3), (M+"bone_meal", 10, 2, 6), (M+"leather", 12, 2, 5), ("fat", 14, 2, 5), (M+"bucket", 5, 1, 1), ("scrap", 10, 1, 4), ("ammo_shell", 6, 2, 8), (M+"wheat", 8, 2, 6), ("old_tire", 7, 1, 2)],
+    "hardware": [("steel", 16, 1, 4), ("scrap", 16, 2, 6), (M+"stick", 10, 4, 10), ("copper_wire", 14, 4, 12), ("cable", 10, 2, 6), ("repair_kit", 10, 1, 2), ("motor", 5, 1, 1), ("transformer", 3, 1, 1), ("circuit", 6, 1, 2), (M+"glass", 8, 2, 6), ("rubber", 9, 1, 4), ("silicon", 7, 1, 3), (M+"torch", 8, 4, 12), ("barricade_wood", 7, 2, 5), ("barricade_steel", 5, 2, 4), ("wire", 5, 2, 4), ("lamp", 5, 1, 2), ("battery", 4, 1, 1), ("flashlight", 4, 1, 1), ("tripwire", 4, 2, 4), (M+"iron_pickaxe", 3, 1, 1), (M+"redstone", 8, 2, 6)],
+    "vault":    [("scrap", 26, 16, 40), (M+"gold_ingot", 18, 4, 10), (M+"diamond", 10, 1, 4), (M+"emerald", 10, 2, 6), ("lmg", 4, 1, 1), ("rifle", 6, 1, 1), ("sniper", 5, 1, 1), ("laser", 5, 1, 1), ("ammo_ap", 9, 16, 32), ("circuit", 8, 3, 6), ("medkit", 7, 1, 2), (M+"golden_apple", 5, 1, 2)],
 }
 KINDS = list(LOOT); SPOTS = ["zombie", "buggy", "truck", "bike", "muscle", "van", "armored", "heli", "chopper", "plane", "cargo"]
 POSTS = ["haven", "guns", "garage", "doctor", "guard"]       # in a safe zone: its middle, and where its people stand
 # A chance of something rare: kind of spot -> (what, percent, what stands there otherwise). They come after the others, so that spots in worlds from before keep their number
 LUCKY = {"lucky_garage": ("ebike", 15, "buggy"), "lucky_gas": ("ebike", 12, None), "lucky_deck": ("ecar", 25, "muscle"), "lucky_mall": ("ecar", 15, None)}
 ALL_SPOTS = [*SPOTS, *POSTS, *LUCKY, "gas_pump"]
+LUCKY |= {"lucky_dealer": ("ecar", 35, "muscle"), "lucky_base": ("armored", 30, None)}; FIXED = ["gas_pump", "vault_lock"]      # FIXED: machines that belong to a place
+ALL_SPOTS += ["lucky_dealer", "lucky_base", "vault_lock", "sleeper"]
 WRECK_HP = (20, 70); WRECK_FUEL = (0, 250)      # cars found in garages: a little health and a few blocks of fuel
 
 # ---------------------------------------------------------------- drawing
 class Piece:
-    def __init__(self, seed): self.b, self.marks, self.links, self.r = {}, [], [], random.Random(seed); self.keep = set(); self.tall = 0
+    def __init__(self, seed): self.b, self.marks, self.links, self.r = {}, [], [], random.Random(seed); self.keep = set(); self.tall = 0; self.signs = {}
     def set(self, x, y, z, k): self.b[x, y, z] = k
     def get(self, x, y, z): return self.b.get((x, y, z))
     def fill(self, a, b, k):
@@ -74,7 +85,7 @@ class Piece:
             for y in range(-FOOT, 0): self.b.setdefault((x, y, z), self.r.choice(("cobblestone", "stone_bricks", "cobblestone", "cracked_stone_bricks")) if edge else "dirt")
 FOOT = 8                                         # how deep the ground under a building reaches
 
-WALLS = {"stone": ["stone_bricks"] * 3 + ["cracked_stone_bricks"] * 2, "brick": ["bricks"] * 5 + ["terracotta"], "white": ["white_concrete"] * 4 + ["light_gray_concrete"], "gray": ["light_gray_concrete"] * 4 + ["andesite"], "clay": ["light_gray_terracotta"] * 4 + ["brown_terracotta"], "metal": ["polished_andesite"] * 3 + ["andesite"], "bunker": ["gray_concrete"] * 5 + ["cobbled_deepslate"]}
+WALLS = {"stone": ["stone_bricks"] * 3 + ["cracked_stone_bricks"] * 2, "brick": ["bricks"] * 5 + ["terracotta"], "white": ["white_concrete"] * 4 + ["light_gray_concrete"], "gray": ["light_gray_concrete"] * 4 + ["andesite"], "clay": ["light_gray_terracotta"] * 4 + ["brown_terracotta"], "metal": ["polished_andesite"] * 3 + ["andesite"], "marble": ["quartz_block"] * 5 + ["white_concrete"], "bunker": ["gray_concrete"] * 5 + ["cobbled_deepslate"]}
 RUBBLE = ["cobblestone", "gravel", "cobble_slab", "cobblestone", "andesite", "slab"]
 
 def building(p, x0, z0, x1, z1, floors, wall, floor="oak_planks", window="glass_pane", doors=("north",), tall=False, stairs=True, step=2):
@@ -783,6 +794,7 @@ STRUCTURES = {"city": S_("center", 7, depth=10, reach=116), "town": S_("town_cen
 SETS = {"sites": (16, 7, 82540117, [k for k in STRUCTURES if k != "scraps"]), "scraps": (5, 2, 61309284, ["scraps"])}
 
 # ---------------------------------------------------------------- files
+import city; city.extend(sys.modules[__name__])
 def _size(p): lo = [min(q[i] for q in p.b) for i in range(3)]; hi = [max(q[i] for q in p.b) for i in range(3)]; hi[1] = max(hi[1], p.tall - 1); return lo, [hi[i] - lo[i] + 1 for i in range(3)]
 FACING = {"north": 2, "south": 3, "west": 4, "east": 5}
 def java_nbt(p, version, spots, new=False):
@@ -796,6 +808,7 @@ def java_nbt(p, version, spots, new=False):
         if k == "redstone_lamp": props["lit"] = "false"
         if (x, y, z) in link:
             way, own, target, pool, first = link[x, y, z]; name, props = "jigsaw", {"orientation": way + "_up"}; extra = {"id": "minecraft:jigsaw", "name": own, "target": target, "pool": pool, "final_state": "minecraft:" + BLOCKS[k][0][0], "joint": "aligned", "placement_priority": first, "selection_priority": first}
+        if (x, y, z) in p.signs: extra = {"id": "minecraft:sign", "front_text": {"messages": p.signs[x, y, z], "color": "black", "has_glowing_text": False}, "back_text": {"messages": [""] * 4, "color": "black", "has_glowing_text": False}, "is_waxed": True}
         if (x, y, z) in loot: extra = {"id": "minecraft:barrel", "LootTable": "wl:cache/" + loot[x, y, z]}
         i = json.dumps([name, props])
         if i not in key: key[i] = len(pal); pal.append({"id" if new else "Name": "minecraft:" + name, **({"properties" if new else "Properties": props} if props else {})})
@@ -815,13 +828,18 @@ def bedrock_nbt(p):
         if (x, y, z) in link:
             way, own, target, pool, first = link[x, y, z]; data[str(i)] = {"block_entity_data": {"id": "JigsawBlock", "isMovable": nbt.Byte(1), "x": x, "y": y, "z": z, "name": own, "target": target, "target_pool": pool, "final_state": name, "joint": "aligned", "selection_priority": first, "placement_priority": first}}
             name, st = "minecraft:jigsaw", {"facing_direction": FACING[way], "rotation": 0}
+        if (x, y, z) in p.signs:
+            side = lambda t: {"Text": t, "TextOwner": "", "SignTextColor": -16777216, "IgnoreLighting": nbt.Byte(0), "HideGlowOutline": nbt.Byte(0), "PersistFormatting": nbt.Byte(1), "FilteredText": ""}
+            data[str(i)] = {"block_entity_data": {"id": "Sign", "isMovable": nbt.Byte(1), "x": x, "y": y, "z": z, "FrontText": side("\n".join(p.signs[x, y, z]).rstrip()), "BackText": side(""), "IsWaxed": nbt.Byte(1), "LockedForEditingBy": nbt.Long(-1)}}
         j = json.dumps([name, st])
         if j not in key: key[j] = len(pal); pal.append({"name": name, "states": st, "version": 18163713})
         idx[i] = key[j]
     return nbt.bedrock({"format_version": 1, "size": [X, Y, Z_], "structure": {"block_indices": [idx, [-1] * len(idx)], "entities": [], "palette": {"default": {"block_palette": pal, "block_position_data": data}}}, "structure_world_origin": [0, 0, 0]})
 
 # ---------------------------------------------------------------- picture
-COLORS = {"gray_concrete": (74, 78, 82), "cobbled_deepslate": (84, 84, 88), "gravel": (132, 126, 124), "coarse_dirt": (120, 86, 60), "dirt": (134, 96, 67), "smooth_stone": (158, 158, 158), "andesite": (136, 136, 136), "yellow_concrete": (240, 175, 22), "white_concrete": (207, 213, 214), "light_gray_concrete": (125, 125, 115), "stone_bricks": (122, 121, 122), "cracked_stone_bricks": (110, 109, 108), "bricks": (150, 97, 83), "terracotta": (152, 94, 67),
+COLORS = {"quartz_block": (232, 226, 218), "obsidian": (24, 18, 38), "reinforced_deepslate": (92, 100, 94), "iron_block": (220, 220, 220), "gold_block": (246, 208, 62), "coal_block": (22, 22, 24), "moss_block": (90, 110, 46), "moss_carpet": (90, 110, 46), "gray_carpet": (70, 74, 78), "leaves": (62, 100, 36), "grass_block": (112, 138, 66), "short_grass": (112, 142, 62), "fern": (88, 122, 54), "mossy_stone_bricks": (112, 120, 98), "mossy_cobblestone": (108, 118, 92), "polished_blackstone_bricks": (50, 45, 52),
+          "cracked_polished_blackstone_bricks": (46, 40, 48), "blackstone": (44, 38, 44), "basalt": (78, 78, 82), "blue_concrete": (45, 47, 143), "green_concrete": (73, 91, 36), "black_wool": (24, 24, 28), "blue_wool": (54, 58, 158), "red_wool": (160, 40, 34), "green_wool": (84, 108, 28), "gray_wool": (62, 68, 72), "white_wool": (232, 236, 236), "sandstone": (216, 202, 156), "sand_slab": (216, 202, 156), "rail": (126, 110, 84), "stone": (125, 125, 125), "tuff": (108, 109, 102), "orange_terracotta": (162, 84, 38), "gray_stained_glass": (70, 76, 82), "fire": (250, 140, 40), "dark_oak_planks": (66, 43, 21), **{f"vine_{d}": (70, 108, 40) for d in SIDES}, **{f"sign_{d}": (180, 148, 92) for d in SIDES},
+          "gray_concrete": (74, 78, 82), "cobbled_deepslate": (84, 84, 88), "gravel": (132, 126, 124), "coarse_dirt": (120, 86, 60), "dirt": (134, 96, 67), "smooth_stone": (158, 158, 158), "andesite": (136, 136, 136), "yellow_concrete": (240, 175, 22), "white_concrete": (207, 213, 214), "light_gray_concrete": (125, 125, 115), "stone_bricks": (122, 121, 122), "cracked_stone_bricks": (110, 109, 108), "bricks": (150, 97, 83), "terracotta": (152, 94, 67),
           "light_gray_stained_glass": (190, 205, 215), "glass_pane": (190, 220, 230), "red_concrete": (142, 32, 32), "oak_planks": (162, 130, 78), "spruce_planks": (114, 84, 48), "barrel": (240, 60, 220), "cobblestone": (127, 127, 127), "iron_bars": (110, 115, 115), "redstone_lamp": (120, 60, 40), "polished_andesite": (150, 155, 155), "black_concrete": (12, 14, 18), "cyan_terracotta": (86, 91, 91), "water": (60, 90, 200), "white_terracotta": (209, 178, 161), "light_gray_terracotta": (135, 106, 97), "brown_terracotta": (77, 51, 35), "green_wool": (84, 109, 27), "gray_wool": (62, 68, 71), "hay": (190, 160, 30), "sand": (219, 207, 163)}
 def picture(p, s=4):
     from PIL import Image, ImageDraw
