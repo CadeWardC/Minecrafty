@@ -78,7 +78,7 @@ def build(B):
         scoreboard players set #xp {V} {skills.craft_xp(c) if sk != "scavenging" else 2 * n}
         function wl:skill/gain_{sk}
         """)
-        fn(f"made/{id}_no", f"clear @s {pred(r)} {n}\nfunction wl:made/{id}_back\ntellraw @s {T('You need a ' + BENCHES['workbench']['name'] + ' for that', 'red')}")
+        fn(f"made/{id}_no", f"# thrown out of the table at once? Then it stays made, and nothing comes back\nexecute store result score #n {V} run clear @s {pred(r)} {n}\nexecute if score #n {V} matches {n}.. run function wl:made/{id}_back\ntellraw @s {T('You need a ' + BENCHES['workbench']['name'] + ' for that', 'red')}")
     w(DP, f"data/{NS}/advancement/recipes_9.json", {"criteria": {"tick": {"trigger": "minecraft:tick"}}, "rewards": {"recipes": [f"{NS}:{i}" for i in ids.values()]}})
 
     # ---------------------------------------------------------------- slots: what all five have in common
@@ -109,8 +109,9 @@ def build(B):
     $execute unless entity @a[tag=wl.took] as @e[type=item,distance=..{REACH + 2}] if items entity @s contents *[minecraft:custom_data~{{uk:"$(uk)"}}] run tag @p[distance=..{REACH + 2}] add wl.took
     $execute as @e[type=item,distance=..{REACH + 2}] if items entity @s contents *[minecraft:custom_data~{{uk:"$(uk)"}}] run kill @s
     $clear {near} *[minecraft:custom_data~{{uk:"$(uk)"}}]
-    execute if entity @a[tag=wl.took] run scoreboard players set #took {V} 1
-    """)
+    execute if entity @a[tag=wl.took] run return run scoreboard players set #took {V} 1
+    # a hopper took it
+    """ + lines(f"execute if items block ~ ~-1 ~ container.{i} *[{SHOWN}] run item replace block ~ ~-1 ~ container.{i} with minecraft:air" for i in range(5)))
     def shown(k, uk, title, lore, base=None):
         c = {q: v for q, v in (base or {}).items() if q not in ("minecraft:entity_data", "minecraft:consumable", "minecraft:equippable", "minecraft:attribute_modifiers", "minecraft:custom_data", "minecraft:lore", "minecraft:max_stack_size")}
         c |= {"minecraft:item_name": title, "minecraft:lore": [{"italic": False, **l} for l in lore], "minecraft:custom_data": {"ui": "@@", "uk": uk}, "minecraft:max_stack_size": 1}

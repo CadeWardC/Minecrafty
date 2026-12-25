@@ -22,6 +22,7 @@ function owned(p) {
   const n = Object.fromEntries(MATTERS.map(k => [k, 0])), c = inventory(p), add = it => { const k = it && KEY[it.typeId]; if (k) n[k] += it.amount; };
   for (let i = 0; i < c.size; i++) add(c.getItem(i));
   add(p.getComponent("minecraft:cursor_inventory")?.item);
+  for (const e of p.dimension.getEntities({ type: "minecraft:item", location: p.location, maxDistance: NEAR + 3 })) add(e.getComponent("minecraft:item")?.itemStack);      // what lies on the ground still is there: dropping things isn't making things
   return n;
 }
 /** Something was made when the thing is there and what it takes is gone. What still lies in the squares counts as gone too, so nothing is given for moving things around. */
@@ -64,6 +65,7 @@ const kindOf = b => b.typeId.slice(3);
 const box = b => { try { return b.getComponent("minecraft:inventory")?.container; } catch { return undefined; } };
 const users = o => world.getAllPlayers().filter(p => o.by.has(p.id));
 
+const tidy = c => { for (let i = 0; c && i < c.size; i++) if (markOf(c.getItem(i))) c.setItem(i); };
 /** Finds a shown thing that somebody took, removes it and tells who has it. */
 function whoTook(o, mark) {
   let who;
@@ -74,6 +76,7 @@ function whoTook(o, mark) {
     for (let i = 0; i < c.size; i++) if (markOf(c.getItem(i)) === mark) { c.setItem(i); who ??= p; }
   }
   for (const e of o.block.dimension.getEntities({ type: "minecraft:item", location: o.block.location, maxDistance: NEAR + 2 })) if (markOf(e.getComponent("minecraft:item")?.itemStack) === mark) { e.remove(); who ??= users(o)[0]; }
+  if (!who) tidy(attempt(() => box(o.block.below())));                // a hopper took it
   return who;
 }
 /** Gives a stack back to whoever uses the bench. */
@@ -165,7 +168,7 @@ function attach(o) {
 /** Everything that is only shown goes when nobody looks. */
 function close(o) {
   open.delete(keyOf(o.block));
-  attempt(() => { const c = box(o.block); for (let i = 0; c && i < c.size; i++) if (markOf(c.getItem(i))) c.setItem(i); });
+  attempt(() => tidy(box(o.block)));
 }
 export function openBench(block, player) {
   const k = keyOf(block), c = box(block), kind = kindOf(block);
@@ -244,6 +247,8 @@ export function startBenches() {
       if (!o.by.size) return close(o);
       if (!o.busy) try { tend(o); } catch (e) { console.error("bench: " + e + e.stack); }
     });
+    // whatever was taken from a bench is dealt with by now. Nobody keeps a thing that is only shown
+    if (system.currentTick % 5 === 0) for (const p of world.getAllPlayers()) attempt(() => tidy(inventory(p)));
     if (system.currentTick % 4 === 0) for (const [id, s] of working) { const p = world.getEntity(id); if (!p?.isValid || p.dimension.id !== s.dim || far(p, s.at) > NEAR) working.delete(id); else look(p, s); }
   });
 }
