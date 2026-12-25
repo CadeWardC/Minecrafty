@@ -25,8 +25,16 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] Zombie treadmill, fuse box, electric gate, alarm
 - [x] Powered bench, garage lift, crusher (ores and junk into dust)
 - [x] Car upgrades: spiked ram, armor plates, nitro, roof gun
+- [ ] Sensors: tripwire and motion sensor that switch on lights, fences and gates only when zombies come (0.5.1)
 
-**4. Oil and chemistry**
+**4. Electric vehicles**
+- [ ] Electric dirt bike first, then an electric car. Quiet, so fewer zombies hear them, but less range than fuel ones
+- [ ] Pretty rare. Mainly a find: a broken one that you repair, not one you build. The bike in city garages and gas stations, the car only in big cities
+- [ ] The repair takes things you can already get: car batteries, copper wire, circuit boards
+- [ ] Charging station that runs on base power
+- [ ] Gas pumps: power the pumps at ruined gas stations to get fuel, with room for a charger next to them
+
+**5. Oil and chemistry**
 - [ ] Refinery: crude oil into fuel and plastic
 - [ ] Chemistry station: acid, bombs, medicine. Medical station
 - [ ] Special ammo: fire, shock, armor piercing
@@ -40,13 +48,13 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [ ] Riot zombie: shield blocks bullets from the front, so flank it, blow it up or shock it (goes with shock ammo)
 - [ ] Sleepwalkers: harmless unless you shine a light on them (goes with the flashlight)
 
-**5. The deep end**
+**6. The deep end**
 - [ ] Titanium: ore and crashed aircraft. Titanium armor and aircraft parts
 - [ ] Radiation zones, hazard suit
 - [ ] Radio, locked bunkers, uranium that hurts to carry, reactor
 - [ ] City power station
 
-**6. Gadgets**
+**7. Gadgets**
 - [ ] RC car bomb: drive it under a horde and press the button, battery charged at your base
 - [ ] Drone: scout ahead or drop a grenade, battery charged at your base
 - [ ] Zip lines: tap two poles to connect them, like cables, then ride down
@@ -62,7 +70,16 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
   - [ ] Rapid trigger: shoots faster, kicks harder
   - [ ] Lucky charm: a bit more scrap per kill
 
-Skipped for now: fridge, water pump, tesla coil, elevators, gas pumps.
+**Better cities** (a full update, its place in the order is still open)
+More life in the cities, more difference between them, and more towns. Ideas, none picked yet:
+- [ ] City themes: burned, overgrown, military, factory, buried in sand
+- [ ] New buildings: school, fire station, bank with a vault, movie theater, car dealership (could hold the rare electric car), hardware store
+- [ ] Subway tunnels and sewers, bridges between rooftops
+- [ ] 3 or 4 versions each of the hospital, mall and police station
+- [ ] More color: signs, billboards, graffiti, shop fronts
+- [ ] More life: survivors in trouble, a wandering trader van, smoke on the horizon, animals
+
+Skipped for now: fridge, water pump, tesla coil, elevators.
 In a world that already exists, new places and ores only show up in areas nobody has visited yet.
 
 ## Maybe
