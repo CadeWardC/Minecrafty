@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/pump_bayonet",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.326,
+        -0.328
+      ],
+      "scale": [
+        0.8522,
+        0.8522,
+        0.8522
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.326,
+        -0.328
+      ],
+      "scale": [
+        0.8522,
+        0.8522,
+        0.8522
+      ]
+    }
+  }
+}

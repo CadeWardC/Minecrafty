@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_compact"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "NPN",
+      " S "
+    ],
+    "key": {
+      "N": {
+        "item": "wl:lens"
+      },
+      "P": {
+        "item": "wl:plastic"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:compact",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

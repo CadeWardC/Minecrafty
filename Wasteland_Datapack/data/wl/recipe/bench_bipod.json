@@ -20,7 +20,7 @@
       "minecraft:item_model": "wl:bipod",
       "minecraft:lore": [
         {
-          "text": "Sneak for almost no recoil",
+          "text": "Almost no recoil while you aim",
           "color": "gray",
           "italic": false
         }

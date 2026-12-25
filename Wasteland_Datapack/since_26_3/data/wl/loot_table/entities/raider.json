@@ -17,7 +17,7 @@
                 "minecraft:item_model": "wl:ammo_rifle",
                 "minecraft:lore": [
                   {
-                    "text": "Assault rifle, hunting rifle and LMG",
+                    "text": "Assault rifle, hunting rifle, LMG and minigun",
                     "color": "gray",
                     "italic": false
                   }
@@ -259,6 +259,26 @@
                 "minecraft:use_effects": {
                   "can_sprint": true,
                   "speed_multiplier": 1.0
+                },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
                 },
                 "minecraft:consumable": {
                   "consume_seconds": 100000,

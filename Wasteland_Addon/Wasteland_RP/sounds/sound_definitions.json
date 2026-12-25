@@ -57,6 +57,34 @@
         "sounds/wl/lmg"
       ]
     },
+    "wl.rocket": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/rocket"
+      ]
+    },
+    "wl.minigun": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/minigun"
+      ]
+    },
+    "wl.flamer": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/flamer"
+      ]
+    },
+    "wl.railgun": {
+      "category": "player",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/railgun"
+      ]
+    },
     "wl.dry": {
       "category": "player",
       "max_distance": 16.0,
@@ -118,6 +146,13 @@
       "max_distance": 16.0,
       "sounds": [
         "sounds/wl/zap"
+      ]
+    },
+    "wl.spin": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/spin"
       ]
     },
     "wl.scream": {

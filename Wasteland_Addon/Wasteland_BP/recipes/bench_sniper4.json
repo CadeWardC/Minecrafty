@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_sniper4"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "NSN",
+      "NSN",
+      " S "
+    ],
+    "key": {
+      "N": {
+        "item": "wl:lens"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:sniper4",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

@@ -37,17 +37,18 @@ def comps(k):
     if k in gear.THROWN: return {**{q: v for q, v in comps_plain(k).items() if q != "minecraft:custom_data"}, "minecraft:custom_data": {NS: k, "bomb": k}, "minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
     return comps_plain(k)
 def comps_plain(k):
-    n, base, stack, tip = ITEMS[k]
+    n, base, stack, tip = ITEMS[k]; tip = guns.SCOPES.get(k, {}).get("java", tip)
     return {**({"minecraft:consumable": {"consume_seconds": 1, "animation": "none", "sound": "minecraft:block.anvil.hit", "has_consume_particles": False}} if k == "repair_kit" else {"minecraft:consumable": {"consume_seconds": MEDS[k]["time"], "animation": "bow", "sound": "minecraft:item.armor.equip_leather", "has_consume_particles": False, "on_consume_effects": [{"type": "minecraft:apply_effects", "effects": [{"id": "minecraft:" + e, "amplifier": a, "duration": t, "show_particles": False} for e, a, t in MEDS[k]["effects"]]}]}} if k in MEDS else {}),
             "minecraft:item_name": {"text": n}, "minecraft:item_model": f"{NS}:{k}", "minecraft:lore": [{"text": tip, "color": "gray", "italic": False}],
             "minecraft:custom_data": {NS: k}, "minecraft:max_stack_size": stack, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {}}
-def gun_base(g, s): return "spyglass" if s == "sniper" else "music_disc_5"      # the sniper scope uses the spyglass view
+def gun_base(g, s): return "spyglass" if s in guns.GLASS else "music_disc_5"      # the strongest scopes use the spyglass view
 def gun_comps(g, s, ammo=0, m="none", u="none", more=(), kind="none"):
     seen = {q: next((k for k in more if guns.PARTS[k]["slot"] == p), "none") for p, q in guns.SLOTS.items() if p in ("mag", "trigger", "charm")}
     c = {"minecraft:item_name": {"text": GUNS[g]["name"]}, "minecraft:item_model": f"{NS}:{guns.vid(g, s, m, u)}", "minecraft:lore": [{"text": x, "color": "gray", "italic": False} for x in guns.tooltip(g, s, m, u, more)],
          "minecraft:custom_data": {NS: g, "gun": {"id": g, "scope": s, "ammo": ammo, "mz": m, "rail": u, **seen, "kind": kind}}, "minecraft:max_stack_size": 1, "minecraft:rarity": "common", "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
     if m == "bayonet": c["minecraft:attribute_modifiers"] = [{"type": "minecraft:attack_damage", "id": f"{NS}:stab", "amount": guns.PARTS[m]["stab"] - 1, "operation": "add_value", "slot": "mainhand"}, {"type": "minecraft:attack_speed", "id": f"{NS}:stab_speed", "amount": -2, "operation": "add_value", "slot": "mainhand"}]
-    if s != "sniper": c.update({"minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "!minecraft:jukebox_playable": {}})
+    c.update(guns.trigger(m))
+    if s not in guns.GLASS: c.update({"minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "!minecraft:jukebox_playable": {}})
     return c
 # a bench item is a spawn egg that "spawns" a marker; the marker then turns into the bench. The Gunsmithing Bench has no tag of its own: it came first
 BENCH_ID = "minecraft:bat_spawn_egg"
@@ -196,6 +197,7 @@ for i, (_, r, n, c) in mine:
 import java_bench; java_bench.build(globals())
 import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())
+import java_beasts; java_beasts.build(globals())
 import java_gear; java_gear.build(globals())
 import java_power; java_power.build(globals())
 import java_cars; java_cars.build(globals())

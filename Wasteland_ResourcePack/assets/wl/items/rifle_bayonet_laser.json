@@ -1,7 +1,42 @@
 {
   "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:model",
-    "model": "wl:item/rifle_bayonet_laser"
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "entries": [
+      {
+        "threshold": 0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_bayonet_laser"
+        }
+      },
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_bayonet_laser_aim1"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_bayonet_laser_aim2"
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_bayonet_laser_aim"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wl:item/rifle_bayonet_laser"
+    }
   }
 }

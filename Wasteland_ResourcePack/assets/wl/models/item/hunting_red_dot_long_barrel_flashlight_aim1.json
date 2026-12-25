@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/hunting_red_dot_long_barrel_flashlight",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.13,
+        -0.328
+      ],
+      "scale": [
+        0.9139,
+        0.9139,
+        0.9139
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.13,
+        -0.328
+      ],
+      "scale": [
+        0.9139,
+        0.9139,
+        0.9139
+      ]
+    }
+  }
+}

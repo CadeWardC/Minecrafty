@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " T ",
+    "WTW",
+    " S "
+  ],
+  "key": {
+    "T": "minecraft:arms_up_pottery_sherd",
+    "W": "minecraft:music_disc_wait",
+    "S": "minecraft:music_disc_otherside"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 6,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Rail Slug"
+      },
+      "minecraft:item_model": "wl:ammo_slug",
+      "minecraft:lore": [
+        {
+          "text": "Railgun",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "ammo_slug"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

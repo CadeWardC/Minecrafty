@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/hunting_scope_silencer",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.27,
+        -0.328
+      ],
+      "scale": [
+        0.8859,
+        0.8859,
+        0.8859
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.27,
+        -0.328
+      ],
+      "scale": [
+        0.8859,
+        0.8859,
+        0.8859
+      ]
+    }
+  }
+}

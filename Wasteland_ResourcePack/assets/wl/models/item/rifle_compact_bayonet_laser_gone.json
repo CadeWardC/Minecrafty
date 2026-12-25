@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/rifle_compact_bayonet_laser",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        -80,
+        0
+      ],
+      "scale": [
+        1.0979,
+        1.0979,
+        1.0979
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        -80,
+        0
+      ],
+      "scale": [
+        1.0979,
+        1.0979,
+        1.0979
+      ]
+    }
+  }
+}

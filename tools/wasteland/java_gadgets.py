@@ -112,7 +112,7 @@ def build(B):
     execute if score @s wl.gad matches 4 if score @s wl.gt matches {G.WATCH}.. run return run function wl:gad/end
     execute if score @s wl.gad matches 4 run return 0
     execute if score @s wl.gt matches 8.. if predicate wl:key_sneak run return run function wl:gad/leave
-    execute if score #r {V} matches 10 at {BODY},limit=1] if entity @e[type=#wl:hostile,distance=..{G.NEAR}] run return run function wl:gad/woken
+    execute if score #r {V} matches 10 at {BODY},limit=1] if entity @e[type=#wl:hostile,tag=!wl.pet,distance=..{G.NEAR}] run return run function wl:gad/woken
     # keys
     scoreboard players set #f {V} 0
     execute if predicate wl:key_forward run scoreboard players add #f {V} 1

@@ -19,7 +19,7 @@
       "minecraft:item_model": "wl:scope",
       "minecraft:lore": [
         {
-          "text": "Magnum, rifles and LMG",
+          "text": "2x. Magnum, rifles and LMG",
           "color": "gray",
           "italic": false
         }

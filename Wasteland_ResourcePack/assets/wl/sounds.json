@@ -47,6 +47,30 @@
       "wl:lmg"
     ]
   },
+  "rocket": {
+    "subtitle": "subtitles.wl.rocket",
+    "sounds": [
+      "wl:rocket"
+    ]
+  },
+  "minigun": {
+    "subtitle": "subtitles.wl.minigun",
+    "sounds": [
+      "wl:minigun"
+    ]
+  },
+  "flamer": {
+    "subtitle": "subtitles.wl.flamer",
+    "sounds": [
+      "wl:flamer"
+    ]
+  },
+  "railgun": {
+    "subtitle": "subtitles.wl.railgun",
+    "sounds": [
+      "wl:railgun"
+    ]
+  },
   "dry": {
     "subtitle": "subtitles.wl.dry",
     "sounds": [
@@ -93,6 +117,12 @@
     "subtitle": "subtitles.wl.zap",
     "sounds": [
       "wl:zap"
+    ]
+  },
+  "spin": {
+    "subtitle": "subtitles.wl.spin",
+    "sounds": [
+      "wl:spin"
     ]
   },
   "hit": {

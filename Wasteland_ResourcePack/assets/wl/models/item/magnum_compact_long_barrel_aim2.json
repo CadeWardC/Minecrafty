@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/magnum_compact_long_barrel",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -7.02,
+        4.27,
+        -0.885
+      ],
+      "scale": [
+        0.755,
+        0.755,
+        0.755
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        7.02,
+        4.27,
+        -0.885
+      ],
+      "scale": [
+        0.755,
+        0.755,
+        0.755
+      ]
+    }
+  }
+}

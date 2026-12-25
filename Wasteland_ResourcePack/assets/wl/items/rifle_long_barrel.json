@@ -1,7 +1,42 @@
 {
   "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:model",
-    "model": "wl:item/rifle_long_barrel"
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "entries": [
+      {
+        "threshold": 0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_long_barrel"
+        }
+      },
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_long_barrel_aim1"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_long_barrel_aim2"
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:model",
+          "model": "wl:item/rifle_long_barrel_aim"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wl:item/rifle_long_barrel"
+    }
   }
 }

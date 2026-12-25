@@ -32,12 +32,12 @@ execute store result storage wl:ui d.steel int 1 run scoreboard players operatio
 execute store result score #titanium wl.v run clear @s *[minecraft:custom_data~{wl:"titanium"}] 0
 execute store result score #m wl.v if items block ~ ~ ~ container.23 *[minecraft:custom_data~{wl:"titanium"}]
 execute store result storage wl:ui d.titanium int 1 run scoreboard players operation #titanium wl.v += #m wl.v
-data modify storage wl:ui d.c98 set value "gray"
-execute if score #propeller wl.v matches 1.. if score #engine wl.v matches 1.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 1.. if score #wing wl.v matches 2.. if score #landing_gear wl.v matches 1.. if score #battery wl.v matches 1.. run data modify storage wl:ui d.c98 set value "green"
-data modify storage wl:ui d.c99 set value "gray"
-execute if score #rotor wl.v matches 1.. if score #turbine wl.v matches 1.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 1.. if score #battery wl.v matches 1.. if score #steel wl.v matches 4.. run data modify storage wl:ui d.c99 set value "green"
-data modify storage wl:ui d.c100 set value "gray"
-execute if score #propeller wl.v matches 2.. if score #engine wl.v matches 2.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 3.. if score #wing wl.v matches 4.. if score #landing_gear wl.v matches 2.. if score #battery wl.v matches 2.. if score #steel wl.v matches 6.. if score #titanium wl.v matches 8.. run data modify storage wl:ui d.c100 set value "green"
 data modify storage wl:ui d.c101 set value "gray"
-execute if score #rotor wl.v matches 2.. if score #turbine wl.v matches 2.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 2.. if score #battery wl.v matches 2.. if score #steel wl.v matches 6.. if score #titanium wl.v matches 10.. run data modify storage wl:ui d.c101 set value "green"
+execute if score #propeller wl.v matches 1.. if score #engine wl.v matches 1.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 1.. if score #wing wl.v matches 2.. if score #landing_gear wl.v matches 1.. if score #battery wl.v matches 1.. run data modify storage wl:ui d.c101 set value "green"
+data modify storage wl:ui d.c102 set value "gray"
+execute if score #rotor wl.v matches 1.. if score #turbine wl.v matches 1.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 1.. if score #battery wl.v matches 1.. if score #steel wl.v matches 4.. run data modify storage wl:ui d.c102 set value "green"
+data modify storage wl:ui d.c103 set value "gray"
+execute if score #propeller wl.v matches 2.. if score #engine wl.v matches 2.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 3.. if score #wing wl.v matches 4.. if score #landing_gear wl.v matches 2.. if score #battery wl.v matches 2.. if score #steel wl.v matches 6.. if score #titanium wl.v matches 8.. run data modify storage wl:ui d.c103 set value "green"
+data modify storage wl:ui d.c104 set value "gray"
+execute if score #rotor wl.v matches 2.. if score #turbine wl.v matches 2.. if score #control_panel wl.v matches 1.. if score #chassis wl.v matches 2.. if score #battery wl.v matches 2.. if score #steel wl.v matches 6.. if score #titanium wl.v matches 10.. run data modify storage wl:ui d.c104 set value "green"
 function wl:ui/air_bench/list_show with storage wl:ui d

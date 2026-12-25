@@ -57,7 +57,7 @@ def ruins():
 # ---------------------------------------------------------------- guns, from the side
 def gun(g, s=22):
     b = G.SHAPES[g]; z0, z1, y0, y1 = min(q[0] for q in b), max(q[2] for q in b), min(q[1] for q in b), max(q[3] for q in b); im = Image.new("RGBA", (int((z1 - z0) * s) + 2, int((y1 - y0) * s) + 2)); d = ImageDraw.Draw(im)
-    for a, lo, c, hi, w, k in sorted(b, key=lambda q: q[4]):
+    for a, lo, c, hi, w, k in sorted((q[:6] for q in b), key=lambda q: q[4]):
         x, y, X, Y = (a - z0) * s, (y1 - hi) * s, (c - z0) * s, (y1 - lo) * s; col = G.PAL[k]; m = lambda g: tuple(max(0, min(255, int(q * g))) for q in col) + (255,); e = min(s * .22, (Y - y) / 3)
         d.rectangle((x, y, X, Y), fill=m(1)); d.rectangle((x, y, X, y + e), fill=m(1.3)); d.rectangle((x, Y - e, X, Y), fill=m(.72))
     return im
@@ -78,7 +78,7 @@ ART = {
  "gun_bench": ("k#3b3f47 g#7e8796 w#cea042 b#76502e", "wwwwwwww|kgkkkggk|kkkkkkkk|bbbbbbbb|bkkbbggb|bkkbbbbb|bbbbbbbb|kb....bk")}
 def icons():
     for f in os.listdir(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl"):
-        if not any(x in f for x in ("_red_dot", "_scope", "_sniper", "_silencer", "_flashlight", "_laser", "_launcher", *(f"_{q}" for q in G.PARTS))): shutil.copy(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl/{f}", f"{OUT}/i/{f}")
+        if not any(x in f for x in (*(f"_{q}" for q in G.SCOPES), "_silencer", "_flashlight", "_laser", "_launcher", *(f"_{q}" for q in G.PARTS))): shutil.copy(f"{R}/Wasteland_Addon/Wasteland_RP/textures/items/wl/{f}", f"{OUT}/i/{f}")
     import benches
     for k in benches.BENCHES: shutil.copy(f"{R}/Wasteland_ResourcePack/assets/wl/textures/block/{k}_front.png", f"{OUT}/i/{k}.png")
     for k, (pal, rows) in ART.items():

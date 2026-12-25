@@ -95,6 +95,12 @@
       "conditions": {
         "loot_table": "wl:cache/bunker"
       }
+    },
+    "ashes": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "wl:cache/ashes"
+      }
     }
   },
   "requirements": [
@@ -114,7 +120,8 @@
       "vault",
       "crash",
       "reactor",
-      "bunker"
+      "bunker",
+      "ashes"
     ]
   ],
   "rewards": {

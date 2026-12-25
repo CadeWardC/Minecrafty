@@ -140,7 +140,7 @@ def build(B):
     scoreboard players set #hit {V} 0
     scoreboard players operation #dealt {V} = @s wl.dealt
     scoreboard players set @s wl.dealt 0
-    execute as @e[type=#wl:hostile,distance=..8] run function wl:skill/was_hit
+    execute as @e[type=#wl:hostile,tag=!wl.pet,distance=..8] run function wl:skill/was_hit
     """ + "\n".join(f"execute if score @s wl.k_{m} matches 1.. run scoreboard players set #hit {V} 1" for m in KILLS) + f"""
     execute if score #hit {V} matches 1 as @e[type=#wl:diggers,distance=..8,tag=wl.struck] at @s run function wl:skill/stab
     tag @e[distance=..8,tag=wl.struck] remove wl.struck

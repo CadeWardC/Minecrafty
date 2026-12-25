@@ -1,0 +1,13 @@
+{
+  "assets": {
+    "angry": "wl:entity/zombie_dog",
+    "tame": "wl:entity/zombie_dog",
+    "wild": "wl:entity/zombie_dog"
+  },
+  "baby_assets": {
+    "angry": "wl:entity/zombie_dog",
+    "tame": "wl:entity/zombie_dog",
+    "wild": "wl:entity/zombie_dog"
+  },
+  "spawn_conditions": []
+}

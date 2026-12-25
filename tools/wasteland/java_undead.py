@@ -18,6 +18,7 @@ def build(B):
     execute unless score #horde {V} matches 1.. store result score #horde {V} run random value {HORDE['low']}..{HORDE['high']}
     """)
     fn("undead/tick", f"""
+    function wl:beast/tick
     execute as @e[type=#wl:diggers,tag=!wl.z] at @s run function wl:mob/new
     execute as @e[type=minecraft:zombie,tag=wl.bomber,tag=!wl.boomed] at @s run function wl:mob/bomber
     execute as @e[type=minecraft:item_display,tag=wl.fusebox] run function wl:mob/fusebox
@@ -30,6 +31,8 @@ def build(B):
     execute if score #tick {V} matches 5 run function wl:undead/half
     execute if score #tick {V} matches 15 run function wl:undead/half
     execute if score #tick {V} matches 1 run function wl:undead/devices
+    execute if score #tick {V} matches 3 run function wl:beast/half
+    execute if score #tick {V} matches 13 run function wl:beast/half
     execute if score #tick {V} matches 6 run function wl:undead/devices
     execute if score #tick {V} matches 11 run function wl:undead/devices
     execute if score #tick {V} matches 16 run function wl:undead/devices
@@ -369,7 +372,7 @@ def build(B):
     tag @s add wl.self
     execute as @a[distance=..2.8,{ALIVE}] run damage @s {BLAST['near']} wl:blast
     execute as @a[distance=2.8..4.5,{ALIVE}] run damage @s {BLAST['far']} wl:blast
-    execute as @e[type=#wl:hostile,tag=!wl.self,distance=..4] run damage @s {BLAST['mobs']} wl:blast
+    execute as @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.self,distance=..4] run damage @s {BLAST['mobs']} wl:blast
     tag @s remove wl.self
     execute as @e[type=minecraft:pig,tag=wl.car,distance=..4] run scoreboard players remove @s wl.hp {HITS['blast']}
     """)
@@ -400,8 +403,9 @@ def build(B):
     function wl:night/clock
     execute as @a[scores={{wl.near=1..}}] at @s run function wl:horde/wait
     execute store result score #diff {V} run difficulty
-    execute if score #diff {V} matches 0 run return 0
+    execute if score #diff {V} matches 0 run return run function wl:beast/peace
     execute unless entity @a[{ALIVE},predicate=wl:overworld] run return 0
+    function wl:beast/second
     # a few wander about by day too. They don't know where anybody is
     scoreboard players add #stroll {V} 1
     execute if score #stroll {V} matches {U.DAY['every']}.. if score #night {V} matches 0 as @a[{ALIVE},predicate=wl:overworld] at @s run function wl:horde/day
@@ -440,6 +444,7 @@ def build(B):
     tellraw @a[distance=..80] {T("You hear a horde coming.", "dark_red")}
     scoreboard players set #far {V} {HORDE['distance']}
     function wl:horde/gather
+    function wl:beast/horde
     """)
     fn("horde/day", f"""
     execute store result score #n {V} run gamerule spawn_mobs
@@ -519,17 +524,17 @@ def build(B):
     on = "positioned ~-.5 ~-.5 ~-.5"
     for k, wait in (("spikes", 2), ("wire", 4)):
         fn(f"dev/{k}", f"""
-        execute {on} unless entity @e[type=#wl:hostile,dx=0,dy=0,dz=0] run return 0
+        execute {on} unless entity @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] run return 0
         scoreboard players set @s wl.pw {wait}
-        """ + (f"execute {on} run effect give @e[type=#wl:hostile,dx=0,dy=0,dz=0] minecraft:slowness 2 3 true\n" if k == "wire" else "") + f"""execute {on} as @e[type=#wl:hostile,dx=0,dy=0,dz=0] run damage @s {TRAP[k]} wl:trap
+        """ + (f"execute {on} run effect give @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] minecraft:slowness 2 3 true\n" if k == "wire" else "") + f"""execute {on} as @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] run damage @s {TRAP[k]} wl:trap
         scoreboard players remove @s wl.hp 1
         execute if score @s wl.hp matches ..0 run function wl:dev/gone_{k}
         """)
     fn("dev/mine", f"""
-    execute {on} unless entity @e[type=#wl:hostile,dx=0,dy=0,dz=0] run return 0
+    execute {on} unless entity @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] run return 0
     particle minecraft:explosion_emitter ~ ~.5 ~
     playsound minecraft:entity.generic.explode block @a ~ ~ ~ 3 1.1
-    execute as @e[type=#wl:hostile,distance=..3.5] run damage @s {TRAP['mine']} wl:blast
+    execute as @e[type=#wl:hostile,tag=!wl.pet,distance=..3.5] run damage @s {TRAP['mine']} wl:blast
     execute as @a[distance=..2.5,{ALIVE}] run damage @s {BLAST['far']} wl:blast
     function wl:dev/gone_mine
     """)
@@ -539,7 +544,7 @@ def build(B):
     {"execute if entity @s[tag=wl.on] run return run function wl:dev/strong" if name == "turret" else ""}
     execute unless items block ~ ~ ~ container.* {ammo} run return 0
     scoreboard players set #shot {V} 0
-    execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,tag=!wl.tread,distance=..{X['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_{name}
+    execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.tread,distance=..{X['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_{name}
     execute if score #shot {V} matches 0 run return 0
     scoreboard players set @s wl.pw {rest}
     function wl:dev/take_round
@@ -598,7 +603,7 @@ def build(B):
         p = os.path.join(DP, f"data/minecraft/tags/damage_type/{t}.json"); d = json.load(open(p)); d["values"] += ["wl:" + x for x in more]; w(DP, f"data/minecraft/tags/damage_type/{t}.json", d)
     m = lambda s: ["minecraft:" + x for x in s.split()]
     tag("entity_type", "diggers", m("zombie husk zombie_villager drowned"))
-    tag("entity_type", "hostile", m("zombie husk zombie_villager drowned skeleton stray bogged wither_skeleton creeper spider cave_spider witch pillager vindicator evoker ravager vex phantom slime magma_cube silverfish endermite blaze guardian breeze"))
+    tag("entity_type", "hostile", m("zombie husk zombie_villager drowned skeleton stray bogged wither_skeleton creeper spider cave_spider witch pillager vindicator evoker ravager vex phantom wolf slime magma_cube silverfish endermite blaze guardian breeze"))
     tag("block", "walk_through", ["#minecraft:replaceable", "#minecraft:flowers", "#minecraft:saplings", "#minecraft:crops", "#minecraft:climbable", "#minecraft:all_signs", "#minecraft:rails", "#minecraft:buttons", "#minecraft:pressure_plates", "#minecraft:wool_carpets", "#minecraft:banners", "#minecraft:flower_pots"]
         + m("torch wall_torch redstone_torch redstone_wall_torch soul_torch soul_wall_torch redstone_wire tripwire tripwire_hook cobweb lever sugar_cane brown_mushroom red_mushroom lily_pad"))
     tag("block", "unbreakable", m("obsidian bedrock barrier command_block chain_command_block repeating_command_block structure_block jigsaw end_portal_frame end_portal nether_portal end_gateway light moving_piston reinforced_deepslate"))

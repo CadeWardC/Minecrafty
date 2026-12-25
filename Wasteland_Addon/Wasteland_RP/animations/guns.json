@@ -1,0 +1,2177 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.wl.pistol.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -3.246,
+            15.896,
+            -18.273
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pistol.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            16.644,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pistol.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.331,
+            -12.116
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.pistol_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -3.708,
+            14.563,
+            -18.617
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pistol_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.744,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pistol_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.magnum.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -3.605,
+            14.859,
+            -18.54
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.944,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.043,
+            -12.25
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.magnum_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -4.015,
+            13.674,
+            -18.846
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.144,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.715,
+            -12.403
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.magnum_compact.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.544,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_compact.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.544,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.magnum_compact.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -3.81,
+            14.267,
+            -18.693
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_compact.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.544,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_compact.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.879,
+            -12.326
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.magnum_scope.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.644,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_scope.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.644,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.magnum_scope.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -3.759,
+            14.415,
+            -18.655
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_scope.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.918,
+            15.644,
+            -25.021
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.magnum_scope.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.92,
+            -12.307
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.smg.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.019,
+            16.268,
+            -18.417
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.smg.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.423,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.smg.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.043,
+            -12.25
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.smg_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.327,
+            15.379,
+            -18.646
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.smg_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.823,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.smg_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.797,
+            -12.365
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.smg_compact.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.smg_compact.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.smg_compact.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.122,
+            15.972,
+            -18.493
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.smg_compact.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.smg_compact.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.pump.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -4.968,
+            16.416,
+            -18.379
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pump.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.523,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pump.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.084,
+            -12.231
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.pump_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.378,
+            15.231,
+            -18.684
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pump_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.723,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.pump_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.756,
+            -12.384
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.auto_shotgun.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.122,
+            15.972,
+            -18.493
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.auto_shotgun.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.auto_shotgun.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.auto_shotgun_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.532,
+            14.787,
+            -18.799
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.auto_shotgun_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.423,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.auto_shotgun_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.633,
+            -12.441
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.rifle.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.173,
+            15.824,
+            -18.532
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.123,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.92,
+            -12.307
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.rifle_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.43,
+            15.083,
+            -18.722
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.623,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.715,
+            -12.403
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.rifle_compact.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.023,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_compact.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.023,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.rifle_compact.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.225,
+            15.675,
+            -18.57
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_compact.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.023,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_compact.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.879,
+            -12.326
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.rifle_scope.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.123,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_scope.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.123,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.rifle_scope.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.173,
+            15.824,
+            -18.532
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_scope.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.123,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rifle_scope.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.92,
+            -12.307
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -4.968,
+            16.416,
+            -18.379
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.523,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.084,
+            -12.231
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.327,
+            15.379,
+            -18.646
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.823,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.797,
+            -12.365
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_compact.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_compact.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.hunting_compact.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.122,
+            15.972,
+            -18.493
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_compact.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_compact.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_scope.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.323,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_scope.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.323,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.hunting_scope.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.071,
+            16.12,
+            -18.455
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_scope.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.323,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_scope.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.002,
+            -12.269
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_sniper4.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.273,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper4.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.273,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.hunting_sniper4.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.096,
+            16.046,
+            -18.474
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper4.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.273,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper4.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.982,
+            -12.279
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_sniper.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.173,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.173,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.hunting_sniper.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.148,
+            15.898,
+            -18.512
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.173,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.941,
+            -12.298
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_sniper12.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.073,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper12.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.073,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.hunting_sniper12.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.199,
+            15.75,
+            -18.551
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper12.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.073,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.hunting_sniper12.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.9,
+            -12.317
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.lmg.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.378,
+            15.231,
+            -18.684
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.723,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.756,
+            -12.384
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.lmg_red_dot.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.891,
+            13.75,
+            -19.066
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_red_dot.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            15.723,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_red_dot.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.346,
+            -12.576
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.lmg_compact.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.123,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_compact.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.123,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.lmg_compact.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.686,
+            14.342,
+            -18.913
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_compact.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.123,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_compact.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.51,
+            -12.499
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.lmg_scope.raise": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_scope.gone": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wl.lmg_scope.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.635,
+            14.49,
+            -18.875
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_scope.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.223,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.lmg_scope.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.551,
+            -12.48
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.rocket.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.942,
+            13.602,
+            -19.104
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rocket.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            15.623,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.rocket.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.305,
+            -12.595
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.minigun.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.48,
+            9.158,
+            -20.248
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.minigun.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            12.623,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.minigun.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            11.074,
+            -13.169
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.flamer.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.225,
+            15.675,
+            -18.57
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.flamer.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            17.023,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.flamer.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.879,
+            -12.326
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.railgun.hip": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -5.43,
+            15.083,
+            -18.722
+          ],
+          "rotation": [
+            86.282,
+            61.454,
+            -47.421
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.railgun.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -7.403,
+            16.623,
+            -24.892
+          ],
+          "rotation": [
+            82.636,
+            61.26,
+            -51.574
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.wl.railgun.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.715,
+            -12.403
+          ],
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        }
+      }
+    }
+  }
+}

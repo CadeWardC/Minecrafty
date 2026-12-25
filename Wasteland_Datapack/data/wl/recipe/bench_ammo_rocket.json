@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "YPY",
+    "SYS"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "Y": "minecraft:gunpowder",
+    "P": "minecraft:music_disc_strad"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 2,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Rocket"
+      },
+      "minecraft:item_model": "wl:ammo_rocket",
+      "minecraft:lore": [
+        {
+          "text": "Rocket Launcher",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "ammo_rocket"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

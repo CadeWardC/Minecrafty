@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/lmg_long_barrel",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.102,
+        -0.328
+      ],
+      "scale": [
+        0.9139,
+        0.9139,
+        0.9139
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.102,
+        -0.328
+      ],
+      "scale": [
+        0.9139,
+        0.9139,
+        0.9139
+      ]
+    }
+  }
+}

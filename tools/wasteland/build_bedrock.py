@@ -29,19 +29,21 @@ for k, im in art.items().items(): w(RP, f"textures/items/wl/{k}.png", im)
 for g, s, m, u in guns.looks():
     v = guns.vid(g, s, m, u)
     w(BP, f"items/{v}.json", {"format_version": FMT, "minecraft:item": {"description": {"identifier": f"wl:{v}", "menu_category": {"category": "equipment" if v == g else "none"}},
-        "components": {"minecraft:icon": f"wl_{v}", "minecraft:display_name": {"value": f"item.wl:{v}"}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 1.0}}}})
+        "components": {"minecraft:icon": f"wl_{v}", "minecraft:display_name": {"value": f"item.wl:{v}"}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:interact_button": "Aim", "minecraft:enchantable": {"slot": "elytra", "value": 0}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 1.0}}}})
     w(RP, f"textures/items/wl/{v}.png", guns.side(guns.shape(g, s, m, u)))
+import bedrock_guns; bedrock_guns.build(globals())
 import bedrock_undead; UN3 = bedrock_undead.build(globals())
 import bedrock_cars; UN4 = bedrock_cars.build(globals())
 import bedrock_world; UN5 = bedrock_world.build(globals())
 import bedrock_people; UN6 = bedrock_people.build(globals()); UN5["cfg"]["WORLD"]["loot"].update(UN6.pop("loot")); UN5["cfg"]["WORLD"]["rolls"] = {**UN5["cfg"]["WORLD"]["rolls"], **bedrock_people.P.ROLLS}; NAMES6, IDS6 = UN6.pop("names"), UN6.pop("ids")
 import bedrock_gadgets; bedrock_gadgets.build(globals())
+import bedrock_beasts; UN8 = bedrock_beasts.build(globals())
 import bedrock_power; UN7 = bedrock_power.build(globals())
-for U_ in (UN4, UN5, UN6, UN7): UN3 = {**UN3, **{k: UN3[k] + U_[k] if isinstance(U_[k], list) else {**UN3[k], **U_[k]} for k in U_}}
+for U_ in (UN4, UN5, UN6, UN7, UN8): UN3 = {**UN3, **{k: UN3[k] + U_[k] if isinstance(U_[k], list) else {**UN3[k], **U_[k]} for k in U_}}
 ICONS = [*ITEMS, "turret", *CARS, *(guns.vid(*q) for q in guns.looks())]
 w(RP, "textures/item_texture.json", {"resource_pack_name": "wasteland", "texture_name": "atlas.items", "texture_data": {f"wl_{k}": {"textures": f"textures/items/wl/{k}"} for k in [*ICONS, "ui_book", "ui_more"]}})
 guns.write_sounds(os.path.join(RP, "sounds/wl"))
-w(RP, "sounds/sound_definitions.json", {"format_version": "1.20.20", "sound_definitions": {f"wl.{k}": {"category": "player", "max_distance": 64.0 if k in GUNS else 48.0 if k == "launch" else 16.0, "sounds": [f"sounds/wl/{k}"]} for k in [*GUNS, "dry", "reload_start", "reload_end", "shell", "hit", "silenced", "launch", "blocked", "zap"]} | {f"wl.{k}": {"category": "hostile", "max_distance": d, "sounds": [f"sounds/wl/{k}"]} for k, d in UN3["sounds"].items()}})
+w(RP, "sounds/sound_definitions.json", {"format_version": "1.20.20", "sound_definitions": {f"wl.{k}": {"category": "player", "max_distance": 64.0 if k in GUNS else 48.0 if k == "launch" else 16.0, "sounds": [f"sounds/wl/{k}"]} for k in [*GUNS, "dry", "reload_start", "reload_end", "shell", "hit", "silenced", "launch", "blocked", "zap", "spin"]} | {f"wl.{k}": {"category": "hostile", "max_distance": d, "sounds": [f"sounds/wl/{k}"]} for k, d in UN3["sounds"].items()}})
 
 # ---- the benches: real custom blocks here ----
 import bedrock_bench
@@ -84,18 +86,18 @@ def fitted(g, s, m, u):
 cfg = dict(UI=bedrock_bench.config(globals()), BENCHES={k: dict(name=b["name"], tip=b["tip"], tabs=b["tabs"]) for k, b in BENCHES.items()}, BENCH_OF=BENCH_OF, NAMES={**NAMES6, **{k: name(k) for k in [*ITEMS, *VANILLA, *GUNS, *DEVICES, *CARS, *BENCHES]}}, IDS={**IDS6, **{k: [f"wl:{k}"] for k in [*ITEMS, *GUNS, *DEVICES, *CARS, *BENCHES]}, **{k: ["minecraft:" + x for x in v[2]] for k, v in VANILLA.items()}},
     TABS=[dict(name=n, color=COL[c], icon="textures/blocks/wl/gun_bench_front" if n == "Benches" else icon(rs[0][0]), recipes=[dict(item=r, n=a, cost=co, label=label(t, r, a, co), ammo=n == "Ammo", icon=f"textures/blocks/wl/{r}_front" if r in BENCHES else SALVAGE.get(next(iter(co)), icon(r)), skill=skills.TAB_SKILL.get(n, "mechanics"), xp=2 * a if n == "Salvage" else skills.craft_xp(co)) for r, a, co in rs]) for t, (n, c, rs) in enumerate(TABS)],
     SCOPES={k: v["name"] for k, v in guns.SCOPES.items()}, HEADS=[f"wl:{k}" for k in [*bedrock_undead.MOBS, "raider"]] + ["minecraft:" + x for x in "zombie husk drowned zombie_villager zombie_villager_v2 skeleton stray bogged wither_skeleton villager villager_v2 wandering_trader pillager vindicator evocation_illager witch piglin piglin_brute zombie_pigman".split()],
-    GUNS={f"wl:{guns.vid(g, s, m, u)}": fitted(g, s, m, u) for g, s, m, u in guns.looks()}, CHEM=CHEM, PARTS={k: {**d, "does": guns.effects(k)} for k, d in guns.PARTS.items()}, HEARD=guns.HEARD, SPECIAL=guns.SPECIAL, BOMBS=dict(kinds=gear.BOMBS, thrown=gear.THROWN, wait=gear.WAIT, fly=gear.FLY), KIT_OIL=gear.KIT, KIT_GADGETS=gadgets.KIT, GADGETS=dict(range=gadgets.RANGE, near=gadgets.NEAR, charge=gadgets.CHARGE, turn=gadgets.TURN, car=gadgets.CAR, drone=gadgets.DRONE, blast=gadgets.BLAST, watch=gadgets.WATCH, cam=gadgets.CAM, zip=gadgets.ZIP),
+    GUNS={f"wl:{guns.vid(g, s, m, u)}": fitted(g, s, m, u) for g, s, m, u in guns.looks()}, CHEM=CHEM, PARTS={k: {**d, "does": guns.effects(k)} for k, d in guns.PARTS.items()}, HEARD=guns.HEARD, SPECIAL=guns.SPECIAL, FOUND=guns.FOUND, OWN=dict(plain=guns.PLAINLY, spin=guns.SPIN, burn=guns.FLAME["burn"], screens=bedrock_guns.SCREENS, **{"raise": bedrock_guns.LENS_AT}, burst=guns.BURST), BOMBS=dict(kinds={**gear.BOMBS, "missile": gear.MISSILE}, thrown=gear.THROWN, wait=gear.WAIT, fly=gear.FLY), KIT_OIL=gear.KIT, KIT_GADGETS=gadgets.KIT, GADGETS=dict(range=gadgets.RANGE, near=gadgets.NEAR, charge=gadgets.CHARGE, turn=gadgets.TURN, car=gadgets.CAR, drone=gadgets.DRONE, blast=gadgets.BLAST, watch=gadgets.WATCH, cam=gadgets.CAM, zip=gadgets.ZIP),
     DROPS={f"minecraft:{m}": dict(item=k, chance=c / 100, min=a, max=b, byPlayer=k == "scrap") for m, (k, c, a, b) in DROPS.items()}, **UN3["cfg"],
     SKILLS={k: dict(name=d["name"], color=d["bedrock"], how=d["how"], perks=d["perks"]) for k, d in skills.SKILLS.items()}, SKILL_RULES=dict(max=skills.MAX, need=skills.NEED, xp=skills.XP, ammo=skills.AMMO, death=skills.DEATH, sneak=skills.SNEAK, share=skills.SHARE, step=skills.STEP, ground=["minecraft:" + b for b in skills.GROUND], ores={f"wl:{k}_ore": ["wl:" + skills.ORES[k][0], 1, 2] for k in ("titanium", "uranium")} | {"minecraft:" + b: ["minecraft:" + d, n, t] for k, (d, n, t) in skills.ORES.items() if k not in ("titanium", "uranium") for b in [*skills.ore_blocks(k), *(["lit_" + x for x in skills.ore_blocks(k)] if k == "redstone" else [])]}, picks=[[f"minecraft:{m}_pickaxe" for m in p] for p in skills.PICKS]))
 cfg["GRID"] = [r for t in cfg["TABS"] if t["name"] in GRIDS for r in t["recipes"]]
 w(BP, "scripts/config.js", "// Generated from tools/wasteland/data.py\n" + "\n".join(f"export const {k} = {json.dumps(v, ensure_ascii=False)};" for k, v in cfg.items()) + "\n")
-for f in ("main.js", "bench.js", "drops.js", "guns.js", "gear.js", "undead.js", "defense.js", "power.js", "nuclear.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "raid.js", "gadgets.js", "util.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
+for f in ("main.js", "bench.js", "drops.js", "guns.js", "gear.js", "undead.js", "beasts.js", "defense.js", "power.js", "nuclear.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "raid.js", "gadgets.js", "util.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
 
 # ---- texts and manifests ----
 w(RP, "texts/en_US.lang", "\n".join([f"item.wl:{k}={v[0]}" for k, v in ITEMS.items()] + [f"item.wl:{guns.vid(*q)}={GUNS[q[0]]['name']}" for q in guns.looks()] + [f"tile.wl:{k}.name={b['name']}" for k, b in BENCHES.items()] + UN3["lang"] + UI9) + "\n")
 for r in (BP, RP): w(r, "texts/languages.json", ["en_US"]); w(r, "pack_icon.png", art.icon())
 w(BP, "texts/en_US.lang", "pack.name=Wasteland\n")
-U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 9, 1]    # raise V for every release, or Minecraft refuses the import as a duplicate
+U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 10, 0]    # raise V for every release, or Minecraft refuses the import as a duplicate
 w(BP, "manifest.json", {"format_version": 2, "header": {"name": "Wasteland (Behavior)", "description": "Co-op wasteland survival", "uuid": U.format(1, 1), "version": V, "min_engine_version": EV},
     "modules": [{"type": "data", "uuid": U.format(1, 2), "version": V}, {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U.format(1, 3), "version": V}],
     "dependencies": [{"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}, {"uuid": U.format(2, 1), "version": V}]})

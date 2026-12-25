@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/pistol_silencer_flashlight",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -7.02,
+        4.93,
+        -0.885
+      ],
+      "scale": [
+        0.755,
+        0.755,
+        0.755
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        7.02,
+        4.93,
+        -0.885
+      ],
+      "scale": [
+        0.755,
+        0.755,
+        0.755
+      ]
+    }
+  }
+}

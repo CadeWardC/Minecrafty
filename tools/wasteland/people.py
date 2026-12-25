@@ -16,7 +16,7 @@ SAFE = dict(radius=24, height=24)
 M = "minecraft:"
 LOOT = {
     "airdrop": [("rifle", 10, 1, 1), ("hunting", 8, 1, 1), ("lmg", 6, 1, 1), ("auto_shotgun", 8, 1, 1), ("sniper", 6, 1, 1), ("scope", 8, 1, 1), ("ammo_rifle", 30, 24, 48), ("ammo_shell", 14, 12, 24), ("ammo_magnum", 12, 12, 24), ("medkit", 16, 1, 2), ("launcher", 5, 1, 1), ("grenade", 10, 3, 6), ("ammo_ap", 10, 16, 32), ("turret", 8, 1, 2), ("steel", 18, 8, 20), ("fuel_can", 14, 1, 3), ("repair_kit", 14, 1, 3), ("barricade_steel", 10, 4, 10), ("mine", 10, 2, 5), (M+"golden_apple", 8, 1, 2), (M+"diamond", 6, 1, 3)],
-    "hunter": [("rotor", 20, 1, 1), ("engine", 20, 1, 2), ("battery", 14, 1, 1), ("chassis", 10, 1, 1), ("steel", 24, 6, 14), ("scrap", 24, 8, 16), ("ammo_rifle", 24, 20, 40), ("fuel_can", 14, 1, 2), ("lmg", 5, 1, 1)]}
+    "hunter": [("minigun", 8, 1, 1), ("sniper12", 8, 1, 1), ("rotor", 20, 1, 1), ("engine", 20, 1, 2), ("battery", 14, 1, 1), ("chassis", 10, 1, 1), ("steel", 24, 6, 14), ("scrap", 24, 8, 16), ("ammo_rifle", 24, 20, 40), ("fuel_can", 14, 1, 2), ("lmg", 5, 1, 1)]}
 ROLLS = dict(airdrop=(8, 11), hunter=(5, 7))
 
 # ---- traders: what they sell, as (item, how many, price in Scrap Metal). Scrap is the money ----

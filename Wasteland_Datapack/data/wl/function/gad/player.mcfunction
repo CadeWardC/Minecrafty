@@ -10,7 +10,7 @@ execute if score #r wl.v matches 2 run spectate @e[type=minecraft:item_display,t
 execute if score @s wl.gad matches 4 if score @s wl.gt matches 25.. run return run function wl:gad/end
 execute if score @s wl.gad matches 4 run return 0
 execute if score @s wl.gt matches 8.. if predicate wl:key_sneak run return run function wl:gad/leave
-execute if score #r wl.v matches 10 at @e[type=minecraft:mannequin,tag=wl.my,limit=1] if entity @e[type=#wl:hostile,distance=..3] run return run function wl:gad/woken
+execute if score #r wl.v matches 10 at @e[type=minecraft:mannequin,tag=wl.my,limit=1] if entity @e[type=#wl:hostile,tag=!wl.pet,distance=..3] run return run function wl:gad/woken
 # keys
 scoreboard players set #f wl.v 0
 execute if predicate wl:key_forward run scoreboard players add #f wl.v 1

@@ -1,3 +1,4 @@
+function wl:beast/tick
 execute as @e[type=#wl:diggers,tag=!wl.z] at @s run function wl:mob/new
 execute as @e[type=minecraft:zombie,tag=wl.bomber,tag=!wl.boomed] at @s run function wl:mob/bomber
 execute as @e[type=minecraft:item_display,tag=wl.fusebox] run function wl:mob/fusebox
@@ -10,6 +11,8 @@ execute if score #tick wl.v matches 0 run function wl:undead/second
 execute if score #tick wl.v matches 5 run function wl:undead/half
 execute if score #tick wl.v matches 15 run function wl:undead/half
 execute if score #tick wl.v matches 1 run function wl:undead/devices
+execute if score #tick wl.v matches 3 run function wl:beast/half
+execute if score #tick wl.v matches 13 run function wl:beast/half
 execute if score #tick wl.v matches 6 run function wl:undead/devices
 execute if score #tick wl.v matches 11 run function wl:undead/devices
 execute if score #tick wl.v matches 16 run function wl:undead/devices

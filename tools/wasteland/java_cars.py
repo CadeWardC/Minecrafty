@@ -655,7 +655,7 @@ def build(B):
     fn("car/ram_back", "execute store result storage wl:car y.yaw float .1 run scoreboard players get @s wl.yaw\nfunction wl:car/ram_behind with storage wl:car y")
     for n, z in (("at", 1.3), ("behind", -1.3)):
         fn(f"car/ram_{n}", f"""
-        $execute rotated $(yaw) 0 positioned ^ ^.3 ^{z} unless entity @e[type=#wl:hostile,distance=..2] run return 0
+        $execute rotated $(yaw) 0 positioned ^ ^.3 ^{z} unless entity @e[type=#wl:hostile,tag=!wl.pet,distance=..2] run return 0
         scoreboard players operation #a {V} = @s wl.spd
         execute if score #a {V} matches ..-1 run scoreboard players operation #a {V} *= #-1 {V}
         scoreboard players operation #a {V} *= #ram {V}
@@ -664,7 +664,7 @@ def build(B):
         data modify storage wl:car r.v[1] set value .45d
         scoreboard players set #cost {V} 0
         scoreboard players set #slow {V} 100
-        $execute rotated $(yaw) 0 positioned ^ ^.3 ^{z} as @e[type=#wl:hostile,distance=..2] at @s run function wl:car/hit with storage wl:car r
+        $execute rotated $(yaw) 0 positioned ^ ^.3 ^{z} as @e[type=#wl:hostile,tag=!wl.pet,distance=..2] at @s run function wl:car/hit with storage wl:car r
         execute if score #cost {V} matches 1.. as @a[tag=wl.driver,limit=1] run function wl:skill/ram
         execute if entity @s[tag=wl.u_spiked_ram] run function wl:car/spare
         scoreboard players operation @s wl.hp -= #cost {V}
@@ -900,7 +900,7 @@ def build(B):
     # the gun on the roof picks its own targets, like a turret
     fn("car/gun", f"""
     scoreboard players set #shot {V} 0
-    execute if score #in {V} matches 1.. if score @s wl.hp matches 1.. if score @s wl.rounds matches 1.. at @e[{ME},tag=wl.roof,distance=..12,limit=1] positioned ~ ~.35 ~ as @e[type=#wl:hostile,tag=!wl.tread,distance=..{C.ROOF['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:car/gun_aim
+    execute if score #in {V} matches 1.. if score @s wl.hp matches 1.. if score @s wl.rounds matches 1.. at @e[{ME},tag=wl.roof,distance=..12,limit=1] positioned ~ ~.35 ~ as @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.tread,distance=..{C.ROOF['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:car/gun_aim
     execute if score #shot {V} matches 0 run return run tag @e[{ME},tag=wl.roof,distance=..12] remove wl.aimed
     scoreboard players remove @s wl.rounds 1
     tag @e[{ME},tag=wl.roof,distance=..12] add wl.aimed

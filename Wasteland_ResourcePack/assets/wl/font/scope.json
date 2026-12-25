@@ -23,6 +23,24 @@
       "chars": [
         "\ue002"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/compact.png",
+      "height": 116,
+      "ascent": 55,
+      "chars": [
+        "\ue003"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/sniper4.png",
+      "height": 116,
+      "ascent": 55,
+      "chars": [
+        "\ue004"
+      ]
     }
   ]
 }

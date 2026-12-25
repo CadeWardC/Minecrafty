@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/rifle_compact_long_barrel_bipod",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.186,
+        -0.328
+      ],
+      "scale": [
+        0.869,
+        0.869,
+        0.869
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.186,
+        -0.328
+      ],
+      "scale": [
+        0.869,
+        0.869,
+        0.869
+      ]
+    }
+  }
+}

@@ -19,6 +19,7 @@ execute store result score #rec_aim wl.v run data get storage wl:gun s.rec_aim
 execute store result score #noise wl.v run data get storage wl:gun s.noise
 execute store result score #sniper wl.v run data get storage wl:gun s.sniper
 execute store result score #overlay wl.v run data get storage wl:gun s.overlay
+execute store result score #own wl.v run data get storage wl:gun s.own
 execute if data storage wl:gun h{mz:"silencer"} run function wl:gun/part_silencer
 execute if data storage wl:gun h{mz:"choke"} run function wl:gun/part_choke
 execute if data storage wl:gun h{mz:"long_barrel"} run function wl:gun/part_long_barrel
@@ -33,3 +34,6 @@ scoreboard players set #kind wl.v 0
 execute if data storage wl:gun h{kind:"fire"} run function wl:gun/kind_fire
 execute if data storage wl:gun h{kind:"shock"} run function wl:gun/kind_shock
 execute if data storage wl:gun h{kind:"ap"} run function wl:gun/kind_ap
+# a flamethrower burns like Fire Rounds, a railgun goes through shields like Piercing Rounds
+execute if score #own wl.v matches 3 run scoreboard players set #kind wl.v 1
+execute if score #own wl.v matches 4 run scoreboard players set #kind wl.v 3

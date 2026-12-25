@@ -1,0 +1,32 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "wl:dog": {
+        "volume": 1,
+        "pitch": [
+          0.6,
+          0.75
+        ],
+        "events": {
+          "ambient": "mob.wolf.mad.growl",
+          "hurt": "mob.wolf.mad.hurt",
+          "death": "mob.wolf.mad.death"
+        }
+      },
+      "wl:bird": {
+        "volume": 1,
+        "pitch": [
+          0.6,
+          0.75
+        ],
+        "events": {
+          "ambient": "mob.phantom.idle",
+          "attack": "mob.phantom.bite",
+          "death": "mob.phantom.death",
+          "hurt": "mob.phantom.hurt",
+          "flap": "mob.phantom.flap"
+        }
+      }
+    }
+  }
+}

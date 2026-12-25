@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/railgun",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -7.02,
+        3.93,
+        0.44
+      ],
+      "scale": [
+        0.772,
+        0.772,
+        0.772
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        7.02,
+        3.93,
+        0.44
+      ],
+      "scale": [
+        0.772,
+        0.772,
+        0.772
+      ]
+    }
+  }
+}

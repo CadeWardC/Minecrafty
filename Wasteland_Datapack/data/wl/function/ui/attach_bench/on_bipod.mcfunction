@@ -6,6 +6,6 @@ execute store result score #n wl.v if items block ~ ~ ~ container.20 *
 scoreboard players remove #n wl.v 1
 execute if score #n wl.v matches 1.. run function wl:ui/count {c:20}
 execute if score #n wl.v matches 1.. run function wl:ui/back {c:20}
-item replace block ~ ~ ~ container.20 with minecraft:music_disc_5[minecraft:item_name={"text": "Bipod", "color": "green"},minecraft:item_model="wl:bipod",minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:lore=[{"italic": false, "text": "Sneak for almost no recoil", "color": "gray"}, {"italic": false, "text": "On your gun. Take it to get it off", "color": "white"}],minecraft:custom_data={"ui": 1b, "uk": "on_bipod"},minecraft:max_stack_size=1]
+item replace block ~ ~ ~ container.20 with minecraft:music_disc_5[minecraft:item_name={"text": "Bipod", "color": "green"},minecraft:item_model="wl:bipod",minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:lore=[{"italic": false, "text": "Almost no recoil while you aim", "color": "gray"}, {"italic": false, "text": "On your gun. Take it to get it off", "color": "white"}],minecraft:custom_data={"ui": 1b, "uk": "on_bipod"},minecraft:max_stack_size=1]
 data modify storage wl:gun h.rail set value "bipod"
 scoreboard players set #new wl.v 1

@@ -7,7 +7,7 @@ item replace entity @s weapon.mainhand from entity @s weapon.offhand
 item replace entity @s weapon.offhand from entity @e[type=minecraft:item_display,tag=wl.hands,distance=..3,limit=1] contents
 kill @e[type=minecraft:item_display,tag=wl.hands,distance=..3]
 function wl:gun/read
-# aiming: the button works what is under the barrel
+# sneaking: the button works what is under the barrel
 execute if predicate wl:sneaking if data storage wl:gun h{rail:"launcher"} run return run function wl:gun/launch
 execute if predicate wl:sneaking if data storage wl:gun h{rail:"flashlight"} run return run function wl:gun/switch
 function wl:gun/reload_start

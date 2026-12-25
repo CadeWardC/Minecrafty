@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/auto_shotgun_red_dot_choke_flashlight",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.018,
+        -0.328
+      ],
+      "scale": [
+        0.67,
+        0.67,
+        0.67
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.018,
+        -0.328
+      ],
+      "scale": [
+        0.67,
+        0.67,
+        0.67
+      ]
+    }
+  }
+}

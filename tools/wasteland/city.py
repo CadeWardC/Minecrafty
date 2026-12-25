@@ -349,6 +349,7 @@ def themed(p, theme, seed):
     tops = [(x, y + 1, z) for (x, y, z), k in list(p.b.items()) if y >= 0 and full(k) and empty(x, y + 1, z) and (x, y + 1, z) not in spots and (x, y + 1, z) not in p.keep and (x, y + 1, z) not in low]
     r.shuffle(tops); flat = p.tall
     if theme == "burned":
+        p.marks = [(x, y, z, "loot:ashes" if k in ("loot:home", "loot:office", "loot:shop") and r.random() < .3 else k) for x, y, z, k in p.marks]
         for x, y, z in tops[:len(tops) // 9]: p.set(x, y, z, "gray_carpet") if y + 1 else None
         n = 0
         for x, y, z in tops:

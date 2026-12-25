@@ -5,3 +5,4 @@ particle minecraft:smoke ~ ~ ~ 0 0 0 .01 1
 execute if entity @s[tag=wl.b_pipe_bomb] run return run function wl:bomb/fly_pipe_bomb
 execute if entity @s[tag=wl.b_molotov] run return run function wl:bomb/fly_molotov
 execute if entity @s[tag=wl.b_grenade] run return run function wl:bomb/fly_grenade
+execute if entity @s[tag=wl.b_missile] run return run function wl:bomb/fly_missile

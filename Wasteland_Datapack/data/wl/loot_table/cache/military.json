@@ -22,7 +22,7 @@
                 "minecraft:item_model": "wl:ammo_rifle",
                 "minecraft:lore": [
                   {
-                    "text": "Assault rifle, hunting rifle and LMG",
+                    "text": "Assault rifle, hunting rifle, LMG and minigun",
                     "color": "gray",
                     "italic": false
                   }
@@ -163,6 +163,26 @@
                   "can_sprint": true,
                   "speed_multiplier": 1.0
                 },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
                 "minecraft:consumable": {
                   "consume_seconds": 100000,
                   "animation": "none",
@@ -216,6 +236,26 @@
                 "minecraft:use_effects": {
                   "can_sprint": true,
                   "speed_multiplier": 1.0
+                },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
                 },
                 "minecraft:consumable": {
                   "consume_seconds": 100000,
@@ -271,6 +311,26 @@
                   "can_sprint": true,
                   "speed_multiplier": 1.0
                 },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
                 "minecraft:consumable": {
                   "consume_seconds": 100000,
                   "animation": "none",
@@ -325,6 +385,26 @@
                   "can_sprint": true,
                   "speed_multiplier": 1.0
                 },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
                 "minecraft:consumable": {
                   "consume_seconds": 100000,
                   "animation": "none",
@@ -344,18 +424,76 @@
               "function": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": {
+                  "text": "Compact Scope"
+                },
+                "minecraft:item_model": "wl:compact",
+                "minecraft:lore": [
+                  {
+                    "text": "1.6x. Magnum, SMG, rifles and LMG",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "compact"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
                   "text": "Rifle Scope"
                 },
                 "minecraft:item_model": "wl:scope",
                 "minecraft:lore": [
                   {
-                    "text": "Magnum, rifles and LMG",
+                    "text": "2x. Magnum, rifles and LMG",
                     "color": "gray",
                     "italic": false
                   }
                 ],
                 "minecraft:custom_data": {
                   "wl": "scope"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Marksman Scope"
+                },
+                "minecraft:item_model": "wl:sniper4",
+                "minecraft:lore": [
+                  {
+                    "text": "2x, but far steadier than a Rifle Scope. Hunting Rifle only",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "sniper4"
                 },
                 "minecraft:max_stack_size": 16,
                 "minecraft:rarity": "common",
@@ -378,7 +516,7 @@
                 "minecraft:item_model": "wl:sniper",
                 "minecraft:lore": [
                   {
-                    "text": "Hunting rifle only",
+                    "text": "10x. Hunting Rifle only",
                     "color": "gray",
                     "italic": false
                   }
@@ -863,7 +1001,7 @@
                 "minecraft:item_model": "wl:launcher",
                 "minecraft:lore": [
                   {
-                    "text": "Aim and reload to fire a Grenade",
+                    "text": "Fires a Grenade. Sneak and press F on Java, Use on Bedrock",
                     "color": "gray",
                     "italic": false
                   }

@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/pistol_red_dot_laser",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.502,
+        -0.413
+      ],
+      "scale": [
+        0.683,
+        0.683,
+        0.683
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.502,
+        -0.413
+      ],
+      "scale": [
+        0.683,
+        0.683,
+        0.683
+      ]
+    }
+  }
+}

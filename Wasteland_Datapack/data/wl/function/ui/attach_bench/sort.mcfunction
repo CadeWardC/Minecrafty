@@ -1,6 +1,9 @@
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"red_dot"}] run return run function wl:ui/attach_bench/to {c:$(c),s:3}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"compact"}] run return run function wl:ui/attach_bench/to {c:$(c),s:3}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"scope"}] run return run function wl:ui/attach_bench/to {c:$(c),s:3}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"sniper4"}] run return run function wl:ui/attach_bench/to {c:$(c),s:3}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"sniper"}] run return run function wl:ui/attach_bench/to {c:$(c),s:3}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"sniper12"}] run return run function wl:ui/attach_bench/to {c:$(c),s:3}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"silencer"}] run return run function wl:ui/attach_bench/to {c:$(c),s:10}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"choke"}] run return run function wl:ui/attach_bench/to {c:$(c),s:10}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"long_barrel"}] run return run function wl:ui/attach_bench/to {c:$(c),s:10}

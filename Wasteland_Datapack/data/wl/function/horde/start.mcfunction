@@ -13,3 +13,4 @@ playsound wl:horde hostile @a[distance=..80] ~ ~ ~ 1
 tellraw @a[distance=..80] {"text": "You hear a horde coming.", "color": "dark_red"}
 scoreboard players set #far wl.v 40
 function wl:horde/gather
+function wl:beast/horde

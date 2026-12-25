@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/hunting_compact_silencer_bipod",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -8.96,
+        4.32,
+        0.92
+      ],
+      "scale": [
+        1.0577,
+        1.0577,
+        1.0577
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        8.96,
+        4.32,
+        0.92
+      ],
+      "scale": [
+        1.0577,
+        1.0577,
+        1.0577
+      ]
+    }
+  }
+}

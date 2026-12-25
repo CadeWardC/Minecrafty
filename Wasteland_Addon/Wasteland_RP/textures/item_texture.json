@@ -53,11 +53,20 @@
     "wl_red_dot": {
       "textures": "textures/items/wl/red_dot"
     },
+    "wl_compact": {
+      "textures": "textures/items/wl/compact"
+    },
     "wl_scope": {
       "textures": "textures/items/wl/scope"
     },
+    "wl_sniper4": {
+      "textures": "textures/items/wl/sniper4"
+    },
     "wl_sniper": {
       "textures": "textures/items/wl/sniper"
+    },
+    "wl_sniper12": {
+      "textures": "textures/items/wl/sniper12"
     },
     "wl_ammo_pistol": {
       "textures": "textures/items/wl/ammo_pistol"
@@ -70,6 +79,15 @@
     },
     "wl_ammo_rifle": {
       "textures": "textures/items/wl/ammo_rifle"
+    },
+    "wl_ammo_rocket": {
+      "textures": "textures/items/wl/ammo_rocket"
+    },
+    "wl_ammo_flame": {
+      "textures": "textures/items/wl/ammo_flame"
+    },
+    "wl_ammo_slug": {
+      "textures": "textures/items/wl/ammo_slug"
     },
     "wl_bandage": {
       "textures": "textures/items/wl/bandage"
@@ -431,6 +449,24 @@
     "wl_magnum_red_dot_long_barrel_laser": {
       "textures": "textures/items/wl/magnum_red_dot_long_barrel_laser"
     },
+    "wl_magnum_compact": {
+      "textures": "textures/items/wl/magnum_compact"
+    },
+    "wl_magnum_compact_flashlight": {
+      "textures": "textures/items/wl/magnum_compact_flashlight"
+    },
+    "wl_magnum_compact_laser": {
+      "textures": "textures/items/wl/magnum_compact_laser"
+    },
+    "wl_magnum_compact_long_barrel": {
+      "textures": "textures/items/wl/magnum_compact_long_barrel"
+    },
+    "wl_magnum_compact_long_barrel_flashlight": {
+      "textures": "textures/items/wl/magnum_compact_long_barrel_flashlight"
+    },
+    "wl_magnum_compact_long_barrel_laser": {
+      "textures": "textures/items/wl/magnum_compact_long_barrel_laser"
+    },
     "wl_magnum_scope": {
       "textures": "textures/items/wl/magnum_scope"
     },
@@ -520,6 +556,42 @@
     },
     "wl_smg_red_dot_long_barrel_foregrip": {
       "textures": "textures/items/wl/smg_red_dot_long_barrel_foregrip"
+    },
+    "wl_smg_compact": {
+      "textures": "textures/items/wl/smg_compact"
+    },
+    "wl_smg_compact_flashlight": {
+      "textures": "textures/items/wl/smg_compact_flashlight"
+    },
+    "wl_smg_compact_laser": {
+      "textures": "textures/items/wl/smg_compact_laser"
+    },
+    "wl_smg_compact_foregrip": {
+      "textures": "textures/items/wl/smg_compact_foregrip"
+    },
+    "wl_smg_compact_silencer": {
+      "textures": "textures/items/wl/smg_compact_silencer"
+    },
+    "wl_smg_compact_silencer_flashlight": {
+      "textures": "textures/items/wl/smg_compact_silencer_flashlight"
+    },
+    "wl_smg_compact_silencer_laser": {
+      "textures": "textures/items/wl/smg_compact_silencer_laser"
+    },
+    "wl_smg_compact_silencer_foregrip": {
+      "textures": "textures/items/wl/smg_compact_silencer_foregrip"
+    },
+    "wl_smg_compact_long_barrel": {
+      "textures": "textures/items/wl/smg_compact_long_barrel"
+    },
+    "wl_smg_compact_long_barrel_flashlight": {
+      "textures": "textures/items/wl/smg_compact_long_barrel_flashlight"
+    },
+    "wl_smg_compact_long_barrel_laser": {
+      "textures": "textures/items/wl/smg_compact_long_barrel_laser"
+    },
+    "wl_smg_compact_long_barrel_foregrip": {
+      "textures": "textures/items/wl/smg_compact_long_barrel_foregrip"
     },
     "wl_pump": {
       "textures": "textures/items/wl/pump"
@@ -731,6 +803,66 @@
     "wl_rifle_red_dot_bayonet_bipod": {
       "textures": "textures/items/wl/rifle_red_dot_bayonet_bipod"
     },
+    "wl_rifle_compact": {
+      "textures": "textures/items/wl/rifle_compact"
+    },
+    "wl_rifle_compact_flashlight": {
+      "textures": "textures/items/wl/rifle_compact_flashlight"
+    },
+    "wl_rifle_compact_laser": {
+      "textures": "textures/items/wl/rifle_compact_laser"
+    },
+    "wl_rifle_compact_launcher": {
+      "textures": "textures/items/wl/rifle_compact_launcher"
+    },
+    "wl_rifle_compact_bipod": {
+      "textures": "textures/items/wl/rifle_compact_bipod"
+    },
+    "wl_rifle_compact_silencer": {
+      "textures": "textures/items/wl/rifle_compact_silencer"
+    },
+    "wl_rifle_compact_silencer_flashlight": {
+      "textures": "textures/items/wl/rifle_compact_silencer_flashlight"
+    },
+    "wl_rifle_compact_silencer_laser": {
+      "textures": "textures/items/wl/rifle_compact_silencer_laser"
+    },
+    "wl_rifle_compact_silencer_launcher": {
+      "textures": "textures/items/wl/rifle_compact_silencer_launcher"
+    },
+    "wl_rifle_compact_silencer_bipod": {
+      "textures": "textures/items/wl/rifle_compact_silencer_bipod"
+    },
+    "wl_rifle_compact_long_barrel": {
+      "textures": "textures/items/wl/rifle_compact_long_barrel"
+    },
+    "wl_rifle_compact_long_barrel_flashlight": {
+      "textures": "textures/items/wl/rifle_compact_long_barrel_flashlight"
+    },
+    "wl_rifle_compact_long_barrel_laser": {
+      "textures": "textures/items/wl/rifle_compact_long_barrel_laser"
+    },
+    "wl_rifle_compact_long_barrel_launcher": {
+      "textures": "textures/items/wl/rifle_compact_long_barrel_launcher"
+    },
+    "wl_rifle_compact_long_barrel_bipod": {
+      "textures": "textures/items/wl/rifle_compact_long_barrel_bipod"
+    },
+    "wl_rifle_compact_bayonet": {
+      "textures": "textures/items/wl/rifle_compact_bayonet"
+    },
+    "wl_rifle_compact_bayonet_flashlight": {
+      "textures": "textures/items/wl/rifle_compact_bayonet_flashlight"
+    },
+    "wl_rifle_compact_bayonet_laser": {
+      "textures": "textures/items/wl/rifle_compact_bayonet_laser"
+    },
+    "wl_rifle_compact_bayonet_launcher": {
+      "textures": "textures/items/wl/rifle_compact_bayonet_launcher"
+    },
+    "wl_rifle_compact_bayonet_bipod": {
+      "textures": "textures/items/wl/rifle_compact_bayonet_bipod"
+    },
     "wl_rifle_scope": {
       "textures": "textures/items/wl/rifle_scope"
     },
@@ -887,6 +1019,54 @@
     "wl_hunting_red_dot_bayonet_bipod": {
       "textures": "textures/items/wl/hunting_red_dot_bayonet_bipod"
     },
+    "wl_hunting_compact": {
+      "textures": "textures/items/wl/hunting_compact"
+    },
+    "wl_hunting_compact_flashlight": {
+      "textures": "textures/items/wl/hunting_compact_flashlight"
+    },
+    "wl_hunting_compact_laser": {
+      "textures": "textures/items/wl/hunting_compact_laser"
+    },
+    "wl_hunting_compact_bipod": {
+      "textures": "textures/items/wl/hunting_compact_bipod"
+    },
+    "wl_hunting_compact_silencer": {
+      "textures": "textures/items/wl/hunting_compact_silencer"
+    },
+    "wl_hunting_compact_silencer_flashlight": {
+      "textures": "textures/items/wl/hunting_compact_silencer_flashlight"
+    },
+    "wl_hunting_compact_silencer_laser": {
+      "textures": "textures/items/wl/hunting_compact_silencer_laser"
+    },
+    "wl_hunting_compact_silencer_bipod": {
+      "textures": "textures/items/wl/hunting_compact_silencer_bipod"
+    },
+    "wl_hunting_compact_long_barrel": {
+      "textures": "textures/items/wl/hunting_compact_long_barrel"
+    },
+    "wl_hunting_compact_long_barrel_flashlight": {
+      "textures": "textures/items/wl/hunting_compact_long_barrel_flashlight"
+    },
+    "wl_hunting_compact_long_barrel_laser": {
+      "textures": "textures/items/wl/hunting_compact_long_barrel_laser"
+    },
+    "wl_hunting_compact_long_barrel_bipod": {
+      "textures": "textures/items/wl/hunting_compact_long_barrel_bipod"
+    },
+    "wl_hunting_compact_bayonet": {
+      "textures": "textures/items/wl/hunting_compact_bayonet"
+    },
+    "wl_hunting_compact_bayonet_flashlight": {
+      "textures": "textures/items/wl/hunting_compact_bayonet_flashlight"
+    },
+    "wl_hunting_compact_bayonet_laser": {
+      "textures": "textures/items/wl/hunting_compact_bayonet_laser"
+    },
+    "wl_hunting_compact_bayonet_bipod": {
+      "textures": "textures/items/wl/hunting_compact_bayonet_bipod"
+    },
     "wl_hunting_scope": {
       "textures": "textures/items/wl/hunting_scope"
     },
@@ -935,6 +1115,54 @@
     "wl_hunting_scope_bayonet_bipod": {
       "textures": "textures/items/wl/hunting_scope_bayonet_bipod"
     },
+    "wl_hunting_sniper4": {
+      "textures": "textures/items/wl/hunting_sniper4"
+    },
+    "wl_hunting_sniper4_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper4_flashlight"
+    },
+    "wl_hunting_sniper4_laser": {
+      "textures": "textures/items/wl/hunting_sniper4_laser"
+    },
+    "wl_hunting_sniper4_bipod": {
+      "textures": "textures/items/wl/hunting_sniper4_bipod"
+    },
+    "wl_hunting_sniper4_silencer": {
+      "textures": "textures/items/wl/hunting_sniper4_silencer"
+    },
+    "wl_hunting_sniper4_silencer_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper4_silencer_flashlight"
+    },
+    "wl_hunting_sniper4_silencer_laser": {
+      "textures": "textures/items/wl/hunting_sniper4_silencer_laser"
+    },
+    "wl_hunting_sniper4_silencer_bipod": {
+      "textures": "textures/items/wl/hunting_sniper4_silencer_bipod"
+    },
+    "wl_hunting_sniper4_long_barrel": {
+      "textures": "textures/items/wl/hunting_sniper4_long_barrel"
+    },
+    "wl_hunting_sniper4_long_barrel_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper4_long_barrel_flashlight"
+    },
+    "wl_hunting_sniper4_long_barrel_laser": {
+      "textures": "textures/items/wl/hunting_sniper4_long_barrel_laser"
+    },
+    "wl_hunting_sniper4_long_barrel_bipod": {
+      "textures": "textures/items/wl/hunting_sniper4_long_barrel_bipod"
+    },
+    "wl_hunting_sniper4_bayonet": {
+      "textures": "textures/items/wl/hunting_sniper4_bayonet"
+    },
+    "wl_hunting_sniper4_bayonet_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper4_bayonet_flashlight"
+    },
+    "wl_hunting_sniper4_bayonet_laser": {
+      "textures": "textures/items/wl/hunting_sniper4_bayonet_laser"
+    },
+    "wl_hunting_sniper4_bayonet_bipod": {
+      "textures": "textures/items/wl/hunting_sniper4_bayonet_bipod"
+    },
     "wl_hunting_sniper": {
       "textures": "textures/items/wl/hunting_sniper"
     },
@@ -982,6 +1210,54 @@
     },
     "wl_hunting_sniper_bayonet_bipod": {
       "textures": "textures/items/wl/hunting_sniper_bayonet_bipod"
+    },
+    "wl_hunting_sniper12": {
+      "textures": "textures/items/wl/hunting_sniper12"
+    },
+    "wl_hunting_sniper12_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper12_flashlight"
+    },
+    "wl_hunting_sniper12_laser": {
+      "textures": "textures/items/wl/hunting_sniper12_laser"
+    },
+    "wl_hunting_sniper12_bipod": {
+      "textures": "textures/items/wl/hunting_sniper12_bipod"
+    },
+    "wl_hunting_sniper12_silencer": {
+      "textures": "textures/items/wl/hunting_sniper12_silencer"
+    },
+    "wl_hunting_sniper12_silencer_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper12_silencer_flashlight"
+    },
+    "wl_hunting_sniper12_silencer_laser": {
+      "textures": "textures/items/wl/hunting_sniper12_silencer_laser"
+    },
+    "wl_hunting_sniper12_silencer_bipod": {
+      "textures": "textures/items/wl/hunting_sniper12_silencer_bipod"
+    },
+    "wl_hunting_sniper12_long_barrel": {
+      "textures": "textures/items/wl/hunting_sniper12_long_barrel"
+    },
+    "wl_hunting_sniper12_long_barrel_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper12_long_barrel_flashlight"
+    },
+    "wl_hunting_sniper12_long_barrel_laser": {
+      "textures": "textures/items/wl/hunting_sniper12_long_barrel_laser"
+    },
+    "wl_hunting_sniper12_long_barrel_bipod": {
+      "textures": "textures/items/wl/hunting_sniper12_long_barrel_bipod"
+    },
+    "wl_hunting_sniper12_bayonet": {
+      "textures": "textures/items/wl/hunting_sniper12_bayonet"
+    },
+    "wl_hunting_sniper12_bayonet_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper12_bayonet_flashlight"
+    },
+    "wl_hunting_sniper12_bayonet_laser": {
+      "textures": "textures/items/wl/hunting_sniper12_bayonet_laser"
+    },
+    "wl_hunting_sniper12_bayonet_bipod": {
+      "textures": "textures/items/wl/hunting_sniper12_bayonet_bipod"
     },
     "wl_lmg": {
       "textures": "textures/items/wl/lmg"
@@ -1055,6 +1331,42 @@
     "wl_lmg_red_dot_long_barrel_bipod": {
       "textures": "textures/items/wl/lmg_red_dot_long_barrel_bipod"
     },
+    "wl_lmg_compact": {
+      "textures": "textures/items/wl/lmg_compact"
+    },
+    "wl_lmg_compact_flashlight": {
+      "textures": "textures/items/wl/lmg_compact_flashlight"
+    },
+    "wl_lmg_compact_laser": {
+      "textures": "textures/items/wl/lmg_compact_laser"
+    },
+    "wl_lmg_compact_launcher": {
+      "textures": "textures/items/wl/lmg_compact_launcher"
+    },
+    "wl_lmg_compact_foregrip": {
+      "textures": "textures/items/wl/lmg_compact_foregrip"
+    },
+    "wl_lmg_compact_bipod": {
+      "textures": "textures/items/wl/lmg_compact_bipod"
+    },
+    "wl_lmg_compact_long_barrel": {
+      "textures": "textures/items/wl/lmg_compact_long_barrel"
+    },
+    "wl_lmg_compact_long_barrel_flashlight": {
+      "textures": "textures/items/wl/lmg_compact_long_barrel_flashlight"
+    },
+    "wl_lmg_compact_long_barrel_laser": {
+      "textures": "textures/items/wl/lmg_compact_long_barrel_laser"
+    },
+    "wl_lmg_compact_long_barrel_launcher": {
+      "textures": "textures/items/wl/lmg_compact_long_barrel_launcher"
+    },
+    "wl_lmg_compact_long_barrel_foregrip": {
+      "textures": "textures/items/wl/lmg_compact_long_barrel_foregrip"
+    },
+    "wl_lmg_compact_long_barrel_bipod": {
+      "textures": "textures/items/wl/lmg_compact_long_barrel_bipod"
+    },
     "wl_lmg_scope": {
       "textures": "textures/items/wl/lmg_scope"
     },
@@ -1090,6 +1402,18 @@
     },
     "wl_lmg_scope_long_barrel_bipod": {
       "textures": "textures/items/wl/lmg_scope_long_barrel_bipod"
+    },
+    "wl_rocket": {
+      "textures": "textures/items/wl/rocket"
+    },
+    "wl_minigun": {
+      "textures": "textures/items/wl/minigun"
+    },
+    "wl_flamer": {
+      "textures": "textures/items/wl/flamer"
+    },
+    "wl_railgun": {
+      "textures": "textures/items/wl/railgun"
     },
     "wl_ui_book": {
       "textures": "textures/items/wl/ui_book"

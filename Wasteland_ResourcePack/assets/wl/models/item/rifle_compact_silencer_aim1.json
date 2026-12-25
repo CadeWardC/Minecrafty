@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/rifle_compact_silencer",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.186,
+        -0.328
+      ],
+      "scale": [
+        0.841,
+        0.841,
+        0.841
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.186,
+        -0.328
+      ],
+      "scale": [
+        0.841,
+        0.841,
+        0.841
+      ]
+    }
+  }
+}

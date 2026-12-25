@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/hunting_sniper4_bayonet",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -8.96,
+        4.36,
+        0.92
+      ],
+      "scale": [
+        1.1515,
+        1.1515,
+        1.1515
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        8.96,
+        4.36,
+        0.92
+      ],
+      "scale": [
+        1.1515,
+        1.1515,
+        1.1515
+      ]
+    }
+  }
+}

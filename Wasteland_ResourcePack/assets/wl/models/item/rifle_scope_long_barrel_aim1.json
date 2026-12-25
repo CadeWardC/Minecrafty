@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/rifle_scope_long_barrel",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.214,
+        -0.328
+      ],
+      "scale": [
+        0.869,
+        0.869,
+        0.869
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.214,
+        -0.328
+      ],
+      "scale": [
+        0.869,
+        0.869,
+        0.869
+      ]
+    }
+  }
+}

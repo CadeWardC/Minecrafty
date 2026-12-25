@@ -20,7 +20,7 @@
       "minecraft:item_model": "wl:bayonet",
       "minecraft:lore": [
         {
-          "text": "Punch to stab, even with an empty gun",
+          "text": "Stabs whatever you hit up close, even with an empty gun",
           "color": "gray",
           "italic": false
         }

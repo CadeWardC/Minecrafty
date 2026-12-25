@@ -1,4 +1,4 @@
-"""Java guns: held right-click fires, sneak aims, F reloads. Called by build_java.py, which passes its helpers."""
+"""Java guns: right-click aims, left-click fires, F reloads. Called by build_java.py, which passes its helpers."""
 import guns
 import gear
 from guns import GUNS, SCOPES, PARTS, SPECIAL, SLOTS, UNSEEN, NOISE, HEARD, RAILS, looks, variants, vid, stats, effects, fit_code
@@ -11,18 +11,18 @@ def build(B):
     V = "wl.v"; ISGUN = "*[minecraft:custom_data~{gun:{}}]"
 
     # ---- numbers go into storage as whole numbers (x100) and are looked up by gun and scope ----
-    table = {}
+    table = {}; OWN = ("", "rocket", "spin", "flame", "rail")
     for g, s in variants():
         d = stats(g, s); m = 2 / d["zoom"] - 1
         table.setdefault(g, {})[s] = dict(name=d["name"], ammo=d["ammo"], sound=g, mag=d["mag"], dmg=int(d["damage"] * 100), delay=d["delay"], auto=int(d["auto"]), reload=d["reload"], shells=int(d["shells"]), pellets=d["pellets"], pierce=d["pierce"],
-            hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), noise=NOISE[g], sniper=int(s == "sniper"), overlay=int(s == "scope"),
-            slow=0.0 if s == "sniper" else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
-    NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay"]
-    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady"]
+            hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), noise=NOISE[g], sniper=int(s in guns.GLASS), overlay={"scope": 1, "compact": 2, "sniper4": 3}.get(s, 0), own=OWN.index(d["own"]),
+            slow=0.0 if s in guns.GLASS else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
+    NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay", "own"]
+    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst"]
     fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
 
     # ---- every tick, every player ----
-    fn("gun/tick", "\n".join(f"scoreboard players add @a wl.{o} 0" for o in ("hold", "aim", "on")) + f"""
+    fn("gun/tick", "\n".join(f"scoreboard players add @a wl.{o} 0" for o in ("hold", "aim", "on", "up", "eye", "auto")) + f"""
     scoreboard players remove @a[scores={{wl.cd=1..}}] wl.cd 1
     scoreboard players remove @a[scores={{wl.hold=1..}}] wl.hold 1
     scoreboard players remove @a[scores={{wl.loud=1..}}] wl.loud 1
@@ -38,14 +38,20 @@ def build(B):
     """)
     fn("gun/held", f"""
     scoreboard players set @s wl.on 1
+    # a gun from before 0.10 knows nothing about hitting
+    execute unless items entity @s weapon.mainhand *[minecraft:piercing_weapon] run function wl:gun/renew
     execute if score @s wl.aim matches 1 run function wl:gun/check_slot
+    execute if score @s wl.aim matches 0 if score @s wl.auto matches 1 run function wl:gun/check_slot
     execute if score @s wl.aim matches 0 if score @s wl.rl matches 1.. run function wl:gun/check_slot
     execute if score @s wl.aim matches 0 unless score @s wl.rl matches 1.. if score @s wl.aimt matches 1.. run function wl:gun/check_slot
     execute if score @s wl.aim matches 1 run scoreboard players add @s wl.steady 1
-    scoreboard players set #aiming {V} 0
-    execute if predicate wl:sneaking run scoreboard players set #aiming {V} 1
+    scoreboard players operation #aiming {V} = @s wl.eye
     execute unless score @s wl.aim = #aiming {V} run function wl:gun/aim_change
+    execute if score @s wl.aim matches 1 if score @s wl.up matches ..{guns.RAISE - 1} run function wl:gun/raise
+    execute if score @s wl.aim matches 0 if score @s wl.up matches 1.. run function wl:gun/lower
+    execute if score @s wl.up matches 0 if items entity @s weapon.mainhand *[minecraft:custom_model_data] run function wl:gun/down
     execute if score @s wl.rl matches 1.. run function wl:gun/reload_tick
+    execute if score @s wl.auto matches 1 run function wl:gun/auto
     execute if score @s wl.aimt matches 1.. if score @s wl.hold matches 0 run function wl:gun/release
     execute if score #even {V} matches 0 if items entity @s weapon.mainhand *[minecraft:custom_data~{{gun:{{rail:"flashlight"}}}}] unless score @s wl.nolamp matches 1 run function wl:gun/torch
     execute if score #even {V} matches 0 if items entity @s weapon.mainhand *[minecraft:custom_data~{{gun:{{rail:"laser"}}}}] run function wl:gun/laser
@@ -62,6 +68,9 @@ def build(B):
     scoreboard players set @s wl.rl 0
     scoreboard players set @s wl.aimt 0
     scoreboard players set @s wl.hud 0
+    scoreboard players set @s wl.up 0
+    scoreboard players set @s wl.eye 0
+    scoreboard players set @s wl.auto 0
     execute if score @s wl.aim matches 1 run function wl:gun/aim_off
     """)
     fn("gun/put_away", """
@@ -78,11 +87,30 @@ def build(B):
     function wl:gun/save_slot
     function wl:gun/read
     function wl:gun/zoom with storage wl:gun s
-    execute if score #overlay {V} matches 1 run function wl:gun/overlay
     """)
+    # the gun comes up to the eyes in a few steps: a number on the item says how far, see look(). The scope picture follows once it is up
+    fn("gun/raise", f"""
+    scoreboard players add @s wl.up 1
+    execute store result storage wl:gun u.n int 1 run scoreboard players get @s wl.up
+    function wl:gun/show_up with storage wl:gun u
+    execute unless score @s wl.up matches {guns.RAISE} run return 0
+    function wl:gun/read
+    execute if score #overlay {V} matches 1 run function wl:gun/overlay
+    execute if score #overlay {V} matches 2 run function wl:gun/overlay_compact
+    execute if score #overlay {V} matches 3 run function wl:gun/overlay_sniper4
+    """)
+    fn("gun/lower", """
+    scoreboard players remove @s wl.up 1
+    execute if score @s wl.up matches 0 run return run function wl:gun/down
+    execute store result storage wl:gun u.n int 1 run scoreboard players get @s wl.up
+    function wl:gun/show_up with storage wl:gun u
+    """)
+    for root, key in (("", "function"), (OV + "/", "type")):
+        for f, m, c in (("show_up", "$", '"minecraft:custom_model_data":{"floats":[$(n)]}'), ("down", "", '"!minecraft:custom_model_data":{}')):
+            w(DP, f"{root}data/wl/function/gun/{f}.mcfunction", f'{m}item modify entity @s weapon.mainhand {{"{key}":"minecraft:set_components","components":{{{c}}}}}\n')
     fn("gun/zoom", "attribute @s minecraft:movement_speed modifier remove wl:aim\n$attribute @s minecraft:movement_speed modifier add wl:aim $(slow) add_multiplied_total")
-    over = '{"text":"\\uE000\\uE001\\uE002\\uE001\\uE000","font":"wl:scope","shadow_color":0}'
-    fn("gun/overlay", f"scoreboard players set @s wl.over 1\ntitle @s times 0 72000 0\ntitle @s title {over}")
+    over = lambda c: '{"text":"\\uE000\\uE001\\u' + c + '\\uE001\\uE000","font":"wl:scope","shadow_color":0}'
+    for f, c in (("overlay", "E002"), ("overlay_compact", "E003"), ("overlay_sniper4", "E004")): fn(f"gun/{f}", f"scoreboard players set @s wl.over 1\ntitle @s times 0 72000 0\ntitle @s title {over(c)}")
     fn("gun/aim_off", """
     scoreboard players set @s wl.aim 0
     attribute @s minecraft:movement_speed modifier remove wl:aim
@@ -120,7 +148,11 @@ def build(B):
     execute store result score #ammo {V} run data get storage wl:gun h.ammo
     """ + "\n".join(f"execute store result score #{n} {V} run data get storage wl:gun s.{n}" for n in NUM) + "\n" + "\n".join(f'execute if data storage wl:gun h{{{field[k]}:"{k}"}} run function wl:gun/part_{k}' for k in PARTS if does[k] or "slow" in PARTS[k]) + f"""
     scoreboard players set #kind {V} 0
-    """ + "\n".join(f'execute if data storage wl:gun h{{kind:"{k}"}} run function wl:gun/kind_{k}' for k in SPECIAL))
+    """ + "\n".join(f'execute if data storage wl:gun h{{kind:"{k}"}} run function wl:gun/kind_{k}' for k in SPECIAL) + f"""
+    # a flamethrower burns like Fire Rounds, a railgun goes through shields like Piercing Rounds
+    execute if score #own {V} matches 3 run scoreboard players set #kind {V} 1
+    execute if score #own {V} matches 4 run scoreboard players set #kind {V} 3
+    """)
     short = dict(damage="dmg", range="rng", range_aim="rng_aim", recoil="rec", recoil_aim="rec_aim")
     for k in PARTS:
         # delays are small numbers: rounded, not cut off
@@ -141,20 +173,52 @@ def build(B):
     fn("gun/count_ammo", f"scoreboard players set #left_ammo {V} 0\n" + "\n".join(f'execute if data storage wl:gun s{{ammo:"{a}"}} store result score #left_ammo {V} run clear @s {pred(a)} 0' for a in ammos))
     fn("gun/take_ammo", "\n".join(f'$execute if data storage wl:gun s{{ammo:"{a}"}} run clear @s {pred(a)} $(n)' for a in ammos))
 
-    # ---- trigger: this advancement fires every tick while right-click is held ----
+    # ---- right-click aims: this advancement fires every tick while it is held ----
     w(DP, "data/wl/advancement/use_gun.json", {"criteria": {"use": {"trigger": "minecraft:using_item", "conditions": {"item": {"predicates": {"minecraft:custom_data": {"gun": {}}}}}}}, "rewards": {"function": "wl:gun/use"}})
     fn("gun/use", f"""
     advancement revoke @s only wl:use_gun
     scoreboard players operation #was {V} = @s wl.hold
     scoreboard players set @s wl.hold 2
     execute unless items entity @s weapon.mainhand {ISGUN} run return 0
-    execute if score #was {V} matches 1.. if score @s wl.cd matches 1.. unless score @s wl.aimt matches 1.. run return 0
     function wl:gun/read
     execute if score #sniper {V} matches 1 run return run function wl:gun/scoping
-    execute if score #auto {V} matches 0 if score #was {V} matches 1.. run return 0
-    execute at @s run function wl:gun/try_fire
+    # a new press: up to the eyes, or down again
+    execute if score #was {V} matches 1.. run return 0
+    function wl:gun/save_slot
+    execute if score @s wl.eye matches 1 run return run scoreboard players set @s wl.eye 0
+    scoreboard players set @s wl.eye 1
     """)
-    # sniper scope: hold to look through it, let go to fire
+    # ---- left-click fires: the game calls this once for every hit, see guns.trigger() ----
+    w(DP, "data/wl/enchantment/trigger.json", {"anvil_cost": 1, "description": "Trigger", "effects": {"minecraft:post_piercing_attack": [{"effect": {"type": "minecraft:run_function", "function": "wl:gun/hit"}}]}, "max_cost": {"base": 99, "per_level_above_first": 0}, "max_level": 1, "min_cost": {"base": 99, "per_level_above_first": 0}, "slots": ["mainhand"], "supported_items": [], "weight": 1})
+    fn("gun/hit", f"""
+    execute unless items entity @s weapon.mainhand {ISGUN} run return 0
+    function wl:gun/read
+    execute if score #auto {V} matches 0 at @s run return run function wl:gun/try_fire
+    # guns that keep firing: one hit starts them, the next one stops them
+    execute if score @s wl.auto matches 1 run return run scoreboard players set @s wl.auto 0
+    execute if score #ammo {V} matches ..0 at @s run return run function wl:gun/try_fire
+    function wl:gun/save_slot
+    scoreboard players set @s wl.auto 1
+    scoreboard players set @s wl.burst {guns.BURST}
+    scoreboard players set @s wl.spin 0
+    execute if score #own {V} matches 2 unless score @s wl.rl matches 1.. at @s run playsound wl:spin player @a ~ ~ ~ 1.5
+    execute unless score #own {V} matches 2 at @s run function wl:gun/auto
+    """)
+    fn("gun/auto", f"""
+    execute if score @s wl.spin matches ..{guns.SPIN} run scoreboard players add @s wl.spin 1
+    execute if score @s wl.cd matches 1.. run return 0
+    function wl:gun/read
+    execute if score #auto {V} matches 0 run return run scoreboard players set @s wl.auto 0
+    execute if score #own {V} matches 2 unless score @s wl.spin matches {guns.SPIN}.. run return 0
+    function wl:gun/try_fire
+    """ + (f"scoreboard players remove @s wl.burst 1\nexecute if score @s wl.burst matches ..0 run scoreboard players set @s wl.auto 0" if guns.BURST else ""))
+    for root, key in (("", "function"), (OV + "/", "type")):
+        for m in ("none", "bayonet"): w(DP, f"{root}data/wl/function/gun/renew_{m}.mcfunction", f'item modify entity @s weapon.mainhand {{"{key}":"minecraft:set_components","components":{J(guns.trigger(m))}}}\n')
+    fn("gun/renew", """
+    execute if items entity @s weapon.mainhand *[minecraft:custom_data~{gun:{mz:"bayonet"}}] run return run function wl:gun/renew_bayonet
+    function wl:gun/renew_none
+    """)
+    # the strongest scopes: hold right-click to look through it, let go to fire
     fn("gun/scoping", f"""
     execute if score @s wl.rl matches 1.. run return 0
     execute unless score @s wl.aimt matches 1.. run function wl:gun/save_slot
@@ -171,10 +235,23 @@ def build(B):
     execute if score @s wl.rl matches 1.. if score #ammo {V} matches ..0 run return 0
     scoreboard players set @s wl.rl 0
     execute if score #ammo {V} matches ..0 run return run function wl:gun/dry
+    execute if score #own {V} matches 1 run return run function wl:gun/rocket
     function wl:gun/fire with storage wl:gun s
+    """)
+    fn("gun/rocket", f"""
+    scoreboard players operation @s wl.cd = #delay {V}
+    scoreboard players remove #ammo {V} 1
+    function wl:gun/write
+    playsound wl:rocket player @a ~ ~ ~ 3
+    function wl:bomb/go_missile
+    execute anchored eyes positioned ^ ^-.1 ^-1.2 run particle minecraft:campfire_cosy_smoke ~ ~ ~ .15 .15 .15 .02 6
+    data modify storage wl:gun r set value {{y:0.0d,p:-4.0d}}
+    function wl:gun/recoil with storage wl:gun r
+    function wl:gun/hud
     """)
     fn("gun/dry", """
     scoreboard players set @s wl.cd 8
+    scoreboard players set @s wl.auto 0
     playsound wl:dry player @a ~ ~ ~ .6
     function wl:gun/reload_start
     """)
@@ -255,7 +332,9 @@ def build(B):
     scoreboard players remove #left {V} 1
     scoreboard players operation #d {V} = #left {V}
     scoreboard players operation #d {V} %= #4 {V}
-    execute if score #d {V} matches 0 run particle minecraft:crit ~ ~-.08 ~ 0 0 0 0 1
+    execute if score #d {V} matches 0 unless score #own {V} matches 3.. run particle minecraft:crit ~ ~-.08 ~ 0 0 0 0 1
+    execute if score #own {V} matches 3 run particle minecraft:flame ~ ~-.25 ~ .12 .12 .12 .015 2
+    execute if score #own {V} matches 4 run particle minecraft:electric_spark ~ ~-.12 ~ 0 0 0 0 2
     execute if score #left {V} matches 1.. positioned ^ ^ ^.5 run function wl:gun/step
     """)
     fn("gun/hit_block", "particle minecraft:smoke ^ ^ ^-.4 .05 .05 .05 .01 3\nparticle minecraft:crit ^ ^ ^-.4 .05 .05 .05 .1 3\nplaysound minecraft:block.stone.hit block @a ~ ~ ~ .5 1.6")
@@ -281,14 +360,14 @@ def build(B):
     # it did not see that coming. The first bullet that hits pays, pellets of one shot count once
     execute if entity @s[type=#wl:diggers] run function wl:gun/ambush
     # skill XP: the health this takes off a monster
-    execute if entity @s[type=#wl:hostile] store result score #h {V} run data get entity @s Health 100
-    execute if entity @s[type=#wl:hostile] if score #h {V} > #d {V} run scoreboard players operation #h {V} = #d {V}
-    execute if entity @s[type=#wl:hostile] run scoreboard players operation #gx {V} += #h {V}
+    execute if entity @s[type=#wl:hostile,tag=!wl.pet] store result score #h {V} run data get entity @s Health 100
+    execute if entity @s[type=#wl:hostile,tag=!wl.pet] if score #h {V} > #d {V} run scoreboard players operation #h {V} = #d {V}
+    execute if entity @s[type=#wl:hostile,tag=!wl.pet] run scoreboard players operation #gx {V} += #h {V}
     execute store result storage wl:gun d.n double 0.01 run scoreboard players get #d {V}
     data modify storage wl:gun d.type set from storage wl:gun s.type
     function wl:gun/hurt with storage wl:gun d
-    execute if data storage wl:gun h{{ch:"lucky_charm"}} if entity @s[type=#wl:hostile] unless data entity @s {{DeathTime:0s,Health:0f}} run tag @s add wl.lives
-    execute if data storage wl:gun h{{ch:"lucky_charm"}} if entity @s[type=#wl:hostile,tag=!wl.lives] run function wl:gun/charm
+    execute if data storage wl:gun h{{ch:"lucky_charm"}} if entity @s[type=#wl:hostile,tag=!wl.pet] unless data entity @s {{DeathTime:0s,Health:0f}} run tag @s add wl.lives
+    execute if data storage wl:gun h{{ch:"lucky_charm"}} if entity @s[type=#wl:hostile,tag=!wl.pet,tag=!wl.lives] run function wl:gun/charm
     tag @s remove wl.lives
     execute if score #kind {V} matches 1 run data modify entity @s Fire set value {SPECIAL['fire']['burn'] * 20}s
     execute if score #kind {V} matches 2 run function wl:mob/shock
@@ -326,7 +405,7 @@ def build(B):
     item replace entity @s weapon.offhand from entity @e[type=minecraft:item_display,tag=wl.hands,distance=..3,limit=1] contents
     kill @e[type=minecraft:item_display,tag=wl.hands,distance=..3]
     function wl:gun/read
-    # aiming: the button works what is under the barrel
+    # sneaking: the button works what is under the barrel
     execute if predicate wl:sneaking if data storage wl:gun h{rail:"launcher"} run return run function wl:gun/launch
     execute if predicate wl:sneaking if data storage wl:gun h{rail:"flashlight"} run return run function wl:gun/switch
     function wl:gun/reload_start
@@ -339,6 +418,9 @@ def build(B):
     """)
     # which rounds go in next: special ones out of the hotbar first, then normal ones. #swap = not what is in the gun now
     fn("gun/choose", f"""
+    scoreboard players set #swap {V} 0
+    execute if score #own {V} matches 1 run return run data modify storage wl:gun h.want set value "none"
+    execute if score #own {V} matches 3..4 run return run data modify storage wl:gun h.want set value "none"
     data modify storage wl:gun h.want set value ""
     """ + "\n".join(f'execute if data storage wl:gun h{{want:""}} if items entity @s hotbar.* {pred(d["item"])} run data modify storage wl:gun h.want set value "{k}"' for k, d in SPECIAL.items()) + f"""
     execute if data storage wl:gun h{{want:""}} if data storage wl:gun h{{kind:"none"}} run data modify storage wl:gun h.want set value "none"
@@ -388,6 +470,7 @@ def build(B):
     function wl:skill/reload
     scoreboard players operation @s wl.rl = #reload {V}
     scoreboard players set @s wl.aimt 0
+    scoreboard players set @s wl.auto 0
     function wl:gun/save_slot
     playsound wl:reload_start player @a ~ ~ ~ .8
     function wl:gun/hud
@@ -461,7 +544,9 @@ def build(B):
     for f in ("scope", "mz", "rail"): fn(f"gun/make_vid_{f}", f'$data modify storage wl:gun h.vid set value "$(vid)_$({f})"')
     fn("gun/make_go", "$function wl:gun/make/$(vid) with storage wl:gun h")
     rails(B, V)
-    fn("kit_guns", "# testing: every gun, scopes and plenty of ammo\n" + "\n".join(f"give @s {arg(g)}" for g in GUNS) + "\n" + "\n".join(f"give @s {arg(a)} 128" for a in ammos) + "\n" + "\n".join(f"give @s {arg(s)} 3" for s in [*SCOPES, *PARTS]) + f"\ngive @s {arg('grenade')} 16")
+    rare = ["ammo_rocket", "ammo_flame", "ammo_slug"]
+    fn("kit_found", "# testing: the guns nobody can build\n" + "\n".join(f"give @s {arg(g)}" for g in guns.FOUND) + "\n" + "\n".join(f"give @s {arg(a)} 64" for a in [*rare, "ammo_rifle"]))
+    fn("kit_guns", "# testing: every gun, scopes and plenty of ammo\n" + "\n".join(f"give @s {arg(g)}" for g in guns.BENCH) + "\n" + "\n".join(f"give @s {arg(a)} 128" for a in ammos if a not in rare) + "\n" + "\n".join(f"give @s {arg(s)} 3" for s in [*SCOPES, *PARTS]) + f"\ngive @s {arg('grenade')} 16")
 
     # ---- tags and damage ----
     w(DP, "data/wl/tags/block/bullet_pass.json", {"values": ["#minecraft:replaceable", "#minecraft:flowers", "#minecraft:saplings", "#minecraft:crops", "#minecraft:climbable", "#minecraft:all_signs", "#minecraft:rails", "#minecraft:buttons", "#minecraft:pressure_plates", "#minecraft:wool_carpets",
@@ -475,12 +560,12 @@ def build(B):
     guns.palette().save(_mk(RP, "assets/wl/textures/item/gun_palette.png"))
     for g, s, m_, u_ in looks():
         els = []
-        for z0, y0, z1, y1, hw, c in guns.shape(g, s, m_, u_):
+        for x0, y0, z0, x1, y1, z1, c in guns.cubes(guns.shape(g, s, m_, u_)):
             u, v = guns.swatch(c); u, v = u / 2, v / 2; f = lambda a, b: {"texture": "#0", "uv": [u, v, u + min(4, max(.5, a / 4)), v + 4]}
-            els.append({"from": [round(8 - hw, 3), round(y0, 3), round(z0, 3)], "to": [round(8 + hw, 3), round(y1, 3), round(z1, 3)], "faces": {"north": f(hw * 2, 0), "south": f(hw * 2, 0), "east": f(z1 - z0, 0), "west": f(z1 - z0, 0), "up": f(hw * 2, 0), "down": f(hw * 2, 0)}})
+            hw = (x1 - x0) / 2; els.append({"from": [round(8 + x0, 3), round(y0, 3), round(z0, 3)], "to": [round(8 + x1, 3), round(y1, 3), round(z1, 3)], "faces": {"north": f(hw * 2, 0), "south": f(hw * 2, 0), "east": f(z1 - z0, 0), "west": f(z1 - z0, 0), "up": f(hw * 2, 0), "down": f(hw * 2, 0)}})
         z0, z1 = guns.ends(g); n = z1 - z0; k = round(min(1, 15 / n * 1.12), 3); mid = (z0 + z1) / 2; small = n < 20
         # the game refuses a model with anything beyond -16 or 32. A long gun is drawn smaller and shown larger by as much
-        far = max(abs(q - 8) for e in els for t in ("from", "to") for q in e[t]); show = DISPLAY(k, mid, small)
+        far = max(abs(q - 8) for e in els for t in ("from", "to") for q in e[t]); show = DISPLAY(k, mid, small); by = 1
         if far > 24:
             by = 23.9 / far
             for e in els:
@@ -488,14 +573,32 @@ def build(B):
             show = {c: {**show.get(c, {}), "scale": [round(q / by, 4) for q in show.get(c, {}).get("scale", [1, 1, 1])]} for c in dict.fromkeys([*show, "gui", "ground", "fixed", "head", *(f"{a}person_{h}hand" for a in ("first", "third") for h in ("left", "right"))])}
             assert all(q <= 4 for c in show.values() for q in c["scale"]), (g, s, m_, u_)
         w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "gui_light": "front", "elements": els, "display": show})
-        w(RP, f"assets/wl/items/{vid(g, s, m_, u_)}.json", {"hand_animation_on_swap": False, "model": {"type": "minecraft:model", "model": f"wl:item/{vid(g, s, m_, u_)}"}})
-    lens = Image.new("RGBA", (256, 256), (0, 0, 0, 255)); d = ImageDraw.Draw(lens); d.ellipse((66, 66, 189, 189), fill=(0, 0, 0, 0)); d.ellipse((65, 65, 190, 190), outline=(36, 40, 48, 255), width=3)
-    for a, b, wd in ((68, 108, 2), (147, 187, 2), (108, 147, 1)): d.line((a, 127, b, 127), fill=(0, 0, 0, 235), width=wd); d.line((127, a, 127, b), fill=(0, 0, 0, 235), width=wd)
-    for i in range(1, 5): d.line((125 if i % 2 else 123, 127 + i * 7, 129 if i % 2 else 131, 127 + i * 7), fill=(0, 0, 0, 220), width=1)
-    d.point((127, 127), fill=(214, 30, 24, 255)); lens.save(_mk(RP, "assets/wl/textures/font/scope.png")); Image.new("RGBA", (256, 256), (0, 0, 0, 255)).save(_mk(RP, "assets/wl/textures/font/black.png"))
+        w(RP, f"assets/wl/items/{vid(g, s, m_, u_)}.json", {"hand_animation_on_swap": False, "model": look(vid(g, s, m_, u_), s)})
+        if s not in guns.GLASS:
+            for end, how in (("_aim1", .35), ("_aim2", .75), ("_aim", 1), *([("_gone", None)] if s in guns.LENS else [])): w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}{end}.json", {"parent": f"wl:item/{vid(g, s, m_, u_)}", "display": AIM(g, s, small, by, show, how)})
+    # a rocket on its way: nose to high z, the way it flies
+    els = []
+    for x0, y0, z0, x1, y1, z1, c in guns.cubes([(-6, 6.4, 5, 9.6, 1.6, "olive"), (5, 6.9, 7.4, 9.1, 1.1, "red"), (7.4, 7.5, 8.6, 8.5, .5, "red"), (-7, 7.6, -3, 8.4, 3, "black"), (-7, 5, -3, 11, .4, "black"), (-3, 6.2, -2, 9.8, 1.8, "steel")]):
+        u, v = guns.swatch(c); face = {"texture": "#0", "uv": [u / 2, v / 2, u / 2 + 4, v / 2 + 4]}; els.append({"from": [8 + x0, y0, 8 + z0], "to": [8 + x1, y1, 8 + z1], "faces": {q: face for q in ("north", "south", "east", "west", "up", "down")}})
+    w(RP, "assets/wl/models/item/missile.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "elements": els}); w(RP, "assets/wl/items/missile.json", {"model": {"type": "minecraft:model", "model": "wl:item/missile"}})
+    def lens(k):
+        im = Image.new("RGBA", (256, 256), (0, 0, 0, 255)); d = ImageDraw.Draw(im); d.ellipse((66, 66, 189, 189), fill=(0, 0, 0, 0)); d.ellipse((65, 65, 190, 190), outline=(36, 40, 48, 255), width=3); ink = (0, 0, 0, 235)
+        if k == "scope":
+            for a, b, wd in ((68, 108, 2), (147, 187, 2), (108, 147, 1)): d.line((a, 127, b, 127), fill=ink, width=wd); d.line((127, a, 127, b), fill=ink, width=wd)
+            for i in range(1, 5): d.line((125 if i % 2 else 123, 127 + i * 7, 129 if i % 2 else 131, 127 + i * 7), fill=ink, width=1)
+        elif k == "sniper4":
+            for a, b, wd in ((68, 98, 3), (157, 187, 3), (98, 157, 1)): d.line((a, 127, b, 127), fill=ink, width=wd); d.line((127, a, 127, b), fill=ink, width=wd)
+            for i in (-3, -2, -1, 1, 2, 3): d.rectangle((126 + i * 8, 126, 128 + i * 8, 128), fill=ink); d.rectangle((126, 126 + i * 8, 128, 128 + i * 8), fill=ink)
+        else:
+            d.arc((109, 109, 145, 145), 150, 390, fill=ink, width=1); d.line((127, 134, 127, 157), fill=ink, width=1)
+            for i in range(1, 4): d.line((122 + i, 134 + i * 6, 132 - i, 134 + i * 6), fill=ink, width=1)
+        d.point((127, 127), fill=(214, 30, 24, 255)); im.save(_mk(RP, f"assets/wl/textures/font/{k}.png"))
+    for k in ("scope", "compact", "sniper4"): lens(k)
+    import bedrock_guns; bedrock_guns.lens("sniper").save(_mk(RP, "assets/minecraft/textures/misc/spyglass_scope.png"))        # what the two strongest scopes show
+    Image.new("RGBA", (256, 256), (0, 0, 0, 255)).save(_mk(RP, "assets/wl/textures/font/black.png"))
     H = 116; asc = H // 2 - 3                             # titles are drawn 4 times as large, centred: this covers the whole screen height
-    w(RP, "assets/wl/font/scope.json", {"providers": [{"type": "bitmap", "file": "wl:font/black.png", "height": H, "ascent": asc, "chars": ["\ue000"]}, {"type": "space", "advances": {"\ue001": -1}}, {"type": "bitmap", "file": "wl:font/scope.png", "height": H, "ascent": asc, "chars": ["\ue002"]}]})
-    guns.write_sounds(_mk(RP, "assets/wl/sounds/x")[:-2]); label = {**{g: d["name"] + " fires" for g, d in GUNS.items()}, "dry": "Gun clicks", "reload_start": "Gun reloads", "reload_end": "Gun reloaded", "shell": "Shell loads", "silenced": "Silenced gun fires", "launch": "Grenade launcher fires", "blocked": "Shield stops a bullet", "zap": "Electricity crackles", "hit": "Bullet hits"}
+    w(RP, "assets/wl/font/scope.json", {"providers": [{"type": "bitmap", "file": "wl:font/black.png", "height": H, "ascent": asc, "chars": ["\ue000"]}, {"type": "space", "advances": {"\ue001": -1}}, {"type": "bitmap", "file": "wl:font/scope.png", "height": H, "ascent": asc, "chars": ["\ue002"]}, {"type": "bitmap", "file": "wl:font/compact.png", "height": H, "ascent": asc, "chars": ["\ue003"]}, {"type": "bitmap", "file": "wl:font/sniper4.png", "height": H, "ascent": asc, "chars": ["\ue004"]}]})
+    guns.write_sounds(_mk(RP, "assets/wl/sounds/x")[:-2]); label = {**{g: d["name"] + " fires" for g, d in GUNS.items()}, "dry": "Gun clicks", "reload_start": "Gun reloads", "reload_end": "Gun reloaded", "shell": "Shell loads", "silenced": "Silenced gun fires", "launch": "Grenade launcher fires", "blocked": "Shield stops a bullet", "zap": "Electricity crackles", "spin": "Minigun spins up", "hit": "Bullet hits"}
     w(RP, "assets/wl/sounds.json", {k: {"subtitle": f"subtitles.wl.{k}", "sounds": [f"wl:{k}"]} for k in label})
     w(RP, "assets/wl/lang/en_us.json", {**{f"subtitles.wl.{k}": v for k, v in label.items()}, **{f"death.attack.wl.{t}": "%1$s was shot" for t in ("bullet", "pellet")}, **{f"death.attack.wl.{t}.player": "%1$s was shot by %2$s" for t in ("bullet", "pellet")}})
 
@@ -538,7 +641,7 @@ def rails(B, V):
     fn("gun/laser", f"scoreboard players set #left {V} {L['reach'] * 2}\nexecute anchored eyes positioned ^ ^ ^1 run function wl:gun/dot")
     fn("gun/dot", f"""
     execute unless block ~ ~ ~ #wl:bullet_pass positioned ^ ^ ^-.4 run return run function wl:gun/dot_here
-    execute positioned ~ ~-.9 ~ if entity @e[type=#wl:hostile,distance=..0.9] positioned ~ ~.9 ~ run return run function wl:gun/dot_here
+    execute positioned ~ ~-.9 ~ if entity @e[type=#wl:hostile,tag=!wl.pet,distance=..0.9] positioned ~ ~.9 ~ run return run function wl:gun/dot_here
     scoreboard players remove #left {V} 1
     execute if score #left {V} matches 1.. positioned ^ ^ ^.5 run function wl:gun/dot
     """)
@@ -561,6 +664,18 @@ def rails(B, V):
 
 def _mk(root, path):
     import os; p = os.path.join(root, path); os.makedirs(os.path.dirname(p), exist_ok=True); return p
+def look(v, s):
+    """The number on the item says how far up at the eyes the gun is, step by step. The strongest scopes work like a spyglass instead."""
+    m = lambda n: {"type": "minecraft:model", "model": f"wl:item/{v}{n}"}
+    if s in guns.GLASS: return m("")
+    return {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": [{"threshold": i, "model": m(n)} for i, n in enumerate(("", "_aim1", "_aim2", "_aim", *(["_gone"] if s in guns.LENS else [])))], "fallback": m("")}
+def AIM(g, s, small, by, hip, how):
+    """The line of sight runs through the middle of the screen. The game holds an item .56 to the right, .52 down and .72 away. how = how far up the gun is, None = out of sight."""
+    k, far = .8, 9.5 if small else 7.4; at = [-8.96, round(8.32 - k * (guns.eye(g, s) - 8), 3), round(11.52 - 4 * k - far, 3)]; out = {}
+    for h in ("right", "left"):
+        d = f"firstperson_{h}hand"; mix = lambda a, b: round(a + (b - a) * how, 4); to = at if h == "right" else [-at[0], *at[1:]]
+        out[d] = {"rotation": [0, 0, 0], "translation": [0, -80, 0] if how is None else [mix(a, b) for a, b in zip(hip[d]["translation"], to)], "scale": [round(k / by, 4) if how is None else mix(hip[d]["scale"][0], k / by)] * 3}
+    return out
 def GUI(k, mid):
     """Slides the tilted gun so its middle, not its grip, sits in the middle of the slot."""
     d = (mid - 8) * k; return [round(-d * .87, 2), round(d * .5, 2), 0]

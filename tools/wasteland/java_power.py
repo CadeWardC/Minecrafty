@@ -490,7 +490,7 @@ def build(B):
     fn("dev/fence", f"""
     execute if entity @s[tag=!wl.on] run return 0
     execute store result score #now {V} run time query gametime
-    execute as @e[type=#wl:hostile,tag=!wl.tread,distance=..{F['range'] + .9}] at @s run function wl:power/near
+    execute as @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.tread,distance=..{F['range'] + .9}] at @s run function wl:power/near
     """)
     # the same as Bedrock: measured sideways from the middle, and once a second for each zombie however many pieces touch it
     fn("power/near", f"execute if score @s wl.zap > #now {V} run return 0\nexecute positioned ~ ~.9 ~ unless entity @e[type=minecraft:item_display,tag=wl.d_fence,tag=wl.on,distance=..{F['range']}] run return 0\nfunction wl:power/shock")
@@ -502,7 +502,7 @@ def build(B):
     particle minecraft:electric_spark ~ ~.9 ~ .2 .4 .2 .1 8
     damage @s {F['damage']} wl:trap
     """)
-    fn("dev/spotlight", f"execute if entity @s[tag=!wl.on] run return 0\nscoreboard players set @s wl.pw 2\nexecute positioned ^ ^ ^{L['middle']} run effect give @e[type=#wl:hostile,tag=!wl.tread,distance=..{L['range']}] minecraft:slowness 2 1 true\nexecute positioned ^ ^ ^{L['middle']} as @e[type=minecraft:zombie,tag=wl.asleep,distance=..{L['range']}] at @s run function wl:mob/wake")
+    fn("dev/spotlight", f"execute if entity @s[tag=!wl.on] run return 0\nscoreboard players set @s wl.pw 2\nexecute positioned ^ ^ ^{L['middle']} run effect give @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.tread,distance=..{L['range']}] minecraft:slowness 2 1 true\nexecute positioned ^ ^ ^{L['middle']} as @e[type=minecraft:zombie,tag=wl.asleep,distance=..{L['range']}] at @s run function wl:mob/wake")
 
     # ------------------------------------------------------------ zombies chew on what they can reach
     lo, hi, r = -.5, P.BITE, P.AROUND
@@ -597,7 +597,7 @@ def build(B):
     """)
 
     # ------------------------------------------------------------ sensors: like a switch that is on while a zombie is there, and a while after. wl.hold = half seconds left
-    TW, MO = (f"@e[type=minecraft:item_display,tag=wl.d_{k}" for k in P.SENSORS); long = P.SENSE["hold"] * 2; foe = "@e[type=#wl:hostile,tag=!wl.tread"
+    TW, MO = (f"@e[type=minecraft:item_display,tag=wl.d_{k}" for k in P.SENSORS); long = P.SENSE["hold"] * 2; foe = "@e[type=#wl:hostile,tag=!wl.pet,tag=!wl.tread"
     fn("power/sensors", f"""
     scoreboard players set #flip {V} 0
     # first look with all of them, then switch: a row of tripwire goes on and off as one

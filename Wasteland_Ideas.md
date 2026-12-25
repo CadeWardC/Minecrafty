@@ -13,6 +13,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Oil and chemistry: refinery, special ammo, bombs, armor, gun accessories, riot zombies, sleepwalkers (0.7.0)
 - [x] Six benches, better cities, titanium, radiation, reactor, bunkers, gadgets (0.8.0)
 - [x] Benches with real slots, and a Workbench you lay recipes out on (0.9.0)
+- [x] Guns in 3D on Bedrock too, iron sights, scope screens, four guns you can only find, zombie dogs and birds (0.10.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -90,6 +91,14 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] The Workbench is a crafting table: lay out parts, ammo, armor and walls by hand
 - [x] The other benches have a slot for every part, and a look of their own
 - [x] A list at the bench that shows what you can build and fills in the parts
+
+**11. Guns and beasts** (done)
+- [x] Guns in 3D on both editions, with their scopes and accessories on them
+- [x] Aiming brings the gun up to your eye: iron sights, a red dot, or a scope screen with the gun out of the way
+- [x] Six scopes of different strength. The two strongest can only be found
+- [x] Use aims, a hit fires
+- [x] Guns nobody can build: rocket launcher, minigun, flamethrower, railgun
+- [x] Zombie dogs in packs, zombie birds that dive
 
 Still open for the cities: factory and buried themes, sewers, rooftop bridges, movie theater, survivors in trouble, a trader van, smoke on the horizon, animals.
 

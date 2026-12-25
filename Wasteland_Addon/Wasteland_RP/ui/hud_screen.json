@@ -1,0 +1,332 @@
+{
+  "namespace": "hud",
+  "wl_lens_scope": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "glass": {
+          "type": "image",
+          "texture": "textures/ui/wl/lens_scope",
+          "size": [
+            "100%y",
+            "100%"
+          ],
+          "controls": [
+            {
+              "left": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "left_middle",
+                "anchor_to": "right_middle"
+              }
+            },
+            {
+              "right": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "right_middle",
+                "anchor_to": "left_middle"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#wl_title",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a71')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "wl_lens_sniper": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "glass": {
+          "type": "image",
+          "texture": "textures/ui/wl/lens_sniper",
+          "size": [
+            "100%y",
+            "100%"
+          ],
+          "controls": [
+            {
+              "left": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "left_middle",
+                "anchor_to": "right_middle"
+              }
+            },
+            {
+              "right": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "right_middle",
+                "anchor_to": "left_middle"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#wl_title",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a72')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "wl_lens_compact": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "glass": {
+          "type": "image",
+          "texture": "textures/ui/wl/lens_compact",
+          "size": [
+            "100%y",
+            "100%"
+          ],
+          "controls": [
+            {
+              "left": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "left_middle",
+                "anchor_to": "right_middle"
+              }
+            },
+            {
+              "right": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "right_middle",
+                "anchor_to": "left_middle"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#wl_title",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a73')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "wl_lens_sniper4": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "glass": {
+          "type": "image",
+          "texture": "textures/ui/wl/lens_sniper4",
+          "size": [
+            "100%y",
+            "100%"
+          ],
+          "controls": [
+            {
+              "left": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "left_middle",
+                "anchor_to": "right_middle"
+              }
+            },
+            {
+              "right": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "right_middle",
+                "anchor_to": "left_middle"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#wl_title",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a74')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "wl_lens_sniper12": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "glass": {
+          "type": "image",
+          "texture": "textures/ui/wl/lens_sniper12",
+          "size": [
+            "100%y",
+            "100%"
+          ],
+          "controls": [
+            {
+              "left": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "left_middle",
+                "anchor_to": "right_middle"
+              }
+            },
+            {
+              "right": {
+                "type": "image",
+                "texture": "textures/ui/wl/lens_black",
+                "size": [
+                  "200%",
+                  "100%"
+                ],
+                "anchor_from": "right_middle",
+                "anchor_to": "left_middle"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#wl_title",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a75')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "hud_title_text": {
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#wl_title",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#wl_title = '\u00a7s\u00a7c\u00a71') or (#wl_title = '\u00a7s\u00a7c\u00a72') or (#wl_title = '\u00a7s\u00a7c\u00a73') or (#wl_title = '\u00a7s\u00a7c\u00a74') or (#wl_title = '\u00a7s\u00a7c\u00a75')))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "wl_lens_scope@hud.wl_lens_scope": {}
+          },
+          {
+            "wl_lens_sniper@hud.wl_lens_sniper": {}
+          },
+          {
+            "wl_lens_compact@hud.wl_lens_compact": {}
+          },
+          {
+            "wl_lens_sniper4@hud.wl_lens_sniper4": {}
+          },
+          {
+            "wl_lens_sniper12@hud.wl_lens_sniper12": {}
+          }
+        ]
+      }
+    ]
+  }
+}

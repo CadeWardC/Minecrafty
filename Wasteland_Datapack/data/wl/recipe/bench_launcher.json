@@ -22,7 +22,7 @@
       "minecraft:item_model": "wl:launcher",
       "minecraft:lore": [
         {
-          "text": "Aim and reload to fire a Grenade",
+          "text": "Fires a Grenade. Sneak and press F on Java, Use on Bedrock",
           "color": "gray",
           "italic": false
         }

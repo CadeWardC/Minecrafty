@@ -9,6 +9,8 @@ BOMBS = {
     "molotov":   dict(name="Firebomb", tip="Throw it. The ground burns for 8 seconds", speed=.95, drop=2.6, radius=2.8, last=16, hurt=2, burn=5, self=2, heard=16),
     "grenade":   dict(name="Grenade", tip="For the Grenade Launcher", speed=1.7, drop=1, radius=5, near=60, far=30, self=12, heard=48),
 }
+# what a Rocket Launcher sends off. It flies almost straight
+MISSILE = dict(name="Rocket", speed=2.4, drop=.1, radius=6, near=110, far=55, self=12, heard=48)
 THROWN = ("pipe_bomb", "molotov"); WAIT = 20          # ticks between two throws
 FLY = 100                                              # ticks a bomb flies at most
 

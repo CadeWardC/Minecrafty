@@ -2,6 +2,7 @@ import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
 import { CAR_RULES, DEVICES, MOBS, POWER, RULES } from "./config.js";
 import { damageCar } from "./cars.js";
 import { hurt } from "./guns.js";
+import { withHorde } from "./beasts.js";
 import { hitBarricade, stepOnTraps } from "./defense.js";
 import { expel, safe } from "./havens.js";
 import { alarmed } from "./power.js";
@@ -292,6 +293,7 @@ export function startHorde(p) {
   // alone or with friends: everybody close by brings a few more
   const H = RULES.horde, friends = p.dimension.getPlayers({ location: p.location, maxDistance: H.near }).filter(fair).length - 1;
   const came = gather(p, Math.floor((roll(...H.size) + Math.max(0, friends) * H.friend) * (dark ? 1 + RULES.night.horde / 100 : 1)), H.distance);
+  if (came) withHorde(p);
   if (came) for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 80 })) { q.playSound("wl.horde"); q.sendMessage("§4You hear a horde coming."); }
   return came;
 }

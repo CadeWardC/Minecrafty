@@ -20,7 +20,7 @@
       "minecraft:item_model": "wl:ammo_rifle",
       "minecraft:lore": [
         {
-          "text": "Assault rifle, hunting rifle and LMG",
+          "text": "Assault rifle, hunting rifle, LMG and minigun",
           "color": "gray",
           "italic": false
         }

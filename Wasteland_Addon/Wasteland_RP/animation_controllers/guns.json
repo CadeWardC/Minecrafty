@@ -1,0 +1,118 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wl.gun": {
+      "initial_state": "hip",
+      "states": {
+        "hip": {
+          "animations": [
+            "hip"
+          ],
+          "transitions": [
+            {
+              "aim": "(variable.is_enchanted || query.is_enchanted)"
+            },
+            {
+              "third": "!c.is_first_person"
+            }
+          ],
+          "blend_transition": 0.14
+        },
+        "aim": {
+          "animations": [
+            "aim"
+          ],
+          "transitions": [
+            {
+              "hip": "!(variable.is_enchanted || query.is_enchanted)"
+            },
+            {
+              "third": "!c.is_first_person"
+            }
+          ],
+          "blend_transition": 0.14
+        },
+        "third": {
+          "animations": [
+            "third"
+          ],
+          "transitions": [
+            {
+              "hip": "c.is_first_person"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wl.gun_lens": {
+      "initial_state": "hip",
+      "states": {
+        "hip": {
+          "animations": [
+            "hip"
+          ],
+          "transitions": [
+            {
+              "raise": "(variable.is_enchanted || query.is_enchanted)"
+            },
+            {
+              "third": "!c.is_first_person"
+            }
+          ],
+          "blend_transition": 0.14
+        },
+        "raise": {
+          "animations": [
+            "raise"
+          ],
+          "transitions": [
+            {
+              "hip": "!(variable.is_enchanted || query.is_enchanted)"
+            },
+            {
+              "third": "!c.is_first_person"
+            },
+            {
+              "gone": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.14
+        },
+        "gone": {
+          "animations": [
+            "gone"
+          ],
+          "transitions": [
+            {
+              "back": "!(variable.is_enchanted || query.is_enchanted)"
+            },
+            {
+              "third": "!c.is_first_person"
+            }
+          ]
+        },
+        "back": {
+          "animations": [
+            "aim"
+          ],
+          "transitions": [
+            {
+              "hip": "1.0"
+            }
+          ],
+          "blend_transition": 0.14
+        },
+        "third": {
+          "animations": [
+            "third"
+          ],
+          "transitions": [
+            {
+              "hip": "c.is_first_person"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

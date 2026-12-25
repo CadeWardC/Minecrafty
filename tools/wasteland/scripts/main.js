@@ -1,7 +1,7 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { startBenches } from "./bench.js";
 import { startGadgets } from "./gadgets.js";
-import { BENCHES, GUNS, IDS, KIT_AIR, KIT_GADGETS, KIT_CARS, KIT_NUKE, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
+import { BENCHES, FOUND, GUNS, IDS, KIT_AIR, KIT_GADGETS, KIT_CARS, KIT_NUKE, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
 import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
@@ -15,12 +15,14 @@ import { startTrade } from "./trade.js";
 import { startRoster } from "./roster.js";
 import { setAll, showSkills, startSkills } from "./skills.js";
 import { SKILL_RULES } from "./config.js";
+import { pack, startBeasts } from "./beasts.js";
 import { bringHorde, startUndead } from "./undead.js";
 import { spotComponent, startWorld } from "./world.js";
 import { give } from "./util.js";
 
 const KIT = { ...Object.fromEntries(Object.keys(BENCHES).map(k => [k, 1])), steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
-const bare = Object.values(GUNS).filter(g => g.scope === "none" && g.muz === "none" && g.rail === "none");
+const plain = Object.values(GUNS).filter(g => g.scope === "none" && g.muz === "none" && g.rail === "none"), bare = plain.filter(g => !FOUND.includes(g.base)), rare = plain.filter(g => FOUND.includes(g.base));
+const KIT_FOUND = Object.fromEntries([...rare.map(g => [g.base, 1]), ...rare.map(g => [g.ammo, 64])]);
 const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(g => [g.ammo, 128]), ...[...Object.keys(SCOPES), ...Object.keys(PARTS)].map(s => [s, 3]), ["grenade", 16]]);
 
 const KIT_DEFENSE = { barricade_wood: 32, barricade_steel: 32, spikes: 16, wire: 16, mine: 16, turret: 4, repair_kit: 8, ammo_pistol: 64, bandage: 8, medkit: 4 };
@@ -40,6 +42,7 @@ system.beforeEvents.startup.subscribe(e => {
   });
   kit("wl:kit", "Testing: every bench and enough material to try everything", KIT);
   kit("wl:kit_guns", "Testing: every gun, scopes, accessories and plenty of ammo", KIT_GUNS);
+  kit("wl:kit_found", "Testing: the guns nobody can build, and their ammo", KIT_FOUND);
   kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
   kit("wl:kit_power", "Testing: generators, cables and everything on them", KIT_POWER);
   kit("wl:kit_nuke", "Testing: titanium, uranium, the reactor and what goes with it", KIT_NUKE);
@@ -58,6 +61,8 @@ system.beforeEvents.startup.subscribe(e => {
   mine("wl:drop", "Shows where the air drop is", true, p => p.sendMessage(whereDrop(p)));
   mine("wl:airdrop", "Testing: calls an air drop close to you", false, p => testCall(p, () => callDrop(p, 12, 20, true), "There already is an air drop, or a safe zone is in the way"));
   mine("wl:hunter", "Testing: sends the hunter helicopter after you", false, p => testCall(p, () => callHunter(p, true), "It is already out there"));
+  mine("wl:dogs", "Testing: a pack of zombie dogs comes for you", false, p => pack(p, "dog"));
+  mine("wl:birds", "Testing: zombie birds come for you", false, p => pack(p, "bird"));
   mine("wl:kit_skills", "Testing: every skill at the highest level. Dying resets them", false, p => setAll(p, SKILL_RULES.max));
   e.customCommandRegistry.registerCommand({ name: "wl:horde", description: "Testing: sends a horde at you", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true }, origin => {
     const p = origin.sourceEntity;
@@ -85,6 +90,7 @@ startDrops();
 startGuns();
 startGear();
 startUndead();
+startBeasts();
 startDefense();
 startPower();
 startCars();

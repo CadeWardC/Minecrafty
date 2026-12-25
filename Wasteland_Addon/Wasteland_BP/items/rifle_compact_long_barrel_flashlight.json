@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:rifle_compact_long_barrel_flashlight",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_rifle_compact_long_barrel_flashlight",
+      "minecraft:display_name": {
+        "value": "item.wl:rifle_compact_long_barrel_flashlight"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:interact_button": "Aim",
+      "minecraft:enchantable": {
+        "slot": "elytra",
+        "value": 0
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 3600,
+        "movement_modifier": 1.0
+      }
+    }
+  }
+}

@@ -4,8 +4,8 @@ execute as @a if score @s wl.pid = #pid wl.v run tag @s add wl.shooter
 particle minecraft:explosion_emitter ~ ~.3 ~
 playsound minecraft:entity.generic.explode player @a ~ ~ ~ 4 .9
 scoreboard players set #gx wl.v 0
-execute as @e[type=#wl:hostile,distance=..2.25] run function wl:bomb/hit {n:40}
-execute as @e[type=#wl:hostile,distance=2.25..4.5] run function wl:bomb/hit {n:26}
+execute as @e[type=#wl:hostile,tag=!wl.pet,distance=..2.25] run function wl:bomb/hit {n:40}
+execute as @e[type=#wl:hostile,tag=!wl.pet,distance=2.25..4.5] run function wl:bomb/hit {n:26}
 execute as @a[distance=..2.25,gamemode=!creative,gamemode=!spectator,tag=!wl.safe] run damage @s 10 wl:blast
 execute as @a[distance=2.25..4.5,gamemode=!creative,gamemode=!spectator,tag=!wl.safe] run damage @s 5 wl:blast
 execute as @e[type=minecraft:pig,tag=wl.car,distance=..4.5] run scoreboard players remove @s wl.hp 20

@@ -1,3 +1,6 @@
+scoreboard players set #swap wl.v 0
+execute if score #own wl.v matches 1 run return run data modify storage wl:gun h.want set value "none"
+execute if score #own wl.v matches 3..4 run return run data modify storage wl:gun h.want set value "none"
 data modify storage wl:gun h.want set value ""
 execute if data storage wl:gun h{want:""} if items entity @s hotbar.* *[minecraft:custom_data~{wl:"ammo_fire"}] run data modify storage wl:gun h.want set value "fire"
 execute if data storage wl:gun h{want:""} if items entity @s hotbar.* *[minecraft:custom_data~{wl:"ammo_shock"}] run data modify storage wl:gun h.want set value "shock"

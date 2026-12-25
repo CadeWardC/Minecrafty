@@ -1,7 +1,7 @@
 """Java bombs and armor: things that fly in a curve and blow up or burn, and what armor looks like. Called by build_java.py, which passes its helpers."""
 import gadgets, gear
 from cars import HITS
-from gear import BOMBS, THROWN, WAIT, FLY, ARMOR
+from gear import MISSILE, BOMBS, THROWN, WAIT, FLY, ARMOR
 
 def build(B):
     w, fn, T, J, DP, RP, pred = (B[k] for k in ("w", "fn", "T", "J", "DP", "RP", "pred")); V = "wl.v"; ALIVE = "gamemode=!creative,gamemode=!spectator,tag=!wl.safe"; lines = lambda f, l: "\n".join(f(x) for x in l)
@@ -26,12 +26,12 @@ def build(B):
         tag {NEW} remove wl.new
         """)
         steps = [round(.4 * i, 2) for i in range(1, int(d["speed"] / .4) + 1)] + [d["speed"]]
-        fn(f"bomb/fly_{k}", lines(lambda s: f"execute unless block ^ ^ ^{s} #wl:bullet_pass positioned ^ ^ ^{round(s - .4, 2)} run return run function wl:bomb/{'arm' if 'fuse' in d else 'land'}_{k}", steps) + "\n" + lines(lambda s: f"execute positioned ^ ^ ^{s} positioned ~ ~-.9 ~ if entity @e[type=#wl:hostile,distance=..1.2] positioned ~ ~.9 ~ run return run function wl:bomb/{'arm' if 'fuse' in d else 'land'}_{k}", [round(d["speed"] / 2, 2), d["speed"]] if d["speed"] > 1 else [d["speed"]]) + f"""
+        fn(f"bomb/fly_{k}", lines(lambda s: f"execute unless block ^ ^ ^{s} #wl:bullet_pass positioned ^ ^ ^{round(s - .4, 2)} run return run function wl:bomb/{'arm' if 'fuse' in d else 'land'}_{k}", steps) + "\n" + lines(lambda s: f"execute positioned ^ ^ ^{s} positioned ~ ~-.9 ~ if entity @e[type=#wl:hostile,tag=!wl.pet,distance=..1.2] positioned ~ ~.9 ~ run return run function wl:bomb/{'arm' if 'fuse' in d else 'land'}_{k}", [round(d["speed"] / 2, 2), d["speed"]] if d["speed"] > 1 else [d["speed"]]) + f"""
         execute store result score #p {V} run data get entity @s Rotation[1]
         execute if score #p {V} matches ..{int(88 - d['drop'])} run return run tp @s ^ ^ ^{d['speed']} ~ ~{d['drop']}
         tp @s ^ ^ ^{d['speed']}
         """)
-    for k, d in {**BOMBS, "rc_car": gadgets.BLAST}.items():
+    for k, d in {**BOMBS, "missile": MISSILE, "rc_car": gadgets.BLAST}.items():
         if "speed" in d: throw(k, d)
         # it lies there, beeps quicker and quicker, zombies run to it, then it goes off. A bat nobody can see is what they are after: they need something alive
         if "fuse" in d:
@@ -74,8 +74,8 @@ def build(B):
         particle minecraft:explosion_emitter ~ ~.3 ~
         playsound minecraft:entity.generic.explode player @a ~ ~ ~ 4 .9
         scoreboard players set #gx {V} 0
-        execute as @e[type=#wl:hostile,distance=..{d['radius'] / 2}] run function wl:bomb/hit {{n:{d['near']}}}
-        execute as @e[type=#wl:hostile,distance={d['radius'] / 2}..{d['radius']}] run function wl:bomb/hit {{n:{d['far']}}}
+        execute as @e[type=#wl:hostile,tag=!wl.pet,distance=..{d['radius'] / 2}] run function wl:bomb/hit {{n:{d['near']}}}
+        execute as @e[type=#wl:hostile,tag=!wl.pet,distance={d['radius'] / 2}..{d['radius']}] run function wl:bomb/hit {{n:{d['far']}}}
         execute as @a[distance=..{d['radius'] / 2},{ALIVE}] run damage @s {d['self']} wl:blast
         execute as @a[distance={d['radius'] / 2}..{d['radius']},{ALIVE}] run damage @s {d['self'] // 2} wl:blast
         execute as @e[type=minecraft:pig,tag=wl.car,distance=..{d['radius']}] run scoreboard players remove @s wl.hp {HITS['blast']}
@@ -118,7 +118,7 @@ def build(B):
     """ + lines(lambda k: f"execute if entity @s[tag=wl.armed,tag=wl.b_{k}] run return run function wl:bomb/fuse_{k}", [k for k, d in BOMBS.items() if "fuse" in d]) + f"""
     execute if score @s wl.age matches ..0 run return run kill @s
     particle minecraft:smoke ~ ~ ~ 0 0 0 .01 1
-    """ + lines(lambda k: f"execute if entity @s[tag=wl.b_{k}] run return run function wl:bomb/fly_{k}", BOMBS))
+    """ + lines(lambda k: f"execute if entity @s[tag=wl.b_{k}] run return run function wl:bomb/fly_{k}", [*BOMBS, "missile"]))
     fn("bomb/burn", f"""
     scoreboard players remove @s wl.age 1
     execute if score @s wl.age matches ..0 run return run kill @s
@@ -128,7 +128,7 @@ def build(B):
     playsound minecraft:block.fire.ambient player @a ~ ~ ~ 1 1
     scoreboard players operation #pid {V} = @s wl.pid
     execute as @a if score @s wl.pid = #pid {V} run tag @s add wl.shooter
-    execute positioned ~ ~-.5 ~ as @e[type=#wl:hostile,distance=..{F['radius']}] run function wl:bomb/scorch
+    execute positioned ~ ~-.5 ~ as @e[type=#wl:hostile,tag=!wl.pet,distance=..{F['radius']}] run function wl:bomb/scorch
     execute positioned ~ ~-.5 ~ as @a[distance=..{F['radius']},{ALIVE}] run damage @s {F['self']} minecraft:on_fire
     tag @a[tag=wl.shooter] remove wl.shooter
     """)

@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/magnum_red_dot_long_barrel",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.334,
+        -0.413
+      ],
+      "scale": [
+        0.683,
+        0.683,
+        0.683
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.334,
+        -0.413
+      ],
+      "scale": [
+        0.683,
+        0.683,
+        0.683
+      ]
+    }
+  }
+}

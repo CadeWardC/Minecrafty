@@ -1,7 +1,7 @@
 import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { CARS, CAR_RULES, GUNS, MOBS, RULES, SKILLS, SKILL_RULES as R } from "./config.js";
-import { byScript } from "./guns.js";
+import { byScript, heldGun } from "./guns.js";
 import { all, fair } from "./roster.js";
 import { night, unaware } from "./undead.js";
 import { give } from "./util.js";
@@ -147,7 +147,9 @@ export function startSkills() {
   // a hit without a gun
   world.beforeEvents.entityHurt.subscribe(ev => {
     const e = ev.hurtEntity, p = ev.damageSource.damagingEntity;
-    if (byScript || ev.damageSource.cause !== EntityDamageCause.entityAttack || !isPlayer(p) || !attempt(() => e.matches({ families: ["monster"] }))) return;
+    if (byScript || ev.damageSource.cause !== EntityDamageCause.entityAttack || !isPlayer(p)) return;
+    if (heldGun(p)) { ev.cancel = true; return; }          // that was the trigger, not a punch
+    if (!attempt(() => e.matches({ families: ["monster"] }))) return;
     const fresh = unaware(e), damage = ev.damage * (1 + perk(p, "strength")) * (fresh ? 1 + perk(p, "ambush") : 1);
     const left = e.getComponent("minecraft:health").currentValue, push = 0.25 * perk(p, "shove"), a = p.location, b = e.location, d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     ev.damage = damage;

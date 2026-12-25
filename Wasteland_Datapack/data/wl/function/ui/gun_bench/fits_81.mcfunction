@@ -1,2 +1,0 @@
-scoreboard players set #r wl.v -83
-execute if score #n_barrel wl.v matches 1.. if score #n_receiver wl.v matches 1.. if score #n_trigger wl.v matches 1.. if score #n_extra wl.v matches 4.. run scoreboard players set #r wl.v 81

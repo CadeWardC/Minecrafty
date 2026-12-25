@@ -15,7 +15,9 @@ let clock = 0;                                    // ticks this world has been p
 
 const key = l => `wl:c${l.x},${l.y},${l.z}`;
 /** What belongs in a barrel: "kitchen", "police" and so on, or nothing for a barrel that players put down. */
-const kindOf = b => { const f = b?.typeId === "minecraft:barrel" ? attempt(() => b.below()) : undefined; return f?.typeId === "wl:cache" ? WORLD.kinds[f.permutation.getState("wl:kind")] : undefined; };
+/** The number of a kind is in two parts, a block state holds 16 at most. */
+export const cacheKind = f => WORLD.kinds[f.permutation.getState("wl:kind") + 16 * (f.permutation.getState("wl:more") ?? 0)];
+const kindOf = b => { const f = b?.typeId === "minecraft:barrel" ? attempt(() => b.below()) : undefined; return f?.typeId === "wl:cache" ? cacheKind(f) : undefined; };
 const due = (b, k) => { const t = world.getDynamicProperty(key(b.location)); return t === undefined || clock - t >= WORLD.restock[k === "oil" ? "oil" : "normal"]; };
 
 /** Rolls the contents of a container. */

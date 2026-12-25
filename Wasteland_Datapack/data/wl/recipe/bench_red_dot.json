@@ -20,7 +20,7 @@
       "minecraft:item_model": "wl:red_dot",
       "minecraft:lore": [
         {
-          "text": "Fits every gun",
+          "text": "1.3x. Fits every gun",
           "color": "gray",
           "italic": false
         }

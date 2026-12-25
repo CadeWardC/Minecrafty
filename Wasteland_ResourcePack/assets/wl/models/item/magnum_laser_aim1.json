@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/magnum_laser",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        4.558,
+        -0.413
+      ],
+      "scale": [
+        0.683,
+        0.683,
+        0.683
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        4.558,
+        -0.413
+      ],
+      "scale": [
+        0.683,
+        0.683,
+        0.683
+      ]
+    }
+  }
+}

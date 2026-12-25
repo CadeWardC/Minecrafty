@@ -1,12 +1,12 @@
-import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
-import { GUNS, HEADS, PARTS, SCOPES, SPECIAL } from "./config.js";
+import { EnchantmentType, EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { GUNS, HEADS, OWN, PARTS, SCOPES, SPECIAL } from "./config.js";
 import { noise, send, switchLight } from "./gear.js";
 import { safe } from "./havens.js";
 import { ambush, gain, perk, tail } from "./skills.js";
 import { shielded, shock } from "./undead.js";
 import { count, give, inventory, take, wall } from "./util.js";
 
-// Hold use to fire, sneak to aim, punch the air (left click) to reload. Punching while aiming works what is under the barrel.
+// Use aims, and once more stops that. A hit (left click) fires. While sneaking a hit reloads, and use works what is under the barrel.
 const AMMO = "wl:ammo", BIG = "wl:big", MORE = "wl:more", KIND = "wl:kind", GUN = "wl:gun";
 const HARD = ["wl:tank", "wl:riot"];
 const states = new Map();
@@ -36,6 +36,7 @@ const inside = item => unsaved.get(item.getDynamicProperty(GUN)) ?? { ammo: item
 function newState(p, item) {
   const more = unseen(item), gun = tune(GUNS[item.typeId], more);
   let no = item.getDynamicProperty(GUN);
+  if (up(item)) { raise(item, false); inventory(p).setItem(p.selectedSlotIndex, item); }        // it was dropped or put away while aiming
   // every gun has a number of its own, so two of the same kind are never mixed up
   if (!no) { no = Math.random().toString(36).slice(2); item.setDynamicProperty(GUN, no); inventory(p).setItem(p.selectedSlotIndex, item); }
   return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0 };
@@ -53,21 +54,57 @@ function save(p, st) {
   c.setItem(st.slot, it);
 }
 
+/** An aimed gun carries an enchantment: that is how the resource pack knows. */
+const up = it => (attempt(() => it.getComponent("minecraft:enchantable").getEnchantments().length) ?? 0) > 0;
+const raise = (it, on) => attempt(() => { const c = it.getComponent("minecraft:enchantable"); c.removeAllEnchantments(); if (on) c.addEnchantment({ type: new EnchantmentType("unbreaking"), level: 1 }); });
+function mark(p, st, on) {
+  const c = inventory(p), it = c?.getItem(st.slot);
+  if (it?.getDynamicProperty(GUN) !== st.no || up(it) === on) return;
+  raise(it, on);
+  c.setItem(st.slot, it);
+}
+
 /** The count changed. */
 function counted(st) { st.saved = false; unsaved.set(st.no, { ammo: st.ammo, kind: st.kind }); }
 
 /** How wide the view is while aiming, in degrees. Nothing says that every phone shows less than 30, so a strong scope goes to 30 first. */
 export const viewOf = gun => Math.round(70 / gun.zoom);
+/** The scope screen is in the resource pack and shows up when its title is on, once the gun is up at the eye. */
+const lens = (p, title, stay) => attempt(() => p.onScreenDisplay.setTitle(title, { fadeInDuration: 0, stayDuration: stay, fadeOutDuration: 0 }));
 function setAim(p, st, on) {
   st.aiming = on;
   st.aimAt = system.currentTick;
+  if (on) st.lensAt = st.aimAt + OWN.raise;
+  else if (OWN.screens[st.gun.scope]) lens(p, "§r", 1);
   const fov = viewOf(st.gun);
   if (on && fov < 30) attempt(() => p.runCommand("camera @s fov_set 30 0.1 linear"));
   attempt(() => p.runCommand(on ? `camera @s fov_set ${fov} 0.15 linear` : "camera @s fov_clear 0.1 linear"));
+  mark(p, st, on);
+}
+/** Use: up to the eyes, or down again. While sneaking it works what is under the barrel. */
+function useGun(p, st) {
+  const now = system.currentTick, again = now - (st.usedAt ?? -99) < 6;            // the game says so twice, or again when the item changed
+  st.usedAt = now;
+  if (again) return;
+  if (p.isSneaking && !st.aiming && st.gun.rail === "launcher") return launch(p, st);
+  if (p.isSneaking && !st.aiming && st.gun.rail === "flashlight") { st.hudAt = now + 30; return switchLight(p); }
+  setAim(p, st, !st.aiming);
+}
+/** Hit: one shot. Guns that keep firing start with one hit and stop with the next, or fire a burst. */
+function hit(p, st, digging) {
+  const now = system.currentTick, going = digging && now - (st.hitAt ?? -99) < 9;     // whoever holds the button on a block keeps swinging
+  st.hitAt = now;
+  if (going) return;
+  if (p.isSneaking && !st.aiming) { st.using = false; return startReload(p); }
+  if (st.gun.auto && st.using && !OWN.burst) { st.using = false; return; }
+  if (st.gun.auto) { st.using = true; st.left = OWN.burst || Infinity; }
+  if (st.gun.own === "spin" && st.ammo > 0) { st.spunAt = now + OWN.spin; p.dimension.playSound("wl.spin", p.location, { volume: 1.5 }); }
+  pullTrigger(p, st);
 }
 
 function putAway(p, st) {
   save(p, st);
+  st.using = false;
   if (st.aiming) setAim(p, st, false);
   states.delete(p.id);
 }
@@ -75,17 +112,23 @@ function putAway(p, st) {
 const rounds = (st, kind = st.kind) => SPECIAL[kind]?.item ?? st.gun.ammo;
 /** What goes in next: special rounds out of the hotbar first, then normal ones. The last special ones in the gun are shot first. */
 function choose(p, st) {
+  if (OWN.plain.includes(st.gun.own)) return "none";
   const c = inventory(p);
   for (const [k, d] of Object.entries(SPECIAL)) for (let i = 0; i < 9; i++) if (c?.getItem(i)?.typeId === "wl:" + d.item) return k;
   if (st.kind === "none" || (!count(p, rounds(st)) && st.ammo > 0) || !count(p, st.gun.ammo)) return st.kind;
   return "none";
 }
 
+/** Rounds in the gun somebody holds, also the ones the item does not know about yet. */
+export const loadedIn = p => states.get(p.id)?.ammo ?? -1;
+export const aiming = p => !!states.get(p.id)?.aiming;
+export const firing = p => !!states.get(p.id)?.using;
+
 function hud(p, st) {
   st.hudAt = system.currentTick + 20;
   const left = count(p, rounds(st, st.ammo > 0 ? st.kind : choose(p, st))), nm = `§7${st.gun.name}   `;
   const low = st.ammo > 0 ? "§f" : "§c";
-  const note = st.reloadAt ? "   §eReloading" : st.ammo > 0 ? "" : left ? "   §ePunch to reload" : "";
+  const note = st.reloadAt ? "   §eReloading" : st.ammo > 0 ? "" : left ? "   §eShoot to reload" : "";
   const what = SPECIAL[st.kind] && st.ammo > 0 ? `  §6${SPECIAL[st.kind].short}` : "";
   p.onScreenDisplay.setActionBar(st.ammo <= 0 && !left ? `${nm}§cOut of ammo${tail(p)}` : `${nm}${low}${st.ammo} §8/ §7${left}${what}${note}${tail(p)}`);
 }
@@ -129,16 +172,19 @@ function finishReload(p, st) {
 // ---- firing ----
 function pullTrigger(p, st) {
   const now = system.currentTick;
+  if (st.gun.own === "spin" && st.ammo > 0 && !st.reloadAt && now < (st.spunAt ?? 0)) return;
   if (now < st.next || (st.reloadAt && !(st.gun.shells && st.ammo > 0))) return;
   st.reloadAt = 0;
   if (st.ammo <= 0) {
+    st.using = false;
     st.next = now + 8;
     p.dimension.playSound("wl.dry", p.location, { volume: 0.6 });
     return startReload(p);
   }
-  st.next = now + st.gun.delay;
+  st.next = now + Math.max(st.gun.delay, 1);
   st.ammo--;
   counted(st);
+  if (st.using && --st.left <= 0) st.using = false;
   fire(p, st);
   hud(p, st);
 }
@@ -153,10 +199,17 @@ const along = (o, d, t) => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z *
 
 function fire(p, st) {
   const g = st.gun, dim = p.dimension, from = p.getHeadLocation(), view = p.getViewDirection();
+  if (g.own === "rocket") {
+    dim.playSound("wl.rocket", p.location, { volume: 3 });
+    send(p, "missile");
+    kick(p, st, 1);
+    return;
+  }
   const steady = st.aiming && system.currentTick - st.aimAt >= (g.slow ?? 0);          // a long barrel takes a moment
   const range = steady ? g.range_aim : g.range, calm = 1 - perk(p, "steady"), spread = (steady ? g.aim : g.hip) * calm;
   dim.playSound("wl." + (g.muz === "silencer" ? "silenced" : g.base), p.location, { volume: g.muz === "silencer" ? 1 : 3 });
-  const kind = SPECIAL[st.kind], mine = attempt(() => p.getComponent("minecraft:riding")?.entityRidingOn?.id);
+  // a railgun goes through shields like Piercing Rounds, a flamethrower burns like Fire Rounds
+  const kind = g.own === "rail" ? SPECIAL.ap : g.own === "flame" ? { burn: OWN.burn } : SPECIAL[st.kind], flame = g.own === "flame", mine = attempt(() => p.getComponent("minecraft:riding")?.entityRidingOn?.id);
   let clang = false;
   const hits = new Map();
   let mark = 0;
@@ -165,7 +218,7 @@ function fire(p, st) {
     const stop = wall(dim, from, dir, range * 2);
     let end = stop ? stop.far : range * 2;
     let bodies = g.pierce + (kind?.pierce ?? 0);
-    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:wreck", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
+    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:wreck", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying", "wl:missile_flying"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
     for (const { entity: e, distance } of seen) {
       if (bodies <= 0) break;
       if (e.id === mine) continue;                             // out of the window, not through the door
@@ -186,7 +239,9 @@ function fire(p, st) {
       hits.set(e, (hits.get(e) ?? 0) + damage);
       attempt(() => dim.spawnParticle("minecraft:critical_hit_emitter", along(from, dir, distance)));
     }
-    if (i < 4) for (let t = 2; t < Math.min(end, 40); t += 4) attempt(() => dim.spawnParticle("minecraft:basic_crit_particle", along(from, dir, t)));
+    if (flame) for (let t = 1.2; t < Math.min(end, 9); t += 1.3) attempt(() => dim.spawnParticle("minecraft:basic_flame_particle", along({ ...from, y: from.y - 0.25 }, dir, t)));
+    else if (g.own === "rail") for (let t = 1.5; t < Math.min(end, 90); t += 1.2) attempt(() => dim.spawnParticle("minecraft:endrod", along({ ...from, y: from.y - 0.12 }, dir, t)));
+    else if (i < 4) for (let t = 2; t < Math.min(end, 40); t += 4) attempt(() => dim.spawnParticle("minecraft:basic_crit_particle", along(from, dir, t)));
     if (stop && bodies > 0) attempt(() => dim.spawnParticle("minecraft:basic_smoke_particle", along(from, dir, end - 0.1)));
   }
   let xp = 0;
@@ -203,8 +258,9 @@ function fire(p, st) {
   noise(p, g.noise);
   if (xp) gain(p, "gunplay", Math.max(1, Math.floor(xp)));
   if (mark) p.playSound("wl.hit", { volume: 0.6, pitch: mark === 2 ? 1.5 : 1 });
-  attempt(() => p.runCommand(`camerashake add @s ${Math.min(0.9, (st.aiming ? g.recoil_aim : g.recoil) * calm * 0.2).toFixed(2)} 0.12 rotational`));
+  kick(p, st, calm);
 }
+const kick = (p, { aiming, gun: g }, calm) => attempt(() => p.runCommand(`camerashake add @s ${Math.min(0.9, (aiming ? g.recoil_aim : g.recoil) * calm * 0.2).toFixed(2)} 0.12 rotational`));
 
 /** A gun with a lucky charm: now and then a kill leaves scrap. */
 function charm(dim, at) {
@@ -235,32 +291,29 @@ function tickPlayer(p) {
   if (!item || !GUNS[item.typeId]) return;
   if (!st) states.set(p.id, st = newState(p, item));
   const now = system.currentTick;
-  if (p.isSneaking !== st.aiming) setAim(p, st, p.isSneaking);
   if (st.reloadAt && now >= st.reloadAt) finishReload(p, st);
   if (st.using && st.gun.auto) pullTrigger(p, st);
   if (!st.using && !st.reloadAt && !st.saved && now > st.next + 4) save(p, st);
+  if (st.aiming && now >= st.lensAt) { st.lensAt = Infinity; if (OWN.screens[st.gun.scope]) lens(p, OWN.screens[st.gun.scope], 72000); }
   if (now >= st.hudAt) hud(p, st);
 }
 
 export function startGuns() {
-  world.afterEvents.itemStartUse.subscribe(({ source, itemStack }) => {
+  const use = ({ source, itemStack }) => {
     if (!GUNS[itemStack?.typeId]) return;
     const st = states.get(source.id);
-    if (!st || st.id !== itemStack.typeId) return;
-    st.using = true;
-    pullTrigger(source, st);
-  });
-  const stop = ({ source }) => { const st = states.get(source.id); if (st) st.using = false; };
-  world.afterEvents.itemStopUse.subscribe(stop);
-  world.afterEvents.itemReleaseUse.subscribe(stop);
+    if (st?.id === itemStack.typeId) useGun(source, st);
+  };
+  world.afterEvents.itemStartUse.subscribe(use);
+  world.afterEvents.itemUse.subscribe(use);
+  // hitting is shooting, so a gun digs nothing
+  world.beforeEvents.playerBreakBlock.subscribe(e => { if (GUNS[e.itemStack?.typeId]) e.cancel = true; });
   world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => {
     if (swingSource !== "Attack" && swingSource !== "Mine") return;
-    const st = states.get(player.id), rail = st?.gun.rail;
-    if (player.isSneaking && rail === "launcher") launch(player, st);
-    else if (player.isSneaking && rail === "flashlight") { if (system.currentTick >= (st.click ?? 0)) { st.click = system.currentTick + 6; st.hudAt = system.currentTick + 30; switchLight(player); } }
-    else startReload(player);
+    const st = states.get(player.id);
+    if (st && GUNS[hand(player)?.typeId]) hit(player, st, swingSource === "Mine");
   });
-  // a bayonet stabs whatever is punched. That punch is no reload
+  // a bayonet stabs whatever is hit
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => attempt(() => {
     const st = p.typeId === "minecraft:player" && states.get(p.id);
     if (!st?.gun.stab || !e.isValid || e.typeId === "wl:turret") return;

@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/lmg_scope_long_barrel_laser",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.916,
+        3.962,
+        -0.328
+      ],
+      "scale": [
+        0.9139,
+        0.9139,
+        0.9139
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        3.916,
+        3.962,
+        -0.328
+      ],
+      "scale": [
+        0.9139,
+        0.9139,
+        0.9139
+      ]
+    }
+  }
+}

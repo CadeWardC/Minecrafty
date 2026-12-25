@@ -3,9 +3,6 @@ execute if score @s wl.made matches 0.. run function wl:ui/who {uk:"made"}
 scoreboard players operation #r wl.v = @s wl.made
 scoreboard players set @s wl.made -1
 execute if score #took wl.v matches 0 run return 0
-execute if score #r wl.v matches 102 run return run function wl:ui/elec_bench/build_102
-execute if score #r wl.v matches 103 run return run function wl:ui/elec_bench/build_103
-execute if score #r wl.v matches 104 run return run function wl:ui/elec_bench/build_104
 execute if score #r wl.v matches 105 run return run function wl:ui/elec_bench/build_105
 execute if score #r wl.v matches 106 run return run function wl:ui/elec_bench/build_106
 execute if score #r wl.v matches 107 run return run function wl:ui/elec_bench/build_107
@@ -32,3 +29,6 @@ execute if score #r wl.v matches 127 run return run function wl:ui/elec_bench/bu
 execute if score #r wl.v matches 128 run return run function wl:ui/elec_bench/build_128
 execute if score #r wl.v matches 129 run return run function wl:ui/elec_bench/build_129
 execute if score #r wl.v matches 130 run return run function wl:ui/elec_bench/build_130
+execute if score #r wl.v matches 131 run return run function wl:ui/elec_bench/build_131
+execute if score #r wl.v matches 132 run return run function wl:ui/elec_bench/build_132
+execute if score #r wl.v matches 133 run return run function wl:ui/elec_bench/build_133

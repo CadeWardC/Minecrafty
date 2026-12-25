@@ -1,6 +1,3 @@
-execute if score #use wl.v matches 1102 run return run function wl:ui/elec_bench/fill_102
-execute if score #use wl.v matches 1103 run return run function wl:ui/elec_bench/fill_103
-execute if score #use wl.v matches 1104 run return run function wl:ui/elec_bench/fill_104
 execute if score #use wl.v matches 1105 run return run function wl:ui/elec_bench/fill_105
 execute if score #use wl.v matches 1106 run return run function wl:ui/elec_bench/fill_106
 execute if score #use wl.v matches 1107 run return run function wl:ui/elec_bench/fill_107
@@ -27,3 +24,6 @@ execute if score #use wl.v matches 1127 run return run function wl:ui/elec_bench
 execute if score #use wl.v matches 1128 run return run function wl:ui/elec_bench/fill_128
 execute if score #use wl.v matches 1129 run return run function wl:ui/elec_bench/fill_129
 execute if score #use wl.v matches 1130 run return run function wl:ui/elec_bench/fill_130
+execute if score #use wl.v matches 1131 run return run function wl:ui/elec_bench/fill_131
+execute if score #use wl.v matches 1132 run return run function wl:ui/elec_bench/fill_132
+execute if score #use wl.v matches 1133 run return run function wl:ui/elec_bench/fill_133

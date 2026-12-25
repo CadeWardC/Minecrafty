@@ -1,0 +1,39 @@
+{
+  "parent": "wl:item/rifle_scope_silencer_bipod",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -7.02,
+        4.23,
+        0.44
+      ],
+      "scale": [
+        0.9414,
+        0.9414,
+        0.9414
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        7.02,
+        4.23,
+        0.44
+      ],
+      "scale": [
+        0.9414,
+        0.9414,
+        0.9414
+      ]
+    }
+  }
+}

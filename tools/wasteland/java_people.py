@@ -62,7 +62,7 @@ def build(B):
     fn("haven/free", "scoreboard players set @s wl.calm 0\nexecute if entity @s[gamemode=adventure] run gamemode survival @s")
     fn("haven/look", f"""
     execute if entity @s[tag=!wl.found] if entity @a[distance=..38] run function wl:haven/found
-    execute {zone} as @e[type=#wl:hostile,tag=!wl.hunter,{box}] at @s run function wl:haven/expel
+    execute {zone} as @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.hunter,{box}] at @s run function wl:haven/expel
     execute as @e[type=minecraft:marker,tag=wl.post,distance=..40] at @s unless entity @e[type=minecraft:mannequin,tag=wl.person,distance=..1.5] run function wl:haven/person
     execute as @e[type=minecraft:mannequin,tag=wl.person,distance=..40] at @s if entity @a[distance=..9] run rotate @s facing entity @p eyes
     """)
@@ -445,7 +445,7 @@ def build(B):
     particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1 force
     playsound wl:boom hostile @a ~ ~ ~ 4
     execute as @a[distance=..4,{ALIVE}] run damage @s {H['blast']} wl:blast
-    execute as @e[type=#wl:hostile,distance=..5] run damage @s 30 wl:blast
+    execute as @e[type=#wl:hostile,tag=!wl.pet,distance=..5] run damage @s 30 wl:blast
     loot spawn ~ ~1 ~ loot wl:cache/hunter
     """)
 

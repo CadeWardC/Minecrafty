@@ -628,7 +628,7 @@
                 "minecraft:item_model": "wl:flashlight",
                 "minecraft:lore": [
                   {
-                    "text": "Lights up the dark. Aim and reload to switch it",
+                    "text": "Lights up the dark. Sneak to switch it: F on Java, Use on Bedrock",
                     "color": "gray",
                     "italic": false
                   }

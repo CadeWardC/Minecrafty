@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:bird",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/bird"
+      },
+      "geometry": {
+        "default": "geometry.wl_bird"
+      },
+      "animations": {
+        "fly": "animation.wl_bird.fly"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#4a4e42",
+        "overlay_color": "#c4964a"
+      }
+    }
+  }
+}
