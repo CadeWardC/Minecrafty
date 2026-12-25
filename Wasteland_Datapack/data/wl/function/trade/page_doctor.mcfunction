@@ -1,4 +1,4 @@
-execute store result score #scrap wl.v store result storage wl:ui t.scrap int 1 run clear @s minecraft:music_disc_relic[minecraft:custom_data~{wl:"scrap"}] 0
+execute store result score #scrap wl.v store result storage wl:ui t.scrap int 1 run clear @s *[minecraft:custom_data~{wl:"scrap"}] 0
 data modify storage wl:ui t.c28 set value "dark_gray"
 execute if score #scrap wl.v matches 10.. run data modify storage wl:ui t.c28 set value "white"
 data modify storage wl:ui t.c29 set value "dark_gray"

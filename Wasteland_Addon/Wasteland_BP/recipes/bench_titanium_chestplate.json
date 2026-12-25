@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_titanium_chestplate"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "T T",
+      "TPT",
+      "TTT"
+    ],
+    "key": {
+      "T": {
+        "item": "wl:titanium"
+      },
+      "P": {
+        "item": "wl:plastic"
+      }
+    },
+    "result": {
+      "item": "wl:titanium_chestplate",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

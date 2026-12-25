@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BB",
+    "SS"
+  ],
+  "key": {
+    "B": "minecraft:music_disc_13",
+    "S": "minecraft:music_disc_otherside"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Long Barrel"
+      },
+      "minecraft:item_model": "wl:long_barrel",
+      "minecraft:lore": [
+        {
+          "text": "Reaches 40% farther. Takes half a second to aim",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "long_barrel"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

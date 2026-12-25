@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_scrap_chestplate"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "C C",
+      "CLC",
+      "CCC"
+    ],
+    "key": {
+      "C": {
+        "item": "wl:scrap"
+      },
+      "L": {
+        "item": "minecraft:leather"
+      }
+    },
+    "result": {
+      "item": "wl:scrap_chestplate",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

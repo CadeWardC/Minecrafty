@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_rotor"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "SOS",
+      "OSO",
+      "SOS"
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      },
+      "O": {
+        "item": "minecraft:copper_ingot"
+      }
+    },
+    "result": {
+      "item": "wl:rotor",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

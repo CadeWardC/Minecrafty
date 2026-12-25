@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SBS",
+    "SBS",
+    "PJP"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "B": "minecraft:music_disc_13",
+    "P": "minecraft:music_disc_strad",
+    "J": "minecraft:music_disc_blocks"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Grenade Launcher"
+      },
+      "minecraft:item_model": "wl:launcher",
+      "minecraft:lore": [
+        {
+          "text": "Aim and reload to fire a Grenade",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "launcher"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

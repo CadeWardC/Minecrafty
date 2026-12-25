@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "LKL",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "L": "minecraft:leather",
+    "K": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Wing Panel"
+      },
+      "minecraft:item_model": "wl:wing",
+      "minecraft:lore": [
+        {
+          "text": "Aircraft part",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "wing"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

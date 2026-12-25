@@ -5,7 +5,7 @@
   "group": "wl_titanium",
   "ingredient": "minecraft:music_disc_ward",
   "result": {
-    "id": "minecraft:music_disc_5",
+    "id": "minecraft:arms_up_pottery_sherd",
     "count": 1,
     "components": {
       "minecraft:item_name": {

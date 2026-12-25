@@ -1,0 +1,2 @@
+scoreboard players set #r wl.v -96
+execute if score #n_body wl.v matches 10.. if score #n_extra wl.v matches 6.. run scoreboard players set #r wl.v 94

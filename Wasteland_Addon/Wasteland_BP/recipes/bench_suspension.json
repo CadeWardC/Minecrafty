@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_suspension"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      " S ",
+      "RSR",
+      " S "
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      },
+      "R": {
+        "item": "wl:rubber"
+      }
+    },
+    "result": {
+      "item": "wl:suspension",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

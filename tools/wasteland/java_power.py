@@ -87,8 +87,6 @@ def build(B):
     execute if entity @s[tag=wl.d_gate] {held('gate')} run return run function wl:power/stack_gate
     execute if entity @s[tag=wl.d_gate,tag=!wl.on] run return run function wl:power/by_hand
     execute if entity @s[tag=wl.d_gas_pump] if items entity {WHO} weapon.mainhand {pred('empty_can')} run return run function wl:power/draw_can
-    execute if entity @s[tag=wl.d_power_bench] run scoreboard players set #b wl.v 1
-    execute if entity @s[tag=wl.d_power_bench] run return run execute as {WHO} at @s run function wl:bench/open
     execute if entity @s[tag=wl.d_chem] run function wl:power/solve_now
     execute if entity @s[tag=wl.d_chem,tag=wl.on] run return run execute as {WHO} at @s run function wl:power/open_chem
     execute if entity @s[tag=wl.d_monitor] run function wl:power/solve_now
@@ -112,7 +110,7 @@ def build(B):
     function wl:power/tell
     """)
     fn("power/solve_now", f"scoreboard players set #dirty {V} 1\nscoreboard players set #real {V} 0\nfunction wl:power/solve")
-    fn("power/open_chem", f"playsound minecraft:block.brewing_stand.brew block @s ~ ~ ~ .8 1\ndata modify storage wl:ui d.msg set value \" \"\ndata modify storage wl:ui d.col set value \"gray\"\nfunction wl:bench/tab_{B['CH'] - 2}")
+    fn("power/open_chem", f"playsound minecraft:block.brewing_stand.brew block @s ~ ~ ~ .8 1\ndata modify storage wl:ui d.msg set value \" \"\ndata modify storage wl:ui d.col set value \"gray\"\nfunction wl:bench/tab_chem")
     fn("power/repair", f"""
     scoreboard players set #fixed {V} 0
     function wl:dev/fix

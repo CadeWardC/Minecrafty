@@ -4,14 +4,14 @@ from PIL import Image, ImageDraw
 
 # key -> name, tooltip, menu color, its tabs. The Workbench comes out of a crafting table, the others out of the Workbench
 BENCHES = {
-    "workbench":    dict(name="Workbench", tip="Armor, defenses, salvage and the other benches", color="gold", tabs=["Benches", "Armor", "Defenses", "Salvage"]),
-    "gun_bench":    dict(name="Gunsmithing Bench", tip="Guns, gun parts and ammo", color="gold", tabs=["Guns", "Gun Parts", "Ammo"]),
-    "attach_bench": dict(name="Attachment Bench", tip="Scopes and accessories, and fitting them to your gun", color="light_purple", tabs=["Scopes", "Accessories"]),
-    "garage_bench": dict(name="Garage Bench", tip="Cars, bikes, their parts and upgrades", color="aqua", tabs=["Vehicles", "Vehicle Parts", "Car Upgrades"]),
-    "air_bench":    dict(name="Aircraft Bench", tip="Planes, helicopters and their parts", color="yellow", tabs=["Aircraft", "Aircraft Parts"]),
-    "elec_bench":   dict(name="Electrical Bench", tip="Cables, lights, generators and machines", color="gold", tabs=["Electric Parts", "Power", "Machines", "Gadgets"]),
+    "workbench":    dict(name="Workbench", tip="A crafting table for parts, ammo, armor and defenses", color="gold", tabs=["Benches", "Armor", "Defenses", "Salvage", "Gun Parts", "Ammo", "Scopes", "Accessories", "Vehicle Parts", "Aircraft Parts", "Electric Parts"]),
+    "gun_bench":    dict(name="Gunsmithing Bench", tip="Puts guns together out of parts", color="gold", tabs=["Guns"]),
+    "attach_bench": dict(name="Attachment Bench", tip="Fits scopes and accessories to your gun", color="light_purple", tabs=[]),
+    "garage_bench": dict(name="Garage Bench", tip="Puts cars, bikes and upgrades together", color="aqua", tabs=["Vehicles", "Car Upgrades"]),
+    "air_bench":    dict(name="Aircraft Bench", tip="Puts planes and helicopters together", color="yellow", tabs=["Aircraft"]),
+    "elec_bench":   dict(name="Electrical Bench", tip="Cables, lights, generators and machines", color="gold", tabs=["Power", "Machines", "Gadgets"]),
 }
-PICK_UP = {"java": "Place it, then right-click. Sneak and punch to pick it up"}
+PICK_UP = {"java": "Place it, then right-click. Mine it to pick it up"}
 BENCH_OF = {t: k for k, b in BENCHES.items() for t in b["tabs"]}
 
 STEEL = [(62, 70, 82), (104, 116, 132), (150, 163, 180), (205, 216, 228)]; WOOD = [(64, 40, 22), (100, 66, 38), (138, 94, 56), (170, 122, 78)]; BRASS = [(110, 74, 24), (176, 128, 44), (222, 178, 74), (250, 226, 142)]

@@ -1,0 +1,22 @@
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"steel"}] run return run function wl:ui/elec_bench/in_steel {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"plastic"}] run return run function wl:ui/elec_bench/in_plastic {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"copper_wire"}] run return run function wl:ui/elec_bench/in_copper_wire {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"circuit"}] run return run function wl:ui/elec_bench/in_circuit {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"control_panel"}] run return run function wl:ui/elec_bench/in_control_panel {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"battery"}] run return run function wl:ui/elec_bench/in_battery {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"transformer"}] run return run function wl:ui/elec_bench/in_transformer {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"motor"}] run return run function wl:ui/elec_bench/in_motor {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"engine"}] run return run function wl:ui/elec_bench/in_engine {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) minecraft:glass run return run function wl:ui/elec_bench/in_glass {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"rubber"}] run return run function wl:ui/elec_bench/in_rubber {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) minecraft:redstone run return run function wl:ui/elec_bench/in_redstone {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"scrap"}] run return run function wl:ui/elec_bench/in_scrap {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"titanium"}] run return run function wl:ui/elec_bench/in_titanium {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) minecraft:stick run return run function wl:ui/elec_bench/in_stick {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"acid"}] run return run function wl:ui/elec_bench/in_acid {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) minecraft:gunpowder run return run function wl:ui/elec_bench/in_gunpowder {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"medkit"}] run return run function wl:ui/elec_bench/in_medkit {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"wheel"}] run return run function wl:ui/elec_bench/in_wheel {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"lens"}] run return run function wl:ui/elec_bench/in_lens {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"silicon"}] run return run function wl:ui/elec_bench/in_silicon {c:$(c)}
+$function wl:ui/back {c:$(c)}

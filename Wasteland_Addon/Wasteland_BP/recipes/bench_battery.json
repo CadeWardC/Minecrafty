@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_battery"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "O O",
+      "DSD"
+    ],
+    "key": {
+      "O": {
+        "item": "minecraft:copper_ingot"
+      },
+      "D": {
+        "item": "minecraft:redstone"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:battery",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

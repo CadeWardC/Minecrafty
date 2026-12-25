@@ -1,0 +1,6 @@
+function wl:ui/who {uk:"on_laser"}
+data modify storage wl:gun h.rail set value "none"
+scoreboard players set #new wl.v 1
+execute as @a[tag=wl.cur,limit=1] run return run item replace entity @s player.cursor with minecraft:music_disc_5[minecraft:item_name={"text": "Laser"},minecraft:item_model="wl:laser",minecraft:lore=[{"text": "Twice as accurate without aiming", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "laser"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable]
+execute if score #took wl.v matches 1 run return run give @a[tag=wl.took,limit=1] minecraft:music_disc_5[minecraft:item_name={"text": "Laser"},minecraft:item_model="wl:laser",minecraft:lore=[{"text": "Twice as accurate without aiming", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "laser"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable]
+give @p[distance=..10] minecraft:music_disc_5[minecraft:item_name={"text": "Laser"},minecraft:item_model="wl:laser",minecraft:lore=[{"text": "Twice as accurate without aiming", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "laser"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable]

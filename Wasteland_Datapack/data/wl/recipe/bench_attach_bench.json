@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SNS",
+    "KKK",
+    "K K"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "N": "minecraft:music_disc_far",
+    "K": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:bat_spawn_egg",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Attachment Bench"
+      },
+      "minecraft:item_model": "wl:attach_bench",
+      "minecraft:lore": [
+        {
+          "text": "Fits scopes and accessories to your gun",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Place it, then right-click. Mine it to pick it up",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "common",
+      "minecraft:custom_data": {
+        "wl": "attach_bench"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:entity_data": {
+        "id": "minecraft:marker",
+        "Tags": [
+          "wl.place",
+          "wl.b",
+          "wl.b_attach_bench"
+        ]
+      }
+    }
+  },
+  "show_notification": false
+}

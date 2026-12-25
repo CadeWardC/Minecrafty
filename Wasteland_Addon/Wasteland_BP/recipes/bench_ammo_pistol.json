@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_ammo_pistol"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "S",
+      "Y",
+      "Y"
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      },
+      "Y": {
+        "item": "minecraft:gunpowder"
+      }
+    },
+    "result": {
+      "item": "wl:ammo_pistol",
+      "count": 24
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SSS",
+    "P P"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "P": "minecraft:music_disc_strad"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Silencer"
+      },
+      "minecraft:item_model": "wl:silencer",
+      "minecraft:lore": [
+        {
+          "text": "Few zombies hear you. 10% less damage",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "silencer"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

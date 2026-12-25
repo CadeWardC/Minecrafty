@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SIS",
+    "SSS",
+    "C C"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "I": "minecraft:archer_pottery_sherd",
+    "C": "minecraft:music_disc_relic"
+  },
+  "result": {
+    "id": "minecraft:bat_spawn_egg",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Aircraft Bench"
+      },
+      "minecraft:item_model": "wl:air_bench",
+      "minecraft:lore": [
+        {
+          "text": "Puts planes and helicopters together",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Place it, then right-click. Mine it to pick it up",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "common",
+      "minecraft:custom_data": {
+        "wl": "air_bench"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:entity_data": {
+        "id": "minecraft:marker",
+        "Tags": [
+          "wl.place",
+          "wl.b",
+          "wl.b_air_bench"
+        ]
+      }
+    }
+  },
+  "show_notification": false
+}

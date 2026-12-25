@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_quick_mag"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "PMP",
+      " R "
+    ],
+    "key": {
+      "P": {
+        "item": "wl:plastic"
+      },
+      "M": {
+        "item": "wl:magazine"
+      },
+      "R": {
+        "item": "wl:rubber"
+      }
+    },
+    "result": {
+      "item": "wl:quick_mag",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

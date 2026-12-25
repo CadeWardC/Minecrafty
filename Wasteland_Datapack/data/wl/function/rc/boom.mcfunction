@@ -1,6 +1,6 @@
 execute at @e[type=minecraft:pig,tag=wl.my,limit=1] run summon minecraft:item_display ~ ~.2 ~ {Tags:["wl.rcb"]}
 scoreboard players operation @e[type=minecraft:item_display,tag=wl.rcb] wl.pid = @s wl.pid
-execute unless score @s wl.gm matches 1 if items entity @s weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"rc_car"}] run item replace entity @s weapon.mainhand with minecraft:air
+execute unless score @s wl.gm matches 1 if items entity @s weapon.mainhand *[minecraft:custom_data~{wl:"rc_car"}] run item replace entity @s weapon.mainhand with minecraft:air
 scoreboard players set @s wl.gad 4
 scoreboard players set @s wl.gt 0
 # you still see it for a moment, from a little above

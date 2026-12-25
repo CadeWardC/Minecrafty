@@ -1,0 +1,1 @@
+$give @s minecraft:arms_up_pottery_sherd[minecraft:item_name={"text": "Titanium"},minecraft:item_model="wl:titanium",minecraft:lore=[{"text": "Light and very strong. For the best things", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "titanium"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

@@ -1,0 +1,1 @@
+$give @s minecraft:music_disc_cat[minecraft:item_name={"text": "Gun Receiver"},minecraft:item_model="wl:receiver",minecraft:lore=[{"text": "Gun part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "receiver"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

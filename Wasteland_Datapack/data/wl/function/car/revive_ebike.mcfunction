@@ -1,15 +1,15 @@
 scoreboard players set #ok wl.v 1
-execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] minecraft:music_disc_5[minecraft:custom_data~{wl:"battery"}] 0
+execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] *[minecraft:custom_data~{wl:"battery"}] 0
 execute if score #n wl.v matches ..0 run scoreboard players set #ok wl.v 0
-execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] minecraft:music_disc_5[minecraft:custom_data~{wl:"copper_wire"}] 0
+execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] *[minecraft:custom_data~{wl:"copper_wire"}] 0
 execute if score #n wl.v matches ..3 run scoreboard players set #ok wl.v 0
-execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] minecraft:music_disc_5[minecraft:custom_data~{wl:"circuit"}] 0
+execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] *[minecraft:custom_data~{wl:"circuit"}] 0
 execute if score #n wl.v matches ..0 run scoreboard players set #ok wl.v 0
 execute if entity @a[tag=wl.who,gamemode=creative] run scoreboard players set #ok wl.v 1
 execute if score #ok wl.v matches 0 run return run title @a[tag=wl.who] actionbar {"text": "Broken. To repair it, bring 1x Car Battery, 4x Copper Wire, 1x Circuit Board, then tap it", "color": "yellow"}
-clear @a[tag=wl.who,gamemode=!creative] minecraft:music_disc_5[minecraft:custom_data~{wl:"battery"}] 1
-clear @a[tag=wl.who,gamemode=!creative] minecraft:music_disc_5[minecraft:custom_data~{wl:"copper_wire"}] 4
-clear @a[tag=wl.who,gamemode=!creative] minecraft:music_disc_5[minecraft:custom_data~{wl:"circuit"}] 1
+clear @a[tag=wl.who,gamemode=!creative] *[minecraft:custom_data~{wl:"battery"}] 1
+clear @a[tag=wl.who,gamemode=!creative] *[minecraft:custom_data~{wl:"copper_wire"}] 4
+clear @a[tag=wl.who,gamemode=!creative] *[minecraft:custom_data~{wl:"circuit"}] 1
 tag @s remove wl.broken
 scoreboard players set @s wl.hp 48
 scoreboard players set @s wl.fuel 225000

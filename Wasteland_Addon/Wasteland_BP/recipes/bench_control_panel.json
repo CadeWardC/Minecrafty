@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_control_panel"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "GSG",
+      "WIW",
+      "W W"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:glass"
+      },
+      "S": {
+        "item": "wl:steel"
+      },
+      "W": {
+        "item": "wl:copper_wire"
+      },
+      "I": {
+        "item": "wl:circuit"
+      }
+    },
+    "result": {
+      "item": "wl:control_panel",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

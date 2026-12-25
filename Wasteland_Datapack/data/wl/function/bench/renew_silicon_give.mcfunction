@@ -1,0 +1,1 @@
+$give @s minecraft:angler_pottery_sherd[minecraft:item_name={"text": "Silicon"},minecraft:item_model="wl:silicon",minecraft:lore=[{"text": "For circuit boards and solar panels", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "silicon"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

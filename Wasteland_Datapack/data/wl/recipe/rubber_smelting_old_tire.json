@@ -5,7 +5,7 @@
   "group": "wl_rubber",
   "ingredient": "minecraft:music_disc_bounce",
   "result": {
-    "id": "minecraft:music_disc_5",
+    "id": "minecraft:music_disc_stal",
     "count": 1,
     "components": {
       "minecraft:item_name": {

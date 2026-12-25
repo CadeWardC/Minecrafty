@@ -279,27 +279,16 @@ export function launch(p, st) {
 // ---- scopes and accessories: a gun with something on it is an item of its own, except for the magazine, which does not show ----
 export const heldGun = p => GUNS[hand(p)?.typeId];
 const HIDDEN = ["mag", "trigger", "charm"];
-const ALL = { ...Object.fromEntries(Object.entries(SCOPES).map(([k, n]) => [k, { name: n, slot: "scope" }])), ...PARTS };
+const slotOf = k => PARTS[k]?.slot ?? "scope";
 const idOf = g => "wl:" + [g.base, ...[g.scope, g.muz, g.rail].filter(k => k !== "none")].join("_");
-/** Everything that is on the gun in hand. */
-export function fitted(p) {
-  const item = hand(p), g = GUNS[item?.typeId];
-  return g ? [g.scope, g.muz, g.rail].filter(k => k !== "none").concat(unseen(item)) : [];
+/** What is on a gun: { scope: "red_dot", muzzle: "silencer", ... }. */
+export function partsOf(item) {
+  const g = GUNS[item?.typeId];
+  return g ? Object.fromEntries([g.scope, g.muz, g.rail].filter(k => k !== "none").concat(unseen(item)).map(k => [slotOf(k), k])) : {};
 }
-/** Fits something to the gun in hand (or takes everything off with "none") and returns the line to show. */
-export function fitPart(p, key) {
-  const item = hand(p), g = GUNS[item?.typeId], on = fitted(p);
-  if (!g) return "§cHold the gun in your main hand first";
-  if (key === "none" && !on.length) return "§cNothing is fitted to this gun";
-  if (on.includes(key)) return `§7It already has a ${ALL[key].name}`;
-  const slot = ALL[key]?.slot, part = { scope: "scope", muzzle: "muz", rail: "rail" }[slot], now = key === "none" ? { base: g.base, scope: "none", muz: "none", rail: "none" } : { ...g, ...(part ? { [part]: key } : {}) }, id = idOf(now);
-  if (key !== "none" && (!GUNS[id] || PARTS[key] && !PARTS[key].fits.includes(g.base))) return `§cThe ${ALL[key].name} does not fit this gun`;
-  if (key !== "none" && !count(p, key)) return `§cYou need a ${ALL[key].name}. Build one in the ${slot === "scope" ? "Scopes" : "Accessories"} tab`;
-  const st = states.get(p.id), ammo = st ? st.ammo : item.getDynamicProperty(AMMO) ?? 0, kind = st ? st.kind : item.getDynamicProperty(KIND) ?? "none";
-  if (st) { st.saved = true; putAway(p, st); }
-  if (key !== "none") take(p, key, 1);
-  p.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand, makeGun(id, ammo, key === "none" ? [] : [...on.filter(k => HIDDEN.includes(ALL[k].slot) && ALL[k].slot !== slot), ...(HIDDEN.includes(slot) ? [key] : [])], kind));
-  for (const k of on) if (key === "none" || ALL[k].slot === slot) give(p, k, 1);
-  p.playSound("smithing_table.use", { pitch: 1.3 });
-  return key === "none" ? "§aEverything taken off" : `§aFitted ${ALL[key].name}`;
+/** The same gun with other things on it. Undefined when something doesn't fit. */
+export function refit(item, on) {
+  const { base } = GUNS[item.typeId], id = idOf({ base, scope: on.scope ?? "none", muz: on.muzzle ?? "none", rail: on.rail ?? "none" });
+  if (!GUNS[id] || Object.values(on).some(k => PARTS[k] && !PARTS[k].fits.includes(base))) return;
+  return makeGun(id, item.getDynamicProperty(AMMO) ?? 0, HIDDEN.map(s => on[s]).filter(k => k), item.getDynamicProperty(KIND) ?? "none");
 }

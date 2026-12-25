@@ -11,7 +11,7 @@ scoreboard players operation #n wl.v *= #m wl.v
 scoreboard players operation #n wl.v /= #1000 wl.v
 scoreboard players operation @s wl.hp += #n wl.v
 execute if score @s wl.hp > #full wl.v run scoreboard players operation @s wl.hp = #full wl.v
-clear @a[tag=wl.who,gamemode=!creative] minecraft:music_disc_otherside[minecraft:custom_data~{wl:"steel"}] 1
+clear @a[tag=wl.who,gamemode=!creative] *[minecraft:custom_data~{wl:"steel"}] 1
 scoreboard players operation #xp wl.v = @s wl.hp
 scoreboard players operation #xp wl.v -= #was wl.v
 scoreboard players operation #xp wl.v /= #5 wl.v

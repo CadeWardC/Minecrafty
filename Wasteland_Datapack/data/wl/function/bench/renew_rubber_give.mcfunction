@@ -1,0 +1,1 @@
+$give @s minecraft:music_disc_stal[minecraft:item_name={"text": "Rubber"},minecraft:item_model="wl:rubber",minecraft:lore=[{"text": "Keeps the power in the wire", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "rubber"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

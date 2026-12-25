@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_flashlight"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "GNP",
+      "WW "
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:glass"
+      },
+      "N": {
+        "item": "wl:lens"
+      },
+      "P": {
+        "item": "wl:plastic"
+      },
+      "W": {
+        "item": "wl:copper_wire"
+      }
+    },
+    "result": {
+      "item": "wl:flashlight",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

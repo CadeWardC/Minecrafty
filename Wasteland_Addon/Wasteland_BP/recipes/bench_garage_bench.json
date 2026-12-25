@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_garage_bench"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "SSS",
+      "CCC",
+      "S S"
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      },
+      "C": {
+        "item": "wl:scrap"
+      }
+    },
+    "result": {
+      "item": "wl:garage_bench",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

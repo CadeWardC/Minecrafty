@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_copper_wire"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "OO"
+    ],
+    "key": {
+      "O": {
+        "item": "minecraft:copper_ingot"
+      }
+    },
+    "result": {
+      "item": "wl:copper_wire",
+      "count": 8
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

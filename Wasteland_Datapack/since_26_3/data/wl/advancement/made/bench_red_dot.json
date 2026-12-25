@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "made": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "wl:bench_red_dot"
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:made/bench_red_dot"
+  }
+}

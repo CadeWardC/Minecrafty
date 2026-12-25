@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_launcher"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "SBS",
+      "SBS",
+      "PJP"
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      },
+      "B": {
+        "item": "wl:barrel"
+      },
+      "P": {
+        "item": "wl:plastic"
+      },
+      "J": {
+        "item": "wl:trigger"
+      }
+    },
+    "result": {
+      "item": "wl:launcher",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

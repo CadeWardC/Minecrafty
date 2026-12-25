@@ -1,0 +1,1 @@
+$give @s minecraft:music_disc_far[minecraft:item_name={"text": "Optic Lens"},minecraft:item_model="wl:lens",minecraft:lore=[{"text": "Scope part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "lens"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

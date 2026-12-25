@@ -151,7 +151,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_far",
           "weight": 4,
           "modifier": [
             {
@@ -234,7 +234,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:archer_pottery_sherd",
           "weight": 9,
           "modifier": [
             {
@@ -271,7 +271,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_wait",
           "weight": 14,
           "modifier": [
             {
@@ -345,7 +345,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_strad",
           "weight": 8,
           "modifier": [
             {

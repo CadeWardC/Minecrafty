@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_turret"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "BVS",
+      "DJD",
+      "SSS"
+    ],
+    "key": {
+      "B": {
+        "item": "wl:barrel"
+      },
+      "V": {
+        "item": "wl:receiver"
+      },
+      "S": {
+        "item": "wl:steel"
+      },
+      "D": {
+        "item": "minecraft:redstone"
+      },
+      "J": {
+        "item": "wl:trigger"
+      }
+    },
+    "result": {
+      "item": "wl:turret",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

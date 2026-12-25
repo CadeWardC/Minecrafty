@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "made": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "wl:bench_propeller"
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:made/bench_propeller"
+  }
+}

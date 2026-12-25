@@ -1090,6 +1090,12 @@
     },
     "wl_lmg_scope_long_barrel_bipod": {
       "textures": "textures/items/wl/lmg_scope_long_barrel_bipod"
+    },
+    "wl_ui_book": {
+      "textures": "textures/items/wl/ui_book"
+    },
+    "wl_ui_more": {
+      "textures": "textures/items/wl/ui_more"
     }
   }
 }

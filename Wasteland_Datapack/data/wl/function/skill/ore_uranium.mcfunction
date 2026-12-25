@@ -14,5 +14,5 @@ scoreboard players operation #m wl.v *= @s wl.digging
 execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
-execute if score #lucky wl.v matches 1 unless items entity @s weapon.mainhand *[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]] run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Uranium"},minecraft:item_model="wl:uranium",minecraft:lore=[{"text": "Burns whoever carries it without a Hazard Suit", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "uranium"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+execute if score #lucky wl.v matches 1 unless items entity @s weapon.mainhand *[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]] run give @s minecraft:blade_pottery_sherd[minecraft:item_name={"text": "Uranium"},minecraft:item_model="wl:uranium",minecraft:lore=[{"text": "Burns whoever carries it without a Hazard Suit", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "uranium"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
 function wl:skill/ore_uranium

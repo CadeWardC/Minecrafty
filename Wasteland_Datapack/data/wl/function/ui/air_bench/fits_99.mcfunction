@@ -1,0 +1,2 @@
+scoreboard players set #r wl.v -101
+execute if score #n_blades wl.v matches 1.. if score #n_engine wl.v matches 1.. if score #n_controls wl.v matches 1.. if score #n_frame wl.v matches 1.. if score #n_battery wl.v matches 1.. if score #n_body wl.v matches 4.. run scoreboard players set #r wl.v 99

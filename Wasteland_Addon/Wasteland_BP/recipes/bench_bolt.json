@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_bolt"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      " CC",
+      "SSS",
+      "S  "
+    ],
+    "key": {
+      "C": {
+        "item": "wl:scrap"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:bolt",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

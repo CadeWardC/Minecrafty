@@ -5,7 +5,7 @@
   "group": "wl_silicon",
   "ingredient": "minecraft:music_disc_lava_chicken",
   "result": {
-    "id": "minecraft:music_disc_5",
+    "id": "minecraft:angler_pottery_sherd",
     "count": 1,
     "components": {
       "minecraft:item_name": {

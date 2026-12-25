@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_laser"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "NNP",
+      "WIW"
+    ],
+    "key": {
+      "N": {
+        "item": "wl:lens"
+      },
+      "P": {
+        "item": "wl:plastic"
+      },
+      "W": {
+        "item": "wl:copper_wire"
+      },
+      "I": {
+        "item": "wl:circuit"
+      }
+    },
+    "result": {
+      "item": "wl:laser",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+item replace block ~ ~ ~ container.17 with minecraft:music_disc_5[minecraft:item_name={"text": "Power Cable x2", "color": "green"},minecraft:item_model="wl:cable",minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:lore=[{"italic": false, "text": "Take it to build it. This uses:", "color": "white"}, {"italic": false, "text": "3 Copper Wire", "color": "gray"}, {"italic": false, "text": "1 Rubber", "color": "gray"}],minecraft:custom_data={"ui": 1b, "uk": "made"},minecraft:max_stack_size=1]
+playsound minecraft:block.note_block.hat block @a ~ ~ ~ .5 1.6

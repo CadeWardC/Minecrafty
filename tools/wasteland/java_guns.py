@@ -95,6 +95,9 @@ def build(B):
     # ---- reading and writing the gun in hand ----
     fn("gun/read", """
     data modify storage wl:gun h set from entity @s SelectedItem.components."minecraft:custom_data".gun
+    function wl:gun/upgrade
+    """)
+    fn("gun/upgrade", """
     # guns from before 0.7 know nothing about accessories, and those from before 0.8 only a silencer and a bigger magazine
     execute unless data storage wl:gun h.rail run data merge storage wl:gun {h:{rail:"none",kind:"none"}}
     execute unless data storage wl:gun h.mz run function wl:gun/older
@@ -449,55 +452,6 @@ def build(B):
     fn("gun/make_vid", '$data modify storage wl:gun h.vid set value "$(id)"')
     for f in ("scope", "mz", "rail"): fn(f"gun/make_vid_{f}", f'$data modify storage wl:gun h.vid set value "$(vid)_$({f})"')
     fn("gun/make_go", "$function wl:gun/make/$(vid) with storage wl:gun h")
-    say = lambda text, col: f'data modify storage wl:ui d.msg set value {J(text)}\ndata modify storage wl:ui d.col set value "{col}"\n'
-    bad = "playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1\nfunction wl:bench/fit"
-    ALL = {**SCOPES, **PARTS}; bare = f'scope:"none",rail:"none",{empty}'; field = {k: (f, f'"{k}"') for k, f in field.items()}
-    btns = [B["btn"](T(d["name"]), fit_code(i), T(d["tip"], "gray")) for i, d in enumerate(ALL.values())] + [B["btn"](T("Take everything off"), 60, T("Get it all back", "gray"))]
-    fn("bench/fit", f"""
-    data modify storage wl:ui d.gun set value "nothing"
-    data modify storage wl:ui d.fit set value ""
-    execute if items entity @s weapon.mainhand {ISGUN} run function wl:bench/fit_name
-    function wl:bench/fit_show with storage wl:ui d
-    """)
-    fn("bench/fit_name", "function wl:gun/read\ndata modify storage wl:ui d.gun set from storage wl:gun s.name\n" + "\n".join(f'execute if data storage wl:gun h{{{f}:{v}}} run function wl:bench/fit_add {{n:"{ALL[k]["name"]}"}}' for k, (f, v) in field.items()))
-    fn("bench/fit_add", '$data modify storage wl:ui d.new set value "$(n)"\nfunction wl:bench/fit_join with storage wl:ui d'); fn("bench/fit_join", '$data modify storage wl:ui d.fit set value "$(fit)   + $(new)"')
-    fn("bench/fit_show", "$" + B["dialog"](T("Work on your Gun", "yellow", bold=True), ["[" + T("In your hand:  ", "gray") + ',{text:"$(gun)$(fit)",color:"yellow"}]', '{text:"$(msg)",color:"$(col)"}'], btns, 2, f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set {B["MAIN"]["attach_bench"]}"}}}}'))
-    back = lambda keys: "\n".join(f"execute if data storage wl:ui o{{{field[k][0]}:{field[k][1]}}} run give @s {arg(k)}" for k in keys)
-    for k, (f, v) in field.items():
-        nice = ALL[k]["name"]; same = [q for q in field if field[q][0] == f and q != k]
-        fn(f"bench/fit_{k}", f"""
-        execute unless items entity @s weapon.mainhand {ISGUN} run return run function wl:bench/fit_hold
-        function wl:gun/read
-        execute if data storage wl:gun h{{{f}:{v}}} run return run function wl:bench/fit
-        execute store result score #n {V} run clear @s {pred(k)} 0
-        execute if score #n {V} matches 0 run return run function wl:bench/fit_{k}_missing
-        execute store success score #n {V} run function wl:bench/fit_{k}_ok with storage wl:gun h
-        execute if score #n {V} matches 0 run return run function wl:bench/fit_{k}_wrong
-        clear @s {pred(k)} 1
-        data modify storage wl:ui o set from storage wl:gun h
-        data modify storage wl:gun h.{f} set value {v}
-        function wl:gun/make_it with storage wl:gun h
-        function wl:gun/stop
-        {back(same)}
-        {say("Fitted " + nice, "green")}playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1.3
-        function wl:bench/fit
-        """)
-        fn(f"bench/fit_{k}_ok", f"$return run execute if data storage wl:guns fit.$(id).{k}")
-        fn(f"bench/fit_{k}_missing", say(f"You need a {nice}. Build one in the {'Scopes' if k in SCOPES else 'Accessories'} tab", "red") + bad)
-        fn(f"bench/fit_{k}_wrong", say(f"The {nice} does not fit this gun", "red") + bad)
-    fn("bench/fit_none", f"""
-    execute unless items entity @s weapon.mainhand {ISGUN} run return run function wl:bench/fit_hold
-    function wl:gun/read
-    execute if data storage wl:gun h{{{bare}}} run return run function wl:bench/fit_bare
-    data modify storage wl:ui o set from storage wl:gun h
-    data merge storage wl:gun {{h:{{{bare}}}}}
-    function wl:gun/make_it with storage wl:gun h
-    function wl:gun/stop
-    {back(field)}
-    {say("Everything taken off", "green")}playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1.3
-    function wl:bench/fit
-    """)
-    fn("bench/fit_hold", say("Hold the gun in your main hand first", "red") + bad); fn("bench/fit_bare", say("Nothing is fitted to this gun", "red") + bad)
     rails(B, V)
     fn("kit_guns", "# testing: every gun, scopes and plenty of ammo\n" + "\n".join(f"give @s {arg(g)}" for g in GUNS) + "\n" + "\n".join(f"give @s {arg(a)} 128" for a in ammos) + "\n" + "\n".join(f"give @s {arg(s)} 3" for s in [*SCOPES, *PARTS]) + f"\ngive @s {arg('grenade')} 16")
 
@@ -517,7 +471,15 @@ def build(B):
             u, v = guns.swatch(c); u, v = u / 2, v / 2; f = lambda a, b: {"texture": "#0", "uv": [u, v, u + min(4, max(.5, a / 4)), v + 4]}
             els.append({"from": [round(8 - hw, 3), round(y0, 3), round(z0, 3)], "to": [round(8 + hw, 3), round(y1, 3), round(z1, 3)], "faces": {"north": f(hw * 2, 0), "south": f(hw * 2, 0), "east": f(z1 - z0, 0), "west": f(z1 - z0, 0), "up": f(hw * 2, 0), "down": f(hw * 2, 0)}})
         z0, z1 = guns.ends(g); n = z1 - z0; k = round(min(1, 15 / n * 1.12), 3); mid = (z0 + z1) / 2; small = n < 20
-        w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "gui_light": "front", "elements": els, "display": DISPLAY(k, mid, small)})
+        # the game refuses a model with anything beyond -16 or 32. A long gun is drawn smaller and shown larger by as much
+        far = max(abs(q - 8) for e in els for t in ("from", "to") for q in e[t]); show = DISPLAY(k, mid, small)
+        if far > 24:
+            by = 23.9 / far
+            for e in els:
+                for t in ("from", "to"): e[t] = [round(8 + (q - 8) * by, 3) for q in e[t]]
+            show = {c: {**show.get(c, {}), "scale": [round(q / by, 4) for q in show.get(c, {}).get("scale", [1, 1, 1])]} for c in dict.fromkeys([*show, "gui", "ground", "fixed", "head", *(f"{a}person_{h}hand" for a in ("first", "third") for h in ("left", "right"))])}
+            assert all(q <= 4 for c in show.values() for q in c["scale"]), (g, s, m_, u_)
+        w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "gui_light": "front", "elements": els, "display": show})
         w(RP, f"assets/wl/items/{vid(g, s, m_, u_)}.json", {"hand_animation_on_swap": False, "model": {"type": "minecraft:model", "model": f"wl:item/{vid(g, s, m_, u_)}"}})
     lens = Image.new("RGBA", (256, 256), (0, 0, 0, 255)); d = ImageDraw.Draw(lens); d.ellipse((66, 66, 189, 189), fill=(0, 0, 0, 0)); d.ellipse((65, 65, 190, 190), outline=(36, 40, 48, 255), width=3)
     for a, b, wd in ((68, 108, 2), (147, 187, 2), (108, 147, 1)): d.line((a, 127, b, 127), fill=(0, 0, 0, 235), width=wd); d.line((127, a, 127, b), fill=(0, 0, 0, 235), width=wd)

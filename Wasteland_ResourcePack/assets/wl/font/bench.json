@@ -1,0 +1,56 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue000": -8,
+        "\ue001": -164
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/gun_bench.png",
+      "height": 72,
+      "ascent": 13,
+      "chars": [
+        "\ue010"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/garage_bench.png",
+      "height": 72,
+      "ascent": 13,
+      "chars": [
+        "\ue011"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/air_bench.png",
+      "height": 72,
+      "ascent": 13,
+      "chars": [
+        "\ue012"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/elec_bench.png",
+      "height": 72,
+      "ascent": 13,
+      "chars": [
+        "\ue013"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "wl:font/attach_bench.png",
+      "height": 72,
+      "ascent": 13,
+      "chars": [
+        "\ue014"
+      ]
+    }
+  ]
+}

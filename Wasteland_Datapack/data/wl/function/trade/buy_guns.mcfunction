@@ -1,4 +1,4 @@
-execute store result score #scrap wl.v store result storage wl:ui t.scrap int 1 run clear @s minecraft:music_disc_relic[minecraft:custom_data~{wl:"scrap"}] 0
+execute store result score #scrap wl.v store result storage wl:ui t.scrap int 1 run clear @s *[minecraft:custom_data~{wl:"scrap"}] 0
 execute if score #use wl.v matches 200 run function wl:trade/buy0
 execute if score #use wl.v matches 201 run function wl:trade/buy1
 execute if score #use wl.v matches 202 run function wl:trade/buy2

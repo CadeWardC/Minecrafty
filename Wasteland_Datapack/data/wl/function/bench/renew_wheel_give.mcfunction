@@ -1,0 +1,1 @@
+$give @s minecraft:music_disc_mellohi[minecraft:item_name={"text": "Wheel"},minecraft:item_model="wl:wheel",minecraft:lore=[{"text": "Vehicle part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "wheel"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

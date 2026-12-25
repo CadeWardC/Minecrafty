@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "DSD",
+    "SCS"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "C": "minecraft:music_disc_relic",
+    "D": "minecraft:redstone"
+  },
+  "result": {
+    "id": "minecraft:music_disc_mall",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Engine"
+      },
+      "minecraft:item_model": "wl:engine",
+      "minecraft:lore": [
+        {
+          "text": "Vehicle part",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "engine"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

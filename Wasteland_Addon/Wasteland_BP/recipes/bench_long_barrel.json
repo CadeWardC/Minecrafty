@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_long_barrel"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "BB",
+      "SS"
+    ],
+    "key": {
+      "B": {
+        "item": "wl:barrel"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:long_barrel",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "made": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "wl:bench_uranium_rod"
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:made/bench_uranium_rod"
+  }
+}

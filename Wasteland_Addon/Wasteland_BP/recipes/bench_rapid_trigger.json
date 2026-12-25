@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_rapid_trigger"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "JSJ"
+    ],
+    "key": {
+      "J": {
+        "item": "wl:trigger"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:rapid_trigger",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

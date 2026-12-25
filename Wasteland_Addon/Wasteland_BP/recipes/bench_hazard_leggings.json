@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_hazard_leggings"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "PRP",
+      "P P",
+      "R R"
+    ],
+    "key": {
+      "P": {
+        "item": "wl:plastic"
+      },
+      "R": {
+        "item": "wl:rubber"
+      }
+    },
+    "result": {
+      "item": "wl:hazard_leggings",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

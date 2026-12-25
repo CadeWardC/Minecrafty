@@ -1,5 +1,5 @@
 import { ItemStack, system, world } from "@minecraft/server";
-import { openBench, openChem } from "./bench.js";
+import { openChem } from "./bench.js";
 import { broken, fuel, full, health, state, tank } from "./cars.js";
 import { hurt } from "./guns.js";
 import { CARS, DEVICES, IDS, NAMES, NUKE, POWER, RULES, SKILL_RULES } from "./config.js";
@@ -456,7 +456,6 @@ export function tapMachine(p, block) {
     if (held === "wl:uranium_rod") { if (!feedReactor(p, n, keep, middle)) return; }
     else if (n.on || n.fuel > 0) { turn(n, !n.on); p.dimension.playSound(n.on ? "random.click" : "random.fizz", middle(n)); }
   }
-  if (n.k === "power_bench") { second(false); return void openBench(p, block).catch(e => console.error("bench: " + e)); }
   if (n.k === "chem") { second(false); if (n.on) return void openChem(p, block).catch(e => console.error("chem: " + e)); }
   const r = held && ({ crusher: POWER.crush, refinery: POWER.refine })[n.k]?.find(q => IDS[q[0]].includes(held));
   if (r) return feed(p, n, r);

@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "CCC",
+    "K K"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "C": "minecraft:music_disc_relic",
+    "K": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:bat_spawn_egg",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Gunsmithing Bench"
+      },
+      "minecraft:item_model": "wl:gun_bench",
+      "minecraft:lore": [
+        {
+          "text": "Puts guns together out of parts",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Place it, then right-click. Mine it to pick it up",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "common",
+      "minecraft:custom_data": {
+        "wl": "gun_bench"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:entity_data": {
+        "id": "minecraft:marker",
+        "Tags": [
+          "wl.place"
+        ]
+      }
+    }
+  },
+  "show_notification": false
+}

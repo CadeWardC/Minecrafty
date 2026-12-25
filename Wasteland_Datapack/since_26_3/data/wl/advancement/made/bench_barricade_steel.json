@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "made": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "wl:bench_barricade_steel"
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:made/bench_barricade_steel"
+  }
+}

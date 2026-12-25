@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:arms_up_pottery_sherd",
           "weight": 26,
           "functions": [
             {
@@ -274,7 +274,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_wait",
           "weight": 10,
           "functions": [
             {
@@ -311,7 +311,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:archer_pottery_sherd",
           "weight": 7,
           "functions": [
             {
@@ -494,7 +494,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_strad",
           "weight": 9,
           "functions": [
             {

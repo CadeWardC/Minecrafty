@@ -21,12 +21,12 @@
       "minecraft:item_model": "wl:workbench",
       "minecraft:lore": [
         {
-          "text": "Armor, defenses, salvage and the other benches",
+          "text": "A crafting table for parts, ammo, armor and defenses",
           "color": "gray",
           "italic": false
         },
         {
-          "text": "Place it, then right-click. Sneak and punch to pick it up",
+          "text": "Place it, then right-click. Mine it to pick it up",
           "color": "gray",
           "italic": false
         }

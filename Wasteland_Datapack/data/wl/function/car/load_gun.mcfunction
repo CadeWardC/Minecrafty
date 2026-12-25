@@ -1,5 +1,5 @@
 scoreboard players add @s wl.rounds 0
-execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] minecraft:music_disc_5[minecraft:custom_data~{wl:"ammo_rifle"}] 0
+execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] *[minecraft:custom_data~{wl:"ammo_rifle"}] 0
 scoreboard players set #a wl.v 256
 scoreboard players operation #a wl.v -= @s wl.rounds
 scoreboard players operation #n wl.v < #a wl.v

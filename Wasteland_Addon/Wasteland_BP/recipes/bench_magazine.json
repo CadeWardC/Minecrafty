@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_magazine"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "C",
+      "S"
+    ],
+    "key": {
+      "C": {
+        "item": "wl:scrap"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:magazine",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

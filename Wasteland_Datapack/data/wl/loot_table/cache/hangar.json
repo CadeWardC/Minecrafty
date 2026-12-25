@@ -288,7 +288,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_mall",
           "weight": 6,
           "functions": [
             {
@@ -383,7 +383,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_wait",
           "weight": 10,
           "functions": [
             {
@@ -420,7 +420,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:archer_pottery_sherd",
           "weight": 6,
           "functions": [
             {

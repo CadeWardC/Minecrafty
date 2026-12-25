@@ -6,6 +6,9 @@
 !/test_servers/harness/*.js
 !/test_servers/harness/*.sh
 !/test_servers/harness/expected.txt
+!/test_servers/client/
+/test_servers/client/*
+!/test_servers/client/*.java
 !/test_servers/wasteland/
 /test_servers/wasteland/*
 !/test_servers/wasteland/*.java

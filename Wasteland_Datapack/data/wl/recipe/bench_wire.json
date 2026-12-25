@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CSC"
+  ],
+  "key": {
+    "C": "minecraft:music_disc_relic",
+    "S": "minecraft:music_disc_otherside"
+  },
+  "result": {
+    "id": "minecraft:bat_spawn_egg",
+    "count": 3,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Barbed Wire"
+      },
+      "minecraft:item_model": "wl:wire",
+      "minecraft:lore": [
+        {
+          "text": "Slows and cuts zombies",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "common",
+      "minecraft:custom_data": {
+        "wl": "wire"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:entity_data": {
+        "id": "minecraft:marker",
+        "Tags": [
+          "wl.put",
+          "wl.k_wire"
+        ]
+      }
+    }
+  },
+  "show_notification": false
+}

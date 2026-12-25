@@ -1,0 +1,34 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_plastic_boots"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "P P",
+      "PLP",
+      "S S"
+    ],
+    "key": {
+      "P": {
+        "item": "wl:plastic"
+      },
+      "L": {
+        "item": "minecraft:leather"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:plastic_boots",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

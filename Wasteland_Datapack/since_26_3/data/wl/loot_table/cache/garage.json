@@ -193,7 +193,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_mellohi",
           "weight": 9,
           "modifier": [
             {
@@ -259,7 +259,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_mall",
           "weight": 4,
           "modifier": [
             {
@@ -530,7 +530,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_wait",
           "weight": 10,
           "modifier": [
             {
@@ -668,7 +668,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_strad",
           "weight": 5,
           "modifier": [
             {

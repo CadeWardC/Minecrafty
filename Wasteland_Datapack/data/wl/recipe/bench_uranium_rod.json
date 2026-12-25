@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "USU",
+    "UTU"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "U": "minecraft:blade_pottery_sherd",
+    "T": "minecraft:arms_up_pottery_sherd"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Fuel Rod"
+      },
+      "minecraft:item_model": "wl:uranium_rod",
+      "minecraft:lore": [
+        {
+          "text": "Runs a Reactor for an hour. Safe to carry",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "uranium_rod"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

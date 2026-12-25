@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_ext_mag"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "PMP",
+      " S "
+    ],
+    "key": {
+      "P": {
+        "item": "wl:plastic"
+      },
+      "M": {
+        "item": "wl:magazine"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:ext_mag",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_rifled_barrel"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "SBS"
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      },
+      "B": {
+        "item": "wl:barrel"
+      }
+    },
+    "result": {
+      "item": "wl:rifled_barrel",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

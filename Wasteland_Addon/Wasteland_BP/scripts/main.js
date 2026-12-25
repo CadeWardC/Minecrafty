@@ -1,5 +1,5 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
-import { benchComponent } from "./bench.js";
+import { startBenches } from "./bench.js";
 import { startGadgets } from "./gadgets.js";
 import { BENCHES, GUNS, IDS, KIT_AIR, KIT_GADGETS, KIT_CARS, KIT_NUKE, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
@@ -26,7 +26,6 @@ const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(
 const KIT_DEFENSE = { barricade_wood: 32, barricade_steel: 32, spikes: 16, wire: 16, mine: 16, turret: 4, repair_kit: 8, ammo_pistol: 64, bandage: 8, medkit: 4 };
 
 system.beforeEvents.startup.subscribe(e => {
-  e.blockComponentRegistry.registerCustomComponent("wl:bench", benchComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:barricade", barricadeComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:machine", machineComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:trap", trapComponent);
@@ -96,3 +95,4 @@ startHavens();
 startTrade();
 startRaids();
 startGadgets();
+startBenches();

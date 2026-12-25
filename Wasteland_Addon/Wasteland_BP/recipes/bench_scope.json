@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_scope"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "NSN",
+      " S "
+    ],
+    "key": {
+      "N": {
+        "item": "wl:lens"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:scope",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

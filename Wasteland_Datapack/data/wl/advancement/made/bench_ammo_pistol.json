@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "made": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "wl:bench_ammo_pistol"
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:made/bench_ammo_pistol"
+  }
+}

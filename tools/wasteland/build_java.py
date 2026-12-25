@@ -15,6 +15,7 @@ for d in (DP, RP): shutil.rmtree(d, ignore_errors=True)
 def w(root, path, data):
     p = os.path.join(root, path); os.makedirs(os.path.dirname(p), exist_ok=True)
     if hasattr(data, "save"): data.save(p); return
+    if "/models/" in path and isinstance(data, dict): assert all(-16 <= q <= 32 for e in data.get("elements", ()) for t in ("from", "to") for q in e[t]), path + ": the game doesn't load models this big"
     open(p, "w", encoding="utf8", newline="\n").write(data if isinstance(data, str) else json.dumps(data, indent=2) + "\n")
 def fn(path, text): w(DP, f"data/{NS}/function/{path}.mcfunction", "\n".join(l.strip() for l in text.strip().split("\n")) + "\n")
 J = json.dumps
@@ -65,7 +66,7 @@ def stack(k, n=1):
 def arg(k):                                          # item as a /give argument
     s = stack(k); return s["id"] + compstr(s.get("components"))
 def compstr(c): return ("[" + ",".join(a if a[0] == "!" else f"{a}={J(b)}" for a, b in c.items()) + "]") if c else ""
-def pred(k): return f'minecraft:{ITEMS[k][1]}[minecraft:custom_data~{{{NS}:"{k}"}}]' if k in ITEMS else VANILLA[k][1]
+def pred(k): return VANILLA[k][1] if k in VANILLA else f'*[minecraft:custom_data~{{{NS}:"{k}"}}]'       # any base item: some were another one in older versions
 
 # ---------------------------------------------------------------- recipes
 def ing(k):
@@ -104,6 +105,8 @@ for ver, root in (("26.2", ""), ("26.4.1", OV + "/")):
 fn("load", """
 scoreboard objectives add wl.v dummy
 scoreboard objectives add wl.use trigger
+scoreboard objectives add wl.made dummy
+scoreboard objectives add wl.want dummy
 scoreboard players set #90 wl.v 90
 scoreboard players set #180 wl.v 180
 function wl:gun/load
@@ -126,6 +129,8 @@ function wl:power/tick
 function wl:car/tick
 execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run function wl:bench/place
 execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
+scoreboard players add #bench wl.v 1
+execute if score #bench wl.v matches 20.. run function wl:bench/slow
 function wl:skill/tick
 function wl:world/tick
 function wl:raid/tick
@@ -139,116 +144,54 @@ tellraw @s [{T("You get better at what you do. See your ","gray")},{J({"text":"[
 fn("kit", "# testing: hands you every bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(**{k: 1 for k in BENCHES}, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
 for t, f in (("load", "load"), ("tick", "tick")): w(DP, f"data/minecraft/tags/function/{t}.json", {"values": [f"{NS}:{f}"]})
 
-# ---------------------------------------------------------------- the bench in the world: jukebox (solid, pistons can't move it) + model + click box
-drop = lambda k: f"summon minecraft:item ~ ~.4 ~ {{PickupDelay:5,Item:{J(stack(k))}}}"
-own = [k for k in BENCHES if k != "gun_bench"]
-fn("bench/place", "kill @s\n" + "\n".join(f"execute if entity @s[tag=wl.b_{k}] run return run function wl:bench/place_{k}" for k in own) + "\nfunction wl:bench/place_gun_bench")
-for bk in BENCHES: fn(f"bench/place_{bk}", f"""
-execute unless block ~ ~ ~ #minecraft:replaceable run return run {drop(bk)}
-scoreboard players set #rot wl.v 0
-execute store result score #rot wl.v run data get entity @p[distance=..12] Rotation[0]
-scoreboard players add #rot wl.v 405
-scoreboard players operation #rot wl.v %= #180 wl.v
-scoreboard players operation #rot wl.v /= #90 wl.v
-setblock ~ ~ ~ minecraft:jukebox
-summon minecraft:interaction ~ ~-.01 ~ {{width:1.02f,height:1.02f,response:true,Tags:["wl.bench"{"" if bk == "gun_bench" else f',"wl.b","wl.b_{bk}"'}]}}
-summon minecraft:item_display ~ ~1 ~ {{Tags:["wl.bench_model","wl.new"],item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{bk}"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.5f,0f],scale:[1.004f,1.004f,1.004f]}}}}
-execute if score #rot wl.v matches 1 run data modify entity @e[type=item_display,tag=wl.new,distance=..2,limit=1] Rotation set value [90f,0f]
-tag @e[type=item_display,tag=wl.new,distance=..2] remove wl.new
-playsound minecraft:block.anvil.place block @a ~ ~ ~ .5 1.4
-""")
-fn("bench/tick", """
-execute unless block ~ ~.5 ~ minecraft:jukebox run return run function wl:bench/broken
-scoreboard players set #b wl.v 1
-""" + "\n".join(f"execute if entity @s[tag=wl.b_{k}] run scoreboard players set #b wl.v {i}" for i, k in enumerate(BENCHES) if k in own) + """
-execute if data entity @s interaction on target at @s run function wl:bench/open
-data remove entity @s interaction
-execute unless data entity @s attack run return 0
-scoreboard players set #sneak wl.v 0
-execute on attacker if predicate wl:sneaking run scoreboard players set #sneak wl.v 1
-execute if score #sneak wl.v matches 0 on attacker run title @s actionbar """ + T("Sneak and punch to pick up the bench", "yellow") + """
-data remove entity @s attack
-execute if score #sneak wl.v matches 1 run setblock ~ ~.5 ~ minecraft:air
-execute if score #sneak wl.v matches 1 run function wl:bench/broken
-""")
 sneak = {"entity": "this", "predicate": {"minecraft:flags": {"is_sneaking": True}}}
 w(DP, f"data/{NS}/predicate/sneaking.json", {"condition": "minecraft:entity_properties", **sneak})
 w(DP, f"{OV}/data/{NS}/predicate/sneaking.json", {"type": "minecraft:entity_properties", **sneak})
-fn("bench/broken", f"""
-kill @e[type=item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:jukebox"}}}}]
-kill @e[type=item_display,tag=wl.bench_model,distance=..1.5,limit=1,sort=nearest]
-{chr(10).join(f"execute if entity @s[tag=wl.b_{k}] run {drop(k)}" for k in own)}
-execute unless entity @s[tag=wl.b] run {drop("gun_bench")}
-playsound minecraft:block.anvil.break block @a ~ ~ ~ .5 1.4
-kill @s
-""")
 
-# ---------------------------------------------------------------- the bench menu. Clicks arrive as /trigger wl.use: 1 = main, 2+ = tab, 100+ = craft
+# ---------------------------------------------------------------- menus. Clicks arrive as /trigger wl.use: CH = the Chemistry Station, CODE + i = recipe i
 def btn(label, code, tip, width=190): return f'{{label:{label},tooltip:{tip},width:{width},action:{{type:"minecraft:run_command",command:"trigger wl.use set {code}"}}}}'
-def dialog(title, body, actions, cols, exit): return (f'dialog show @s {{type:"minecraft:multi_action",title:{title},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:400}}' for b in body) +
-    f'],pause:false,after_action:"none",columns:{cols},exit_action:{exit},actions:[{",".join(actions)}]}}')
-fn("bench/open", "playsound minecraft:block.smithing_table.use block @s ~ ~ ~ .6 1.2\n" + "\n".join(f"execute if score #b wl.v matches {i} run function wl:bench/main_{k}" for i, k in enumerate(BENCHES)))
+def dialog(title, body, actions, cols, exit, after="none"): return (f'dialog show @s {{type:"minecraft:multi_action",title:{title},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:400}}' for b in body) +
+    f'],pause:false,after_action:"{after}",columns:{cols},exit_action:{exit},actions:[{",".join(actions)}]}}')
 CODE = 1000            # a click on recipe i is CODE + i
-TIP = {"Gadgets": "RC car bomb, drone, zip line", "Benches": "Guns, cars, aircraft, electricity: each has its own", "Vehicle Parts": "Engines, wheels, gearboxes and more", "Aircraft Parts": "Wings, turbines, rotors and more", "Electric Parts": "Wire, circuit boards, motors and transformers", "Accessories": "Silencer, flashlight, laser and more", "Armor": "Scrap armor and plastic armor", "Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, gate, alarm, sensors, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
-MAIN = {k: 70 + i for i, k in enumerate(BENCHES)}
-for k, b in BENCHES.items(): fn(f"bench/main_{k}", dialog(T(b["name"], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS) if n in b["tabs"]] + ([btn(T("Work on your Gun", "yellow"), 50, T("Fit a scope or an accessory to the gun in your hand", "gray"))] if k == "attach_bench" else []), 2, f'{{label:{T("Close")}}}'))
 cost = lambda c: ", ".join(f"{n} {name(k)}" for k, n in c.items())
 can = lambda c: " ".join(f"if score #{k} wl.v matches {n}.." for k, n in c.items())
-CH = 2 + [n for n, _, _ in TABS].index(CHEM)
-codes = {k: [(MAIN[k], MAIN[k])] + ([(50, 69)] if k == "attach_bench" else []) + [(2 + t, 2 + t) for t, q in enumerate(TABS) if q[0] in b["tabs"]] + [(CODE + min(m), CODE + max(m)) for t, q in enumerate(TABS) if q[0] in b["tabs"] for m in [[i for i, r in enumerate(RECIPES) if r[0] == t]]] for k, b in {**BENCHES, "chem": {"tabs": [CHEM]}}.items() if k != "chem"}
-codes["chem"] = [(CH, CH), (CODE + min(i for i, r in enumerate(RECIPES) if r[0] == CH - 2), CODE + max(i for i, r in enumerate(RECIPES) if r[0] == CH - 2))]
-FAR = {k: "You need to be next to " + ("a chemistry station with power" if k == "chem" else ("an " if b[0] in "aeiou" else "a ") + b) for k, b in {**{k: b["name"].lower() for k, b in BENCHES.items()}, "chem": "chem"}.items()}
-# which bench a click belongs to has to stand close by. A Powered Bench is a Gunsmithing Bench too
-click = ["scoreboard players operation #use wl.v = @s wl.use", "scoreboard players set @s wl.use 0", "scoreboard players set #near wl.v 0"]
-for k, q in codes.items():
-    at = {"chem": ["type=item_display,tag=wl.d_chem,tag=wl.on"], "gun_bench": ["type=interaction,tag=wl.bench,tag=!wl.b", "type=item_display,tag=wl.d_power_bench"]}.get(k, [f"type=interaction,tag=wl.b_{k}"])
-    fn(f"bench/near_{k}", "\n".join(f"execute if entity @e[{a},distance=..8] run return run scoreboard players set #near wl.v 1" for a in at) + f'\ntitle @s actionbar {T(FAR[k], "red")}')
-    click += [f"execute if score #use wl.v matches {a}{'' if a == b else f'..{b}'} run function wl:bench/near_{k}" for a, b in q]
-click += ["execute if score #near wl.v matches 0 run return run dialog clear @s",
-         'data modify storage wl:ui d.msg set value " "', 'data modify storage wl:ui d.col set value "gray"', *(f"execute if score #use wl.v matches {c} run function wl:bench/main_{k}" for k, c in MAIN.items())]
-for t, (tn, col, rs) in enumerate(TABS):
-    mats = list(dict.fromkeys(k for _, _, c in rs for k in c)); mine = [(i, r) for i, r in enumerate(RECIPES) if r[0] == t]
-    click.append(f"execute if score #use wl.v matches {2 + t} run function wl:bench/tab_{t}")
-    fn(f"bench/count_{t}", "\n".join(f"execute store result storage wl:ui d.{k} int 1 store result score #{k} wl.v run clear @s {pred(k)} 0" for k in mats))
-    fn(f"bench/tab_{t}", f"function wl:bench/count_{t}\n" + "\n".join(f'data modify storage wl:ui d.c{i} set value "dark_gray"\nexecute {can(c)} run data modify storage wl:ui d.c{i} set value "white"' for i, (_, _, _, c) in mine) + f"\nfunction wl:bench/show_{t} with storage wl:ui d")
-    have = "[" + T("You have:  ", "gray") + "," + ",".join(f'{T(name(k) + " ", "gray")},{{text:"$({k})   ",color:"yellow"}}' for k in mats) + "]"
-    fn(f"bench/show_{t}", "$" + dialog(T(tn, col, bold=True), [have, '{text:"$(msg)",color:"$(col)"}'], [btn(f'{{text:{J(label(t, r, n, c))},color:"$(c{i})"}}', CODE + i, T("Needs " + cost(c), "gray")) for i, (_, r, n, c) in mine], 2,
-        f'{{label:{T("Close")}}}' if tn == CHEM else f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set {MAIN[BENCH_OF.get(tn, "gun_bench")]}"}}}}'))
-    for i, (_, r, n, c) in mine:
-        made = name(r) + (f" x{n}" if n > 1 else "")
-        click.append(f"execute if score #use wl.v matches {CODE + i} run function wl:bench/craft_{i}")
-        fn(f"bench/craft_{i}", f"""
-        function wl:bench/count_{t}
-        execute {can(c)} run return run function wl:bench/make_{i}
-        data modify storage wl:ui d.msg set value {J("Not enough. " + made + " needs " + cost(c))}
-        data modify storage wl:ui d.col set value "red"
-        playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-        function wl:bench/tab_{t}
-        """)
-        sk = skills.TAB_SKILL.get(tn, "mechanics"); saves = sk == "mechanics"; twice = name(r) + f" x{n * 2}"
-        fn(f"bench/pay_{i}", "\n".join(f"clear @s {pred(k)} {x}" for k, x in c.items()))
-        if tn == "Ammo": fn(f"bench/more_{i}", f"""
-        # a powered bench
-        give @s {arg(r)} {n * (AMMO["times"] - 1)}
-        data modify storage wl:ui d.msg set value {J("Made " + name(r) + f" x{n * AMMO['times']}")}
-        execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value {J("Made " + name(r) + f" x{n * AMMO['times']} and kept the materials")}
-        """)
-        fn(f"bench/make_{i}", f"""
-        {java_skills.lucky({"building": "double", "scavenging": "salvage", "mechanics": "save"}[sk])}
-        {f"execute if score #lucky wl.v matches 0 run " if saves else ""}function wl:bench/pay_{i}
-        give @s {arg(r)} {n}
-        {"" if saves else f"execute if score #lucky wl.v matches 1 run give @s {arg(r)} {n}"}
-        data modify storage wl:ui d.msg set value {J("Made " + made)}
-        execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value {J("Made " + made + " and kept the materials" if saves else "Made " + twice + ", twice as much")}
-        {f"execute if entity @e[type=item_display,tag=wl.d_power_bench,tag=wl.on,distance=..8] run function wl:bench/more_{i}" if tn == "Ammo" else ""}
-        scoreboard players set #xp wl.v {skills.craft_xp(c) if sk != "scavenging" else 2 * n}
-        function wl:skill/gain_{sk}
-        data modify storage wl:ui d.col set value "green"
-        playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-        function wl:bench/tab_{t}
-        """)
-click += ["execute if score #use wl.v matches 50 run function wl:bench/fit"] + [f"execute if score #use wl.v matches {guns.fit_code(i)} run function wl:bench/fit_{s}" for i, s in enumerate([*guns.SCOPES, *guns.PARTS])] + ["execute if score #use wl.v matches 60 run function wl:bench/fit_none"]
-fn("bench/click", "\n".join(click))
+CH = 2 + [n for n, _, _ in TABS].index(CHEM); tn, col, rs = TABS[CH - 2]
+mats = list(dict.fromkeys(k for _, _, c in rs for k in c)); mine = [(i, r) for i, r in enumerate(RECIPES) if r[0] == CH - 2]
+fn("bench/chem", f"""
+execute unless entity @e[type=item_display,tag=wl.d_chem,tag=wl.on,distance=..8] run title @s actionbar {T("You need to be next to a chemistry station with power", "red")}
+execute unless entity @e[type=item_display,tag=wl.d_chem,tag=wl.on,distance=..8] run return run dialog clear @s
+data modify storage wl:ui d.msg set value " "
+data modify storage wl:ui d.col set value "gray"
+execute if score #use wl.v matches {CH} run function wl:bench/tab_chem
+""" + "\n".join(f"execute if score #use wl.v matches {CODE + i} run function wl:bench/craft_{i}" for i, _ in mine))
+fn("bench/count_chem", "\n".join(f"execute store result storage wl:ui d.{k} int 1 store result score #{k} wl.v run clear @s {pred(k)} 0" for k in mats))
+fn("bench/tab_chem", "function wl:bench/count_chem\n" + "\n".join(f'data modify storage wl:ui d.c{i} set value "dark_gray"\nexecute {can(c)} run data modify storage wl:ui d.c{i} set value "white"' for i, (_, _, _, c) in mine) + "\nfunction wl:bench/show_chem with storage wl:ui d")
+have = "[" + T("You have:  ", "gray") + "," + ",".join(f'{T(name(k) + " ", "gray")},{{text:"$({k})   ",color:"yellow"}}' for k in mats) + "]"
+fn("bench/show_chem", "$" + dialog(T(tn, col, bold=True), [have, '{text:"$(msg)",color:"$(col)"}'], [btn(f'{{text:{J(label(CH - 2, r, n, c))},color:"$(c{i})"}}', CODE + i, T("Needs " + cost(c), "gray")) for i, (_, r, n, c) in mine], 2, f'{{label:{T("Close")}}}'))
+for i, (_, r, n, c) in mine:
+    made = name(r) + (f" x{n}" if n > 1 else "")
+    fn(f"bench/craft_{i}", f"""
+    function wl:bench/count_chem
+    execute {can(c)} run return run function wl:bench/make_{i}
+    data modify storage wl:ui d.msg set value {J("Not enough. " + made + " needs " + cost(c))}
+    data modify storage wl:ui d.col set value "red"
+    playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
+    function wl:bench/tab_chem
+    """)
+    fn(f"bench/pay_{i}", "\n".join(f"clear @s {pred(k)} {x}" for k, x in c.items()))
+    fn(f"bench/make_{i}", f"""
+    {java_skills.lucky("save")}
+    execute if score #lucky wl.v matches 0 run function wl:bench/pay_{i}
+    give @s {arg(r)} {n}
+    data modify storage wl:ui d.msg set value {J("Made " + made)}
+    execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value {J("Made " + made + " and kept the materials")}
+    scoreboard players set #xp wl.v {skills.craft_xp(c)}
+    function wl:skill/gain_mechanics
+    data modify storage wl:ui d.col set value "green"
+    playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
+    function wl:bench/tab_chem
+    """)
+import java_bench; java_bench.build(globals())
 import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())
 import java_gear; java_gear.build(globals())

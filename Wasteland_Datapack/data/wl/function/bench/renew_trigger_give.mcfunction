@@ -1,0 +1,1 @@
+$give @s minecraft:music_disc_blocks[minecraft:item_name={"text": "Trigger Group"},minecraft:item_model="wl:trigger",minecraft:lore=[{"text": "Gun part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "trigger"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

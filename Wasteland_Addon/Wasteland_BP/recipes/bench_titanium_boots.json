@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_titanium_boots"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "T T",
+      "TPT"
+    ],
+    "key": {
+      "T": {
+        "item": "wl:titanium"
+      },
+      "P": {
+        "item": "wl:plastic"
+      }
+    },
+    "result": {
+      "item": "wl:titanium_boots",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

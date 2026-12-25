@@ -1,0 +1,2 @@
+function wl:ui/open
+item replace block ~ ~ ~ container.26 with minecraft:music_disc_5[minecraft:item_model="wl:ui_book",!minecraft:jukebox_playable,minecraft:item_name={"text": "Recipes", "color": "gold"},minecraft:lore=[{"italic": false, "text": "Click to see what you can build", "color": "gray"}, {"italic": false, "text": "and to fill in the parts you have", "color": "gray"}],minecraft:custom_data={"ui": 1b, "uk": "book"},minecraft:max_stack_size=1]

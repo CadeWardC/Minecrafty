@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KKK",
+    "KKL",
+    "K  "
+  ],
+  "key": {
+    "K": "minecraft:stick",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Gun Stock"
+      },
+      "minecraft:item_model": "wl:stock",
+      "minecraft:lore": [
+        {
+          "text": "Gun part",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "stock"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

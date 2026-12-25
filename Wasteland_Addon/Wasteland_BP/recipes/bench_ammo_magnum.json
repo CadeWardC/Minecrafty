@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_ammo_magnum"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      " S ",
+      "YYY"
+    ],
+    "key": {
+      "S": {
+        "item": "wl:steel"
+      },
+      "Y": {
+        "item": "minecraft:gunpowder"
+      }
+    },
+    "result": {
+      "item": "wl:ammo_magnum",
+      "count": 12
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

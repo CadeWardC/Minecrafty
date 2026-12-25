@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SC",
+    " C"
+  ],
+  "key": {
+    "S": "minecraft:music_disc_otherside",
+    "C": "minecraft:music_disc_relic"
+  },
+  "result": {
+    "id": "minecraft:music_disc_blocks",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Trigger Group"
+      },
+      "minecraft:item_model": "wl:trigger",
+      "minecraft:lore": [
+        {
+          "text": "Gun part",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "trigger"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

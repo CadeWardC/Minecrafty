@@ -5,12 +5,10 @@ scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_140
 give @s minecraft:music_disc_5[minecraft:item_name={"text": "Battery Acid"},minecraft:item_model="wl:acid",minecraft:lore=[{"text": "Out of a Spitter. For battery banks", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "acid"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable] 2
-
 data modify storage wl:ui d.msg set value "Made Battery Acid x2"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Battery Acid x2 and kept the materials"
-
 scoreboard players set #xp wl.v 4
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_18
+function wl:bench/tab_chem

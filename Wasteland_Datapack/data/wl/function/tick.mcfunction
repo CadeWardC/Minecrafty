@@ -7,6 +7,8 @@ function wl:power/tick
 function wl:car/tick
 execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run function wl:bench/place
 execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
+scoreboard players add #bench wl.v 1
+execute if score #bench wl.v matches 20.. run function wl:bench/slow
 function wl:skill/tick
 function wl:world/tick
 function wl:raid/tick

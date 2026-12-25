@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.100",
+  "format_version": "1.26.20",
   "minecraft:block": {
     "description": {
       "identifier": "wl:workbench",
@@ -55,7 +55,13 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5a6470",
-      "wl:bench": {}
+      "minecraft:crafting_table": {
+        "table_name": "tile.wl:workbench.name",
+        "crafting_tags": [
+          "wl_workbench",
+          "crafting_table"
+        ]
+      }
     },
     "permutations": [
       {

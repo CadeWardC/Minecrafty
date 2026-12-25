@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_scrap_1"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "m"
+    ],
+    "key": {
+      "m": {
+        "item": "minecraft:minecart"
+      }
+    },
+    "result": {
+      "item": "wl:scrap",
+      "count": 4
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

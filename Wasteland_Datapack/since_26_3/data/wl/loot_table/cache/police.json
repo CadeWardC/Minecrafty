@@ -374,7 +374,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_chirp",
           "weight": 6,
           "modifier": [
             {
@@ -411,7 +411,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_blocks",
           "weight": 5,
           "modifier": [
             {
@@ -440,7 +440,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_13",
           "weight": 5,
           "modifier": [
             {
@@ -613,7 +613,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:archer_pottery_sherd",
           "weight": 4,
           "modifier": [
             {

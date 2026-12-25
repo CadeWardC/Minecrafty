@@ -11,16 +11,16 @@ execute if entity @s[tag=wl.t_chopper] run function wl:car/stats_chopper
 execute if entity @s[tag=wl.t_plane] run function wl:car/stats_plane
 execute if entity @s[tag=wl.t_cargo] run function wl:car/stats_cargo
 execute if entity @s[tag=wl.broken] run return run function wl:car/revive
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"battery"}] if entity @s[tag=wl.ev] run return run function wl:car/battery
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"fuel_can"}] run return run function wl:car/fill
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"repair_kit"}] run return run function wl:car/fix_repair_kit
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_otherside[minecraft:custom_data~{wl:"steel"}] run return run function wl:car/fix_steel
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_relic[minecraft:custom_data~{wl:"scrap"}] run return run function wl:car/fix_scrap
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"spiked_ram"}] run return run function wl:car/fit_spiked_ram
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"armor_plates"}] run return run function wl:car/fit_armor_plates
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"nitro"}] run return run function wl:car/fit_nitro
-execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"roof_gun"}] run return run function wl:car/fit_roof_gun
-execute if entity @s[tag=wl.u_roof_gun] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"ammo_rifle"}] run return run function wl:car/load_gun
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"battery"}] if entity @s[tag=wl.ev] run return run function wl:car/battery
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"fuel_can"}] run return run function wl:car/fill
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"repair_kit"}] run return run function wl:car/fix_repair_kit
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"steel"}] run return run function wl:car/fix_steel
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"scrap"}] run return run function wl:car/fix_scrap
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"spiked_ram"}] run return run function wl:car/fit_spiked_ram
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"armor_plates"}] run return run function wl:car/fit_armor_plates
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"nitro"}] run return run function wl:car/fit_nitro
+execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"roof_gun"}] run return run function wl:car/fit_roof_gun
+execute if entity @s[tag=wl.u_roof_gun] if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"ammo_rifle"}] run return run function wl:car/load_gun
 scoreboard players set #sat wl.v 0
 execute if score #sat wl.v matches 0 as @e[tag=wl.me,tag=wl.seat0,distance=..6,limit=1] run function wl:car/sit
 execute if score #sat wl.v matches 0 as @e[tag=wl.me,tag=wl.seat1,distance=..6,limit=1] run function wl:car/sit

@@ -4,7 +4,7 @@ import io, contextlib
 with contextlib.redirect_stdout(io.StringIO()): import build_java as B
 from data import *
 o = [f"arg\t{k}\t{B.arg(k)}" for k in [*ITEMS, *GUNS, *DEVICES, *CARS, *BENCHES]]
-o += [f"station\t{k}\t{b['name']}\t{','.join(b['tabs'])}\t{B.MAIN[k]}" for k, b in BENCHES.items()]
+o += [f"station\t{k}\t{b['name']}\t{','.join(b['tabs'])}" for k, b in BENCHES.items()]
 sub = lambda k: {"planks": "oak_planks", "copper": "copper_ingot"}.get(k, k)
 o.append("arg\tcopper\tminecraft:copper_ingot")
 for r, n, shape, i in CRAFT.values():
@@ -18,7 +18,11 @@ o += [f"car\t{k}\t" + ",".join(f"{a}:{d[a]}" for a in ("hp", "max", "can", "cans
 import people
 sells = [(k, *q) for k, t in people.TRADERS.items() for q in t["sells"]]
 o += [f"trade\t{k}\t{200 + i}\t{q}\t{n}\t{p}" for i, (k, q, n, p) in enumerate(sells)] + [f"sell\t{301 + i}\t{q}\t{n}\t{p}" for i, (q, n, p) in enumerate(people.BUYS)]
+import benchui as U
+o += [f"grid\t{i}\t{r}\t{n}\t{','.join(LETTERS[q] if q != ' ' else '-' for row in [*c.shape, *['   '] * (3 - len(c.shape))] for q in row.ljust(3))}" for i, (t, r, n, c) in enumerate(RECIPES) if isinstance(c, Grid)]
+o += [f"make\t{b}\t{i}\t{r}\t{n}\t{','.join(f'{U.cell(U.SLOTS[b][s][1])}:{k}:{x}' for s, (k, x) in p.items())}" for b, m in U.MAKES.items() for i, r, n, p in m]
+o += [f"slot\t{s}\t{U.cell(q)}" for s, (_, q, _) in U.SLOTS['attach_bench'].items()]
 import guns
 o += [f"gun\t{g}\t{s}\t" + ",".join(f"{k}:{float(v)}" for k, v in guns.stats(g, s).items() if isinstance(v, (int, float))) for g, s in guns.variants()]
-o += [f"part\t{k}\t{guns.SLOTS[d['slot']]}\t{guns.fit_code(3 + i)}\t{','.join(d['fits'])}" for i, (k, d) in enumerate(guns.PARTS.items())]
+o += [f"part\t{k}\t{guns.SLOTS[d['slot']]}\t0\t{','.join(d['fits'])}" for i, (k, d) in enumerate(guns.PARTS.items())]
 open("cases.txt", "w", encoding="utf8", newline="\n").write("\n".join(o) + "\n")

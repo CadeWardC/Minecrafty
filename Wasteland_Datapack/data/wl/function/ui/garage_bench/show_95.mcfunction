@@ -1,0 +1,2 @@
+item replace block ~ ~ ~ container.17 with minecraft:music_disc_5[minecraft:item_name={"text": "Armor Plates", "color": "green"},minecraft:item_model="wl:armor_plates",minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:lore=[{"italic": false, "text": "Take it to build it. This uses:", "color": "white"}, {"italic": false, "text": "16 Steel Ingot", "color": "gray"}, {"italic": false, "text": "2 Rubber", "color": "gray"}],minecraft:custom_data={"ui": 1b, "uk": "made"},minecraft:max_stack_size=1]
+playsound minecraft:block.note_block.hat block @a ~ ~ ~ .5 1.6

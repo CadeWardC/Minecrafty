@@ -1,0 +1,1 @@
+$give @s minecraft:blade_pottery_sherd[minecraft:item_name={"text": "Uranium"},minecraft:item_model="wl:uranium",minecraft:lore=[{"text": "Burns whoever carries it without a Hazard Suit", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "uranium"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

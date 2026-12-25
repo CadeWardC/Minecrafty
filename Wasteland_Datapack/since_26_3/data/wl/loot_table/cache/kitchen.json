@@ -209,7 +209,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_wait",
           "weight": 5,
           "modifier": [
             {

@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ODO",
+    "SSS",
+    "O O"
+  ],
+  "key": {
+    "O": "minecraft:copper_ingot",
+    "D": "minecraft:redstone",
+    "S": "minecraft:music_disc_otherside"
+  },
+  "result": {
+    "id": "minecraft:bat_spawn_egg",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Electrical Bench"
+      },
+      "minecraft:item_model": "wl:elec_bench",
+      "minecraft:lore": [
+        {
+          "text": "Cables, lights, generators and machines",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Place it, then right-click. Mine it to pick it up",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "common",
+      "minecraft:custom_data": {
+        "wl": "elec_bench"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:entity_data": {
+        "id": "minecraft:marker",
+        "Tags": [
+          "wl.place",
+          "wl.b",
+          "wl.b_elec_bench"
+        ]
+      }
+    }
+  },
+  "show_notification": false
+}

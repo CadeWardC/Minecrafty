@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "made": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "wl:bench_scrap_0"
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:made/bench_scrap_0"
+  }
+}

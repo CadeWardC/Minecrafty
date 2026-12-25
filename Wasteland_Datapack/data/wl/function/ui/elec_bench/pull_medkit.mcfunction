@@ -1,0 +1,5 @@
+$execute store result score #n wl.v run clear @s *[minecraft:custom_data~{wl:"medkit"}] $(n)
+execute if score #n wl.v matches ..0 run return 0
+execute if score #m wl.v matches ..0 run item replace block ~ ~ ~ container.1 with minecraft:music_disc_5[minecraft:consumable={"consume_seconds": 2.8, "animation": "bow", "sound": "minecraft:item.armor.equip_leather", "has_consume_particles": false, "on_consume_effects": [{"type": "minecraft:apply_effects", "effects": [{"id": "minecraft:instant_health", "amplifier": 1, "duration": 1, "show_particles": false}, {"id": "minecraft:regeneration", "amplifier": 1, "duration": 300, "show_particles": false}]}]},minecraft:item_name={"text": "First Aid Kit"},minecraft:item_model="wl:medkit",minecraft:lore=[{"text": "Hold right-click to heal 10 hearts", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "medkit"},minecraft:max_stack_size=4,minecraft:rarity="common",!minecraft:jukebox_playable]
+scoreboard players operation #n wl.v += #m wl.v
+function wl:ui/count {c:1}

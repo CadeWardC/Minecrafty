@@ -1,0 +1,34 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_elec_bench"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      "ODO",
+      "SSS",
+      "O O"
+    ],
+    "key": {
+      "O": {
+        "item": "minecraft:copper_ingot"
+      },
+      "D": {
+        "item": "minecraft:redstone"
+      },
+      "S": {
+        "item": "wl:steel"
+      }
+    },
+    "result": {
+      "item": "wl:elec_bench",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

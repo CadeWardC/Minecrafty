@@ -1,6 +1,6 @@
 scoreboard players operation #pid wl.v = @s wl.pid
-execute if score @s wl.gad matches 1 if items entity @s weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"rc_car"}] run function wl:gad/battery_rc_car
-execute if score @s wl.gad matches 2 if items entity @s weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"drone"}] run function wl:gad/battery_drone
+execute if score @s wl.gad matches 1 if items entity @s weapon.mainhand *[minecraft:custom_data~{wl:"rc_car"}] run function wl:gad/battery_rc_car
+execute if score @s wl.gad matches 2 if items entity @s weapon.mainhand *[minecraft:custom_data~{wl:"drone"}] run function wl:gad/battery_drone
 scoreboard players set @s wl.gad 0
 tag @s remove wl.remote
 execute if entity @s[gamemode=spectator] run spectate

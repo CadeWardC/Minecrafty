@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:blade_pottery_sherd",
           "weight": 18,
           "modifier": [
             {
@@ -322,7 +322,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:archer_pottery_sherd",
           "weight": 12,
           "modifier": [
             {
@@ -359,7 +359,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_wait",
           "weight": 12,
           "modifier": [
             {
@@ -396,7 +396,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_strad",
           "weight": 10,
           "modifier": [
             {
@@ -433,7 +433,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_stal",
           "weight": 9,
           "modifier": [
             {
@@ -499,7 +499,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:arms_up_pottery_sherd",
           "weight": 6,
           "modifier": [
             {

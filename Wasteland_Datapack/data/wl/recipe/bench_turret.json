@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BVS",
+    "DJD",
+    "SSS"
+  ],
+  "key": {
+    "B": "minecraft:music_disc_13",
+    "V": "minecraft:music_disc_cat",
+    "S": "minecraft:music_disc_otherside",
+    "D": "minecraft:redstone",
+    "J": "minecraft:music_disc_blocks"
+  },
+  "result": {
+    "id": "minecraft:bat_spawn_egg",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Auto Turret"
+      },
+      "minecraft:item_model": "wl:turret_item",
+      "minecraft:lore": [
+        {
+          "text": "Shoots zombies. Open it and put in Pistol Ammo",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "common",
+      "minecraft:custom_data": {
+        "wl": "turret"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:entity_data": {
+        "id": "minecraft:marker",
+        "Tags": [
+          "wl.put",
+          "wl.k_turret"
+        ]
+      }
+    }
+  },
+  "show_notification": false
+}

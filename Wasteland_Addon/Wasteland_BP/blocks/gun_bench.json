@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.100",
+  "format_version": "1.26.20",
   "minecraft:block": {
     "description": {
       "identifier": "wl:gun_bench",
@@ -51,7 +51,13 @@
         "explosion_resistance": 6
       },
       "minecraft:map_color": "#5a6470",
-      "wl:bench": {}
+      "minecraft:block_entity": {
+        "container": {
+          "slot_count": 10,
+          "title": "wl.ui.gun_bench",
+          "show_ui_on_interaction": true
+        }
+      }
     },
     "permutations": [
       {

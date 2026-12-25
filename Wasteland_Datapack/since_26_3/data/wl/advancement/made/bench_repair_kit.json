@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "made": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": "wl:bench_repair_kit"
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:made/bench_repair_kit"
+  }
+}

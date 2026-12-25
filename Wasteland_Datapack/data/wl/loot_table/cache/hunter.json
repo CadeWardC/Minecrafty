@@ -39,7 +39,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_5",
+          "name": "minecraft:music_disc_mall",
           "weight": 20,
           "functions": [
             {

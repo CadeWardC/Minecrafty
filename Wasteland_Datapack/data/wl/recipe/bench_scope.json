@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NSN",
+    " S "
+  ],
+  "key": {
+    "N": "minecraft:music_disc_far",
+    "S": "minecraft:music_disc_otherside"
+  },
+  "result": {
+    "id": "minecraft:music_disc_5",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Rifle Scope"
+      },
+      "minecraft:item_model": "wl:scope",
+      "minecraft:lore": [
+        {
+          "text": "Magnum, rifles and LMG",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "wl": "scope"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "common",
+      "!minecraft:jukebox_playable": {}
+    }
+  },
+  "show_notification": false
+}

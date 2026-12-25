@@ -47,7 +47,7 @@ MACHINES = {
     "fusebox":   M("Fuse Box", "Not enough power? It picks what stays on. Tap it to change the order", 60, "waxed_copper_grate", turn=2),
     "gate":      M("Electric Gate", "Opens for you and your car. Pieces that touch move together. Uses 1 W", 120, "barrier", use=1, turn=2, group="guard"),
     "alarm":     M("Alarm", "Rings when zombies hunt you, and 30 seconds before a horde. Uses 3 W", 40, "waxed_copper_grate", use=3, turn=2, hook=1.35, group="guard"),
-    "power_bench": M("Powered Bench", "A Gunsmithing Bench that makes twice as much ammo. Uses 20 W", 80, "waxed_copper_grate", use=20, turn=2),
+    "power_bench": M("Powered Bench", "A Workbench close to it makes twice as much ammo. Uses 20 W", 80, "waxed_copper_grate", use=20, turn=2),
     "lift":      M("Garage Lift", "Repairs what is parked next to it. Put in Fuel Cans and it fills the tank too. Uses 15 W", 80, "daylight_detector", use=15, box=(1.02, .42), hook=.95, turn=2),
     "crusher":   M("Crusher", "Turns ore and junk into more. Uses 30 W", 100, "waxed_copper_grate", use=30, turn=2, hook=1.3),
     "charger":   M("Charging Station", "Charges the electric car or bike parked next to it. Uses 30 W", 80, "waxed_copper_grate", use=30, turn=2, hook=1.6, box=(1.02, 1.6)),

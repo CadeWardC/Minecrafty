@@ -1,0 +1,14 @@
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"barrel"}] run function wl:bench/renew_barrel
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"receiver"}] run function wl:bench/renew_receiver
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"trigger"}] run function wl:bench/renew_trigger
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"magazine"}] run function wl:bench/renew_magazine
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"lens"}] run function wl:bench/renew_lens
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"engine"}] run function wl:bench/renew_engine
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"wheel"}] run function wl:bench/renew_wheel
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"rubber"}] run function wl:bench/renew_rubber
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"silicon"}] run function wl:bench/renew_silicon
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"copper_wire"}] run function wl:bench/renew_copper_wire
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"circuit"}] run function wl:bench/renew_circuit
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"plastic"}] run function wl:bench/renew_plastic
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"titanium"}] run function wl:bench/renew_titanium
+execute if items entity @s container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"uranium"}] run function wl:bench/renew_uranium

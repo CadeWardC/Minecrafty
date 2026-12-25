@@ -1,0 +1,3 @@
+give @s minecraft:music_disc_strad[minecraft:item_name={"text": "Plastic"},minecraft:item_model="wl:plastic",minecraft:lore=[{"text": "Out of a refinery. Gun parts, armor, medicine", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "plastic"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 4
+give @s minecraft:music_disc_otherside[minecraft:item_name={"text": "Steel Ingot"},minecraft:item_model="wl:steel",minecraft:lore=[{"text": "Guns, cars and walls start here", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "steel"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+give @s minecraft:leather 1

@@ -1,6 +1,6 @@
 scoreboard players set #fed wl.v 1
 execute if score @s wl.many matches 1.. unless score @s wl.job matches 6 run return run function wl:power/busy
-execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] minecraft:music_disc_tears[minecraft:custom_data~{wl:"crude_oil"}] 0
+execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] *[minecraft:custom_data~{wl:"crude_oil"}] 0
 scoreboard players set #t wl.v 64
 scoreboard players operation #t wl.v -= @s wl.many
 scoreboard players operation #n wl.v < #t wl.v

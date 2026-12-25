@@ -1,0 +1,1 @@
+$give @s minecraft:music_disc_chirp[minecraft:item_name={"text": "Magazine"},minecraft:item_model="wl:magazine",minecraft:lore=[{"text": "Gun part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "magazine"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] $(n)

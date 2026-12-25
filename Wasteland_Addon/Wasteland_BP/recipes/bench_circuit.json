@@ -1,0 +1,34 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "wl:bench_circuit"
+    },
+    "tags": [
+      "wl_workbench"
+    ],
+    "pattern": [
+      " D ",
+      "WQW",
+      " W "
+    ],
+    "key": {
+      "D": {
+        "item": "minecraft:redstone"
+      },
+      "W": {
+        "item": "wl:copper_wire"
+      },
+      "Q": {
+        "item": "wl:silicon"
+      }
+    },
+    "result": {
+      "item": "wl:circuit",
+      "count": 1
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}
