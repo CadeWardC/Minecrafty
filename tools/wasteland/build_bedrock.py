@@ -20,7 +20,7 @@ def cube(a, b, tex):
 FMT = "1.21.100"
 for k, (n, _, stack, _) in ITEMS.items():
     w(BP, f"items/{k}.json", {"format_version": FMT, "minecraft:item": {"description": {"identifier": f"wl:{k}", "menu_category": {"category": "items"}},
-        "components": {"minecraft:icon": f"wl_{k}", "minecraft:display_name": {"value": f"item.wl:{k}"}, "minecraft:max_stack_size": stack}}})
+        "components": {"minecraft:icon": f"wl_{k}", "minecraft:display_name": {"value": f"item.wl:{k}"}, "minecraft:max_stack_size": stack, **({"minecraft:interact_button": "Throw"} if k in gear.THROWN else {})}}})      # phones get a button for it
 import bedrock_gear; bedrock_gear.build(globals())
 for k, im in art.items().items(): w(RP, f"textures/items/wl/{k}.png", im)
 
