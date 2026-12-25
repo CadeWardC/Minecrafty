@@ -72,7 +72,7 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 
 **Empty Fuel Can**: 6 steel makes 2 (`_S_` / `S_S` / `SSS`).
 
-**Workbench:** 3 steel, 4 planks, 1 crafting table (`SSS` / `PCP` / `P_P`), in a crafting table. It makes armor, defenses, salvage and the five other benches.
+**Workbench:** 3 Scrap Metal, 4 planks, 1 crafting table (`SSS` / `PCP` / `P_P`), in a crafting table. It makes armor, defenses, salvage and the five other benches.
 
 | Bench | Cost | What it makes |
 |---|---|---|
