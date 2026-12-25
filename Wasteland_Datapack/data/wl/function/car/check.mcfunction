@@ -10,6 +10,8 @@ execute if score #out wl.v matches 1 if entity @s[tag=wl.t_muscle] as @e[tag=wl.
 execute if score #out wl.v matches 1 if entity @s[tag=wl.t_truck] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:2.3f,height:2.3f}
 execute if score #out wl.v matches 1 if entity @s[tag=wl.t_van] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:2.4f,height:2.7f}
 execute if score #out wl.v matches 1 if entity @s[tag=wl.t_armored] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:2.6f,height:2.8f}
+execute if score #out wl.v matches 1 if entity @s[tag=wl.t_ebike] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:1.5f,height:1.7f}
+execute if score #out wl.v matches 1 if entity @s[tag=wl.t_ecar] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:2.3f,height:2.1f}
 execute if score #out wl.v matches 1 if entity @s[tag=wl.t_heli] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:2.4f,height:2.6f}
 execute if score #out wl.v matches 1 if entity @s[tag=wl.t_chopper] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:2.8f,height:3f}
 execute if score #out wl.v matches 1 if entity @s[tag=wl.t_plane] as @e[tag=wl.me,tag=wl.carbox,distance=..12] if data entity @s {height:0f} run data merge entity @s {width:2.2f,height:2.3f}
@@ -24,6 +26,7 @@ execute if entity @s[tag=wl.u_roof_gun] run function wl:car/gun
 execute if score @s wl.hp matches ..0 unless entity @s[tag=wl.dead] run function wl:car/break
 execute if score @s wl.hp matches 1.. run tag @s remove wl.dead
 execute if score @s wl.hp matches 1.. run tag @s remove wl.boomed
+execute if entity @s[tag=wl.broken] run particle minecraft:smoke ~ ~1 ~ .4 .2 .4 .01 3
 execute if score @s wl.hp matches ..0 run particle minecraft:campfire_cosy_smoke ~ ~1.2 ~ .3 .1 .3 .01 1
 execute if entity @s[tag=wl.t_bike] run function wl:car/seats_bike
 execute if entity @s[tag=wl.t_buggy] run function wl:car/seats_buggy
@@ -31,6 +34,8 @@ execute if entity @s[tag=wl.t_muscle] run function wl:car/seats_muscle
 execute if entity @s[tag=wl.t_truck] run function wl:car/seats_truck
 execute if entity @s[tag=wl.t_van] run function wl:car/seats_van
 execute if entity @s[tag=wl.t_armored] run function wl:car/seats_armored
+execute if entity @s[tag=wl.t_ebike] run function wl:car/seats_ebike
+execute if entity @s[tag=wl.t_ecar] run function wl:car/seats_ecar
 execute if entity @s[tag=wl.t_heli] run function wl:car/seats_heli
 execute if entity @s[tag=wl.t_chopper] run function wl:car/seats_chopper
 execute if entity @s[tag=wl.t_plane] run function wl:car/seats_plane

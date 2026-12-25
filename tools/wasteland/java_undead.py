@@ -3,7 +3,7 @@ import json, os, zipfile
 import power as P
 import undead as U
 from java_skills import PERK
-from cars import HITS
+from cars import HITS, HUSH
 from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, HORDE, NIGHT, LIMIT, TOUGH, TRAP, TURRET
 
 def build(B):
@@ -78,6 +78,7 @@ def build(B):
     execute unless score #part {V} = #said {V} run function wl:night/change
     scoreboard players set #sly {V} 0
     execute if entity @a[scores={{wl.stealth=1..}}] run scoreboard players set #sly {V} 1
+    execute if entity @a[tag=wl.hush] run scoreboard players set #sly {V} 1
     execute if score #sly {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.horde] at @s run function wl:mob/notice
     execute if score #sly {V} matches 0 as @e[type=#wl:diggers,tag=wl.z,scores={{wl.quiet=1..}}] at @s run function wl:mob/notice
     execute if score #night {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.night] run function wl:night/on
@@ -97,6 +98,8 @@ def build(B):
     fn("mob/notice", f"""
     scoreboard players set #q {V} 0
     execute unless score @s wl.chase matches 1.. store result score #q {V} run scoreboard players get @p[distance=..64,{ALIVE}] wl.stealth
+    # hardly to be heard in an electric car
+    execute unless score @s wl.chase matches 1.. if score #q {V} matches ..{HUSH * 10 // PERK['quiet'][1] - 1} as @p[distance=..64,{ALIVE}] if entity @s[tag=wl.hush] run scoreboard players set #q {V} {HUSH * 10 // PERK['quiet'][1]}
     execute if score #q {V} = @s wl.quiet run return 0
     scoreboard players operation @s wl.quiet = #q {V}
     attribute @s minecraft:follow_range modifier remove wl:quiet
@@ -415,7 +418,7 @@ def build(B):
     """)
 
     # ------------------------------------------------------------ barricades, traps and turrets: a real block under a model
-    fall = lambda k: f"summon minecraft:item ~ ~ ~ {{PickupDelay:5,Item:{J(stack(k))}}}"
+    fall = lambda k: f"summon minecraft:item ~ ~ ~ {{PickupDelay:5,Item:{J(stack('steel', 3) if k == 'gas_pump' else stack(k))}}}"      # nobody takes a gas pump home
     fn("dev/place", "kill @s\nscoreboard players set #put " + V + " 0\n" + "\n".join(f"execute if entity @s[tag=wl.k_{k}] run function wl:dev/put_{k}" for k in DEVICES))
     for k, d in DEVICES.items():
         ground = f"execute if block ~ ~-1 ~ #minecraft:replaceable run return run {fall(k)}\n" if d["floor"] else ""

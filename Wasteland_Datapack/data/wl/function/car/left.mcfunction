@@ -1,4 +1,5 @@
 tag @s remove wl.ride
+tag @s remove wl.hush
 attribute @s minecraft:camera_distance modifier remove wl:ride
 execute if entity @s[gamemode=spectator] run return 0
 scoreboard players set #out wl.v 0

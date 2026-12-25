@@ -19,5 +19,7 @@ execute if entity @s[tag=wl.d_alarm] run function wl:dev/look_alarm
 execute if entity @s[tag=wl.d_power_bench] run function wl:dev/look_power_bench
 execute if entity @s[tag=wl.d_lift] run function wl:dev/look_lift
 execute if entity @s[tag=wl.d_crusher] run function wl:dev/look_crusher
+execute if entity @s[tag=wl.d_charger] run function wl:dev/look_charger
+execute if entity @s[tag=wl.d_gas_pump] run function wl:dev/look_gas_pump
 execute if entity @s[tag=wl.d_tripwire] run function wl:dev/look_tripwire
 execute if entity @s[tag=wl.d_motion] run function wl:dev/look_motion

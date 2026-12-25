@@ -107,6 +107,12 @@
       "wl:alarm"
     ]
   },
+  "whine": {
+    "subtitle": "subtitles.wl.whine",
+    "sounds": [
+      "wl:whine"
+    ]
+  },
   "heli": {
     "subtitle": "subtitles.wl.heli",
     "sounds": [

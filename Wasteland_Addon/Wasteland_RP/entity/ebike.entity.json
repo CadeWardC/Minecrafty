@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:ebike",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/ebike",
+        "more": "textures/entity/wl/ebike_more"
+      },
+      "geometry": {
+        "default": "geometry.wl_ebike",
+        "more": "geometry.wl_ebike_more"
+      },
+      "animations": {
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.aim"
+      },
+      "scripts": {
+        "animate": [
+          "roll",
+          "aim"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
+      ]
+    }
+  }
+}

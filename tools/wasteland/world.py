@@ -42,6 +42,9 @@ LOOT = {
 }
 KINDS = list(LOOT); SPOTS = ["zombie", "buggy", "truck", "bike", "muscle", "van", "armored", "heli", "chopper", "plane", "cargo"]
 POSTS = ["haven", "guns", "garage", "doctor", "guard"]       # in a safe zone: its middle, and where its people stand
+# A chance of something rare: kind of spot -> (what, percent, what stands there otherwise). They come after the others, so that spots in worlds from before keep their number
+LUCKY = {"lucky_garage": ("ebike", 15, "buggy"), "lucky_gas": ("ebike", 12, None), "lucky_deck": ("ecar", 25, "muscle"), "lucky_mall": ("ecar", 15, None)}
+ALL_SPOTS = [*SPOTS, *POSTS, *LUCKY, "gas_pump"]
 WRECK_HP = (20, 70); WRECK_FUEL = (0, 250)      # cars found in garages: a little health and a few blocks of fuel
 
 # ---------------------------------------------------------------- drawing
@@ -232,10 +235,12 @@ def gas(seed, city=True):
         for z in range(5, 11): p.set(x, 5, z, "red_concrete" if x in (6, 18) or z in (5, 10) else "white_concrete")
     for x in (8, 16):
         for y in range(1, 5): p.set(x, y, 7, "polished_andesite"); p.set(x, y, 8, "polished_andesite")
-        for z in (6, 9): p.set(x, 1, z, "red_concrete"); p.set(x, 2, z, "redstone_lamp")
+        for z in (6, 9):                         # one of two still works, once it has power
+            if (x == 8) == (z == 6): p.keep |= {(x, 1, z), (x, 2, z)}; p.set(x, 1, z, "air"); p.set(x, 2, z, "air"); p.spot(x, 1, z, "gas_pump")
+            else: p.set(x, 1, z, "red_concrete"); p.set(x, 2, z, "redstone_lamp")
     decay(p, 6, 5, 18, 10, 6, 1, 2.4); furnish(p, *a, 1, ["shop", "garage", "kitchen"], per=2, n=3); p.loot(17, 1, 16, "garage"); p.loot(18, 1, 16, "garage")
     if p.r.random() < .6: wreck(p, 10, 5, loot=None)
-    p.spot(12, 1, 12, "zombie"); return done(p)
+    p.spot(12, 1, 12, "zombie"); show(p, 7, 12, "lucky_gas"); return done(p)
 def police(seed):
     p = tile(seed); a = (A, A + 1, Z, Z - 1); building(p, *a, 2, "stone", "smooth_stone", "iron_bars", ("north",))
     for x in range(A + 1, Z): p.set(x, 4, A + 1, "cyan_terracotta")
@@ -252,7 +257,14 @@ def clinic(seed):
     for f in (0, 1):
         for x in range(8, 19, 3): p.set(x, f * 4 + 1, 16, "white_wool"); p.set(x, f * 4 + 1, 15, "white_wool"); p.set(x, f * 4 + 1, 17, "red_wool")
     decay(p, *a, 8, 4, 2.8); furnish(p, *a, 2, ["medical"], per=2, props=("cauldron", "cobweb", "white_concrete")); p.spot(12, 1, 11, "zombie"); return done(p)
-def garage(seed, car="buggy"):
+def show(p, x, z, what):
+    """Something that may stand here, with room around it."""
+    for xx in (x - 1, x, x + 1):
+        for zz in range(z - 2, z + 3):
+            for y in (1, 2, 3):
+                if (xx, y, zz) not in p.keep: p.set(xx, y, zz, "air")
+    p.marks = [m for m in p.marks if m[1] != 1 or abs(m[0] - x) > 1 or abs(m[2] - z) > 2 or m[3].startswith("loot")]; p.spot(x, 1, z, what)
+def garage(seed, car="lucky_garage"):
     p = tile(seed); a = (A, A + 2, Z, Z); building(p, *a, 1, "metal", "gray_concrete", "glass_pane", ("north",), stairs=False)
     for x in (*range(6, 10), *range(15, 19)):
         for y in (1, 2, 3): p.set(x, y, A + 2, "air")
@@ -380,7 +392,7 @@ def mall(seed):
             for z in (6, 24):
                 if p.r.random() < .7: p.set(x, f + 1, z, "oak_planks"); p.set(x, f + 2, z, p.r.choice(("bookshelf", "air", "glass")))
     p.shell((17, 1, 13), (21, 1, 17), "stone_bricks"); p.fill((18, 1, 14), (20, 1, 16), "water")
-    decay(p, *a, 8, 10, 3.6); furnish(p, *a, 2, ["shop", "shop", "shop", "home", "medical"], per=6, props=("bookshelf", "cobweb", "crafting_table"), n=8); p.spot(14, 1, 15, "zombie"); p.spot(24, 1, 15, "zombie"); p.spot(19, 1, 21, "zombie"); return done(p)
+    decay(p, *a, 8, 10, 3.6); furnish(p, *a, 2, ["shop", "shop", "shop", "home", "medical"], per=6, props=("bookshelf", "cobweb", "crafting_table"), n=8); p.spot(14, 1, 15, "zombie"); p.spot(24, 1, 15, "zombie"); p.spot(19, 1, 21, "zombie"); show(p, 14, 21, "lucky_mall"); return done(p)
 def deck(seed):
     """A parking deck: three open floors with ramps."""
     p = lot(seed, 29, 23); x0, z0, x1, z1 = 1, 2, 27, 20
@@ -413,7 +425,7 @@ def deck(seed):
         for x in (4, 8, 16, 20):
             for z in (3, 15):
                 if p.r.random() < .34 and all(full(p.get(x + a, f * 4, z + b)) for a in range(3) for b in range(5)): wreck(p, x, z, y=f * 4 + 1, loot="garage" if p.r.random() < .4 else None)
-    p.spot(24, 1, 5, "muscle" if seed % 2 else "bike"); p.spot(13, 5, 5, "zombie"); p.spot(13, 9, 17, "zombie"); return done(p)
+    p.spot(24, 1, 5, "lucky_deck" if seed % 2 else "bike"); p.spot(13, 5, 5, "zombie"); p.spot(13, 9, 17, "zombie"); return done(p)
 def church(seed):
     p = lot(seed, 17, 29, ["coarse_dirt", "gravel", "dirt", "coarse_dirt"]); a = (3, 8, 13, 26); building(p, *a, 2, "stone", "spruce_planks", "light_gray_stained_glass", ("north",), tall=True, stairs=False, step=3)
     p.fill((4, 4, 9), (12, 8, 25), "air")
@@ -797,7 +809,7 @@ def bedrock_nbt(p):
     lo, (X, Y, Z_) = _size(p); pal, key, data = [], {}, {}; idx = [-1] * (X * Y * Z_); link = {q[:3]: q[3:] for q in p.links}; b = {q: (("minecraft:" + BLOCKS[k][1][0], BLOCKS[k][1][1])) for q, k in p.b.items()}
     for x, y, z, k in p.marks:                   # the block under a container knows what belongs in it, and a spot turns into its zombie or car
         if k.startswith("loot:"): b[x, y - 1, z] = ("wl:cache", {"wl:kind": KINDS.index(k[5:])})
-        else: b[x, y, z] = ("wl:spot", {"wl:kind": (SPOTS + POSTS).index(k)})
+        else: b[x, y, z] = ("wl:spot", {"wl:kind": ALL_SPOTS.index(k) % 16, "wl:more": ALL_SPOTS.index(k) // 16})
     for (x, y, z), (name, st) in b.items():
         i = ((x - lo[0]) * Y + y - lo[1]) * Z_ + z - lo[2]
         if (x, y, z) in link:

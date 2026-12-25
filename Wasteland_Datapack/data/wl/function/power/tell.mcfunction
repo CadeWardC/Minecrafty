@@ -27,6 +27,11 @@ execute if entity @s[tag=wl.d_treadmill,tag=wl.on] run return run function wl:po
 execute if entity @s[tag=wl.d_treadmill] run return run function wl:power/tell_tread_off
 execute if entity @s[tag=wl.d_lift] run function wl:power/cans_left
 execute if entity @s[tag=wl.d_lift] run return run function wl:power/tell_lift
+execute if entity @s[tag=wl.d_gas_pump] run function wl:power/cans_whole
+execute if entity @s[tag=wl.d_gas_pump] run return run function wl:power/tell_pump
+execute if entity @s[tag=wl.d_charger] run function wl:power/battery
+execute if entity @s[tag=wl.d_charger] if score #min wl.v matches 0.. run return run function wl:power/tell_charging
+execute if entity @s[tag=wl.d_charger] run return run function wl:power/tell_no_car
 execute if entity @s[tag=wl.d_crusher] run scoreboard players operation #min wl.v = @s wl.many
 execute if entity @s[tag=wl.d_crusher] unless score @s wl.many matches 1.. run return run function wl:power/tell_crush_empty
 execute if entity @s[tag=wl.d_crusher] if score @s wl.job matches 0 run return run function wl:power/tell_crush_0

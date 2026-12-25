@@ -1,0 +1,591 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.wl_gas_pump_on",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "all",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.1,
+                0,
+                -8.1
+              ],
+              "size": [
+                16.200000000000003,
+                2,
+                16.200000000000003
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16.200000000000003,
+                    2
+                  ],
+                  "material_instance": "box"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16.200000000000003,
+                    2
+                  ],
+                  "material_instance": "box"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16.200000000000003,
+                    2
+                  ],
+                  "material_instance": "box"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16.200000000000003,
+                    2
+                  ],
+                  "material_instance": "box"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16.200000000000003,
+                    16.200000000000003
+                  ],
+                  "material_instance": "box"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16.200000000000003,
+                    16.200000000000003
+                  ],
+                  "material_instance": "box"
+                }
+              }
+            },
+            {
+              "origin": [
+                -7,
+                2,
+                -6
+              ],
+              "size": [
+                14,
+                24,
+                12
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    24
+                  ],
+                  "material_instance": "red"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    24
+                  ],
+                  "material_instance": "red"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    24
+                  ],
+                  "material_instance": "red"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    24
+                  ],
+                  "material_instance": "red"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    12
+                  ],
+                  "material_instance": "red"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    12
+                  ],
+                  "material_instance": "red"
+                }
+              }
+            },
+            {
+              "origin": [
+                -6,
+                14,
+                -6.6
+              ],
+              "size": [
+                12,
+                11,
+                0.6000000000000001
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    11
+                  ],
+                  "material_instance": "gas_pump_on"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    11
+                  ],
+                  "material_instance": "gas_pump_on"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0.6000000000000001,
+                    11
+                  ],
+                  "material_instance": "gas_pump_on"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0.6000000000000001,
+                    11
+                  ],
+                  "material_instance": "gas_pump_on"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    0.6000000000000001
+                  ],
+                  "material_instance": "gas_pump_on"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    0.6000000000000001
+                  ],
+                  "material_instance": "gas_pump_on"
+                }
+              }
+            },
+            {
+              "origin": [
+                -7.5,
+                26,
+                -6.5
+              ],
+              "size": [
+                15.0,
+                2,
+                13.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    15.0,
+                    2
+                  ],
+                  "material_instance": "white"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    15.0,
+                    2
+                  ],
+                  "material_instance": "white"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    13.0,
+                    2
+                  ],
+                  "material_instance": "white"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    13.0,
+                    2
+                  ],
+                  "material_instance": "white"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    15.0,
+                    13.0
+                  ],
+                  "material_instance": "white"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    15.0,
+                    13.0
+                  ],
+                  "material_instance": "white"
+                }
+              }
+            },
+            {
+              "origin": [
+                7,
+                13,
+                -2
+              ],
+              "size": [
+                2,
+                6,
+                4
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "dark"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "dark"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    4,
+                    6
+                  ],
+                  "material_instance": "dark"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    4,
+                    6
+                  ],
+                  "material_instance": "dark"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "dark"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "dark"
+                }
+              }
+            },
+            {
+              "origin": [
+                7.6,
+                3,
+                -0.5
+              ],
+              "size": [
+                1.0000000000000018,
+                10,
+                1.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    1.0000000000000018,
+                    10
+                  ],
+                  "material_instance": "rubber"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    1.0000000000000018,
+                    10
+                  ],
+                  "material_instance": "rubber"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    1.0,
+                    10
+                  ],
+                  "material_instance": "rubber"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    1.0,
+                    10
+                  ],
+                  "material_instance": "rubber"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    1.0000000000000018,
+                    1.0
+                  ],
+                  "material_instance": "rubber"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    1.0000000000000018,
+                    1.0
+                  ],
+                  "material_instance": "rubber"
+                }
+              }
+            },
+            {
+              "origin": [
+                -6,
+                4,
+                -6.4
+              ],
+              "size": [
+                12,
+                7,
+                0.3999999999999999
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    7
+                  ],
+                  "material_instance": "white"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    7
+                  ],
+                  "material_instance": "white"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0.3999999999999999,
+                    7
+                  ],
+                  "material_instance": "white"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0.3999999999999999,
+                    7
+                  ],
+                  "material_instance": "white"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    0.3999999999999999
+                  ],
+                  "material_instance": "white"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    0.3999999999999999
+                  ],
+                  "material_instance": "white"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

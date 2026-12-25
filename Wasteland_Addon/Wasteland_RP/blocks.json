@@ -69,6 +69,12 @@
   "wl:crusher": {
     "sound": "metal"
   },
+  "wl:charger": {
+    "sound": "metal"
+  },
+  "wl:gas_pump": {
+    "sound": "metal"
+  },
   "wl:tripwire": {
     "sound": "metal"
   },

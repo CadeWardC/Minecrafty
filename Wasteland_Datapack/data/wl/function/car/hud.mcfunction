@@ -20,8 +20,10 @@ execute if score #f wl.v matches ..15 run data modify storage wl:car h.fc set va
 data modify storage wl:car h.hc set value "white"
 execute if score #h wl.v matches ..25 run data modify storage wl:car h.hc set value "red"
 execute if score @s wl.hp matches ..0 run return run title @a[tag=wl.driver] actionbar {"text": "Broken down. Fix it with a Repair Kit, steel or scrap", "color": "red"}
+execute if score @s wl.fuel matches ..0 if entity @s[tag=wl.ev] run return run title @a[tag=wl.driver] actionbar {"text": "The battery is empty. Park it at a Charging Station, or use a Car Battery on it", "color": "red"}
 execute if score @s wl.fuel matches ..0 run return run title @a[tag=wl.driver] actionbar {"text": "Out of fuel. Get out and use a Fuel Can on it", "color": "red"}
 execute as @a[tag=wl.driver,limit=1] run function wl:skill/tail
+function wl:car/what_fuel
 data modify storage wl:car h.n set value ""
 data modify storage wl:car h.nc set value "aqua"
 execute if entity @s[tag=wl.u_nitro] run data modify storage wl:car h.n set value "    Nitro"

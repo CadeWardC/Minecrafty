@@ -3,6 +3,7 @@ scoreboard players operation #id wl.v = #cars wl.v
 summon minecraft:pig ~ ~ ~ {Tags:["wl.car","wl.carpart","wl.new","wl.t_truck","wl.awake"],Silent:1b,Invulnerable:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",active_effects:[{id:"minecraft:invisibility",amplifier:0,duration:-1,show_particles:0b}],attributes:[{id:"minecraft:max_health",base:40},{id:"minecraft:movement_speed",base:0},{id:"minecraft:step_height",base:1.1},{id:"minecraft:knockback_resistance",base:1},{id:"minecraft:jump_strength",base:0},{id:"minecraft:scale",base:2.2}]}
 execute store result score @e[type=minecraft:pig,tag=wl.new,distance=..1,limit=1] wl.hp run data get entity @s data.hp
 execute store result score @e[type=minecraft:pig,tag=wl.new,distance=..1,limit=1] wl.fuel run data get entity @s data.fuel
+execute if data entity @s data.broken run tag @e[type=minecraft:pig,tag=wl.new,distance=..1] add wl.broken
 scoreboard players set #yaw wl.v 0
 execute store result score #yaw wl.v run data get entity @p[distance=..12] Rotation[0] 10
 scoreboard players operation #yaw wl.v %= #3600 wl.v

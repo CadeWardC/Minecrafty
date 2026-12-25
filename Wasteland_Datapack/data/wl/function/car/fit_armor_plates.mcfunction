@@ -1,4 +1,5 @@
 execute if entity @s[tag=wl.t_bike] run return run title @a[tag=wl.who] actionbar {"text": "Armor Plates does not fit the Dirt Bike", "color": "yellow"}
+execute if entity @s[tag=wl.t_ebike] run return run title @a[tag=wl.who] actionbar {"text": "Armor Plates does not fit the Electric Dirt Bike", "color": "yellow"}
 execute if entity @s[tag=wl.t_heli] run return run title @a[tag=wl.who] actionbar {"text": "Armor Plates does not fit the Scout Helicopter", "color": "yellow"}
 execute if entity @s[tag=wl.t_chopper] run return run title @a[tag=wl.who] actionbar {"text": "Armor Plates does not fit the Transport Helicopter", "color": "yellow"}
 execute if entity @s[tag=wl.t_plane] run return run title @a[tag=wl.who] actionbar {"text": "Armor Plates does not fit the Scrap Plane", "color": "yellow"}

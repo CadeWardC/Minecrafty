@@ -31,6 +31,7 @@
   "death.attack.wl.blast.player": "%1$s was blown up fighting %2$s",
   "death.attack.wl.trap": "%1$s died in a trap",
   "death.attack.wl.trap.player": "%1$s died in a trap fighting %2$s",
+  "subtitles.wl.whine": "Electric motor hums",
   "subtitles.wl.heli": "Helicopter flies",
   "subtitles.wl.prop": "Plane flies",
   "subtitles.wl.boom": "Aircraft explodes",

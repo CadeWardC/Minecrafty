@@ -1,6 +1,6 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { openBench } from "./bench.js";
-import { fuel, full, health, state, tank } from "./cars.js";
+import { broken, fuel, full, health, state, tank } from "./cars.js";
 import { hurt } from "./guns.js";
 import { CARS, DEVICES, IDS, NAMES, POWER, RULES, SKILL_RULES } from "./config.js";
 import { all, playersNear } from "./roster.js";
@@ -34,6 +34,7 @@ export function load() {
 }
 function add(key, k, rest = {}) {
   const [dim, x, y, z] = key.split(","), n = { key, dim, at: { x: +x, y: +y, z: +z }, k, on: k === "switch" || k === "pole", fuel: 0, store: 0, dry: false, mode: 0, item: undefined, many: 0, hand: false, cables: new Set(), ...rest };
+  if (k === "gas_pump" && rest.fuel === undefined) { const [lo, hi] = POWER.pump.start; n.fuel = POWER.can * (lo + Math.floor(Math.random() * (hi - lo + 1))); }
   nodes.set(key, n);
   return n;
 }
@@ -100,7 +101,7 @@ function gone(n) {
   for (const c of [...n.cables]) { cut(c); drop("cable", 1); }
   if (n.k === "treadmill") free(n);
   if (n.many) attempt(() => dim.spawnItem(new ItemStack(IDS[n.item][0], n.many), at));
-  if (n.k !== "treadmill" && n.fuel >= POWER.can) drop("fuel_can", Math.floor(n.fuel / POWER.can));
+  if (n.k !== "treadmill" && n.k !== "gas_pump" && n.fuel >= POWER.can) drop("fuel_can", Math.floor(n.fuel / POWER.can));
   nodes.delete(n.key);
   for (const [id, key] of from) if (key === n.key) from.delete(id);
   world.setDynamicProperty(`wl:pn:${n.key}`, undefined);
@@ -188,6 +189,8 @@ function second(real = true) {
     if (n.k === "generator") run(n, beat);
     if (n.k === "treadmill") wear(n, beat);
     if (n.k === "lift") attempt(() => lift(n, beat));
+    if (n.k === "charger") attempt(() => charge(n, beat));
+    if (n.k === "gas_pump") attempt(() => serve(n, beat));
     if (n.k === "crusher") attempt(() => crush(n, beat));
     if (n.k === "alarm" && beat % POWER.alarm.every === 0) attempt(() => { if (all("wl_undead").some(e => e.dimension.id === n.dim && !unaware(e) && !e.hasTag(TREAD) && far(e.location, middle(n)) <= POWER.alarm.near)) ring(n); });
   }
@@ -292,16 +295,35 @@ function sensors() {
 /** Repairs and fills up the nearest vehicle that stands still. */
 function lift(n, beat) {
   const L = POWER.lift, at = middle(n), dim = world.getDimension(n.dim);
-  const c = all("wl_car").filter(q => q.dimension.id === n.dim && far(q.location, at) <= L.range && !state.get(q.id)?.spd && (health(q) < full(q) || n.fuel > 0 && fuel(q) < tank(q))).sort((a, b) => far(a.location, at) - far(b.location, at))[0];
+  const c = all("wl_car").filter(q => q.dimension.id === n.dim && far(q.location, at) <= L.range && !state.get(q.id)?.spd && (health(q) < full(q) || n.fuel > 0 && !CARS[q.typeId].electric && fuel(q) < tank(q))).sort((a, b) => far(a.location, at) - far(b.location, at))[0];
   if (!c) return;
   if (health(c) < full(c)) { c.setDynamicProperty("wl:hp", Math.min(full(c), Math.max(0, health(c)) + L.fix)); attempt(() => dim.spawnParticle("minecraft:critical_hit_emitter", { x: c.location.x, y: c.location.y + 1, z: c.location.z })); if (beat % 3 === 0) dim.playSound("random.anvil_use", c.location, { volume: 0.3, pitch: 1.6 }); }
-  if (n.fuel > 0 && fuel(c) < tank(c)) {
-    const p = Math.min(n.fuel, POWER.can / L.pump);
-    n.fuel -= p;
-    c.setDynamicProperty("wl:fuel", Math.min(tank(c), fuel(c) + CARS[c.typeId].can * p / POWER.can));
-    if (beat % 2) dim.playSound("bucket.empty_water", c.location, { volume: 0.3, pitch: 0.7 });
-    keep(n);
-  }
+  if (n.fuel > 0 && !CARS[c.typeId].electric && fuel(c) < tank(c)) flow(n, c, beat);
+}
+/** Fuel from a machine into a car. */
+function flow(n, c, beat) {
+  const p = Math.min(n.fuel, POWER.can / POWER.lift.pump);
+  n.fuel -= p;
+  c.setDynamicProperty("wl:fuel", Math.min(tank(c), fuel(c) + CARS[c.typeId].can * p / POWER.can));
+  if (beat % 2) c.dimension.playSound("bucket.empty_water", c.location, { volume: 0.3, pitch: 0.7 });
+  keep(n);
+}
+/** Whatever is parked next to it, the nearest first. */
+const parked = (n, range, f) => all("wl_car").filter(q => q.dimension.id === n.dim && far(q.location, middle(n)) <= range && !state.get(q.id)?.spd && !broken(q) && f(q)).sort((a, b) => far(a.location, middle(n)) - far(b.location, middle(n)))[0];
+const electric = q => !!CARS[q.typeId].electric;
+function charge(n, beat) {
+  const C = POWER.charger, c = parked(n, C.range, q => electric(q) && fuel(q) < tank(q));
+  if (!c) return;
+  c.setDynamicProperty("wl:fuel", Math.min(tank(c), fuel(c) + tank(c) / C.time));
+  attempt(() => c.dimension.spawnParticle("minecraft:critical_hit_emitter", { x: c.location.x, y: c.location.y + 1, z: c.location.z }));
+  if (beat % 10 === 0) c.dimension.playSound("beacon.ambient", c.location, { volume: 0.5, pitch: 1.8 });
+}
+/** Fuel comes up from below while the pump has power, and goes into whatever is parked next to it. */
+function serve(n, beat) {
+  const P = POWER.pump, most = P.most * POWER.can;
+  if (n.fuel < most && (n.busy = (n.busy ?? 0) + 1) >= P.every) { n.busy = 0; n.fuel = Math.min(most, n.fuel + POWER.can); keep(n); }
+  const c = n.fuel > 0 && parked(n, P.range, q => !electric(q) && fuel(q) < tank(q));
+  if (c) flow(n, c, beat);
 }
 const job = key => POWER.crush.find(r => r[0] === key);
 function crush(n, beat) {
@@ -339,7 +361,7 @@ export function alarmed(p) {
 
 // ---- tapping a machine ----
 const min = n => `${Math.ceil(n.fuel / 60)} min`;
-const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
+const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "gas_pump" ? `§f${Math.floor(n.fuel / POWER.can)}§7 cans left   ` : n.k === "charger" ? (c => c ? `§7Battery §f${Math.floor(fuel(c) / tank(c) * 100)}%   ` : "§ePark an electric car or bike next to it   ")(parked(n, POWER.charger.range, electric)) : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
 function tell(p, n) {
   if (!n.here) return;
   const s = sum(reach(n, new Set())), own = n.k !== "generator" && n.k !== "switch" ? extra(n) : n.k === "generator" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.k === "switch" ? (n.on ? "§aOn   " : "§cOff   ") : "";
@@ -376,6 +398,17 @@ export function tapMachine(p, block) {
   if (held === "wl:cable") return runCable(p, n);
   if (held === "wl:repair_kit") return repair(p, block);
   if (held === block.typeId && (n.k === "pole" || n.k === "fence" || n.k === "gate")) return stack(p, block);
+  if (n.k === "gas_pump" && held === "wl:empty_can") {
+    second(false);
+    if (!n.on) return say(p, "§eThe pump needs power. Run a cable to it");
+    if (n.fuel < POWER.can) return say(p, "§eEmpty. While it has power, more comes up");
+    n.fuel -= POWER.can;
+    keep(n);
+    take(p, "empty_can", 1);
+    give(p, "fuel_can", 1);
+    p.dimension.playSound("bucket.fill_water", middle(n), { pitch: 0.7 });
+    return tell(p, n);
+  }
   if (n.k === "power_bench") { second(false); return void openBench(p, block).catch(e => console.error("bench: " + e)); }
   const r = n.k === "crusher" && held && POWER.crush.find(q => IDS[q[0]].includes(held));
   if (r) return feed(p, n, r);

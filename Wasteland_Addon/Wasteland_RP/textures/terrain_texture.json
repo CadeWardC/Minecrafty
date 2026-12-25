@@ -363,6 +363,54 @@
     },
     "wl_jaws_3": {
       "textures": "textures/blocks/wl/jaws_3"
+    },
+    "wl_charge": {
+      "textures": "textures/blocks/wl/charge"
+    },
+    "wl_charge_1": {
+      "textures": "textures/blocks/wl/charge_1"
+    },
+    "wl_charge_2": {
+      "textures": "textures/blocks/wl/charge_2"
+    },
+    "wl_charge_3": {
+      "textures": "textures/blocks/wl/charge_3"
+    },
+    "wl_charge_on": {
+      "textures": "textures/blocks/wl/charge_on"
+    },
+    "wl_charge_on_1": {
+      "textures": "textures/blocks/wl/charge_on_1"
+    },
+    "wl_charge_on_2": {
+      "textures": "textures/blocks/wl/charge_on_2"
+    },
+    "wl_charge_on_3": {
+      "textures": "textures/blocks/wl/charge_on_3"
+    },
+    "wl_gas_pump": {
+      "textures": "textures/blocks/wl/gas_pump"
+    },
+    "wl_gas_pump_1": {
+      "textures": "textures/blocks/wl/gas_pump_1"
+    },
+    "wl_gas_pump_2": {
+      "textures": "textures/blocks/wl/gas_pump_2"
+    },
+    "wl_gas_pump_3": {
+      "textures": "textures/blocks/wl/gas_pump_3"
+    },
+    "wl_gas_pump_on": {
+      "textures": "textures/blocks/wl/gas_pump_on"
+    },
+    "wl_gas_pump_on_1": {
+      "textures": "textures/blocks/wl/gas_pump_on_1"
+    },
+    "wl_gas_pump_on_2": {
+      "textures": "textures/blocks/wl/gas_pump_on_2"
+    },
+    "wl_gas_pump_on_3": {
+      "textures": "textures/blocks/wl/gas_pump_on_3"
     }
   }
 }

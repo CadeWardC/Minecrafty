@@ -4,3 +4,4 @@ execute on vehicle if entity @s[tag=wl.seat] run kill @s
 ride @s dismount
 attribute @s minecraft:camera_distance modifier remove wl:ride
 tag @s remove wl.ride
+tag @s remove wl.hush

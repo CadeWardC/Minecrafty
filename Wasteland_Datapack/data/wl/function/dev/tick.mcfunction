@@ -19,6 +19,8 @@ execute if entity @s[tag=wl.d_alarm] unless block ~ ~ ~ minecraft:waxed_copper_g
 execute if entity @s[tag=wl.d_power_bench] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_power_bench
 execute if entity @s[tag=wl.d_lift] unless block ~ ~ ~ minecraft:daylight_detector run return run function wl:dev/mined_lift
 execute if entity @s[tag=wl.d_crusher] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_crusher
+execute if entity @s[tag=wl.d_charger] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_charger
+execute if entity @s[tag=wl.d_gas_pump] unless block ~ ~ ~ minecraft:red_concrete run return run function wl:dev/mined_gas_pump
 execute if entity @s[tag=wl.d_tripwire] unless block ~ ~ ~ minecraft:light[level=0] run return run function wl:dev/mined_tripwire
 execute if entity @s[tag=wl.d_motion] unless block ~ ~ ~ minecraft:waxed_lightning_rod run return run function wl:dev/mined_motion
 scoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1

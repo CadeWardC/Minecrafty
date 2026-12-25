@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:ecar",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/ecar",
+        "more": "textures/entity/wl/ecar_more"
+      },
+      "geometry": {
+        "default": "geometry.wl_ecar",
+        "more": "geometry.wl_ecar_more"
+      },
+      "animations": {
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.aim"
+      },
+      "scripts": {
+        "animate": [
+          "roll",
+          "aim"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
+      ]
+    }
+  }
+}

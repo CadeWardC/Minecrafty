@@ -21,6 +21,10 @@ CARS = {
                 seats=[(.48, .95, 1.1), (-.48, .95, 1.1), (.48, .95, .2), (-.48, .95, .2)], trunks=[(.45, .5, -1.0), (-.45, .5, -1.0), (.45, .5, -1.8), (-.45, .5, -1.8)], trunk_turn=0),
     "armored": dict(zoom=2, kind="car", name="Armored Truck", tip="6 seats, slow, crushes anything", hp=700, max=580, accel=6, brake=30, turn=30, ram=90, can=500, cans=5, hull=2.4, box=(2.6, 2.8), nose=2.75, grow=2.6,
                     seats=[(.52, 1.05, 1.15), (-.52, 1.05, 1.15), (.52, 1.05, .25), (-.52, 1.05, .25), (.52, 1.05, -.6), (-.52, 1.05, -.6)], trunks=[(.45, .6, -1.75), (-.45, .6, -1.75)], trunk_turn=0),
+    "ebike": dict(kind="car", name="Electric Dirt Bike", tip="2 seats, quiet and quick off the line. Charge it", electric=True, hp=80, max=1050, accel=24, brake=46, turn=64, ram=12, can=900, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
+                  seats=[(0, .82, 0), (0, .92, -.62)], trunks=[], trunk_turn=0),
+    "ecar": dict(kind="car", name="Electric Car", tip="4 seats, quiet and quick off the line. Charge it", electric=True, hp=220, max=950, accel=20, brake=44, turn=44, ram=30, can=1500, cans=1, hull=2.1, box=(2.3, 2.1), nose=2.1, grow=2,
+                 seats=[(.4, .62, .3), (-.4, .62, .3), (.4, .62, -.45), (-.4, .62, -.45)], trunks=[(0, .3, -1.35)], trunk_turn=0),
     "heli": dict(zoom=4, kind="heli", name="Scout Helicopter", tip="2 seats, lands anywhere", hp=180, max=950, accel=14, brake=30, turn=60, ram=10, can=1000, cans=3, climb=380, lift=12, hull=2.0, box=(2.4, 2.6), nose=2.1, grow=2.8,
                  seats=[(.38, .85, .75), (-.38, .85, .75)], trunks=[(0, .65, -1.2)], trunk_turn=0),
     "chopper": dict(zoom=7, kind="heli", name="Transport Helicopter", tip="6 seats, tough, carries a lot", hp=380, max=780, accel=9, brake=24, turn=40, ram=16, can=650, cans=5, climb=300, lift=8, hull=2.3, box=(2.8, 3), nose=3.0, grow=3.8,
@@ -31,17 +35,20 @@ CARS = {
                   seats=[(.5, 1.0, 3.2), (-.5, 1.0, 3.2), (.6, 1.0, 1.8), (-.6, 1.0, 1.8), (.6, 1.0, .7), (-.6, 1.0, .7)], trunks=[(.48, .7, -.7), (-.48, .7, -.7), (.48, .7, -1.6), (-.48, .7, -1.6)], trunk_turn=0),
 }
 for d in CARS.values(): d["jerk"] = math.ceil(d["accel"] / 12)      # how fast the acceleration itself builds up
-LAND = [k for k, d in CARS.items() if d["kind"] == "car"]; AIR = [k for k in CARS if k not in LAND]
+LAND = [k for k, d in CARS.items() if d["kind"] == "car"]; AIR = [k for k in CARS if k not in LAND]; ELECTRIC = [k for k in CARS if CARS[k].get("electric")]; BIKES = ("bike", "ebike")
+# Electric ones are found broken and can't be built. One tap with everything on you repairs it. HUSH = percent closer that zombies have to be to notice who rides in one
+NEEDS = {"ebike": dict(battery=1, copper_wire=4, circuit=1), "ecar": dict(battery=2, copper_wire=12, circuit=3)}
+BROKEN = dict(hp=.15, after=.6, charge=.25, xp=15); HUSH = 50; CHARGE = .25      # health when found, and health and charge after the repair. CHARGE = what a Car Battery puts back in, for whoever is stranded
 REVERSE = 260; DRAG = 5; ROLL = 40; NEAR = 12; GRIP = 600; CORNER = 450; SOFTEN = 20; BUMP = dict(hurts=450, free=350, per=16); RAM_FROM = 200; WEAR = 100          # rolling out costs DRAG + speed / ROLL a tick. NEAR = how early the acceleration fades. Faster than GRIP it turns wider, and in a sharp turn it slows down to CORNER by itself. SOFTEN = how fast it gives up speed it may not have. BUMP: a crash faster than hurts costs (speed - free) / per. ram from this speed on, 1 health lost every WEAR blocks
 KIT = dict(fuel_can=16, repair_kit=8, steel=32, scrap=32)    # goes with /wl:kit_cars and /wl:kit_air
 FIX = dict(repair_kit=100, steel=40, scrap=10)               # health given back by one of these
 HITS = dict(ram=1, ram_tank=12, blast=20)                    # health a car loses
 # Upgrades: used on a car, they stay on it, also when it is picked up. fits = what they go on
 UPGRADES = {
-    "spiked_ram":   dict(name="Spiked Ram", tip="Hits zombies far harder and spares the car", fits=[k for k in LAND if k != "bike"]),
-    "armor_plates": dict(name="Armor Plates", tip="The car takes half as much again", fits=[k for k in LAND if k != "bike"]),
+    "spiked_ram":   dict(name="Spiked Ram", tip="Hits zombies far harder and spares the car", fits=[k for k in LAND if k not in BIKES]),
+    "armor_plates": dict(name="Armor Plates", tip="The car takes half as much again", fits=[k for k in LAND if k not in BIKES]),
     "nitro":        dict(name="Nitro", tip="Jump or push forward twice for a boost", fits=LAND),
-    "roof_gun":     dict(name="Roof Gun", tip="Shoots by itself while someone is in the car. Load it with Rifle Ammo", fits=[k for k in LAND if k != "bike"]),
+    "roof_gun":     dict(name="Roof Gun", tip="Shoots by itself while someone is in the car. Load it with Rifle Ammo", fits=[k for k in LAND if k not in BIKES]),
 }
 RAMMER = dict(damage=1.6, spare=3)                           # spare: speed and health lost are divided by this
 PLATES = .5                                                  # more health
@@ -86,6 +93,14 @@ BODY = {
                *both((13, 7, -9), (15, 16, 15), "red"), *both((15, 8, -8), (15.4, 9.4, 14), "white"), ((-13, 7, -9), (13, 16, -7.6), "frame"), ((-9, 15, -7.6), (-4, 19, -6.6), "frame"), ((-15, 7, 14), (15, 17, 34), "red"), ((-4, 17, 15), (4, 17.5, 34), "white"), *both((10, 17, 30), (12, 21, 32), "frame"), ((-15, 21, 28.6), (15, 22.4, 34), "red"),
                ((-13, 9, 34), (13, 14, 34.5), "frame"), *both((8, 10, 34.3), (13, 13, 34.8), "brake"), ((-15.4, 4, 33), (15.4, 7.4, 36), "steel"), *both((13, 16, -8), (14.8, 30, -6), "red"), *both((13, 16, 11), (14.8, 30, 14), "red"), ((-14.8, 30, -8), (14.8, 32, 14), "red"), ((-4, 32, -8), (4, 32.5, 14), "white"), ((-13, 16, -7.6), (13, 30, -7.2), "glass"), ((-13, 17, 12), (13, 30, 12.4), "glass"), *both((15, 5, 2), (17, 7, 20), "steel"),
                *[b for x in (-6.4, 6.4) for z in (-3.5, 8) for b in seat(x, 9, z, 9)[:2 if z < 0 else 1]]],
+    "ebike": [((-1.5, 9, -10), (1.5, 12, 14), "frame"), ((-4.2, 6, -7), (4.2, 14, 6), "cell"), ((-4.4, 11.4, -7.2), (4.4, 12.6, 6.2), "volt"), ((-3.6, 14, -10), (3.6, 18, 1), "white"), ((-3.8, 15.4, -10.2), (3.8, 16.6, -1), "volt"), ((-3, 14, 1), (3, 16, 17), "seat"), ((-2.4, 13, 14), (2.4, 16, 22), "white"), ((-1.6, 16, 21), (1.6, 18, 22.4), "brake"),
+              ((-2.8, 6, -16), (-1.8, 22, -13.6), "alu"), ((1.8, 6, -16), (2.8, 22, -13.6), "alu"), ((-3, 12.6, -20), (3, 13.6, -9.5), "white"), ((-9, 22, -12), (9, 23.4, -10.4), "frame"), ((-10, 21.8, -12.2), (-6.5, 23.6, -10.2), "tire"), ((6.5, 21.8, -12.2), (10, 23.6, -10.2), "tire"),
+              ((-3.4, 17, -17), (3.4, 23, -13.8), "white"), ((-2.8, 20.6, -17.5), (2.8, 21.8, -17), "light"), ((-2.8, 5.5, 5), (-1.8, 7.5, 16), "alu"), ((1.8, 5.5, 5), (2.8, 7.5, 16), "alu"), ((-6, 5, -2), (6, 6.2, 0), "frame"), ((-5.5, 9, 9), (5.5, 10, 10.6), "frame"), ((-1.4, 23.4, -12), (1.4, 24.4, -10.4), "volt")],
+    "ecar": [((-14, 4, -31), (14, 7, 32), "frame"), ((-15, 6, -32), (15, 14, -13), "white"), ((-14, 14, -29), (14, 16, -12), "white"), ((-15.2, 8, -33), (15.2, 12, -31), "white"), ((-9, 5, -33.4), (9, 7.6, -32), "frame"), *both((8.6, 9.6, -33.6), (14.6, 11.2, -33), "light"), ((-8.6, 10, -33.4), (8.6, 10.8, -33), "volt"),
+             *both((13, 6, -13), (15, 17, 16), "white"), *both((15, 6.4, -12), (15.4, 8, 15), "volt"), *both((15, 13, -6), (15.5, 13.8, -3), "alu"), *both((15, 13, 6), (15.5, 13.8, 9), "alu"), ((-13, 6, -13), (13, 16.6, -11.4), "frame"), ((-9, 15, -11.4), (-4, 19.4, -10.4), "frame"), ((-3, 16, -11.4), (3, 19.6, -10.9), "volt"),
+             ((-15, 6, 16), (15, 17, 32), "white"), ((-13, 17, 17), (13, 24, 30), "white"), ((-15.2, 8, 32), (15.2, 12, 34), "white"), ((-14.4, 14, 32), (14.4, 15.4, 32.6), "brake"), ((-6, 9, 34), (6, 11, 34.4), "frame"),
+             *both((13, 17, -11), (14.8, 32, -9), "white"), *both((13, 17, 3), (14.6, 32, 5), "frame"), *both((13, 17, 17), (14.8, 32, 20), "white"), ((-14.8, 32, -11), (14.8, 34, -8), "white"), ((-14.8, 32, 14), (14.8, 34, 21), "white"), *both((12.4, 32, -8), (14.8, 34, 14), "white"), ((-12.4, 33, -8), (12.4, 33.4, 14), "glass"), ((-13, 17, -10.6), (13, 32, -10.2), "glass"), ((-13, 24, 18.4), (13, 32, 18.8), "glass"), *both((15, 17, -9), (17.4, 19.6, -6.6), "white"),
+             *[b for x in (-6.4, 6.4) for z in (-4.8, 7.2) for b in seat(x, 9.9, z, 9)[:2]]],
     "van": [((-14, 5, -40), (14, 8, 38), "frame"), ((-15, 8, -41), (15, 21, -30), "cream"), ((-9, 10, -41.6), (9, 17, -41), "grille"), *both((10, 12, -41.8), (14, 16, -41), "light"), ((-15.6, 5, -43), (15.6, 8.6, -40), "steel"), ((-14, 8, -30), (14, 21, -28.6), "frame"), ((-10, 20, -28.6), (-5, 24, -27.6), "frame"),
             *both((14, 8, -30), (16, 21, 38), "cream"), *both((16, 12, -29), (16.4, 16, 37), "orange"), *both((14, 21, 6), (16, 41, 38), "cream"), *both((16, 25, 16), (16.4, 35, 30), "steel"), *both((14, 21, -30), (16, 41, -28), "cream"), *both((14, 21, -12), (16, 41, -10), "cream"), ((-16, 41, -31), (16, 44, 38), "cream"), ((-14, 8, 8), (14, 41, 9.4), "frame"),
             ((-14, 21, -29.6), (14, 41, -29.2), "glass"), ((-14, 8, 36), (14, 41, 38), "cream"), ((-.5, 9, 38), (.5, 40, 38.4), "frame"), *both((3, 25, 38), (12, 36, 38.4), "frame"), *both((12, 12, 38), (15, 17, 38.6), "brake"), ((-15.6, 5, 37), (15.6, 8.6, 41), "steel"),
@@ -111,7 +126,7 @@ BODY = {
               ((-110, 49, -30), (110, 53, 0), "alu"), ((-110, 52, -30.2), (110, 53.4, -26), "frame"), *both((92, 48.8, -30.2), (100, 53.6, .2), "orange"), *both((40, 36, -44), (54, 49, -6), "steel"), *both((41, 37, -44.6), (53, 48, -44), "grille"), *both((45, 40.5, -47), (49, 44.5, -44), "frame"), *both((54, 42, -34), (57, 45, -10), "frame"), *both((17, 6, -2), (24, 18, 10), "alu"), ((-2, 10, -54), (2, 14, -46), "steel"),
               *[b for x in (-8, 8) for b in seat(x, 16, -51.2, 10)], *[b for x in (-9.6, 9.6) for z in (-28.8, -11.2) for b in seat(x, 16, z, 10)]],
 }
-WHEELS = {"bike": [(0, -15, 7, 3.4), (0, 15, 7, 3.8)], "buggy": [(x, z, 5.5, 4.5) for x in (-11.5, 11.5) for z in (-16, 16)], "muscle": [(x, z, 6, 4.5) for x in (-11.6, 11.6) for z in (-21, 23)], "truck": [(x, z, 6.5, 4.5) for x in (-14.5, 14.5) for z in (-22, 23)],
+WHEELS = {"bike": [(0, -15, 7, 3.4), (0, 15, 7, 3.8)], "ebike": [(0, -15, 7, 3), (0, 15, 7, 3.4)], "ecar": [(x, z, 6, 4.5) for x in (-11.6, 11.6) for z in (-22, 23)], "buggy": [(x, z, 5.5, 4.5) for x in (-11.5, 11.5) for z in (-16, 16)], "muscle": [(x, z, 6, 4.5) for x in (-11.6, 11.6) for z in (-21, 23)], "truck": [(x, z, 6.5, 4.5) for x in (-14.5, 14.5) for z in (-22, 23)],
           "van": [(x, z, 6, 4.5) for x in (-12.5, 12.5) for z in (-27, 25)], "armored": [(x, z, 8, 6) for x in (-14.5, 14.5) for z in (-32, 14, 33)], "heli": [], "chopper": [], "plane": [(-12, -17, 6, 4), (12, -17, 6, 4), (0, 61, 3, 2)], "cargo": [(-20, 4, 7, 6), (20, 4, 7, 6), (0, -50, 6, 5)]}
 # blades that turn: (axis, middle, length, width). Java shows a spinning picture while the engine runs, Bedrock turns them
 BLADES = {"heli": [("y", (0, 54.6, 0), 57, 5), ("x", (2.6, 40, 55), 10, 2.4)], "chopper": [("y", (0, 62.8, 0), 82, 7), ("x", (3.4, 60, 76), 15, 3)], "plane": [("z", (0, 16.5, -48.6), 15.5, 2.6)], "cargo": [("z", (x, 42.5, -46.6), 21, 3.4) for x in (-47, 47)]}
@@ -126,7 +141,7 @@ def shapes(k):
 BODY = {k: [(tuple(min(p, q) for p, q in zip(a, b)), tuple(max(p, q) for p, q in zip(a, b)), t) for a, b, t in BODY[k]] for k in CARS}
 ALL = {k: [b for _, _, bs in shapes(k) for b in bs] for k in CARS}
 COL = dict(frame=(52, 54, 60), steel=(136, 146, 158), rust=(176, 92, 44), olive=(104, 116, 74), tire=(34, 34, 38), hub=(150, 154, 162), seat=(92, 58, 44), grille=(40, 42, 48), light=(250, 228, 150), brake=(190, 34, 30), tarp=(120, 108, 78), crate=(138, 98, 58),
-           red=(158, 44, 38), white=(214, 210, 198), cream=(206, 192, 158), orange=(204, 112, 40), army=(84, 92, 70), alu=(166, 170, 172), glass=(196, 224, 236), blue=(46, 108, 206))
+           red=(158, 44, 38), white=(214, 210, 198), cream=(206, 192, 158), orange=(204, 112, 40), army=(84, 92, 70), alu=(166, 170, 172), glass=(196, 224, 236), blue=(46, 108, 206), cell=(58, 66, 78), volt=(64, 206, 214))
 FACES = ("north", "south", "east", "west", "up", "down"); SHEET = {k: 512 if k in AIR or k == "armored" else 256 for k in CARS}; BIG = ("rust", "olive", "steel", "red", "cream", "army", "alu")
 def size(a, b): s = [b[i] - a[i] for i in range(3)]; return dict(north=(s[0], s[1]), south=(s[0], s[1]), east=(s[2], s[1]), west=(s[2], s[1]), up=(s[0], s[2]), down=(s[0], s[2]))
 def panel(mat, w, h, face, r):
@@ -157,12 +172,12 @@ def panel(mat, w, h, face, r):
     if mat == "hub" and w > 3: px[w // 2, h // 2] = (60, 62, 70, 255)
     return im
 # upgrades: front bumper (z, half width, low y, high y), sides (x, low z, high z, low y, high y), rack for the bottles at the back (z, y, half width), roof (y, z)
-SPOTS = {"buggy": ((-27, 12, 5, 10), (12, -9, 7, 6, 17), (25.6, 9, 9), (34.6, 0)), "muscle": ((-34.8, 15, 5, 12), (17, -9, 24, 6, 15), (34, 12, 11), (32.5, 3)), "truck": ((-36.4, 16, 3, 12), (17, -10, 34, 6, 17), (35.6, 8, 12), (40, 1)),
+SPOTS = {"buggy": ((-27, 12, 5, 10), (12, -9, 7, 6, 17), (25.6, 9, 9), (34.6, 0)), "muscle": ((-34.8, 15, 5, 12), (17, -9, 24, 6, 15), (34, 12, 11), (32.5, 3)), "ecar": ((-33.4, 15, 5, 12), (15.5, -11, 15, 6, 15), (34.4, 10, 11), (34, 3)), "truck": ((-36.4, 16, 3, 12), (17, -10, 34, 6, 17), (35.6, 8, 12), (40, 1)),
          "van": ((-40, 15.8, 4.8, 13), (16.4, -28, 37, 7, 19), (41, 9, 11), (48, -14)), "armored": ((-52, 18, 4, 14), (19.3, -26, 36, 8, 25), (49, 8, 14), (56, 0))}
 def bottle(x0, x1, y, z, w=4.4): return [((x0, y, z), (x1, y + w, z + w), "blue"), ((x0 - 1.2, y + w / 2 - .8, z + w / 2 - .8), (x0, y + w / 2 + .8, z + w / 2 + .8), "alu"), (((x0 + x1) / 2 - 1.5, y - .15, z - .15), ((x0 + x1) / 2 + 1.5, y + w + .15, z + w + .15), "white")]
 def extras(k):
     """The upgrades of a car: (name, where it turns, boxes). The gun points at low z."""
-    if k == "bike": return [("nitro", (0, 0, 0), [((3.2, 9, 3), (7.2, 13, 15), "blue"), ((4.4, 10.2, 1.8), (6, 11.8, 3), "alu"), ((3, 8.8, 8), (7.4, 13.2, 10), "white")])]
+    if k in BIKES: return [("nitro", (0, 0, 0), [((3.2, 9, 3), (7.2, 13, 15), "blue"), ((4.4, 10.2, 1.8), (6, 11.8, 3), "alu"), ((3, 8.8, 8), (7.4, 13.2, 10), "white")])]
     (z, w, y0, y1), (x, z0, z1, s0, s1), (rz, ry, rw), (top, gz) = SPOTS[k]; n = 5; mid = (y0 + y1) / 2; far = .69 if k == "van" else 1      # a Java model of the van has no room for longer spikes
     ram = [((-w, y0, z - 3.1), (w, y1, z - 1), "steel"), ((-w + 3, mid - 1, z - 1), (-w + 5, mid + 1, z + 1), "frame"), ((w - 5, mid - 1, z - 1), (w - 3, mid + 1, z + 1), "frame")]
     for i in range(n):
@@ -223,8 +238,9 @@ def sounds():
     n = int(SR * LOOP); t = np.arange(n) / SR; edge = np.minimum(1, t / .05) * np.minimum(1, (LOOP - t) / .05)
     beat = np.exp(-((t * 12.5) % 1) * 5.5); heli = np.tanh((lp(r.normal(size=n), 420) * 9 * beat + np.sin(2 * np.pi * 50 * t) * beat * 1.1 + np.sin(2 * np.pi * 610 * t) * .05 + lp(r.normal(size=n), 2500) * .25) * .9) * edge
     prop = np.tanh((sum(np.sin(2 * np.pi * f * t + f) / (i + 1) ** .5 for i, f in enumerate((75, 150, 225, 300, 450, 600))) * (1 + .35 * np.sin(2 * np.pi * 37.5 * t)) + lp(r.normal(size=n), 1800) * 1.6) * .7) * edge
+    n = int(SR * LOOP); t = np.arange(n) / SR; whine = (np.sin(2 * np.pi * 330 * t) * .5 + np.sin(2 * np.pi * 662 * t) * .3 + np.sin(2 * np.pi * 1320 * t + np.sin(2 * np.pi * 5 * t)) * .12 + lp(np.random.default_rng(7).normal(size=n), 900) * .5) * edge
     n = int(SR * 1.8); t = np.arange(n) / SR; boom = np.tanh((lp(r.normal(size=n), 500) * 14 * np.exp(-t * 3) + r.normal(size=n) * np.exp(-t * 16) * 1.4 + np.sin(2 * np.pi * (60 - 14 * t) * t) * np.exp(-t * 3.4) * 1.5))
-    return {k: v / np.abs(v).max() * a for k, v, a in (("heli", heli, .75), ("prop", prop, .55), ("boom", boom, .95), ("engine", engine, .6), ("crash", crash, .85), ("ram", ram, .85))}
+    return {k: v / np.abs(v).max() * a for k, v, a in (("heli", heli, .75), ("prop", prop, .55), ("boom", boom, .95), ("engine", engine, .6), ("whine", whine, .4), ("crash", crash, .85), ("ram", ram, .85))}
 def view(k, turn=35, tilt=22, s=5, spin=False, more=False):
     """The vehicle as a picture, seen from the side it is turned to."""
     sets = [(ALL[k], *paint(k))] + ([(MORE[k], *paint(k, MORE[k]))] if more else []); W = 900; H = 640; buf = np.full((H, W), 1e9); out = np.zeros((H, W, 4), np.uint8); out[:] = (196, 184, 160, 255); c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn)); ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt)); N = max(2, int(s * 1.7))

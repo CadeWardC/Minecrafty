@@ -25,6 +25,8 @@ SENSE = dict(range=12, hold=10)                       # a motion sensor sees thi
 SENSORS = ("tripwire", "motion")
 AMMO = dict(range=8, times=2)                     # what a powered bench this close does for the Ammo tab
 LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicle that stands still, and seconds it takes to pump a can
+CHARGER = dict(range=5, time=180)                 # fills an empty battery in this many seconds, whatever is parked this close
+PUMP = dict(range=4, most=8, start=(2, 5), every=180)      # a ruined gas station: cans in it at most and when it is found. With power another one comes up every so many seconds
 CRUSH_TIME = 3                                    # seconds for each
 CRUSH = (("raw_iron", 1, "metal_dust", 2), ("scrap", 2, "metal_dust", 1), ("raw_copper", 1, "copper_wire", 8), ("old_tire", 1, "rubber", 2), ("bone", 1, "bone_meal", 6), ("gravel", 1, "sand", 1))      # what goes in, what comes out
 
@@ -45,6 +47,8 @@ MACHINES = {
     "power_bench": M("Powered Bench", "A bench that makes twice as much ammo. Uses 20 W", 80, "waxed_copper_grate", use=20, turn=2),
     "lift":      M("Garage Lift", "Repairs what is parked next to it. Put in Fuel Cans and it fills the tank too. Uses 15 W", 80, "daylight_detector", use=15, box=(1.02, .42), hook=.95, turn=2),
     "crusher":   M("Crusher", "Turns ore and junk into more. Uses 30 W", 100, "waxed_copper_grate", use=30, turn=2, hook=1.3),
+    "charger":   M("Charging Station", "Charges the electric car or bike parked next to it. Uses 30 W", 80, "waxed_copper_grate", use=30, turn=2, hook=1.6, box=(1.02, 1.6)),
+    "gas_pump": M("Gas Pump", "Give it power, then tap it with an Empty Can or park next to it. Uses 10 W", 200, "red_concrete", use=10, turn=2, hook=1.75, box=(1.02, 1.75)),
     "tripwire":  M("Tripwire", "Lets power through when a zombie walks over it. Pieces that touch work as one", 20, "light[level=0]", box=(1.02, .3), hook=.2, turn=2),
     "motion":    M("Motion Sensor", "Lets power through when a zombie is within 12 blocks", 40, "waxed_lightning_rod", box=(.7, 1.02), hook=.95, turn=2),
 }
@@ -96,6 +100,10 @@ def textures():
     im, d = base((150, 78, 40)); edge(d, (206, 122, 72), (92, 44, 20)); R(d, 2, 4, 13, 10, (28, 28, 30))
     for x in range(2, 14, 4): d.polygon([(x, 4), (x + 3, 4), (x + 1, 7)], fill=(180, 186, 192, 255)); d.polygon([(x, 10), (x + 3, 10), (x + 2, 8)], fill=(180, 186, 192, 255))
     out["jaws"] = im
+    for n, c in (("charge", (54, 60, 68)), ("charge_on", (64, 206, 214))):
+        im, d = base((214, 218, 218), 4); edge(d, (244, 246, 246), (150, 156, 158)); R(d, 3, 2, 12, 12, (34, 38, 44)); d.polygon([(9, 3), (5, 8), (7, 8), (6, 11), (10, 6), (8, 6)], fill=c + (255,)); out[n] = im
+    for n, c in (("gas_pump", (52, 58, 52)), ("gas_pump_on", (150, 236, 130))):
+        im, d = base((172, 44, 38)); edge(d, (214, 86, 74), (104, 24, 22)); R(d, 3, 2, 12, 7, (30, 32, 34)); R(d, 4, 3, 11, 4, c); R(d, 4, 6, 8, 6, c); R(d, 3, 10, 12, 13, (206, 200, 186)); out[n] = im
     return out
 FULL = ((0, 0, 0), (16, 16, 16))
 def machine(k, on):
@@ -114,6 +122,8 @@ def machine(k, on):
     if k == "power_bench": return [(*FULL, "tools"), ((-.2, 14.5, -.2), (16.2, 16.2, 16.2), "plate"), ((2, 16.2, 9), (7, 19, 14), "gen"), ((9, 16.2, 3), (14, 17, 8), "shiny"), ((0, 16.2, 15), (16, 24, 16), "box"), ((2, 20.5, 14.4), (14, 22.5, 15), "lamp_on" if on else "lamp")]
     if k == "lift": return [((-.1, 0, -.1), (16.1, 5, 16.1), "box"), ((0, 5, 0), (16, 6.2, 16), "plate"), ((1, 6.2, 0), (4, 7.4, 16), "hazard"), ((12, 6.2, 0), (15, 7.4, 16), "hazard"), ((6, 6.2, 12), (10, 15, 16), "red"), ((7, 11, 11.5), (9, 13, 12), "dial_on" if on else "dial")]
     if k == "crusher": return [(*FULL, "jaws"), ((0, 16, 0), (16, 20, 2), "box"), ((0, 16, 14), (16, 20, 16), "box"), ((0, 16, 2), (2, 20, 14), "box"), ((14, 16, 2), (16, 20, 14), "box"), ((12.5, 12, -.6), (14.5, 14, 0), "green" if on else "red")]
+    if k == "charger": return [((0, 0, 0), (16, 2, 16), "dark"), ((2, 2, 4), (14, 24, 13), "white"), ((3, 11, 3.4), (13, 22, 4), "charge_on" if on else "charge"), ((2, 24, 4), (14, 25, 13), "live" if on else "dark"), ((14, 12, 7), (16, 17, 10), "dark"), ((14.6, 3, 8), (15.6, 12, 9), "rubber"), ((2, 3, 3.6), (14, 5, 4), "hazard")]
+    if k == "gas_pump": return [((-.1, 0, -.1), (16.1, 2, 16.1), "box"), ((1, 2, 2), (15, 26, 14), "red"), ((2, 14, 1.4), (14, 25, 2), "gas_pump_on" if on else "gas_pump"), ((.5, 26, 1.5), (15.5, 28, 14.5), "white"), ((15, 13, 6), (17, 19, 10), "dark"), ((15.6, 3, 7.5), (16.6, 13, 8.5), "rubber"), ((2, 4, 1.6), (14, 11, 2), "white")]
     if k == "tripwire": return [((x, 0, 7), (x + 2, 4, 9), "hazard") for x in (0, 14)] + [((2, 2.4, 7.7), (14, 3, 8.3), "siren_on" if on else "rubber")]
     if k == "motion": return [((4, 0, 4), (12, 1.5, 12), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((3.5, 8, 5), (12.5, 15, 11), "box"), ((5, 9.5, 4), (11, 13.5, 5), "siren_on" if on else "green")]
 SHAPES = {k: machine(k, False) for k in MACHINES}

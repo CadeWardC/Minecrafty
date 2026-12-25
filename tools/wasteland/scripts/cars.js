@@ -1,5 +1,5 @@
 import { ButtonState, EquipmentSlot, InputButton, ItemStack, system, world } from "@minecraft/server";
-import { CARS, CAR_RULES as R, GUNS, MOBS, SKILL_RULES, UP } from "./config.js";
+import { CARS, CAR_RULES as R, GUNS, MOBS, NAMES, SKILL_RULES, UP } from "./config.js";
 import { hurt } from "./guns.js";
 import { all } from "./roster.js";
 import { gain, perk, tail } from "./skills.js";
@@ -21,7 +21,27 @@ export const tank = c => CARS[c.typeId].can * CARS[c.typeId].cans;
 export const riders = c => c.getComponent("minecraft:rideable")?.getRiders() ?? [];
 export const say = (p, t) => p.onScreenDisplay.setActionBar(t);
 const percent = (c, n = Math.max(0, health(c)) / full(c)) => Math.ceil(n * 100);
-export const status = c => { const f = percent(c, fuel(c) / tank(c)), h = percent(c); return `§7Fuel ${f <= 15 ? "§c" : "§f"}${f}%    §7${CARS[c.typeId].kind === "car" ? "Car" : "Body"} ${h <= 25 ? "§c" : "§f"}${h}%${has(c, "roof_gun") ? `    §7Gun ${rounds(c) ? "§f" : "§c"}${rounds(c)}` : ""}`; };
+export const status = c => { const f = percent(c, fuel(c) / tank(c)), h = percent(c); return `§7${CARS[c.typeId].electric ? "Battery" : "Fuel"} ${f <= 15 ? "§c" : "§f"}${f}%    §7${CARS[c.typeId].kind === "car" ? "Car" : "Body"} ${h <= 25 ? "§c" : "§f"}${h}%${has(c, "roof_gun") ? `    §7Gun ${rounds(c) ? "§f" : "§c"}${rounds(c)}` : ""}`; };
+
+/** Electric ones are found like this: nobody can use them before the repair. */
+export const broken = c => c.getDynamicProperty("wl:broken") === true;
+export function wreck(c) { c.setDynamicProperty("wl:broken", true); c.setDynamicProperty(HP, Math.floor(CARS[c.typeId].hp * R.broken.hp)); c.setDynamicProperty(FUEL, 0); }
+/** One tap repairs it, for whoever has everything. */
+function revive(p, c) {
+  if (system.currentTick - (used.get(p.id) ?? -9) < 4) return;
+  used.set(p.id, system.currentTick);
+  const d = CARS[c.typeId], needs = Object.entries(R.needs[c.typeId]), free = p.getGameMode() === "Creative";
+  if (!free && needs.some(([k, n]) => count(p, k) < n)) return say(p, `§eBroken. To repair it, bring ${needs.map(([k, n]) => `${n}x ${NAMES[k]}`).join(", ")}, then tap it`);
+  if (!free) for (const [k, n] of needs) take(p, k, n);
+  c.setDynamicProperty("wl:broken", undefined);
+  c.setDynamicProperty(HP, Math.floor(d.hp * R.broken.after));
+  c.setDynamicProperty(FUEL, Math.floor(tank(c) * R.broken.charge));
+  gain(p, "mechanics", R.broken.xp);
+  c.dimension.playSound("random.anvil_use", c.location, { volume: 0.8, pitch: 1.1 });
+  c.dimension.playSound("beacon.activate", c.location, { volume: 0.7, pitch: 1.6 });
+  attempt(() => c.dimension.spawnParticle("minecraft:critical_hit_emitter", { x: c.location.x, y: c.location.y + 1, z: c.location.z }));
+  say(p, "§aIt runs again! Tap it to get in");
+}
 
 export function damageCar(c, n) {
   const before = health(c), now = Math.max(0, before - n);
@@ -77,6 +97,12 @@ const busy = new Map();                                                    // ca
 
 function drive(c) {
   const d = CARS[c.typeId], driver = riders(c).find(p => p.typeId === "minecraft:player"), here = c.location;
+  if (d.electric && broken(c)) {                                                       // however they got in: out again, and hear what it needs
+    c.getComponent("minecraft:rideable").ejectRiders();
+    busy.delete(c.id);
+    if (driver) revive(driver, c);
+    return;
+  }
   let s = state.get(c.id);
   if (!s) state.set(c.id, s = { spd: 0, acc: 0, str: 0, yaw: c.getRotation().y * 10, px: here.x, pz: here.z, was: 0, sound: 0, trip: 0 });
   if (s.spd === 0 && !s.moving) {
@@ -138,8 +164,8 @@ function drive(c) {
   s.trip += v / 1000;
   if (s.trip >= SKILL_RULES.xp.trip) { s.trip -= SKILL_RULES.xp.trip; gain(driver, "driving", SKILL_RULES.xp.drive); }
   if (v >= R.ram && system.currentTick % 2) s.spd *= ram(c, driver, v);
-  if (works && (s.sound -= 1 + v / 900) <= 0) { s.sound = 18; c.dimension.playSound("wl.engine", here, { volume: 0.7, pitch: 0.75 * (1 + v / 900) }); }
-  if (system.currentTick % 4 === 0 && !GUNS[hand(driver)?.typeId]) say(driver, hp <= 0 ? "§cBroken down. Fix it with a Repair Kit, steel or scrap" : gas <= 0 ? "§cOut of fuel. Get out and use a Fuel Can on it" : `§e${Math.round(v * 0.072)} km/h    ${status(c)}${has(c, "nitro") ? s.nit ? "    §8Nitro" : "    §bNitro" : ""}${tail(driver)}`);
+  if (works && (s.sound -= 1 + v / 900) <= 0) { s.sound = 18; c.dimension.playSound(d.electric ? "wl.whine" : "wl.engine", here, { volume: d.electric ? 0.35 : 0.7, pitch: 0.75 * (1 + v / 900) }); }
+  if (system.currentTick % 4 === 0 && !GUNS[hand(driver)?.typeId]) say(driver, hp <= 0 ? "§cBroken down. Fix it with a Repair Kit, steel or scrap" : gas <= 0 && d.electric ? "§cThe battery is empty. Park it at a Charging Station, or use a Car Battery on it" : gas <= 0 ? "§cOut of fuel. Get out and use a Fuel Can on it" : `§e${Math.round(v * 0.072)} km/h    ${status(c)}${has(c, "nitro") ? s.nit ? "    §8Nitro" : "    §bNitro" : ""}${tail(driver)}`);
 }
 function crash(c, s, driver) {
   const v = Math.abs(s.spd);
@@ -185,7 +211,7 @@ function half() {
       if (n) { damageCar(c, n); c.dimension.playSound("mob.zombie.wood", a, { volume: 0.6, pitch: 0.7 }); }
     }
     if (people.length && health(c) > 0 && rounds(c) > 0 && has(c, "roof_gun")) shoot(c);
-    if (health(c) <= full(c) / 4) attempt(() => c.dimension.spawnParticle(health(c) <= 0 ? "minecraft:campfire_smoke_particle" : "minecraft:basic_smoke_particle", { x: a.x, y: a.y + 1.3, z: a.z }));
+    if (broken(c) || health(c) <= full(c) / 4) attempt(() => c.dimension.spawnParticle(health(c) <= 0 ? "minecraft:campfire_smoke_particle" : "minecraft:basic_smoke_particle", { x: a.x, y: a.y + 1.3, z: a.z }));
   });
 }
 /** The gun on the roof picks its own targets, like a turret. */
@@ -204,13 +230,19 @@ export function each(f, family = "wl_car") { for (const c of all(family)) attemp
 
 // ---- using things on it ----
 const used = new Map();
-const useful = (id, c) => id === "wl:fuel_can" || id in R.fix || id in UP.names || id === "wl:ammo_rifle" && has(c, "roof_gun");
+const useful = (id, c) => id === "wl:fuel_can" || id in R.fix || id in UP.names || id === "wl:ammo_rifle" && has(c, "roof_gun") || id === "wl:battery" && !!CARS[c.typeId].electric;
 /** Fuel and repairs. A click can arrive in more than one way, so only the first in a moment counts. */
 export function useCar(p, c) {
   if (system.currentTick - (used.get(p.id) ?? -9) < 4) return;
   used.set(p.id, system.currentTick);
   const held = hand(p)?.typeId, d = CARS[c.typeId], key = held?.slice(3);
-  if (held === "wl:fuel_can") {
+  if (held === "wl:battery" && d.electric) {
+    if (fuel(c) > tank(c) * (1 - R.charge)) return say(p, "§eThe battery is full");
+    take(p, key, 1);
+    c.setDynamicProperty(FUEL, fuel(c) + tank(c) * R.charge);
+    c.dimension.playSound("beacon.activate", c.location, { volume: 0.6, pitch: 1.8 });
+  } else if (held === "wl:fuel_can") {
+    if (d.electric) return say(p, "§eIt runs on electricity. Park it at a Charging Station");
     if (tank(c) - fuel(c) < d.can / 2) return say(p, "§eThe tank is full");
     take(p, key, 1);
     give(p, "empty_can", 1);
@@ -249,9 +281,10 @@ export function packCar(p, c) {
   const it = new ItemStack(c.typeId);
   it.setDynamicProperty(HP, health(c));
   it.setDynamicProperty(FUEL, fuel(c));
+  if (broken(c)) it.setDynamicProperty("wl:broken", true);
   const ups = Object.keys(UP.names).filter(k => has(c, k.slice(3)));
   if (ups.length) { it.setDynamicProperty("wl:ups", ups.join(",")); it.setDynamicProperty(ROUNDS, rounds(c)); }
-  it.setLore(["§r§7" + status(c), ...ups.map(k => "§r§b" + UP.names[k].name)]);
+  it.setLore(["§r§7" + status(c), ...(broken(c) ? ["§r§cBroken"] : []), ...ups.map(k => "§r§b" + UP.names[k].name)]);
   c.dimension.spawnItem(it, { x: c.location.x, y: c.location.y + 0.6, z: c.location.z });
   c.dimension.playSound("random.anvil_land", c.location, { volume: 0.4, pitch: 1.4 });
   state.delete(c.id);
@@ -263,18 +296,19 @@ export const carComponent = {
     const step = { Up: [0, 1, 0], Down: [0, -2, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] }[blockFace], l = block.location, dim = block.dimension;
     const at = { x: l.x + step[0] + 0.5, y: l.y + step[1], z: l.z + step[2] + 0.5 };
     if (!attempt(() => dim.getBlock(at).isAir || dim.getBlock(at).isLiquid)) return;
-    const hp = itemStack.getDynamicProperty(HP), gas = itemStack.getDynamicProperty(FUEL), ups = itemStack.getDynamicProperty("wl:ups"), shots = itemStack.getDynamicProperty(ROUNDS), id = itemStack.typeId;
+    const hp = itemStack.getDynamicProperty(HP), gas = itemStack.getDynamicProperty(FUEL), ups = itemStack.getDynamicProperty("wl:ups"), shots = itemStack.getDynamicProperty(ROUNDS), dead = itemStack.getDynamicProperty("wl:broken"), id = itemStack.typeId;
     system.run(() => {
       if (hand(source)?.typeId !== id) return;
       source.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand);
       const c = dim.spawnEntity(id, at);
       if (hp !== undefined) c.setDynamicProperty(HP, hp);
       if (gas !== undefined) c.setDynamicProperty(FUEL, gas);
+      if (dead) c.setDynamicProperty("wl:broken", true);
       if (shots) c.setDynamicProperty(ROUNDS, shots);
       for (const k of ups?.split(",") ?? []) c.setProperty(k, true);
       c.setRotation({ x: 0, y: source.getRotation().y });
       dim.playSound("random.anvil_land", at, { volume: 0.5, pitch: 0.8 });
-      say(source, `§eFill it with a Fuel Can, then get in${id === "wl:bike" ? "" : ". Sneak and use it to open the trunk"}`);
+      say(source, dead ? "§eBroken. Tap it to see what it needs" : `§e${CARS[id].electric ? "Park it at a Charging Station" : "Fill it with a Fuel Can"}, then get in${/bike$/.test(id) ? "" : ". Sneak and use it to open the trunk"}`);
     });
   },
 };
@@ -285,6 +319,12 @@ export function startCars() {
   system.runInterval(() => { for (const [id, c] of busy) if (c.isValid) attempt(() => drive(c)); else busy.delete(id); }, 1);
   system.runInterval(half, 10);
   world.beforeEvents.playerInteractWithEntity.subscribe(e => {
+    if (R.needs[e.target.typeId] && !e.player.isSneaking && broken(e.target)) {
+      e.cancel = true;
+      const { player, target } = e;
+      system.run(() => attempt(() => revive(player, target)));
+      return;
+    }
     if (!CARS[e.target.typeId] || e.player.isSneaking || !useful(e.itemStack?.typeId, e.target)) return;
     e.cancel = true;
     const { player, target } = e;
@@ -293,6 +333,7 @@ export function startCars() {
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: c }) => {
     if (!CARS[c?.typeId] || p.typeId !== "minecraft:player" || riders(c).some(r => r.id === p.id)) return;
     if (p.isSneaking) packCar(p, c);
+    else if (R.needs[c.typeId] && broken(c)) revive(p, c);
     else if (useful(hand(p)?.typeId, c)) useCar(p, c);
     else say(p, "§eSneak and punch to pick it up");
   });

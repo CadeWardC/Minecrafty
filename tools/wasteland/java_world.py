@@ -84,6 +84,8 @@ def build(B):
         if k.startswith("loot:"): k = k[5:]; return {"id": "minecraft:marker", "Tags": ["wl.cache", "wl.oil" if k == "oil" else "wl.normal"], "data": {"table": "wl:cache/" + k}}
         if k == "haven": return {"id": "minecraft:marker", "Tags": ["wl.haven"]}
         if k in W.POSTS: return {"id": "minecraft:marker", "Tags": ["wl.post", "wl.w_" + k]}
+        if k == "gas_pump": return {"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_gas_pump"]}
+        if k in W.LUCKY: return {"id": "minecraft:marker", "Tags": ["wl.put_car", "wl.lucky", "wl.k_" + k], "data": {"hp": rnd.randint(*W.WRECK_HP), "fuel": rnd.randint(*W.WRECK_FUEL) * 1000}}
         if k == "zombie": return {"id": "minecraft:zombie", "PersistenceRequired": True}
         return {"id": "minecraft:marker", "Tags": ["wl.put_car", "wl.k_" + k], "data": {"hp": rnd.randint(*W.WRECK_HP), "fuel": rnd.randint(*W.WRECK_FUEL) * 1000}}
     for pool, pieces in W.POOLS.items():

@@ -1,5 +1,7 @@
 scoreboard players set #q wl.v 0
 execute unless score @s wl.chase matches 1.. store result score #q wl.v run scoreboard players get @p[distance=..64,gamemode=!creative,gamemode=!spectator,tag=!wl.safe] wl.stealth
+# hardly to be heard in an electric car
+execute unless score @s wl.chase matches 1.. if score #q wl.v matches ..49 as @p[distance=..64,gamemode=!creative,gamemode=!spectator,tag=!wl.safe] if entity @s[tag=wl.hush] run scoreboard players set #q wl.v 50
 execute if score #q wl.v = @s wl.quiet run return 0
 scoreboard players operation @s wl.quiet = #q wl.v
 attribute @s minecraft:follow_range modifier remove wl:quiet

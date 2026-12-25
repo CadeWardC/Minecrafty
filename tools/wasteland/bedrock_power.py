@@ -29,6 +29,7 @@ def build(B):
         if k == "gate": per.append({"condition": "q.block_state('wl:on') == 1", "components": {"minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-8, 0, -2], "size": [16, 2, 4]}}})
         if q["turn"]: per += [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{f}'", "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}} for f, r in FACES]
         if k == "tripwire": comp["minecraft:collision_box"] = False
+        if k == "gas_pump": comp["minecraft:destructible_by_mining"] = {"seconds_to_destroy": 5}; comp["minecraft:loot"] = "loot_tables/wl/gas_pump.json"; w(BP, "loot_tables/wl/gas_pump.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "wl:steel", "weight": 1, "functions": [{"function": "set_count", "count": 3}]}]}]})      # nobody takes a gas pump home
         w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": desc, "components": comp, "permutations": per}})
 
     # ---------------------------------------------------------------- the cable. It lies along z with its far end at low z, the way an entity looks, and stands in the middle between both machines
@@ -49,5 +50,5 @@ def build(B):
             "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
     lang.append("entity.wl:cable.name=Power Cable")
     turret = P.TURRET
-    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT)
+    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, charger=P.CHARGER, pump=P.PUMP, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT)
     return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg)

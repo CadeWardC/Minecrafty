@@ -5,6 +5,8 @@ execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_generator,tag=wl.on]
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_treadmill,tag=wl.on] at @s run function wl:power/wear
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_lift,tag=wl.on] at @s run function wl:power/lift
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_crusher,tag=wl.on] if score @s wl.many matches 1.. at @s run function wl:power/crush
+execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_charger,tag=wl.on] at @s run function wl:power/charge
+execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_gas_pump,tag=wl.on] at @s run function wl:power/serve
 execute if score #beat wl.v matches 0 run function wl:power/alarms
 execute if score #beat wl.v matches 5 run function wl:power/alarms
 scoreboard players set #real wl.v 1

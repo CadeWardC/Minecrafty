@@ -155,6 +155,12 @@
     "wl_armored": {
       "textures": "textures/items/wl/armored"
     },
+    "wl_ebike": {
+      "textures": "textures/items/wl/ebike"
+    },
+    "wl_ecar": {
+      "textures": "textures/items/wl/ecar"
+    },
     "wl_heli": {
       "textures": "textures/items/wl/heli"
     },

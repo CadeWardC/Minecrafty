@@ -1,1 +1,1 @@
-clear @s minecraft:minecart 1
+clear @s minecraft:bucket 1

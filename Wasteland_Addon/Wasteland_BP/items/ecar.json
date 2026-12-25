@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:ecar",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_ecar",
+      "minecraft:display_name": {
+        "value": "item.wl:ecar"
+      },
+      "minecraft:max_stack_size": 1,
+      "wl:place_car": {}
+    }
+  }
+}

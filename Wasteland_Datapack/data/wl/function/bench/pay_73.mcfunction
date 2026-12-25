@@ -1,1 +1,1 @@
-clear @s minecraft:rail 4
+clear @s minecraft:iron_door 1

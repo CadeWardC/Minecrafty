@@ -75,7 +75,7 @@ def build(B):
     execute unless entity @s[tag=wl.lent] unless entity @a[tag=wl.who,predicate=wl:sneaking] run {bar("Sneak and punch to pick it up", "yellow")}
     tag @a[tag=wl.who] remove wl.who
     """)
-    fn("power/pick", "setblock ~ ~ ~ minecraft:air\n" + lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] run return run function wl:dev/mined_{k}", MACHINES))
+    fn("power/pick", f"execute if entity @s[tag=wl.d_gas_pump] run return run {bar('It is bolted to the ground', 'yellow')}\n" + "setblock ~ ~ ~ minecraft:air\n" + lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] run return run function wl:dev/mined_{k}", MACHINES))
     fn("power/use", f"""
     execute {held('cable')} run return run function wl:power/cable
     execute if entity @s[tag=wl.d_turret] run return 0
@@ -84,6 +84,7 @@ def build(B):
     execute if entity @s[tag=wl.d_fence] {held('fence')} run return run function wl:power/stack_fence
     execute if entity @s[tag=wl.d_gate] {held('gate')} run return run function wl:power/stack_gate
     execute if entity @s[tag=wl.d_gate,tag=!wl.on] run return run function wl:power/by_hand
+    execute if entity @s[tag=wl.d_gas_pump] if items entity {WHO} weapon.mainhand {pred('empty_can')} run return run function wl:power/draw_can
     execute if entity @s[tag=wl.d_power_bench] run return run execute as {WHO} at @s run function wl:bench/open
     execute if entity @s[tag=wl.d_crusher] run function wl:power/feed
     execute if entity @s[tag=wl.d_crusher] if score #fed {V} matches 1 run return 0
@@ -150,7 +151,7 @@ def build(B):
         scoreboard players add #machines {V} 1
         summon minecraft:interaction ~ ~-.51 ~ {{width:{q['box'][0]}f,height:{q['box'][1]}f,response:true,Tags:["wl.tap"]}}
         """ + (f"function wl:power/face_{turn}\n" if turn else "") + ("tag @s add wl.on\n" if k in ("switch", "pole") else "") + ("execute positioned ~ ~-1 ~ as @e[type=minecraft:item_display,tag=wl.d_fence,distance=..0.4] run tag @s add wl.under\nexecute if entity @e[type=minecraft:item_display,tag=wl.under,distance=..2] run data modify entity @s Rotation set from entity @e[type=minecraft:item_display,tag=wl.under,distance=..2,limit=1] Rotation\ntag @e[type=minecraft:item_display,tag=wl.under,distance=..2] remove wl.under\n" if k == "fence" else "")
-          + ("data modify entity @s brightness set value {sky:15,block:6}\n" if k in ("lamp", "spotlight") else "") + "".join(f"scoreboard players set @s wl.{o} 0\n" for o in ("mode", "job", "many", "busy", "hold")) + f"function wl:dev/look_{k}")
+          + ("data modify entity @s brightness set value {sky:15,block:6}\n" if k in ("lamp", "spotlight") else "") + "".join(f"scoreboard players set @s wl.{o} 0\n" for o in ("mode", "job", "many", "busy", "hold")) + (f"execute store result score @s wl.tank run random value {P.PUMP['start'][0]}..{P.PUMP['start'][1]}\nscoreboard players set #k {V} {P.CAN}\nscoreboard players operation @s wl.tank *= #k {V}\n" + "".join(f"execute if block {q} minecraft:polished_andesite run rotate @s {r} 0\n" for q, r in (("~ ~ ~1", 180), ("~ ~ ~-1", 0), ("~1 ~ ~", 90), ("~-1 ~ ~", 270))) if k == "gas_pump" else "") + f"function wl:dev/look_{k}")
     for turn in (2, 4):
         fn(f"power/face_{turn}", f"""
         scoreboard players set #rot {V} 0
@@ -166,7 +167,7 @@ def build(B):
     execute positioned ~ ~-.51 ~ run kill @e[type=minecraft:interaction,tag=wl.tap,distance=..0.3]
     execute unless entity @s[tag=wl.m] run return 0
     execute as @e[type=minecraft:marker,tag=wl.end,distance=..0.4] run function wl:power/lose
-    execute if score @s wl.tank matches {P.CAN}.. if entity @s[tag=!wl.d_treadmill] run function wl:power/cans
+    execute if score @s wl.tank matches {P.CAN}.. if entity @s[tag=!wl.d_treadmill,tag=!wl.d_gas_pump] run function wl:power/cans
     execute if entity @s[tag=wl.d_treadmill] run function wl:power/free
     execute if score @s wl.many matches 1.. run function wl:power/spill
     scoreboard players set #dirty {V} 1
@@ -304,6 +305,8 @@ def build(B):
     execute as {M},tag=wl.d_treadmill,tag=wl.on] at @s run function wl:power/wear
     execute as {M},tag=wl.d_lift,tag=wl.on] at @s run function wl:power/lift
     execute as {M},tag=wl.d_crusher,tag=wl.on] if score @s wl.many matches 1.. at @s run function wl:power/crush
+    execute as {M},tag=wl.d_charger,tag=wl.on] at @s run function wl:power/charge
+    execute as {M},tag=wl.d_gas_pump,tag=wl.on] at @s run function wl:power/serve
     execute if score #beat {V} matches 0 run function wl:power/alarms
     execute if score #beat {V} matches {P.ALARM['every']} run function wl:power/alarms
     scoreboard players set #real {V} 1
@@ -408,7 +411,7 @@ def build(B):
     # ------------------------------------------------------------ what a tap says
     has = lambda text, col="gray": T(text, col)
     front = {**{f"box_{i}": T("First " + ", then ".join(P.GROUPS[g] for g in o) + "   ", "yellow") for i, o in enumerate(P.ORDERS)}, "tread_on": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min left   ", "gray")}', "tread_off": T("Needs a zombie   ", "yellow"),
-             "lift": f'{num("#min")},{T(" cans in it   ", "gray")}', "crush_empty": T("Hold ore, scrap or old tires   ", "yellow"), **{f"crush_{i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.CRUSH)}, "run": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "idle": f'{T("Off", "yellow")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "empty": T("No fuel   ", "red"), "seen": f'{T("Zombies! ", "red")},{T("Power is on   ", "gray")}', "quiet": T("Quiet   ", "green"), "closed": T("On   ", "green"), "open": T("Off   ", "red"), "none": '""'}
+             "lift": f'{num("#min")},{T(" cans in it   ", "gray")}', "pump": f'{num("#min")},{T(" cans left   ", "gray")}', "charging": f'{T("Battery ", "gray")},{num("#min")},{T("%   ", "white")}', "no_car": T("Park an electric car or bike next to it   ", "yellow"), "crush_empty": T("Hold ore, scrap or old tires   ", "yellow"), **{f"crush_{i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.CRUSH)}, "run": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "idle": f'{T("Off", "yellow")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "empty": T("No fuel   ", "red"), "seen": f'{T("Zombies! ", "red")},{T("Power is on   ", "gray")}', "quiet": T("Quiet   ", "green"), "closed": T("On   ", "green"), "open": T("Off   ", "red"), "none": '""'}
     def show(f, bank, dark): return f"title @a[tag=wl.who] actionbar [\"\",{front[f]},{T('Makes ', 'gray')},{num('#make')},{T(' W   needs ', 'gray')},{num('#use').replace('white', 'red') if dark else num('#use')},{T(' W', 'gray')}" + (f",{T('   stored ', 'gray')},{num('#full')},{T('%', 'white')}" if bank else "") + (f",{T('   Not enough power', 'red')}" if dark else "") + "]"
     fn("power/tell", f"""
     scoreboard players operation #net {V} = @s wl.net
@@ -435,6 +438,11 @@ def build(B):
     execute if entity @s[tag=wl.d_treadmill] run return run function wl:power/tell_tread_off
     execute if entity @s[tag=wl.d_lift] run function wl:power/cans_left
     execute if entity @s[tag=wl.d_lift] run return run function wl:power/tell_lift
+    execute if entity @s[tag=wl.d_gas_pump] run function wl:power/cans_whole
+    execute if entity @s[tag=wl.d_gas_pump] run return run function wl:power/tell_pump
+    execute if entity @s[tag=wl.d_charger] run function wl:power/battery
+    execute if entity @s[tag=wl.d_charger] if score #min {V} matches 0.. run return run function wl:power/tell_charging
+    execute if entity @s[tag=wl.d_charger] run return run function wl:power/tell_no_car
     execute if entity @s[tag=wl.d_crusher] run scoreboard players operation #min {V} = @s wl.many
     execute if entity @s[tag=wl.d_crusher] unless score @s wl.many matches 1.. run return run function wl:power/tell_crush_empty
     {lines(lambda i: f"execute if entity @s[tag=wl.d_crusher] if score @s wl.job matches {i} run return run function wl:power/tell_crush_{i}", range(len(P.CRUSH)))}
@@ -598,7 +606,7 @@ def build(B):
     function wl:car/stats
     scoreboard players set #a {V} 0
     execute if score @s wl.hp < #full {V} run scoreboard players set #a {V} 1
-    execute if score #gas {V} matches 1.. if score @s wl.fuel < #tank {V} run scoreboard players add #a {V} 2
+    execute if score #gas {V} matches 1.. if entity @s[tag=!wl.ev] if score @s wl.fuel < #tank {V} run scoreboard players add #a {V} 2
     execute if score #a {V} matches 0 run return 0
     scoreboard players set #lifted {V} 1
     execute if score #a {V} matches 1 run function wl:power/mend
@@ -623,6 +631,49 @@ def build(B):
     scoreboard players operation @s wl.fuel += #t {V}
     execute if score @s wl.fuel > #tank {V} run scoreboard players operation @s wl.fuel = #tank {V}
     {sound("item.bucket.empty", ".3", ".7")}
+    """)
+
+    # ------------------------------------------------------------ charging station and gas pump
+    C, G = P.CHARGER, P.PUMP; parked = lambda r, ev: f"@e[type=minecraft:pig,tag=wl.car,tag={ev}wl.ev,tag=!wl.broken,distance=..{r},scores={{wl.spd=0}},sort=nearest"
+    fn("power/charge", f"scoreboard players set #lifted {V} 0\nexecute as {parked(C['range'], '')}] at @s if score #lifted {V} matches 0 run function wl:power/juice")
+    fn("power/juice", f"""
+    function wl:car/stats
+    execute if score @s wl.fuel >= #tank {V} run return 0
+    scoreboard players set #lifted {V} 1
+    scoreboard players set #k {V} {C['time']}
+    scoreboard players operation #t {V} = #tank {V}
+    scoreboard players operation #t {V} /= #k {V}
+    scoreboard players add #t {V} 1
+    scoreboard players operation @s wl.fuel += #t {V}
+    execute if score @s wl.fuel > #tank {V} run scoreboard players operation @s wl.fuel = #tank {V}
+    particle minecraft:electric_spark ~ ~1 ~ .5 .4 .5 .05 4
+    execute if score #beat {V} matches 0 run {sound("block.beacon.ambient", ".5", "1.8")}
+    """)
+    fn("power/battery", f"scoreboard players set #min {V} -1\nexecute as {parked(C['range'], '')},limit=1] run function wl:power/battery_of")
+    fn("power/battery_of", f"function wl:car/stats\nscoreboard players operation #k {V} = #tank {V}\nscoreboard players operation #k {V} /= #100 {V}\nscoreboard players operation #min {V} = @s wl.fuel\nscoreboard players operation #min {V} /= #k {V}")
+    fn("power/cans_whole", f"scoreboard players set #k {V} {P.CAN}\nscoreboard players operation #min {V} = @s wl.tank\nscoreboard players operation #min {V} /= #k {V}")
+    # fuel comes up from below while it has power, and goes into whatever is parked next to it
+    fn("power/serve", f"""
+    execute if score @s wl.tank matches ..{G['most'] * P.CAN - 1} run scoreboard players add @s wl.busy 1
+    execute if score @s wl.busy matches {G['every']}.. run scoreboard players add @s wl.tank {P.CAN}
+    execute if score @s wl.busy matches {G['every']}.. run scoreboard players set @s wl.busy 0
+    execute if score @s wl.tank matches {G['most'] * P.CAN}.. run scoreboard players set @s wl.tank {G['most'] * P.CAN}
+    execute unless score @s wl.tank matches 1.. run return 0
+    scoreboard players set #lifted {V} 0
+    scoreboard players set #pumped {V} 0
+    scoreboard players operation #gas {V} = @s wl.tank
+    execute as {parked(G['range'], '!')}] at @s if score #lifted {V} matches 0 run function wl:power/top_up
+    scoreboard players operation @s wl.tank -= #pumped {V}
+    """)
+    fn("power/top_up", f"function wl:car/stats\nexecute if score @s wl.fuel >= #tank {V} run return 0\nscoreboard players set #lifted {V} 1\nfunction wl:power/pump")
+    fn("power/draw_can", f"""
+    execute if entity @s[tag=!wl.on] run return run {bar("The pump needs power. Run a cable to it", "yellow")}
+    execute unless score @s wl.tank matches {P.CAN}.. run return run {bar("Empty. While it has power, more comes up", "yellow")}
+    scoreboard players remove @s wl.tank {P.CAN}
+    {pay('empty_can')}
+    execute as {WHO} at @s run give @s {arg('fuel_can')}
+    {sound("item.bucket.fill", 1, .7)}
+    function wl:power/tell
     """)
 
     # ------------------------------------------------------------ crusher

@@ -1,3 +1,4 @@
+execute if entity @s[tag=wl.ev] run return run title @a[tag=wl.who] actionbar {"text": "It runs on electricity. Park it at a Charging Station", "color": "yellow"}
 scoreboard players operation #a wl.v = #tank wl.v
 scoreboard players operation #a wl.v -= @s wl.fuel
 scoreboard players operation #a wl.v += #a wl.v

@@ -1,6 +1,6 @@
 import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { GUNS, MOBS, RULES, SKILLS, SKILL_RULES as R } from "./config.js";
+import { CARS, CAR_RULES, GUNS, MOBS, RULES, SKILLS, SKILL_RULES as R } from "./config.js";
 import { byScript } from "./guns.js";
 import { all, fair } from "./roster.js";
 import { night, unaware } from "./undead.js";
@@ -18,7 +18,9 @@ const need = lv => R.need[0] + R.need[1] * lv;
 export const perk = (p, name) => PERK[name][1] * level(p, PERK[name][0]) / 1000;
 /** The same in the steps that the game can do. */
 const steps = (p, name) => Math.floor(perk(p, name) / R.step[name] + 1e-6), worth = (p, name) => name in R.step ? steps(p, name) * R.step[name] : perk(p, name);
-export const quiet = p => worth(p, "quiet");
+/** Hardly to be heard in an electric car. */
+const hush = p => CARS[attempt(() => p.getComponent("minecraft:riding")?.entityRidingOn?.typeId)]?.electric ? CAR_RULES.hush : 0;
+export const quiet = p => Math.max(hush(p), worth(p, "quiet"));
 export const lucky = (p, name) => Math.random() < perk(p, name);
 
 export function gain(p, k, xp) {
@@ -95,7 +97,7 @@ function sneaking() {
 }
 /** Things the game itself has to know: how close zombies look, and how fast somebody digs. */
 function settle(p) {
-  const n = steps(p, "quiet"), tag = n ? "wl.q" + n : "";
+  const n = Math.max(steps(p, "quiet"), Math.round(hush(p) / R.step.quiet)), tag = n ? "wl.q" + n : "";
   if (!p.hasTag(tag || "wl.quiet") === !!tag) {
     for (const t of p.getTags()) if (/^wl\.q(\d+|uiet)$/.test(t)) p.removeTag(t);
     if (tag) { p.addTag(tag); p.addTag("wl.quiet"); }
