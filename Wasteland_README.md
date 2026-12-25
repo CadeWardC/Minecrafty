@@ -215,7 +215,7 @@ Build cars and their parts at the Gunsmithing Bench, in the **Vehicles** tab. Pl
 
 | Car | Seats | Top speed | Health | Full charge | Trunk | Repair |
 |---|---|---|---|---|---|---|
-| Electric Dirt Bike | 2 | 75 km/h | 80 | 900 blocks | none | 1 Car Battery, 4 Copper Wire, 1 Circuit Board |
+| Electric Dirt Bike | 2 | 76 km/h | 80 | 900 blocks | none | 1 Car Battery, 4 Copper Wire, 1 Circuit Board |
 | Electric Car | 4 | 68 km/h | 220 | 1500 blocks | 27 slots | 2 Car Battery, 12 Copper Wire, 3 Circuit Board |
 
 You can’t build these. They are rare, broken finds in areas nobody has been in yet: the bike in city garages and gas stations, the car in the parking decks and malls of big cities. Tap one with everything on you to repair it. Zombies only notice you from half as far. Charge it at a Charging Station. Stranded? A Car Battery puts 25% back in.
