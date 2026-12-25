@@ -19,7 +19,7 @@ def build(B):
         for on in (False, True):
             w(RP, f"models/blocks/{k}{'_on' if on else ''}.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.wl_{k}{'_on' if on else ''}", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2.5, "visible_bounds_offset": [0, 0.75, 0]},
                 "bones": [{"name": "all", "pivot": [0, 0, 0], "cubes": [cube(*b) for b in P.machine(k, on)]}]}]})
-        body = {"solar": ((-8, 0, -8), (16, 6, 16)), "pole": ((-3, 0, -3), (6, 16, 6)), "treadmill": ((-8, 0, -8), (16, 6, 16)), "lift": ((-8, 0, -8), (16, 6, 16)), "gate": ((-8, 0, -2), (16, 16, 4))}.get(k, ((-8, 0, -8), (16, 16, 16))); body = {"origin": list(body[0]), "size": list(body[1])}
+        body = {"solar": ((-8, 0, -8), (16, 6, 16)), "pole": ((-3, 0, -3), (6, 16, 6)), "treadmill": ((-8, 0, -8), (16, 6, 16)), "lift": ((-8, 0, -8), (16, 6, 16)), "gate": ((-8, 0, -2), (16, 16, 4)), "tripwire": ((-8, 0, -4), (16, 4, 8)), "motion": ((-5, 0, -5), (10, 15, 10))}.get(k, ((-8, 0, -8), (16, 16, 16))); body = {"origin": list(body[0]), "size": list(body[1])}
         desc = {"identifier": f"wl:{k}", "menu_category": {"category": "items"}, "states": {"wl:hurt": {"values": {"min": 0, "max": 9}}, "wl:on": [0, 1]}}
         # the front looks at whoever places it, a spotlight shines away from them
         if q["turn"]: desc["traits"] = {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"], "y_rotation_offset": 180 if q["turn"] == 2 else 0}}
@@ -28,6 +28,7 @@ def build(B):
         if k in ("lamp", "spotlight"): per.append({"condition": "q.block_state('wl:on') == 1", "components": {"minecraft:light_emission": 15}})
         if k == "gate": per.append({"condition": "q.block_state('wl:on') == 1", "components": {"minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-8, 0, -2], "size": [16, 2, 4]}}})
         if q["turn"]: per += [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{f}'", "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}} for f, r in FACES]
+        if k == "tripwire": comp["minecraft:collision_box"] = False
         w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": desc, "components": comp, "permutations": per}})
 
     # ---------------------------------------------------------------- the cable. It lies along z with its far end at low z, the way an entity looks, and stands in the middle between both machines
@@ -48,5 +49,5 @@ def build(B):
             "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
     lang.append("entity.wl:cable.name=Power Cable")
     turret = P.TURRET
-    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, lift=P.LIFT, crush=P.CRUSH, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT)
+    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_POWER=P.KIT)
     return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg)

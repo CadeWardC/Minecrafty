@@ -6,4 +6,4 @@ execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.on,tag=wl.d_solar] run
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.on,tag=wl.d_treadmill] run function wl:power/net
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_bank] run function wl:power/net
 # whoever is on no network with anything that makes power
-execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.on,tag=!wl.sum] if entity @s[tag=!wl.d_generator,tag=!wl.d_solar,tag=!wl.d_treadmill,tag=!wl.d_switch,tag=!wl.d_pole] run function wl:power/off
+execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.on,tag=!wl.sum] if entity @s[tag=!wl.d_generator,tag=!wl.d_solar,tag=!wl.d_treadmill,tag=!wl.d_switch,tag=!wl.d_pole,tag=!wl.d_tripwire,tag=!wl.d_motion] run function wl:power/off

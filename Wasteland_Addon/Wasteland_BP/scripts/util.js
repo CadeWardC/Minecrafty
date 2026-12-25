@@ -3,7 +3,7 @@ import { GUNS, IDS } from "./config.js";
 import { makeGun } from "./guns.js";
 
 // you can shoot and look through these
-const THIN = ["wl:fence", "wl:pole", "wl:gate"];
+const THIN = ["wl:fence", "wl:pole", "wl:gate", "wl:tripwire"];
 
 /** The first solid block in a direction and how far away it is. The game's own maxDistance counts blocks crossed, not length, so on a slant it would stop too early. */
 export function wall(dim, from, dir, reach) {

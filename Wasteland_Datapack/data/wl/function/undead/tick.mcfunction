@@ -13,4 +13,6 @@ execute if score #tick wl.v matches 6 run function wl:undead/devices
 execute if score #tick wl.v matches 11 run function wl:undead/devices
 execute if score #tick wl.v matches 16 run function wl:undead/devices
 execute if score #tick wl.v matches 4 run function wl:power/gates
+execute if score #tick wl.v matches 9 run function wl:power/sensors
+execute if score #tick wl.v matches 19 run function wl:power/sensors
 execute if score #tick wl.v matches 14 run function wl:power/gates

@@ -21,3 +21,5 @@ execute if entity @s[tag=wl.k_alarm] run function wl:dev/put_alarm
 execute if entity @s[tag=wl.k_power_bench] run function wl:dev/put_power_bench
 execute if entity @s[tag=wl.k_lift] run function wl:dev/put_lift
 execute if entity @s[tag=wl.k_crusher] run function wl:dev/put_crusher
+execute if entity @s[tag=wl.k_tripwire] run function wl:dev/put_tripwire
+execute if entity @s[tag=wl.k_motion] run function wl:dev/put_motion

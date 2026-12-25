@@ -6,3 +6,4 @@ execute store result storage wl:ui d.circuit int 1 store result score #circuit w
 execute store result storage wl:ui d.battery int 1 store result score #battery wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"battery"}] 0
 execute store result storage wl:ui d.scrap int 1 store result score #scrap wl.v run clear @s minecraft:music_disc_relic[minecraft:custom_data~{wl:"scrap"}] 0
 execute store result storage wl:ui d.engine int 1 store result score #engine wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"engine"}] 0
+execute store result storage wl:ui d.lens int 1 store result score #lens wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"lens"}] 0

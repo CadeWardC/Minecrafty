@@ -168,9 +168,12 @@ Build it at the Gunsmithing Bench, in the **Power** and **Machines** tabs. It wo
 | Powered Bench x1 | 8 Steel Ingot, 8 Scrap Metal, 2 Circuit Board, 6 Copper Wire | A bench that makes twice as much ammo, also at benches within 8 blocks. Uses 20 W |
 | Garage Lift x1 | 12 Steel Ingot, 1 Engine, 1 Circuit Board, 2 Rubber | Repairs vehicles parked within 5 blocks, 3 health a second. Use Fuel Cans on it and it fills the tank too. Uses 15 W |
 | Crusher x1 | 12 Steel Ingot, 1 Engine, 1 Circuit Board, 4 Copper Wire | Tap it with ore or junk, 3 seconds each. Uses 30 W |
+| Tripwire x4 | 1 Steel Ingot, 3 Copper Wire | Lets power through when a zombie walks over it. Pieces that touch work as one. You can walk through it |
+| Motion Sensor x1 | 2 Steel Ingot, 1 Circuit Board, 1 Optic Lens, 2 Copper Wire | Lets power through when a zombie is within 12 blocks |
 
 - **Connect:** hold a Power Cable, tap one machine, then the next. Tap the same two again to take the cable down. Cables go through walls.
 - **Zombies chew cables** they can reach while they are after somebody. A cable between poles 3 high is safe.
+- **Sensors** go between the power and what they switch on: generator, cable, sensor, cable, lamps or fences. Power gets through when a zombie comes, and for 10 seconds after the last one.
 - **Crusher:** 1 Raw Iron → 2 Metal Dust, 2 Scrap Metal → 1 Metal Dust, 1 Raw Copper → 8 Copper Wire, 1 Old Tire → 2 Rubber, 1 Bone → 6 Bone Meal, 1 Gravel → 1 Sand. Metal Dust smelts into steel.
 - **Not enough power?** Without a Fuse Box, everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
 - **Turrets** on a cable use 20 W, shoot twice as fast, do 6 damage and reach 24 blocks. They still need ammo.

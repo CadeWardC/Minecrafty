@@ -21,7 +21,7 @@ def build(B):
     hooks = {k: d["power"]["hook"] for k, d in MACHINES.items()} | {"turret": P.TURRET["hook"]}
 
     # ------------------------------------------------------------ tick
-    fn("power/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "net", "to", "from", "tank", "store", "zap", "bites", "mode", "job", "many", "busy", "near")) + f"\nscoreboard players set #dirty {V} 1\nscoreboard players set #was {V} -1\nscoreboard players set #20 {V} 20\nscoreboard players set #100 {V} 100\nscoreboard players set #60 {V} 60")
+    fn("power/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "net", "to", "from", "tank", "store", "zap", "bites", "mode", "job", "many", "busy", "near", "hold")) + f"\nscoreboard players set #dirty {V} 1\nscoreboard players set #was {V} -1\nscoreboard players set #20 {V} 20\nscoreboard players set #100 {V} 100\nscoreboard players set #60 {V} 60")
     fn("power/tick", f"""
     scoreboard players add #pw {V} 1
     execute if score #pw {V} matches 20.. run scoreboard players set #pw {V} 0
@@ -150,7 +150,7 @@ def build(B):
         scoreboard players add #machines {V} 1
         summon minecraft:interaction ~ ~-.51 ~ {{width:{q['box'][0]}f,height:{q['box'][1]}f,response:true,Tags:["wl.tap"]}}
         """ + (f"function wl:power/face_{turn}\n" if turn else "") + ("tag @s add wl.on\n" if k in ("switch", "pole") else "") + ("execute positioned ~ ~-1 ~ as @e[type=minecraft:item_display,tag=wl.d_fence,distance=..0.4] run tag @s add wl.under\nexecute if entity @e[type=minecraft:item_display,tag=wl.under,distance=..2] run data modify entity @s Rotation set from entity @e[type=minecraft:item_display,tag=wl.under,distance=..2,limit=1] Rotation\ntag @e[type=minecraft:item_display,tag=wl.under,distance=..2] remove wl.under\n" if k == "fence" else "")
-          + ("data modify entity @s brightness set value {sky:15,block:6}\n" if k in ("lamp", "spotlight") else "") + "".join(f"scoreboard players set @s wl.{o} 0\n" for o in ("mode", "job", "many", "busy")) + f"function wl:dev/look_{k}")
+          + ("data modify entity @s brightness set value {sky:15,block:6}\n" if k in ("lamp", "spotlight") else "") + "".join(f"scoreboard players set @s wl.{o} 0\n" for o in ("mode", "job", "many", "busy", "hold")) + f"function wl:dev/look_{k}")
     for turn in (2, 4):
         fn(f"power/face_{turn}", f"""
         scoreboard players set #rot {V} 0
@@ -284,9 +284,13 @@ def build(B):
     scoreboard players operation @s wl.net = #net {V}
     # an open switch belongs to the first side that finds it and lets nothing through
     execute if entity @s[tag=wl.d_switch,tag=!wl.on] run return 0
+    # so does a sensor that sees nothing
+    execute if entity @s[tag=wl.d_tripwire,tag=!wl.on] run return 0
+    execute if entity @s[tag=wl.d_motion,tag=!wl.on] run return 0
     execute as @e[type=minecraft:marker,tag=wl.end,distance=..0.4] run function wl:power/hop with entity @s data
     {touch("pole", ("~ ~1 ~", "~ ~-1 ~"))}
     {touch("fence", ("~1 ~ ~", "~-1 ~ ~", "~ ~1 ~", "~ ~-1 ~", "~ ~ ~1", "~ ~ ~-1"))}
+    {touch("tripwire", ("~1 ~ ~", "~-1 ~ ~", "~ ~1 ~", "~ ~-1 ~", "~ ~ ~1", "~ ~ ~-1"))}
     {touch("gate", ("~1 ~ ~", "~-1 ~ ~", "~ ~1 ~", "~ ~-1 ~", "~ ~ ~1", "~ ~ ~-1"))}
     """)
     fn("power/hop", "$execute positioned $(x) $(y) $(z) as " + M + ",tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood")
@@ -331,7 +335,7 @@ def build(B):
     execute as {M},tag=wl.on,tag=wl.d_treadmill] run function wl:power/net
     execute as {M},tag=wl.d_bank] run function wl:power/net
     # whoever is on no network with anything that makes power
-    execute as {M},tag=wl.on,tag=!wl.sum] if entity @s[tag=!wl.d_generator,tag=!wl.d_solar,tag=!wl.d_treadmill,tag=!wl.d_switch,tag=!wl.d_pole] run function wl:power/off
+    execute as {M},tag=wl.on,tag=!wl.sum] if entity @s[tag=!wl.d_generator,tag=!wl.d_solar,tag=!wl.d_treadmill,tag=!wl.d_switch,tag=!wl.d_pole,tag=!wl.d_tripwire,tag=!wl.d_motion] run function wl:power/off
     """)
     fn("power/sun", f"""
     scoreboard players set #sun {V} 0
@@ -404,7 +408,7 @@ def build(B):
     # ------------------------------------------------------------ what a tap says
     has = lambda text, col="gray": T(text, col)
     front = {**{f"box_{i}": T("First " + ", then ".join(P.GROUPS[g] for g in o) + "   ", "yellow") for i, o in enumerate(P.ORDERS)}, "tread_on": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min left   ", "gray")}', "tread_off": T("Needs a zombie   ", "yellow"),
-             "lift": f'{num("#min")},{T(" cans in it   ", "gray")}', "crush_empty": T("Hold ore, scrap or old tires   ", "yellow"), **{f"crush_{i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.CRUSH)}, "run": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "idle": f'{T("Off", "yellow")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "empty": T("No fuel   ", "red"), "closed": T("On   ", "green"), "open": T("Off   ", "red"), "none": '""'}
+             "lift": f'{num("#min")},{T(" cans in it   ", "gray")}', "crush_empty": T("Hold ore, scrap or old tires   ", "yellow"), **{f"crush_{i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.CRUSH)}, "run": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "idle": f'{T("Off", "yellow")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "empty": T("No fuel   ", "red"), "seen": f'{T("Zombies! ", "red")},{T("Power is on   ", "gray")}', "quiet": T("Quiet   ", "green"), "closed": T("On   ", "green"), "open": T("Off   ", "red"), "none": '""'}
     def show(f, bank, dark): return f"title @a[tag=wl.who] actionbar [\"\",{front[f]},{T('Makes ', 'gray')},{num('#make')},{T(' W   needs ', 'gray')},{num('#use').replace('white', 'red') if dark else num('#use')},{T(' W', 'gray')}" + (f",{T('   stored ', 'gray')},{num('#full')},{T('%', 'white')}" if bank else "") + (f",{T('   Not enough power', 'red')}" if dark else "") + "]"
     fn("power/tell", f"""
     scoreboard players operation #net {V} = @s wl.net
@@ -426,6 +430,7 @@ def build(B):
     execute if entity @s[tag=wl.d_switch,tag=wl.on] run return run function wl:power/tell_closed
     execute if entity @s[tag=wl.d_switch] run return run function wl:power/tell_open
     {lines(lambda i: f"execute if entity @s[tag=wl.d_fusebox] if score @s wl.mode matches {i} run return run function wl:power/tell_box_{i}", range(len(P.ORDERS)))}
+    {lines(lambda k: f"execute if entity @s[tag=wl.d_{k},tag=wl.on] run return run function wl:power/tell_seen{chr(10)}execute if entity @s[tag=wl.d_{k}] run return run function wl:power/tell_quiet", P.SENSORS)}
     execute if entity @s[tag=wl.d_treadmill,tag=wl.on] run return run function wl:power/tell_tread_on
     execute if entity @s[tag=wl.d_treadmill] run return run function wl:power/tell_tread_off
     execute if entity @s[tag=wl.d_lift] run function wl:power/cans_left
@@ -538,6 +543,29 @@ def build(B):
     execute if score #up {V} matches 0 run tag {G},tag=wl.want] remove wl.hand
     function wl:power/gates
     """)
+
+    # ------------------------------------------------------------ sensors: like a switch that is on while a zombie is there, and a while after. wl.hold = half seconds left
+    TW, MO = (f"@e[type=minecraft:item_display,tag=wl.d_{k}" for k in P.SENSORS); long = P.SENSE["hold"] * 2; foe = "@e[type=#wl:hostile,tag=!wl.tread"
+    fn("power/sensors", f"""
+    scoreboard players set #flip {V} 0
+    # first look with all of them, then switch: a row of tripwire goes on and off as one
+    {lines(lambda q: f"scoreboard players remove {q},scores={{wl.hold=1..}}] wl.hold 1", (TW, MO))}
+    {lines(lambda q: f"execute as {q}] at @s run function wl:power/sense", (TW, MO))}
+    {lines(lambda q: f"execute as {q}] at @s run function wl:power/settle", (TW, MO))}
+    execute if score #flip {V} matches 1 run function wl:power/again
+    """)
+    fn("power/sense", f"""
+    execute if entity @s[tag=wl.d_motion] if entity {foe},distance=..{P.SENSE['range']}] run scoreboard players set @s wl.hold {long}
+    execute if entity @s[tag=wl.d_tripwire] positioned ~-.5 ~-.5 ~-.5 if entity {foe},dx=0,dy=0,dz=0] at @s run function wl:power/trip
+    """)
+    fn("power/settle", f"""
+    execute if score @s wl.hold matches 1.. if entity @s[tag=!wl.on] run return run function wl:power/sensed
+    execute if score @s wl.hold matches 0 if entity @s[tag=wl.on] run function wl:power/calm
+    """)
+    fn("power/sensed", f"scoreboard players set #flip {V} 1\nfunction wl:power/on\n{sound('block.lever.click', '.6', '1.6')}")
+    fn("power/calm", f"scoreboard players set #flip {V} 1\nfunction wl:power/off")
+    # every piece that touches this one knows it too
+    fn("power/trip", f"scoreboard players set @s wl.hold {long}\n" + lines(lambda q: f"execute positioned {q} as {TW},scores={{wl.hold=..{long - 1}}},distance=..0.4] at @s run function wl:power/trip", six))
 
     # ------------------------------------------------------------ alarm
     A = P.ALARM

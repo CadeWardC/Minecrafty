@@ -14,3 +14,5 @@ execute if entity @s[tag=wl.d_alarm] run return run function wl:dev/mined_alarm
 execute if entity @s[tag=wl.d_power_bench] run return run function wl:dev/mined_power_bench
 execute if entity @s[tag=wl.d_lift] run return run function wl:dev/mined_lift
 execute if entity @s[tag=wl.d_crusher] run return run function wl:dev/mined_crusher
+execute if entity @s[tag=wl.d_tripwire] run return run function wl:dev/mined_tripwire
+execute if entity @s[tag=wl.d_motion] run return run function wl:dev/mined_motion

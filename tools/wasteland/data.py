@@ -146,6 +146,8 @@ TABS = [
         ("power_bench", 1, {"steel": 8, "scrap": 8, "circuit": 2, "copper_wire": 6}),
         ("lift", 1, {"steel": 12, "engine": 1, "circuit": 1, "rubber": 2}),
         ("crusher", 1, {"steel": 12, "engine": 1, "circuit": 1, "copper_wire": 4}),
+        ("tripwire", 4, {"steel": 1, "copper_wire": 3}),
+        ("motion", 1, {"steel": 2, "circuit": 1, "lens": 1, "copper_wire": 2}),
     ]),
     ("Vehicles", "aqua", [
         ("bike", 1, {"engine": 1, "wheel": 2, "battery": 1, "steel": 3}),

@@ -1,1 +1,1 @@
-clear @s minecraft:rail 4
+clear @s minecraft:minecart 1

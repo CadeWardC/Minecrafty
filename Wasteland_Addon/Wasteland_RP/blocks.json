@@ -68,5 +68,11 @@
   },
   "wl:crusher": {
     "sound": "metal"
+  },
+  "wl:tripwire": {
+    "sound": "metal"
+  },
+  "wl:motion": {
+    "sound": "metal"
   }
 }

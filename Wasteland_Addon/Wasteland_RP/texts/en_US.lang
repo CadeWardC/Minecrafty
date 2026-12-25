@@ -132,4 +132,6 @@ tile.wl:alarm.name=Alarm
 tile.wl:power_bench.name=Powered Bench
 tile.wl:lift.name=Garage Lift
 tile.wl:crusher.name=Crusher
+tile.wl:tripwire.name=Tripwire
+tile.wl:motion.name=Motion Sensor
 entity.wl:cable.name=Power Cable

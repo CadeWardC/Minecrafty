@@ -21,6 +21,8 @@ GROUPS = dict(guard="defenses", light="lamps", work="machines")
 ORDERS = (("guard", "light", "work"), ("light", "guard", "work"), ("work", "guard", "light"))
 GATE = dict(near=5, car=14)                       # it opens for people this close, or this far away in a car. Every half second
 ALARM = dict(range=48, lead=30, near=24, every=5) # it calls hordes this many seconds early for people this close, and rings when a zombie that hunts somebody is this near
+SENSE = dict(range=12, hold=10)                       # a motion sensor sees this far. Sensors let power through for this many seconds after the last zombie
+SENSORS = ("tripwire", "motion")
 AMMO = dict(range=8, times=2)                     # what a powered bench this close does for the Ammo tab
 LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicle that stands still, and seconds it takes to pump a can
 CRUSH_TIME = 3                                    # seconds for each
@@ -43,6 +45,8 @@ MACHINES = {
     "power_bench": M("Powered Bench", "A bench that makes twice as much ammo. Uses 20 W", 80, "waxed_copper_grate", use=20, turn=2),
     "lift":      M("Garage Lift", "Repairs what is parked next to it. Put in Fuel Cans and it fills the tank too. Uses 15 W", 80, "daylight_detector", use=15, box=(1.02, .42), hook=.95, turn=2),
     "crusher":   M("Crusher", "Turns ore and junk into more. Uses 30 W", 100, "waxed_copper_grate", use=30, turn=2, hook=1.3),
+    "tripwire":  M("Tripwire", "Lets power through when a zombie walks over it. Pieces that touch work as one", 20, "light[level=0]", box=(1.02, .3), hook=.2, turn=2),
+    "motion":    M("Motion Sensor", "Lets power through when a zombie is within 12 blocks", 40, "waxed_lightning_rod", box=(.7, 1.02), hook=.95, turn=2),
 }
 TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
 
@@ -110,6 +114,8 @@ def machine(k, on):
     if k == "power_bench": return [(*FULL, "tools"), ((-.2, 14.5, -.2), (16.2, 16.2, 16.2), "plate"), ((2, 16.2, 9), (7, 19, 14), "gen"), ((9, 16.2, 3), (14, 17, 8), "shiny"), ((0, 16.2, 15), (16, 24, 16), "box"), ((2, 20.5, 14.4), (14, 22.5, 15), "lamp_on" if on else "lamp")]
     if k == "lift": return [((-.1, 0, -.1), (16.1, 5, 16.1), "box"), ((0, 5, 0), (16, 6.2, 16), "plate"), ((1, 6.2, 0), (4, 7.4, 16), "hazard"), ((12, 6.2, 0), (15, 7.4, 16), "hazard"), ((6, 6.2, 12), (10, 15, 16), "red"), ((7, 11, 11.5), (9, 13, 12), "dial_on" if on else "dial")]
     if k == "crusher": return [(*FULL, "jaws"), ((0, 16, 0), (16, 20, 2), "box"), ((0, 16, 14), (16, 20, 16), "box"), ((0, 16, 2), (2, 20, 14), "box"), ((14, 16, 2), (16, 20, 14), "box"), ((12.5, 12, -.6), (14.5, 14, 0), "green" if on else "red")]
+    if k == "tripwire": return [((x, 0, 7), (x + 2, 4, 9), "hazard") for x in (0, 14)] + [((2, 2.4, 7.7), (14, 3, 8.3), "siren_on" if on else "rubber")]
+    if k == "motion": return [((4, 0, 4), (12, 1.5, 12), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((3.5, 8, 5), (12.5, 15, 11), "box"), ((5, 9.5, 4), (11, 13.5, 5), "siren_on" if on else "green")]
 SHAPES = {k: machine(k, False) for k in MACHINES}
 CABLE = [((7.4, 7.4, 0), (8.6, 8.6, 16), "rubber")]        # one block of cable, stretched to length
 PARTS = 4                                                  # straight pieces a hanging cable is made of
@@ -117,4 +123,4 @@ SAG = .05                                                  # how far the middle 
 DROP = (.375, .875, .875, .375)                            # how much of that the middle of each piece hangs, and how steep it is
 SLOPE = (-.75, -.25, .25, .75)
 def lit(k): return [b for b in machine(k, True)] != SHAPES[k]
-KIT = {**{k: 4 for k in MACHINES}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}
+KIT = {**{k: 4 for k in MACHINES}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}

@@ -1,1 +1,1 @@
-clear @s minecraft:iron_door 1
+clear @s minecraft:bucket 1

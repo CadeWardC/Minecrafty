@@ -13,4 +13,6 @@ execute if entity @s[tag=wl.d_alarm] run scoreboard players set #hb wl.v 1350
 execute if entity @s[tag=wl.d_power_bench] run scoreboard players set #hb wl.v 1000
 execute if entity @s[tag=wl.d_lift] run scoreboard players set #hb wl.v 950
 execute if entity @s[tag=wl.d_crusher] run scoreboard players set #hb wl.v 1300
+execute if entity @s[tag=wl.d_tripwire] run scoreboard players set #hb wl.v 200
+execute if entity @s[tag=wl.d_motion] run scoreboard players set #hb wl.v 950
 execute if entity @s[tag=wl.d_turret] run scoreboard players set #hb wl.v 950

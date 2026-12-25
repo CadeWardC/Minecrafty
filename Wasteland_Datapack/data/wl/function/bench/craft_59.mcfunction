@@ -1,6 +1,6 @@
 function wl:bench/count_8
-execute if score #steel wl.v matches 4.. if score #acid wl.v matches 2.. if score #gunpowder wl.v matches 6.. if score #copper_wire wl.v matches 2.. run return run function wl:bench/make_59
-data modify storage wl:ui d.msg set value "Not enough. Nitro needs 4 Steel Ingot, 2 Battery Acid, 6 Gunpowder, 2 Copper Wire"
+execute if score #steel wl.v matches 10.. if score #scrap wl.v matches 6.. run return run function wl:bench/make_59
+data modify storage wl:ui d.msg set value "Not enough. Spiked Ram needs 10 Steel Ingot, 6 Scrap Metal"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_8

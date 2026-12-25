@@ -11,6 +11,7 @@ scoreboard objectives add wl.job dummy
 scoreboard objectives add wl.many dummy
 scoreboard objectives add wl.busy dummy
 scoreboard objectives add wl.near dummy
+scoreboard objectives add wl.hold dummy
 scoreboard players set #dirty wl.v 1
 scoreboard players set #was wl.v -1
 scoreboard players set #20 wl.v 20

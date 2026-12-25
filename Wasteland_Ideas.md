@@ -8,6 +8,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] New skills: Stealth, Melee, Medic, Digging (0.3.0)
 - [x] Electricity: cables, generators, solar, lamps, electric fences (0.4.0)
 - [x] Machines: treadmill, fuse box, gate, alarm, powered bench, lift, crusher. Car upgrades: ram, plates, nitro, roof gun (0.5.0)
+- [x] Sensors: tripwire and motion sensor (0.5.1)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -25,7 +26,7 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] Zombie treadmill, fuse box, electric gate, alarm
 - [x] Powered bench, garage lift, crusher (ores and junk into dust)
 - [x] Car upgrades: spiked ram, armor plates, nitro, roof gun
-- [ ] Sensors: tripwire and motion sensor that switch on lights, fences and gates only when zombies come (0.5.1)
+- [x] Sensors: tripwire and motion sensor that switch on lights, fences and gates only when zombies come
 
 **4. Electric vehicles**
 - [ ] Electric dirt bike first, then an electric car. Quiet, so fewer zombies hear them, but less range than fuel ones

@@ -19,6 +19,10 @@ execute if entity @s[tag=wl.d_switch] run return run function wl:power/tell_open
 execute if entity @s[tag=wl.d_fusebox] if score @s wl.mode matches 0 run return run function wl:power/tell_box_0
 execute if entity @s[tag=wl.d_fusebox] if score @s wl.mode matches 1 run return run function wl:power/tell_box_1
 execute if entity @s[tag=wl.d_fusebox] if score @s wl.mode matches 2 run return run function wl:power/tell_box_2
+execute if entity @s[tag=wl.d_tripwire,tag=wl.on] run return run function wl:power/tell_seen
+execute if entity @s[tag=wl.d_tripwire] run return run function wl:power/tell_quiet
+execute if entity @s[tag=wl.d_motion,tag=wl.on] run return run function wl:power/tell_seen
+execute if entity @s[tag=wl.d_motion] run return run function wl:power/tell_quiet
 execute if entity @s[tag=wl.d_treadmill,tag=wl.on] run return run function wl:power/tell_tread_on
 execute if entity @s[tag=wl.d_treadmill] run return run function wl:power/tell_tread_off
 execute if entity @s[tag=wl.d_lift] run function wl:power/cans_left

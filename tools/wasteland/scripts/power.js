@@ -133,15 +133,15 @@ function runCable(p, n) {
 
 // ---- adding it all up ----
 const here = n => n.here;
-const TOUCH = new Set(["fence", "gate"]);                                  // pieces next to each other are joined
-/** Everything joined to this machine. An open switch belongs to the first side that finds it and lets nothing through. */
+const SENSOR = new Set(["tripwire", "motion"]), TOUCH = new Set(["fence", "gate", "tripwire"]);                                  // pieces next to each other are joined
+/** Everything joined to this machine. An open switch, or a sensor that sees nothing, belongs to the first side that finds it and lets nothing through. */
 function reach(n, seen) {
   const net = [], todo = [n];
   seen.add(n);
   while (todo.length) {
     const m = todo.pop();
     net.push(m);
-    if (m.k === "switch" && !m.on) continue;
+    if ((m.k === "switch" || SENSOR.has(m.k)) && !m.on) continue;
     const near = [...m.cables].map(c => nodes.get(c.a === m.key ? c.b : c.a));
     if (TOUCH.has(m.k) || m.k === "pole") for (const [x, y, z] of m.k === "pole" ? DIRS.y : [...DIRS.x, ...DIRS.y, ...DIRS.z]) {
       const o = nodes.get(`${m.dim},${m.at.x + x},${m.at.y + y},${m.at.z + z}`);
@@ -251,8 +251,8 @@ function wear(n, beat) {
   else if (beat % 10 === 0) keep(n);
 }
 
-// ---- gates ----
-const together = n => { const net = [], seen = new Set([n]), todo = [n]; while (todo.length) { const m = todo.pop(); net.push(m); for (const [x, y, z] of [...DIRS.x, ...DIRS.y, ...DIRS.z]) { const o = nodes.get(`${m.dim},${m.at.x + x},${m.at.y + y},${m.at.z + z}`); if (o?.k === "gate" && !seen.has(o)) { seen.add(o); todo.push(o); } } } return net; };
+// ---- gates and tripwires ----
+const together = n => { const net = [], seen = new Set([n]), todo = [n]; while (todo.length) { const m = todo.pop(); net.push(m); for (const [x, y, z] of [...DIRS.x, ...DIRS.y, ...DIRS.z]) { const o = nodes.get(`${m.dim},${m.at.x + x},${m.at.y + y},${m.at.z + z}`); if (o?.k === n.k && !seen.has(o)) { seen.add(o); todo.push(o); } } } return net; };
 /** Twice a second: all pieces that touch open and close as one. */
 function gates() {
   const all_ = [...nodes.values()].filter(n => n.k === "gate" && n.here), done = new Set();
@@ -267,6 +267,25 @@ function gates() {
     if (net.some(m => m.open !== undefined && m.open !== want)) attempt(() => world.getDimension(n.dim).playSound(want ? "open.iron_door" : "close.iron_door", middle(n)));
     for (const m of net) { m.open = want; show(m); }
   }
+}
+
+// ---- sensors ----
+/** Twice a second. One that sees a zombie works like a switch that is on, for a while after the last one. */
+function sensors() {
+  const mine = [...nodes.values()].filter(n => SENSOR.has(n.k) && n.here), now = system.currentTick, done = new Set();
+  if (!mine.length) return;
+  const mobs = all("monster").filter(e => !e.hasTag(TREAD)).map(e => ({ dim: e.dimension.id, at: e.location }));
+  let changed = false;
+  for (const n of mine) {
+    if (done.has(n)) continue;
+    const net = n.k === "tripwire" ? together(n) : [n];
+    for (const m of net) done.add(m);
+    if (mobs.some(e => e.dim === n.dim && net.some(m => m.k === "motion" ? far(e.at, middle(m)) <= POWER.sense.range : Math.abs(e.at.x - m.at.x - 0.5) < 0.8 && Math.abs(e.at.z - m.at.z - 0.5) < 0.8 && e.at.y > m.at.y - 1 && e.at.y < m.at.y + 1))) for (const m of net) m.until = now + POWER.sense.hold * 20;
+    const on = net.some(m => (m.until ?? 0) > now);
+    if (on && net.some(m => !m.on)) attempt(() => world.getDimension(n.dim).playSound("random.click", middle(n), { pitch: 1.6 }));
+    for (const m of net) if (m.on !== on) { turn(m, on); changed = true; }
+  }
+  if (changed) second(false);
 }
 
 // ---- machines that work ----
@@ -320,7 +339,7 @@ export function alarmed(p) {
 
 // ---- tapping a machine ----
 const min = n => `${Math.ceil(n.fuel / 60)} min`;
-const extra = n => n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
+const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
 function tell(p, n) {
   if (!n.here) return;
   const s = sum(reach(n, new Set())), own = n.k !== "generator" && n.k !== "switch" ? extra(n) : n.k === "generator" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.k === "switch" ? (n.on ? "§aOn   " : "§cOff   ") : "";
@@ -450,7 +469,7 @@ export function startPower() {
   system.run(load);
   system.runInterval(() => { if (ready && nodes.size) second(); }, 20);
   system.runInterval(() => { if (nodes.size) half(); }, 10);
-  system.runInterval(() => { if (ready && nodes.size) attempt(gates); }, 10);
+  system.runInterval(() => { if (ready && nodes.size) { attempt(sensors); attempt(gates); } }, 10);
   system.runInterval(() => { if (ready && nodes.size) treadmills(); }, 5);
   system.runInterval(() => { if (cables.size) chew(); if (ready) tidy(); }, 40);
   world.afterEvents.playerLeave.subscribe(({ playerId }) => { from.delete(playerId); used.delete(playerId); });

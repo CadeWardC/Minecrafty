@@ -12,4 +12,5 @@ scoreboard players set @s wl.mode 0
 scoreboard players set @s wl.job 0
 scoreboard players set @s wl.many 0
 scoreboard players set @s wl.busy 0
+scoreboard players set @s wl.hold 0
 function wl:dev/look_lift

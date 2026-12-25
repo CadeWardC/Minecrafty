@@ -23,7 +23,7 @@ const HOLDS = /^minecraft:(obsidian|bedrock|barrier|allow|deny|border_block|invi
 const THROUGH = /torch|_carpet$|sapling|flower|tulip|orchid|allium|bluet|daisy|lily|dandelion|poppy|grass$|^minecraft:.*(fern|vine|ladder|rail|button|pressure_plate|sign|banner|redstone_wire|trip_wire|tripwire_hook|web|lever|reeds|_mushroom|snow_layer|deadbush|seagrass|kelp|fire|crop|wheat|carrots|potatoes|beetroot|_roots$|sprouts)$/;
 const SOFT = /leaves|wool$|glass|^minecraft:(.*ice|iron_bars|hay_block|.*bed|snow|sponge|scaffolding|cactus|melon_block|.*pumpkin|glowstone|sea_lantern|slime|honey_block|bamboo)$/;
 const HARD = /deepslate|^minecraft:(iron_block|iron_door|iron_trapdoor|.*anvil|ancient_debris|netherite_block|diamond_block|emerald_block|gold_block|.*copper(_block)?)$/;
-export const passable = b => b.isAir || b.isLiquid || !!DEVICES[b.typeId]?.floor || b.typeId === "wl:gate" && b.permutation.getState("wl:on") === 1 || THROUGH.test(b.typeId);
+export const passable = b => b.isAir || b.isLiquid || !!DEVICES[b.typeId]?.floor || b.typeId === "wl:tripwire" || b.typeId === "wl:gate" && b.permutation.getState("wl:on") === 1 || THROUGH.test(b.typeId);
 const toughness = b => RULES.tough[HARD.test(b.typeId) || b.hasTag("minecraft:iron_tier_destructible") || b.hasTag("minecraft:diamond_tier_destructible") ? "hard" : SOFT.test(b.typeId) ? "soft"
   : b.hasTag("minecraft:is_axe_item_destructible") || b.hasTag("minecraft:is_shovel_item_destructible") || b.hasTag("wood") || b.hasTag("dirt") || b.hasTag("sand") ? "wood" : "stone"];
 

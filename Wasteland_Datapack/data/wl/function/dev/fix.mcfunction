@@ -34,5 +34,9 @@ execute if entity @s[tag=wl.d_lift] if score @s wl.hp matches ..79 run scoreboar
 execute if entity @s[tag=wl.d_lift] run scoreboard players set @s wl.hp 80
 execute if entity @s[tag=wl.d_crusher] if score @s wl.hp matches ..99 run scoreboard players set #fixed wl.v 1
 execute if entity @s[tag=wl.d_crusher] run scoreboard players set @s wl.hp 100
+execute if entity @s[tag=wl.d_tripwire] if score @s wl.hp matches ..19 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_tripwire] run scoreboard players set @s wl.hp 20
+execute if entity @s[tag=wl.d_motion] if score @s wl.hp matches ..39 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_motion] run scoreboard players set @s wl.hp 40
 function wl:dev/check
 execute if score #fixed wl.v matches 1 run playsound minecraft:block.anvil.use block @a ~ ~ ~ .6 1.3
