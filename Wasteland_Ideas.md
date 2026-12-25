@@ -9,6 +9,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Electricity: cables, generators, solar, lamps, electric fences (0.4.0)
 - [x] Machines: treadmill, fuse box, gate, alarm, powered bench, lift, crusher. Car upgrades: ram, plates, nitro, roof gun (0.5.0)
 - [x] Sensors: tripwire and motion sensor (0.5.1)
+- [x] Electric dirt bike and car, charging station, gas pumps (0.6.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -28,12 +29,12 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] Car upgrades: spiked ram, armor plates, nitro, roof gun
 - [x] Sensors: tripwire and motion sensor that switch on lights, fences and gates only when zombies come
 
-**4. Electric vehicles**
-- [ ] Electric dirt bike first, then an electric car. Quiet, so fewer zombies hear them, but less range than fuel ones
-- [ ] Pretty rare. Mainly a find: a broken one that you repair, not one you build. The bike in city garages and gas stations, the car only in big cities
-- [ ] The repair takes things you can already get: car batteries, copper wire, circuit boards
-- [ ] Charging station that runs on base power
-- [ ] Gas pumps: power the pumps at ruined gas stations to get fuel, with room for a charger next to them
+**4. Electric vehicles** (done)
+- [x] Electric dirt bike first, then an electric car. Quiet, so fewer zombies hear them, but less range than fuel ones
+- [x] Pretty rare. Mainly a find: a broken one that you repair, not one you build. The bike in city garages and gas stations, the car only in big cities
+- [x] The repair takes things you can already get: car batteries, copper wire, circuit boards
+- [x] Charging station that runs on base power
+- [x] Gas pumps: power the pumps at ruined gas stations to get fuel, with room for a charger next to them
 
 **5. Oil and chemistry**
 - [ ] Refinery: crude oil into fuel and plastic

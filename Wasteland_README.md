@@ -22,6 +22,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders**
 - [x] **9. Electricity: cables, generators, solar panels, lamps, electric fences**
 - [x] **10. Machines that work, and car upgrades**
+- [x] **11. Electric bike and car, charging station, gas pumps**
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -170,11 +171,13 @@ Build it at the Gunsmithing Bench, in the **Power** and **Machines** tabs. It wo
 | Crusher x1 | 12 Steel Ingot, 1 Engine, 1 Circuit Board, 4 Copper Wire | Tap it with ore or junk, 3 seconds each. Uses 30 W |
 | Tripwire x4 | 1 Steel Ingot, 3 Copper Wire | Lets power through when a zombie walks over it. Pieces that touch work as one. You can walk through it |
 | Motion Sensor x1 | 2 Steel Ingot, 1 Circuit Board, 1 Optic Lens, 2 Copper Wire | Lets power through when a zombie is within 12 blocks |
+| Charging Station x1 | 6 Steel Ingot, 1 Car Battery, 2 Circuit Board, 8 Copper Wire, 2 Rubber | Charges electric cars and bikes within 5 blocks, full in 3 minutes. Uses 30 W |
 
 - **Connect:** hold a Power Cable, tap one machine, then the next. Tap the same two again to take the cable down. Cables go through walls.
 - **Zombies chew cables** they can reach while they are after somebody. A cable between poles 3 high is safe.
 - **Sensors** go between the power and what they switch on: generator, cable, sensor, cable, lamps or fences. Power gets through when a zombie comes, and for 10 seconds after the last one.
 - **Crusher:** 1 Raw Iron → 2 Metal Dust, 2 Scrap Metal → 1 Metal Dust, 1 Raw Copper → 8 Copper Wire, 1 Old Tire → 2 Rubber, 1 Bone → 6 Bone Meal, 1 Gravel → 1 Sand. Metal Dust smelts into steel.
+- **Gas Pumps** stand at gas stations and can’t be moved. Bring 10 W to one, then tap it with an Empty Can or park within 4 blocks. A new can comes up every 3 minutes, up to 8.
 - **Not enough power?** Without a Fuse Box, everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
 - **Turrets** on a cable use 20 W, shoot twice as fast, do 6 damage and reach 24 blocks. They still need ammo.
 - **Materials:** rubber is smelted from Old Tires (garages, farms, oil rigs, the Mechanic). Silicon is smelted from a Silicon Mix (2 sand and 1 coal, by hand). Battery Acid drops from Spitters. Circuit Boards and wire also turn up in offices and garages.
@@ -190,7 +193,7 @@ Make them in the **Car Upgrades** tab, hold one and use it on the car. It stays 
 |---|---|---|
 | Spiked Ram | 10 Steel Ingot, 6 Scrap Metal | 60% more ramming damage, a third of the damage and speed loss |
 | Armor Plates | 16 Steel Ingot, 2 Rubber | 50% more health |
-| Nitro | 4 Steel Ingot, 2 Battery Acid, 6 Gunpowder, 2 Copper Wire | Jump, or push forward twice: 40% faster for 3 seconds, then 15 seconds of rest. Burns 3 times the fuel. Fits the Dirt Bike too |
+| Nitro | 4 Steel Ingot, 2 Battery Acid, 6 Gunpowder, 2 Copper Wire | Jump, or push forward twice: 40% faster for 3 seconds, then 15 seconds of rest. Burns 3 times the fuel. Fits both bikes too |
 | Roof Gun | 8 Steel Ingot, 2 Gun Barrel, 1 Gun Receiver, 1 Trigger Group, 1 Circuit Board | Shoots by itself while someone is inside: 8 damage twice a second, 24 blocks. Use Rifle Ammo on the car to load it, up to 256 |
 
 The numbers are in `tools/wasteland/cars.py`.
@@ -207,6 +210,15 @@ Build cars and their parts at the Gunsmithing Bench, in the **Vehicles** tab. Pl
 | Pickup Truck | 4 | 54 km/h | 350 | 36 | 4 cans, 800 blocks each | 54 slots | 2 Chassis, 2 Engine, 4 Wheel, 1 Car Battery, 16 Steel Ingot |
 | Camper Van | 4 | 50 km/h | 300 | 30 | 4 cans, 850 blocks each | 108 slots (Bedrock 54) | 2 Chassis, 1 Engine, 4 Wheel, 1 Car Battery, 20 Steel Ingot |
 | Armored Truck | 6 | 42 km/h | 700 | 52 | 5 cans, 500 blocks each | 54 slots | 3 Chassis, 3 Engine, 6 Wheel, 2 Car Battery, 48 Steel Ingot |
+
+### Electric ones
+
+| Car | Seats | Top speed | Health | Full charge | Trunk | Repair |
+|---|---|---|---|---|---|---|
+| Electric Dirt Bike | 2 | 75 km/h | 80 | 900 blocks | none | 1 Car Battery, 4 Copper Wire, 1 Circuit Board |
+| Electric Car | 4 | 68 km/h | 220 | 1500 blocks | 27 slots | 2 Car Battery, 12 Copper Wire, 3 Circuit Board |
+
+You can’t build these. They are rare, broken finds in areas nobody has been in yet: the bike in city garages and gas stations, the car in the parking decks and malls of big cities. Tap one with everything on you to repair it. Zombies only notice you from half as far. Charge it at a Charging Station. Stranded? A Car Battery puts 25% back in.
 
 | | Java | Bedrock |
 |---|---|---|
@@ -270,7 +282,7 @@ About every 250 blocks there is one of these:
 | **Town** | A square with houses, trailers, shops and garages around it |
 | **Airfield** | A runway, a hangar, a tower and a helipad. Aircraft parts, fuel, and usually two aircraft you can repair |
 | **Farm** | Seeds, potatoes, carrots, animal fat, and a well with water |
-| **Gas station** | Car parts, fuel and food |
+| **Gas station** | Car parts, food, and two pumps that work with power |
 | **Bunker** | A small concrete hut with stairs down. The best guns and ammo, medicine, food |
 | **Oil rig** | Crude oil. Its barrels fill up again every 20 minutes |
 | **Radio tower** | Military loot at the top. Climb the ladder |
