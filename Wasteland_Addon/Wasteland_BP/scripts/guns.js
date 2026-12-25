@@ -204,6 +204,7 @@ export function hurt(e, damage, by) {
   try { strike(e, damage, by); } finally { byScript = false; }
 }
 function strike(e, damage, by) {
+  if (!e.isValid) return;                // gone before the bullet got there
   if (e.matches({ families: ["wl_trader"] }) || (by && e.typeId === "minecraft:player" && safe(e.dimension, e.location))) return;
   const h = e.getComponent("minecraft:health"), before = h.currentValue, how = by ? { cause: EntityDamageCause.entityAttack, damagingEntity: by } : { cause: EntityDamageCause.contact };
   if (before <= damage) { e.applyDamage(before * 4 + 1000, how); return; }
