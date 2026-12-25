@@ -1,6 +1,9 @@
 #!/bin/bash
 # rebuilds the addon and plays it with a simulated player on the real Bedrock server. usage: bash test_servers/wasteland/bedrock.sh [base guns mobs moves defense bike buggy muscle truck van armored heli heli_b chopper chopper_b plane plane_b cargo cargo_b skills skills2 night world]
-cd "$(dirname "$0")"; python ../../tools/wasteland/build_bedrock.py || exit 2; R=../../Wasteland_Addon; i=0
+cd "$(dirname "$0")"; R=../../Wasteland_Addon
+# only when something in tools/wasteland changed since the last time
+if [ -n "$(find ../../tools/wasteland -type f \( -name '*.py' -o -name '*.js' -o -name '*.json' \) -newer $R/Wasteland_BP/manifest.json | head -1)" ]; then python ../../tools/wasteland/build_bedrock.py || exit 2; fi
+ i=0
 for s in ${@:-base guns}; do D=run_bedrock_$s; i=$((i+1))
 # Windows asks about its firewall once for every folder a server runs in, so new ones are only made with NEW=1
 if [ ! -d $D ] && [ -z "$NEW" ] && [ "$(uname)" != Linux ]; then echo "no folder $D. Use an existing one, or NEW=1 (brings up a firewall question)"; exit 3; fi
