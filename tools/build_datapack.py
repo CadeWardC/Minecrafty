@@ -172,6 +172,7 @@ function bw:player/to_lobby
 fn("player/to_lobby", f'''
 tag @s add bw.in
 scoreboard players set @s bw.state 0
+scoreboard players set @s bw.team 0
 scoreboard players set @s bw.deaths 0
 team leave @s
 gamemode adventure @s
@@ -193,6 +194,7 @@ execute unless entity @s[tag=bw.in] run return 0
 execute if score @s bw.state matches 1..3 run clear @s
 tag @s remove bw.in
 scoreboard players set @s bw.state 0
+scoreboard players set @s bw.team 0
 team leave @s
 effect clear @s
 gamemode survival @s
@@ -535,6 +537,7 @@ for lay in LAYOUTS:
         gx, gy, gz = at(ISLAND["gen"]); sx, sy, sz = at(ISLAND["spawn"]); fx, fy, fz = at(ISLAND["foot"]); hx, _, hz = at(ISLAND["head"])
         dat = f'{{t:{k},n:"{t[0]}",c:"{t[2]}",w:"{t[1]}",rgb:{t[3]},f:"{face}",hx:{hx-fx},hz:{hz-fz}}}'
         L.append(f'summon marker {gx+.5} {gy} {gz+.5} {{Tags:["bw.ent","bw.home","bw.gen","bw.t{k}"]}}')
+        qx, qy, qz = at((-3, 1, -8)); L.append(f'summon marker {qx+.5} {qy} {qz+.5} {{Tags:["bw.ent","bw.chest"]}}')
         L.append(f'summon marker {sx+.5} {sy} {sz+.5} {{Tags:["bw.ent","bw.home","bw.spawn","bw.t{k}"],Rotation:[{yaw}f,0f]}}')
         L.append(f'summon marker {fx+.5} {fy} {fz+.5} {{Tags:["bw.ent","bw.home","bw.base","bw.t{k}"],data:{dat}}}')
         L.append(npc(*at(ISLAND["shop"]), (yaw - 90) % 360, '"bw.ent","bw.nshop"', "ITEM SHOP", "yellow", "armorer", "Right-click", .7, 2.0))
@@ -574,8 +577,16 @@ execute if predicate {{condition:"minecraft:value_check",value:0,range:0}} run d
   + "\n".join(f"scoreboard players set {IN} bw.{o} 0" for o in ["team", "kills", "finals", "bedsb", "armor", "pick", "axe", "shears", "milk", "lht", "deaths"] + [f"m{i}" for i in range(1, 17)]) + f'''
 scoreboard players operation {IN} bw.gid = #gid bw.v
 ''' + "\n".join(f"scoreboard players set #c{i} bw.v 0" for i in range(1, 17)) + f'''
+# somebody may have joined or left since START
+execute store result score #here bw.v if entity @a[tag=bw.in]
+scoreboard players set #solo bw.v 0
+execute if score #here bw.v matches ..1 run scoreboard players set #solo bw.v 1
 execute if score #ts bw.v matches 2.. as @a[tag=bw.in,scores={{bw.pref=1..}},sort=random] run function bw:start/want
 execute as @a[tag=bw.in,scores={{bw.team=0}},sort=random] run function bw:start/assign
+# everybody on one team would be over at once: somebody goes to another one
+scoreboard players set #full bw.v 0
+''' + "\n".join(f"execute if score #c{i} bw.v matches 1.. run scoreboard players add #full bw.v 1" for i in range(1, 17)) + f'''
+execute if score #here bw.v matches 2.. if score #full bw.v matches 1 as @a[tag=bw.in,limit=1,sort=random] run function bw:start/assign
 execute as {IN} run function bw:gear/ender
 execute as {IN} in bw:arena run spawnpoint @s 0 95 0
 execute as {IN} run function bw:player/spawn
@@ -587,6 +598,9 @@ title {IN} title {T("FIGHT!", "green", bold=True)}
 execute as {IN} at @s run playsound entity.player.levelup master @s
 ''')
 F["start/go"] = F["start/go"].replace('execute if predicate {condition:"minecraft:value_check",value:0,range:0} run difficulty normal', "difficulty normal\nexecute in bw:arena run difficulty normal")
+# what everybody gets for free can't be stored: a new one would come every second
+fn("gear/no_ender", "\n".join(f"execute if items entity @s enderchest.{i} #bw:perma run item replace entity @s enderchest.{i} with air" for i in range(27)))
+fn("gear/no_chest", "\n".join(f"execute if items block ~ ~ ~ container.{i} #bw:perma run item replace block ~ ~ ~ container.{i} with air" for i in range(27)))
 fn("gear/ender", "\n".join(f"item replace entity @s enderchest.{i} with air" for i in range(27)))
 fn("start/want", "\n".join(f"execute if score @s bw.pref matches {i} if score #n bw.v matches {i}.. if score #c{i} bw.v < #ts bw.v run return run function bw:start/set {{t:{i}}}" for i in range(1, 17)))
 fn("start/assign", "scoreboard players operation #lo bw.v = #c1 bw.v\n" + "\n".join(f"execute if score #n bw.v matches {i}.. run scoreboard players operation #lo bw.v < #c{i} bw.v" for i in range(2, 17)) + "\n"
@@ -660,6 +674,8 @@ scoreboard players remove #et bw.v 1
 execute if score #et bw.v matches ..0 run function bw:gen/emerald
 function bw:gen/labels
 execute as @e[type=chest_minecart,tag=bw.cart] at @s run function bw:shop/cart_fill
+execute as {PLAY} if items entity @s enderchest.* #bw:perma run function bw:gear/no_ender
+execute at @e[type=marker,tag=bw.chest] if items block ~ ~ ~ container.* #bw:perma run function bw:gear/no_chest
 # keep forges and generators free of player blocks
 execute as @e[type=marker,tag=bw.gen] at @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 air replace #bw:placeable
 execute as @e[type=marker,tag=bw.rgen] at @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 air replace #bw:placeable

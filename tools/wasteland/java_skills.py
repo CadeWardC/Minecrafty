@@ -41,6 +41,8 @@ def build(B):
     scoreboard players enable @a wl.skills
     execute as @a[scores={{wl.dealt=1..}}] at @s run function wl:skill/hit
     execute if score #tick {V} matches 7 run function wl:skill/second
+    # ore is paid at once, for the tool that dug it
+    """ + "\n".join(f"execute as @a[scores={{wl.d_{b}=1..}}] run function wl:skill/dug_ore {{b:{b},k:{next(k for k in ORES if b in ore_blocks(k))}}}" for b in MINED if b not in GROUND) + f"""
     execute as @a[scores={{wl.skills=1..}}] run function wl:skill/open
     """ + "\n".join(f"execute as @a[scores={{wl.k_{m}=1..}}] at @s run function wl:skill/kill_{m}" for m in KILLS) + f"""
     execute as @a[scores={{wl.show=1..}}] run function wl:skill/fade
@@ -125,7 +127,7 @@ def build(B):
     scoreboard players add #two {V} 1
     execute if score #two {V} matches 2.. as @a[{ALIVE}] at @s run function wl:skill/sneak
     execute if score #two {V} matches 2.. run scoreboard players set #two {V} 0
-    """ + "\n".join(f"execute as @a[scores={{wl.d_{b}=1..}}] run function wl:skill/dug_{'ground' if b in GROUND else 'ore'} {{b:{b}{'' if b in GROUND else ',k:' + next(k for k in ORES if b in ore_blocks(k))}}}" for b in MINED))
+    """ + "\n".join(f"execute as @a[scores={{wl.d_{b}=1..}}] run function wl:skill/dug_ground {{b:{b}}}" for b in MINED if b in GROUND))
 
     # ---- attributes that follow a level. A death takes them away with the levels ----
     def follow(k, mods): fn(f"skill/set_{k}", f"scoreboard players operation @s wl.on_{k} = @s wl.{k}\n" + "\n".join(f"attribute @s minecraft:{a} modifier remove wl:{p}" for p, a, _, _ in mods) + f"\nexecute if score @s wl.{k} matches ..0 run return 0\n" + "\n".join(f"scoreboard players set #m {V} {PERK[p][1]}\nscoreboard players operation #m {V} *= @s wl.{k}\nexecute store result storage wl:skill a.{p} double {f} run scoreboard players get #m {V}" for p, _, f, _ in mods) + f"\nfunction wl:skill/put_{k} with storage wl:skill a"); fn(f"skill/put_{k}", "\n".join(f"$attribute @s minecraft:{a} modifier add wl:{p} $({p}) {how}" for p, a, _, how in mods))
@@ -266,13 +268,15 @@ def build(B):
     for k, (item, n, tier) in ORES.items(): fn(f"skill/ore_{k}", f"""
     execute if score #dug {V} matches ..0 run return 0
     execute unless items entity @s weapon.mainhand #wl:pick_{tier} run return 0
+    # silk touch gives the block back: nothing for that, or one ore would pay for ever
+    execute if items entity @s weapon.mainhand *[minecraft:enchantments~[{{enchantments:"minecraft:silk_touch"}}]] run return 0
     scoreboard players remove #dug {V} 1
     scoreboard players set #xp {V} {XP['ore']}
     function wl:skill/gain_digging
     {lucky('find')}
     execute if score #lucky {V} matches 1 run give @s {arg('scrap')} 1
     {lucky('ore')}
-    execute if score #lucky {V} matches 1 unless items entity @s weapon.mainhand *[minecraft:enchantments~[{{enchantments:"minecraft:silk_touch"}}]] run give @s {arg(item) if item in B["ITEMS"] else "minecraft:" + item} {n}
+    execute if score #lucky {V} matches 1 run give @s {arg(item) if item in B["ITEMS"] else "minecraft:" + item} {n}
     function wl:skill/ore_{k}
     """)
 

@@ -1,6 +1,6 @@
 import { ItemStack } from "@minecraft/server";
 import { GUNS, IDS } from "./config.js";
-import { makeGun } from "./guns.js";
+import { makeGun, worth } from "./guns.js";
 
 // you can shoot and look through these
 const THIN = ["wl:fence", "wl:pole", "wl:gate", "wl:tripwire"];
@@ -30,8 +30,10 @@ export function count(player, key) {
 }
 
 export function take(player, key, amount) {
-  const c = inventory(player);
-  for (let i = 0; i < c.size && amount > 0; i++) {
+  const c = inventory(player), order = Array.from({ length: c.size }, (_, i) => i);
+  if (GUNS[IDS[key][0]]) { const w = order.map(i => { const it = c.getItem(i); return it && IDS[key].includes(it.typeId) ? worth(it) : 0; }); order.sort((a, b) => w[a] - w[b]); }
+  for (const i of order) {
+    if (amount <= 0) break;
     const it = c.getItem(i);
     if (!it || !IDS[key].includes(it.typeId)) continue;
     const used = Math.min(amount, it.amount);

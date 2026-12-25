@@ -114,7 +114,7 @@ client("hologram", {"materials": {"default": "entity_alphatest"}, "textures": {"
 w(RP, "models/entity/bw_empty.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.bw_empty", "texture_width": 64, "texture_height": 64}, "bones": [{"name": "body", "pivot": [0, 0, 0]}]}]})
 w(RP, "texts/en_US.lang", "\n".join(f"entity.bw:{k}.name={v}" for k, v in dict(item_shop="Item Shop", upgrade_shop="Team Upgrades", host="Bed Wars", hologram="Generator", fireball="Fireball").items()) + "\n")
 w(RP, "texts/languages.json", ["en_US"]); w(BP, "texts/languages.json", ["en_US"]); w(BP, "texts/en_US.lang", "pack.name=Bed Wars\n")
-U = "7d1f3a52-90c4-4e0b-8a6{}-2b5e91c7d04{}"; EV = [1, 26, 70]; V = [1, 0, 0]
+U = "7d1f3a52-90c4-4e0b-8a6{}-2b5e91c7d04{}"; EV = [1, 26, 70]; V = [1, 0, 1]    # raise V for every release
 w(BP, "manifest.json", {"format_version": 2, "header": {"name": "Bed Wars (Behavior)", "description": "Void islands, generators, shops, teams and FFA. Type /bw:menu", "uuid": U.format(1, 1), "version": V, "min_engine_version": EV},
     "modules": [{"type": "data", "uuid": U.format(1, 2), "version": V}, {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U.format(1, 3), "version": V}],
     "dependencies": [{"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}, {"uuid": U.format(2, 1), "version": V}]})

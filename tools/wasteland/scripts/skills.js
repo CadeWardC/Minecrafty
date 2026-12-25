@@ -134,8 +134,9 @@ function dug({ player: p, brokenBlockPermutation: b, itemStackBeforeBreak: tool,
   if (!ore) { gain(p, "digging", R.xp.dig); return; }
   const tier = R.picks.findIndex(l => l.includes(tool?.typeId));
   if (tier < ore[2]) return;
+  if (attempt(() => tool.getComponent("minecraft:enchantable")?.hasEnchantment("silk_touch"))) return;        // it gives the block back: one ore would pay for ever
   gain(p, "digging", R.xp.ore);
-  if (lucky(p, "ore") && !tool.getComponent("minecraft:enchantable")?.hasEnchantment("silk_touch")) drop(ore[0], ore[1]);
+  if (lucky(p, "ore")) drop(ore[0], ore[1]);
 }
 
 const UNDEAD = new Set([...Object.keys(MOBS), ..."zombie husk drowned zombie_villager zombie_villager_v2".split(" ").map(x => "minecraft:" + x)]);

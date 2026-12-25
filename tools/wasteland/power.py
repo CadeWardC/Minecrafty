@@ -31,7 +31,7 @@ MEDIC = dict(range=4, effect=("regeneration", 1, 60))        # a medical station
 REFINE_TIME = 8; REFINE = (("crude_oil", 1, "fuel_can", 1),)       # a refinery makes plastic too
 PLASTIC = 4
 CRUSH_TIME = 3                                    # seconds for each
-CRUSH = (("raw_iron", 1, "metal_dust", 2), ("scrap", 2, "metal_dust", 1), ("raw_copper", 1, "copper_wire", 8), ("old_tire", 1, "rubber", 2), ("bone", 1, "bone_meal", 6), ("gravel", 1, "sand", 1))      # what goes in, what comes out
+CRUSH = (("raw_iron", 1, "metal_dust", 2), ("scrap", 3, "metal_dust", 1), ("raw_copper", 1, "copper_wire", 8), ("old_tire", 1, "rubber", 2), ("bone", 1, "bone_meal", 6), ("gravel", 1, "sand", 1))      # what goes in, what comes out
 
 def M(name, tip, hp, java, make=0, use=0, box=(1.02, 1.02), hook=1., turn=0, group="work", **k): return dict(name=name, tip=tip, hp=hp, floor=False, java=java, power=dict(make=make, use=use, box=box, hook=hook, turn=turn, group=group, **k))      # turn: 2 faces you, 4 faces away, 0 never turns. hook: how high cables hang on it
 MACHINES = {

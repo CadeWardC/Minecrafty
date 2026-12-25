@@ -5,6 +5,8 @@ execute if score #drop wl.v matches 1.. run function wl:drop/second
 execute if score #hunter wl.v matches 1.. run function wl:hunter/second
 # left over from something that ended while this place wasn't loaded
 execute unless score #drop wl.v matches 2 run kill @e[type=minecraft:item_display,tag=wl.crate]
+# nobody came for it: the raiders took what was in it
+execute if score #drop wl.v matches 0 at @e[type=minecraft:marker,tag=wl.drop] if data block ~ ~ ~ LootTable run function wl:drop/missed
 execute if score #drop wl.v matches 0 run kill @e[type=minecraft:marker,tag=wl.drop]
 execute if score #drop wl.v matches 0 as @e[type=minecraft:skeleton,tag=wl.raider] run data merge entity @s {PersistenceRequired:0b}
 execute if score #hunter wl.v matches 0 as @e[type=minecraft:item_display,tag=wl.hdisp] at @s run function wl:hunter/gone

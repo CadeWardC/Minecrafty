@@ -149,7 +149,7 @@ To switch the flashlight or fire the launcher, aim and reload: sneak + F on Java
 
 ## Module 3: how it works
 
-Zombies no longer burn in daylight. Every new zombie has a chance to be a special one:
+Zombies no longer burn in daylight. By day one or two at a time wander by, never more than about four near you; nights are much busier. Every new zombie has a chance to be a special one:
 
 | Zombie | Chance | Health | What it does |
 |---|---|---|---|
@@ -228,7 +228,7 @@ Build it at the Electrical Bench. It works in a world you already have: nothing 
 - **Connect:** hold a Power Cable, tap one machine, then the next. Tap the same two again to take the cable down. Cables go through walls.
 - **Zombies chew cables** they can reach while they are after somebody. A cable between poles 3 high is safe.
 - **Sensors** go between the power and what they switch on: generator, cable, sensor, cable, lamps or fences. Power gets through when a zombie comes, and for 10 seconds after the last one.
-- **Crusher:** 1 Raw Iron → 2 Metal Dust, 2 Scrap Metal → 1 Metal Dust, 1 Raw Copper → 8 Copper Wire, 1 Old Tire → 2 Rubber, 1 Bone → 6 Bone Meal, 1 Gravel → 1 Sand. Metal Dust smelts into steel.
+- **Crusher:** 1 Raw Iron → 2 Metal Dust, 3 Scrap Metal → 1 Metal Dust, 1 Raw Copper → 8 Copper Wire, 1 Old Tire → 2 Rubber, 1 Bone → 6 Bone Meal, 1 Gravel → 1 Sand. Metal Dust smelts into steel.
 - **Refinery:** 1 Can of Crude Oil → 1 Fuel Can and 4 Plastic, 8 seconds each.
 - **Chemistry Station:** tap it for its own menu. It makes everything in the table below, and only while it has power.
 - **Gas Pumps** stand at gas stations and can’t be moved. Bring 10 W to one, then tap it with an Empty Can or park within 4 blocks. A new can comes up every 3 minutes, up to 8.
@@ -456,7 +456,7 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 | **Mechanic** | Fuel Can **14**, Repair Kit **16**, 4 Steel Ingot **24**, Wheel **14**, Car Battery **20**, Engine **48**, Chassis **56**, Rotor Blades **90**, 2 Steel Barricade **20**, Dirt Bike **128** |
 | **Doctor** | 2 Bandage **10**, First Aid Kit **32**, 4 Bread **6**, 3 Steak **9**, Golden Apple **48**, Water Bucket **20**, 2 Oak Sapling **6**, 16 Torch **5** |
 
-All of them buy: 8 Rotten Flesh **1**, 4 Steel Ingot **10**, Can of Crude Oil **3**, Engine **14**, Car Battery **5**, Gun Receiver **8**, Optic Lens **2**, Pistol **16**, Pump Shotgun **24**, SMG **24**, Assault Rifle **40**, 4 Iron Ingot **5**, 2 Gold Ingot **6**, Diamond **12**, Emerald **8**.
+All of them buy: 8 Rotten Flesh **1**, 4 Steel Ingot **10**, Can of Crude Oil **3**, Engine **14**, Car Battery **5**, Gun Receiver **8**, Optic Lens **2**, Pistol **16**, Pump Shotgun **24**, SMG **20**, Assault Rifle **40**, 4 Iron Ingot **5**, 2 Gold Ingot **6**, Diamond **12**, Emerald **8**.
 
 **Air drops** come every 25 to 45 minutes, 90 to 160 blocks from a random player. Chat tells you how far and which way. `/trigger wl.drop` (Bedrock: `/wl:drop`) tells you again.
 - The crate lands when somebody is within 40 blocks, and a tall column of smoke marks the spot.

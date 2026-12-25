@@ -117,7 +117,7 @@ function ensureLobby() {
   })().finally(() => { lobbyJob = null; });
 }
 function toLobby(p) {
-  const d = data(p); d.state = "lobby"; d.team = -1; p.addTag(TAG); p.removeTag(PLAYING); p.nameTag = p.name;
+  const d = data(p); d.state = "lobby"; d.team = -1; d.match = 0; p.addTag(TAG); p.removeTag(PLAYING); p.nameTag = p.name;
   attempt(() => p.setGameMode(GameMode.Adventure));
   p.getEffects().forEach(e => p.removeEffect(e.typeId));
   p.teleport({ x: LX + 0.5, y: LY + 1, z: LZ + 4.5 }, { dimension: dim(), rotation: { x: 0, y: 180 } });
@@ -154,7 +154,7 @@ function leaveAll(p) {        // the host takes everybody out; a running match i
 function leave(p) {
   if (!p.hasTag(TAG)) return;
   const d = data(p); if (["alive", "waiting", "out"].includes(d.state)) wipe(p);
-  d.state = "none"; d.team = -1; p.removeTag(TAG); p.removeTag(PLAYING); p.nameTag = p.name; p.getEffects().forEach(e => p.removeEffect(e.typeId));
+  d.state = "none"; d.team = -1; d.match = 0; p.removeTag(TAG); p.removeTag(PLAYING); p.nameTag = p.name; p.getEffects().forEach(e => p.removeEffect(e.typeId));
   attempt(() => p.setSpawnPoint()); p.setGameMode(GameMode.Survival);
   const o = world.getDimension("minecraft:overworld"), s = world.getDefaultSpawnLocation();
   attempt(() => p.runCommand("clearspawnpoint @s"));
@@ -260,7 +260,9 @@ function go() {
   setRules(); attempt(() => world.setTimeOfDay(6000)); G.state = "run";
   const ps = inLobby().sort(() => Math.random() - 0.5), count = G.teams.map(() => 0);
   const put = (p, i) => { count[i]++; p.addTag(PLAYING); Object.assign(data(p), { state: "alive", team: i, match: G.id, kills: 0, finals: 0, beds: 0, armor: 0, pick: 0, axe: 0, shears: false, milk: 0, hitBy: null, hitAt: 0 }); };
-  if (G.size > 1) for (const p of ps) { const w = data(p).pref; if (w >= 0 && w < G.n && count[w] < G.size) { put(p, w); p.addTag("bw_set"); } }
+  G.solo = ps.length === 1;            // somebody may have joined or left since START
+  const same = ps.length > 1 && ps.every(p => data(p).pref >= 0 && data(p).pref === data(ps[0]).pref) && ps.length <= G.size ? ps[0] : undefined;      // all on one team would be over at once
+  if (G.size > 1) for (const p of ps) { const w = data(p).pref; if (p !== same && w >= 0 && w < G.n && count[w] < G.size) { put(p, w); p.addTag("bw_set"); } }
   for (const p of ps) { if (p.hasTag("bw_set")) { p.removeTag("bw_set"); continue; } put(p, count.indexOf(Math.min(...count))); }
   for (const p of ps) { for (let i = 0; i < 27; i++) attempt(() => p.runCommand(`replaceitem entity @s slot.enderchest ${i} air`)); spawn(p); }
   title(ps, "§l§aFIGHT!", "§eProtect your bed. Destroy the others.", 50); sound(ps, "random.levelup"); board(true);
@@ -323,7 +325,7 @@ function spawn(p) {
 }
 function died(p) {
   const d = data(p); if (d.state !== "alive" || G.state !== "run") return;
-  const t = team(p), final = !t.bed, k = d.hitBy && system.currentTick - d.hitAt < 200 ? world.getAllPlayers().find(x => x.id === d.hitBy && x.id !== p.id) : undefined;
+  const t = team(p), final = !t.bed, k = d.hitBy && system.currentTick - d.hitAt < 200 ? world.getAllPlayers().find(x => x.id === d.hitBy && x.id !== p.id && data(x).match === G.id && team(x)) : undefined;
   if (k) {
     data(k)[final ? "finals" : "kills"]++; sound([k], "random.orb");
     if (data(k).state === "alive") for (const [c, id] of Object.entries(CUR)) {
@@ -341,7 +343,7 @@ world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
   const d = data(p); d.name = p.name;
   if (!p.hasTag(TAG)) return;
   if (!initialSpawn) { if (["waiting", "out"].includes(d.state)) ghost(p); else if (d.state === "lobby") toLobby(p); return; }
-  if (G.state === "run" && d.match === G.id && ["alive", "waiting", "out"].includes(d.state)) { if (d.state !== "out") { d.state = "waiting"; d.wait = 6; } wipe(p); return ghost(p); }
+  if (G.state === "run" && d.match === G.id && ["alive", "waiting", "out"].includes(d.state)) { if (d.state !== "out") { d.state = team(p)?.dead ? "out" : "waiting"; d.wait = 6; } wipe(p); return ghost(p); }
   if (p.hasTag(PLAYING)) wipe(p);                      // came back after the match ended
   ensureLobby().then(() => p.isValid && toLobby(p));
 });
@@ -749,5 +751,7 @@ system.beforeEvents.startup.subscribe(e => {
 });
 world.afterEvents.worldLoad.subscribe(() => {
   if (world.getDynamicProperty("bw:dirty")) clearArena();        // the world closed in the middle of a match
+  // after /reload the players are still here, but the match is not
+  for (const p of world.getAllPlayers()) if (p.hasTag(TAG)) { if (p.hasTag(PLAYING)) attempt(() => wipe(p)); ensureLobby().then(() => p.isValid && toLobby(p)); }
   system.runTimeout(() => world.sendMessage("§c§lBed Wars§r §7loaded. Type §a/bw:menu§7 to play."), 100);
 });

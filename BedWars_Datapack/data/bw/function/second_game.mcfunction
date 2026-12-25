@@ -13,6 +13,8 @@ scoreboard players remove #et bw.v 1
 execute if score #et bw.v matches ..0 run function bw:gen/emerald
 function bw:gen/labels
 execute as @e[type=chest_minecart,tag=bw.cart] at @s run function bw:shop/cart_fill
+execute as @a[tag=bw.in,scores={bw.state=1}] if items entity @s enderchest.* #bw:perma run function bw:gear/no_ender
+execute at @e[type=marker,tag=bw.chest] if items block ~ ~ ~ container.* #bw:perma run function bw:gear/no_chest
 # keep forges and generators free of player blocks
 execute as @e[type=marker,tag=bw.gen] at @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 air replace #bw:placeable
 execute as @e[type=marker,tag=bw.rgen] at @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 air replace #bw:placeable

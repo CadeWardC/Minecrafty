@@ -1,6 +1,7 @@
 $place template bw:$(theme)/middle_small -15 49 -16 none
 $place template bw:$(theme)/island_red 28 52 71 180
 summon marker 17.5 65 68.5 {Tags:["bw.ent","bw.home","bw.gen","bw.t1"]}
+summon marker 20.5 65 68.5 {Tags:["bw.ent","bw.chest"]}
 summon marker 17.5 65 64.5 {Tags:["bw.ent","bw.home","bw.spawn","bw.t1"],Rotation:[180f,0f]}
 summon marker 17.5 65 55.5 {Tags:["bw.ent","bw.home","bw.base","bw.t1"],data:{t:1,n:"Red",c:"red",w:"red",rgb:11546150,f:"north",hx:0,hz:-1}}
 summon villager 23.5 65 65.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[90f,0f],Tags:["bw.ent","bw.nshop"],VillagerData:{profession:"minecraft:armorer",level:5,type:"minecraft:plains"},Offers:{Recipes:[]}}
@@ -12,6 +13,7 @@ summon text_display 11.5 67.3 65.5 {billboard:"center",Tags:["bw.ent","bw.nupg"]
 scoreboard players set @e[type=marker,tag=bw.home,tag=bw.t1] bw.team 1
 $place template bw:$(theme)/island_blue -6 52 71 180
 summon marker -16.5 65 68.5 {Tags:["bw.ent","bw.home","bw.gen","bw.t2"]}
+summon marker -13.5 65 68.5 {Tags:["bw.ent","bw.chest"]}
 summon marker -16.5 65 64.5 {Tags:["bw.ent","bw.home","bw.spawn","bw.t2"],Rotation:[180f,0f]}
 summon marker -16.5 65 55.5 {Tags:["bw.ent","bw.home","bw.base","bw.t2"],data:{t:2,n:"Blue",c:"blue",w:"blue",rgb:3949738,f:"north",hx:0,hz:-1}}
 summon villager -10.5 65 65.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[90f,0f],Tags:["bw.ent","bw.nshop"],VillagerData:{profession:"minecraft:armorer",level:5,type:"minecraft:plains"},Offers:{Recipes:[]}}
@@ -23,6 +25,7 @@ summon text_display -22.5 67.3 65.5 {billboard:"center",Tags:["bw.ent","bw.nupg"
 scoreboard players set @e[type=marker,tag=bw.home,tag=bw.t2] bw.team 2
 $place template bw:$(theme)/island_lime -28 52 -71 none
 summon marker -16.5 65 -67.5 {Tags:["bw.ent","bw.home","bw.gen","bw.t3"]}
+summon marker -19.5 65 -67.5 {Tags:["bw.ent","bw.chest"]}
 summon marker -16.5 65 -63.5 {Tags:["bw.ent","bw.home","bw.spawn","bw.t3"],Rotation:[0f,0f]}
 summon marker -16.5 65 -54.5 {Tags:["bw.ent","bw.home","bw.base","bw.t3"],data:{t:3,n:"Green",c:"green",w:"lime",rgb:8439583,f:"south",hx:0,hz:1}}
 summon villager -22.5 65 -64.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[270f,0f],Tags:["bw.ent","bw.nshop"],VillagerData:{profession:"minecraft:armorer",level:5,type:"minecraft:plains"},Offers:{Recipes:[]}}
@@ -34,6 +37,7 @@ summon text_display -10.5 67.3 -64.5 {billboard:"center",Tags:["bw.ent","bw.nupg
 scoreboard players set @e[type=marker,tag=bw.home,tag=bw.t3] bw.team 3
 $place template bw:$(theme)/island_yellow 6 52 -71 none
 summon marker 17.5 65 -67.5 {Tags:["bw.ent","bw.home","bw.gen","bw.t4"]}
+summon marker 14.5 65 -67.5 {Tags:["bw.ent","bw.chest"]}
 summon marker 17.5 65 -63.5 {Tags:["bw.ent","bw.home","bw.spawn","bw.t4"],Rotation:[0f,0f]}
 summon marker 17.5 65 -54.5 {Tags:["bw.ent","bw.home","bw.base","bw.t4"],data:{t:4,n:"Yellow",c:"yellow",w:"yellow",rgb:16701501,f:"south",hx:0,hz:1}}
 summon villager 11.5 65 -64.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[270f,0f],Tags:["bw.ent","bw.nshop"],VillagerData:{profession:"minecraft:armorer",level:5,type:"minecraft:plains"},Offers:{Recipes:[]}}

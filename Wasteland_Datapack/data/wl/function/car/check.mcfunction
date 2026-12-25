@@ -1,3 +1,5 @@
+# only the electric ones are found broken. Before 0.9.1 armored trucks were too, and nothing could repair them
+tag @s[tag=wl.broken,tag=!wl.ev] remove wl.broken
 scoreboard players operation #id wl.v = @s wl.id
 function wl:car/mine
 # the click box is only there while someone stands outside, so riders can shoot past it

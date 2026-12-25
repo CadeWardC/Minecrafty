@@ -196,8 +196,8 @@ def build(B):
     execute on target if entity @s[type=minecraft:player,{ALIVE}] run function wl:mob/prey
     # seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works
     execute if score #seen {V} matches 1 if score @s wl.chase matches ..{U.CHASE - 10} run function wl:mob/look
-    execute if score #seen {V} matches 1 unless score @s wl.chase matches 1.. run return run tag @a[tag=wl.prey] remove wl.prey
-    execute if score #seen {V} matches 0 unless score @s wl.chase matches 1.. run return 0
+    execute if score #seen {V} matches 1 unless score @s wl.chase matches 1.. run return run function wl:mob/calm
+    execute if score #seen {V} matches 0 unless score @s wl.chase matches 1.. run return run function wl:mob/calm
     execute if score #seen {V} matches 0 run return run function wl:mob/remember
     scoreboard players remove @s wl.chase 1
     scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
@@ -221,6 +221,8 @@ def build(B):
     execute anchored eyes positioned ^ ^ ^ facing entity @a[tag=wl.prey,limit=1] eyes run function wl:mob/sight
     execute if score #sight {V} matches 1 run scoreboard players set @s wl.chase {U.CHASE}
     """)
+    # the chase is over: it sees no further than any other again
+    fn("mob/calm", f"tag @a[tag=wl.prey] remove wl.prey\nexecute if entity @s[tag=wl.far] run attribute @s minecraft:follow_range base set {NIGHT['sight'][0]}\ntag @s remove wl.far")
     fn("mob/remember", f"""
     # it lost sight of its player but still knows where they went
     scoreboard players remove @s wl.chase 1
@@ -400,6 +402,10 @@ def build(B):
     execute store result score #diff {V} run difficulty
     execute if score #diff {V} matches 0 run return 0
     execute unless entity @a[{ALIVE},predicate=wl:overworld] run return 0
+    # a few wander about by day too. They don't know where anybody is
+    scoreboard players add #stroll {V} 1
+    execute if score #stroll {V} matches {U.DAY['every']}.. if score #night {V} matches 0 as @a[{ALIVE},predicate=wl:overworld] at @s run function wl:horde/day
+    execute if score #stroll {V} matches {U.DAY['every']}.. run scoreboard players set #stroll {V} 0
     scoreboard players remove #horde {V} 1
     execute if score #horde {V} matches 1.. run return 0
     execute store result score #horde {V} run random value {HORDE['low']}..{HORDE['high']}
@@ -435,6 +441,17 @@ def build(B):
     scoreboard players set #far {V} {HORDE['distance']}
     function wl:horde/gather
     """)
+    fn("horde/day", f"""
+    execute store result score #n {V} run gamerule spawn_mobs
+    execute if score #n {V} matches 0 run return 0
+    execute store result score #near {V} if entity @e[type=#wl:diggers,distance=..{U.DAY['near']}]
+    execute if score #near {V} matches {U.DAY['most']}.. run return 0
+    execute store result score #n {V} run random value {U.DAY['size'][0]}..{U.DAY['size'][1]}
+    scoreboard players set #far {V} {U.DAY['distance']}
+    scoreboard players set #calm {V} 1
+    function wl:horde/gather
+    scoreboard players set #calm {V} 0
+    """)
     fn("horde/call", f"scoreboard players set #far {V} 16\nfunction wl:horde/gather")
     fn("horde/gather", f"""
     # no more than {LIMIT['near']} zombies around one player and {LIMIT['all']} in the world, or a server would crawl
@@ -455,7 +472,7 @@ def build(B):
     """)
     fn("horde/spot", f"""
     $execute rotated $(yaw) 0 positioned ^ ^ ^$(far) run function wl:horde/fill
-    execute as @e[type=minecraft:zombie,tag=wl.fresh] at @s run function wl:horde/hunt
+    execute as @e[type=minecraft:zombie,tag=wl.fresh] at @s run function wl:horde/come
     """)
     fn("horde/fill", f"""
     execute if score #n {V} matches ..0 run return run function wl:horde/spread
@@ -468,8 +485,10 @@ def build(B):
     execute if score #ok {V} matches 0 run tp @e[type=minecraft:zombie,tag=wl.fresh] ~ -600 ~
     execute if score #ok {V} matches 0 run kill @e[type=minecraft:zombie,tag=wl.fresh]
     """)
+    fn("horde/come", f"execute if score #calm {V} matches 1 run tag @s remove wl.horde\nexecute if score #calm {V} matches 1 run return run tag @s remove wl.fresh\nfunction wl:horde/hunt\nscoreboard players set @s wl.chase {U.CHASE * 2}")
     fn("horde/hunt", f"""
     tag @s remove wl.fresh
+    tag @s add wl.far
     attribute @s minecraft:follow_range base set 64
     scoreboard players set @s wl.chase {U.CHASE * 3}
     damage @s 0.01 wl:nudge by @a[tag=wl.hunted,limit=1]
@@ -485,7 +504,7 @@ def build(B):
         fn(f"dev/put_{k}", f"execute unless block ~ ~ ~ #minecraft:replaceable run return run {fall(k)}\nexecute if block ~ ~ ~ minecraft:light positioned ~ ~.5 ~ if entity @e[type=minecraft:item_display,tag=wl.dev,distance=..0.4] run return run {fall(k)}\n{ground}setblock ~ ~ ~ minecraft:{d['java']}" + ('{CustomName:"Auto Turret: put in Pistol Ammo"}' if k == "turret" else "") + f"\n{model}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.hp {d['hp']}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.pw 0\n" + (f"execute as @e[type=minecraft:item_display,tag=wl.new,distance=..1] at @s run function wl:power/new_{k}\n" if "power" in d else "") + "tag @e[type=minecraft:item_display,tag=wl.new,distance=..1] remove wl.new\n"
             + ('summon minecraft:item_display ~ ~1.5 ~ {Tags:["wl.head"],teleport_duration:3,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret_head"}},item_display:"none"}\nsummon minecraft:item_display ~ ~1.05 ~ {Tags:["wl.head","wl.shell"],item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.55f,0f],scale:[1.004f,1.004f,1.004f]}}\n' if k == "turret" else "") + "playsound minecraft:block.anvil.place block @a ~ ~ ~ .4 1.6")
     fn("dev/tick", "\n".join(f"execute if entity @s[tag=wl.d_{k}] unless block ~ ~ ~ minecraft:{d['java']} {'unless block ~ ~ ~ minecraft:light ' if k == 'gate' else ''}run return run function wl:dev/mined_{k}" for k, d in DEVICES.items()) + "\nscoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1\nexecute if score @s wl.pw matches 1.. run return 0\n" + "\n".join(f"execute if entity @s[tag=wl.d_{k}] run function wl:dev/{k}" for k in ("spikes", "wire", "mine", "turret", "treadmill", "fence", "spotlight")))
-    clean = lambda k, d: f'kill @e[type=minecraft:item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:{d["java"]}"}}}}]\n' + ("kill @e[type=minecraft:item_display,tag=wl.head,distance=..1.1]\n" if k == "turret" else "")
+    clean = lambda k, d: f'kill @e[type=minecraft:item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:{d["java"]}"}}}}]\n' + ("execute positioned ~ ~.8 ~ run kill @e[type=minecraft:item_display,tag=wl.head,distance=..0.4]\n" if k == "turret" else "")
     for k, d in DEVICES.items():
         bye = "function wl:power/gone\n" if "power" in d or k == "turret" else ""
         fn(f"dev/mined_{k}", clean(k, d) + bye + fall(k) + "\nkill @s")

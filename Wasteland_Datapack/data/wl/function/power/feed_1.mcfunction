@@ -4,11 +4,11 @@ execute store result score #n wl.v run clear @a[tag=wl.who,limit=1] *[minecraft:
 scoreboard players set #t wl.v 64
 scoreboard players operation #t wl.v -= @s wl.many
 scoreboard players operation #n wl.v < #t wl.v
-scoreboard players set #k wl.v 2
+scoreboard players set #k wl.v 3
 scoreboard players operation #n wl.v /= #k wl.v
 scoreboard players operation #n wl.v *= #k wl.v
 execute if score #n wl.v matches ..0 if score @s wl.many matches 1.. run return run title @a[tag=wl.who] actionbar {"text": "It is full", "color": "yellow"}
-execute if score #n wl.v matches ..0 run return run title @a[tag=wl.who] actionbar {"text": "It takes 2 at a time", "color": "yellow"}
+execute if score #n wl.v matches ..0 run return run title @a[tag=wl.who] actionbar {"text": "It takes 3 at a time", "color": "yellow"}
 execute store result storage wl:pw c.n int 1 run scoreboard players get #n wl.v
 function wl:power/take_1 with storage wl:pw c
 scoreboard players set @s wl.job 1

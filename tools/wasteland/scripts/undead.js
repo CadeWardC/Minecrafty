@@ -78,7 +78,7 @@ function flyShots() {
     shots.splice(i, 1);
     attempt(() => s.it.remove());
     if (s.kind === "wl:spit") {
-      s.dim.playSound("block.slime.break", s.at, { volume: 1, pitch: 0.7 });
+      s.dim.playSound("mob.slime.small", s.at, { volume: 1, pitch: 0.7 });
       let at = s.at;
       for (let n = 0; n < 6 && attempt(() => passable(s.dim.getBlock(add(at, 0, -0.6, 0))), false); n++) at = add(at, 0, -1, 0);
       at = { x: at.x, y: Math.floor(at.y - 0.6) + 1, z: at.z };
@@ -253,6 +253,7 @@ function half() {
 }
 
 // ---- hordes ----
+export const MADE = "wl.made";     // brought in on purpose, so nothing else takes its place at night
 export function randomKind() {
   let n = roll(dark ? RULES.night.kinds + 1 : 1, 1000);
   for (const [id, m] of Object.entries(MOBS)) if ((n -= m.weight) <= 0) return id;
@@ -265,7 +266,7 @@ const REACH = 42;
 export const room = (dim, at) => Math.min(RULES.limit.near - (at ? all("wl_undead").filter(e => e.dimension.id === dim.id && dist(e.location, at) < 64).length : 0), RULES.limit.all - all("wl_undead").length);
 
 /** Brings n zombies in from a random side and points them at the player. Returns how many found ground to stand on. */
-export function gather(p, n, far) {
+export function gather(p, n, far, calm = false) {
   const a = Math.random() * Math.PI * 2, me = p.location, dim = p.dimension;
   let came = 0;
   n = Math.min(n, room(dim, me));
@@ -280,17 +281,19 @@ export function gather(p, n, far) {
     if (!top) return;
     const kind = randomKind(), e = dim.spawnEntity(kind === "wl:sleeper" ? "wl:walker" : kind, {            // nobody walks in a horde asleep
       x: top.location.x + 0.5, y: top.location.y + 1, z: top.location.z + 0.5 });
+    e.addTag(MADE);
     came++;
-    system.runTimeout(() => attempt(() => hunt(e, RULES.chase * 2)), 2);
+    if (!calm) system.runTimeout(() => attempt(() => hunt(e, RULES.chase * 2)), 2);
   });
   return came;
 }
 
 export function startHorde(p) {
-  for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 80 })) { q.playSound("wl.horde"); q.sendMessage("§4You hear a horde coming."); }
   // alone or with friends: everybody close by brings a few more
   const H = RULES.horde, friends = p.dimension.getPlayers({ location: p.location, maxDistance: H.near }).filter(fair).length - 1;
-  return gather(p, Math.floor((roll(...H.size) + Math.max(0, friends) * H.friend) * (dark ? 1 + RULES.night.horde / 100 : 1)), H.distance);
+  const came = gather(p, Math.floor((roll(...H.size) + Math.max(0, friends) * H.friend) * (dark ? 1 + RULES.night.horde / 100 : 1)), H.distance);
+  if (came) for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 80 })) { q.playSound("wl.horde"); q.sendMessage("§4You hear a horde coming."); }
+  return came;
 }
 
 /** An alarm with power hears them early. */
@@ -299,6 +302,19 @@ export function bringHorde(p) {
   for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 80 })) q.sendMessage(`§cThe alarm! A horde will be here in ${POWER.alarm.lead} seconds.`);
   system.runTimeout(() => attempt(() => alarmed(p)), POWER.alarm.lead * 10);
   system.runTimeout(() => attempt(() => { if (fair(p) && !safe(p.dimension, p.location) && p.getComponent("minecraft:health").currentValue > 0) startHorde(p); }), POWER.alarm.lead * 20);
+}
+
+/** A few wander about by day too. They don't know where anybody is. */
+let wait = RULES.day.every;
+export function stroll(p) {
+  const D = RULES.day;
+  return all("wl_undead").filter(e => e.dimension.id === p.dimension.id && dist(e.location, p.location) < D.near).length < D.most ? gather(p, roll(...D.size), D.distance, true) : 0;
+}
+function daytime() {
+  if (dark || --wait > 0) return;
+  wait = RULES.day.every;
+  if (world.getDifficulty() === "Peaceful" || !world.gameRules.doMobSpawning) return;
+  for (const p of world.getDimension("overworld").getPlayers()) if (fair(p) && !safe(p.dimension, p.location)) attempt(() => stroll(p));
 }
 
 export function second() {
@@ -313,18 +329,20 @@ export function second() {
     const [p] = targets.splice(roll(0, targets.length - 1), 1);
     if (picked.some(at => dist(at, p.location) < RULES.horde.near)) { n++; continue; }
     picked.push(p.location);
-    bringHorde(p);
+    if (bringHorde(p) === 0) world.setDynamicProperty("wl:horde", 60);          // deep down or high up: it tries again in a minute
   }
 }
 
 export function startUndead() {
+  // acid and rocks from before the place was closed
+  world.afterEvents.entityLoad.subscribe(({ entity: e }) => { if (["wl:pool", "wl:spit", "wl:rock"].includes(attempt(() => e.typeId))) system.run(() => attempt(() => { if (![...shots, ...pools].some(s => s.it?.id === e.id)) e.remove(); })); });
   system.runInterval(some, 1);
   system.runInterval(half, 10);
   system.runInterval(flyShots, 1);
-  system.runInterval(() => { attempt(clockwork); attempt(second); }, 20);
+  system.runInterval(() => { attempt(clockwork); attempt(second); attempt(daytime); }, 20);
   // walkers that turn up by themselves after dark: some are of the special kinds instead
   world.afterEvents.entitySpawn.subscribe(({ entity: e, cause }) => {
-    if (!dark || cause !== "Spawned" || attempt(() => e.typeId) !== "wl:walker" || Math.random() * MOBS["wl:walker"].weight >= RULES.night.kinds) return;
+    if (!dark || cause !== "Spawned" || attempt(() => e.typeId) !== "wl:walker" || e.hasTag(MADE) || Math.random() * MOBS["wl:walker"].weight >= RULES.night.kinds) return;
     const kind = randomKind();
     if (kind !== "wl:walker") attempt(() => { e.dimension.spawnEntity(kind, e.location); e.remove(); });
   });

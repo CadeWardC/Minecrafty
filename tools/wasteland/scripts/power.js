@@ -94,11 +94,13 @@ function connect(a, b) {
   world.setDynamicProperty(`wl:pc:${c.id}`, JSON.stringify([c.a, c.b, 0]));
   hang(c);
 }
+/** Also where nobody is right now: a place can stay loaded without anyone in it. */
+const wires = () => ["overworld", "nether", "the_end"].flatMap(d => attempt(() => world.getDimension(d).getEntities({ type: "wl:cable" }), []));
 function cut(c) {
   cables.delete(c.id);
   for (const k of [c.a, c.b]) nodes.get(k)?.cables.delete(c);
   world.setDynamicProperty(`wl:pc:${c.id}`, undefined);
-  for (const e of all("wl_cable")) attempt(() => { if (e.getDynamicProperty("wl:id") === c.id) e.remove(); });
+  for (const e of wires()) attempt(() => { if (e.getDynamicProperty("wl:id") === c.id) e.remove(); });
 }
 /** The machine is not there any more: its cables and whole cans of fuel drop. */
 function gone(n) {
@@ -177,17 +179,18 @@ function ration(s) {
 }
 const open = n => attempt(() => world.getDimension(n.dim).getTopmostBlock({ x: n.at.x, z: n.at.z })?.location.y === n.at.y, false);
 function look(turrets) {
+  const seen = new Set(world.getAllPlayers().map(p => p.dimension.id));
   for (const n of [...nodes.values()]) {
     const block = blockOf(n);
     n.here = !!block;
     if (!block) continue;
     if (n.k === "turret" ? turrets.has(n.key) : block.typeId === `wl:${n.k}`) { n.lost = 0; continue; }
-    if (n.k !== "turret" || (n.lost = (n.lost ?? 0) + 1) > 2) gone(n);
+    if (n.k !== "turret" || seen.has(n.dim) && (n.lost = (n.lost ?? 0) + 1) > 2) gone(n);
   }
 }
 /** Once a second, and at once after somebody changed something. Only a real second uses fuel and moves charge. */
 function second(real = true) {
-  look(new Set(all("wl_turret").map(t => spot(t.dimension, t.location))));
+  look(new Set(all("wl_turret").map(under)));
   const time = world.getTimeOfDay(), day = time < RULES.night.dusk, beat = Math.floor(system.currentTick / 20);
   for (const n of nodes.values()) {
     if (!here(n)) continue;
@@ -479,16 +482,18 @@ export function tapMachine(p, block) {
   second(false);
   tell(p, n);
 }
+/** The place of a turret. On something flat, like a solar panel, it stands inside that block, but it counts as the one above. */
+const under = t => spot(t.dimension, { ...t.location, y: t.location.y + 0.65 });
 /** Somebody holds a cable at a turret. */
 export function wireTurret(p, t) {
-  const key = spot(t.dimension, t.location), n = nodes.get(key) ?? add(key, "turret");
+  const key = under(t), n = nodes.get(key) ?? add(key, "turret");
   keep(n);
   n.here = true;
   runCable(p, n);
 }
 /** Is there power on this machine right now? */
 export const powered = block => !!nodes.get(spot(block.dimension, block.location))?.on;
-export const boosted = t => !!nodes.get(spot(t.dimension, t.location))?.on;
+export const boosted = t => !!nodes.get(under(t))?.on;
 
 export const machineComponent = {
   onPlace({ block }) { if (ready) machineAt(block); },
@@ -540,7 +545,7 @@ function chew() {
 }
 function tidy() {
   const found = new Set();
-  for (const e of all("wl_cable")) attempt(() => { const id = e.getDynamicProperty("wl:id"); if (!cables.has(id) || found.has(id)) e.remove(); else { found.add(id); cables.get(id).seen = system.currentTick; } });
+  for (const e of wires()) attempt(() => { const id = e.getDynamicProperty("wl:id"); if (!cables.has(id) || found.has(id)) e.remove(); else { found.add(id); cables.get(id).seen = system.currentTick; } });
   for (const c of cables.values()) {
     const s = shape(c), a = nodes.get(c.a);
     if (!found.has(c.id) && system.currentTick - (c.seen ??= system.currentTick) > 100 && attempt(() => world.getDimension(a.dim).getBlock(s.at(0.5)))) attempt(() => hang(c));

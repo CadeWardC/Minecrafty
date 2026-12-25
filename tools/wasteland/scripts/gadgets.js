@@ -90,6 +90,7 @@ function step(s) {
   if (s.kind === "watch") { if (now >= G.watch) end(s); return; }
   if (p.dimension.id !== s.dim.id || far(p.location, s.home) > 3) return end(s);
   if (p.selectedSlotIndex !== s.slot) return end(s, "§7Back in your body");
+  if (s.kind !== "cam" && inventory(p).getItem(s.slot)?.typeId !== "wl:" + s.kind) return end(s, "§7Back in your body");
   const hp = p.getComponent("minecraft:health").currentValue;
   if (hp <= 0) return end(s);
   if (hp < s.hp || now % 20 === 10 && s.dim.getEntities({ location: s.home, maxDistance: G.near, families: ["monster"] }).length) { p.playSound("mob.zombie.say"); return end(s, "§cSomething is next to you!"); }
@@ -105,7 +106,7 @@ function step(s) {
     if (up && !s.jump && now > 8) return boom(s);
     if (down && now > 8) return end(s, "§7Back in your body");
     pace(s, push, G.car);
-    const e = s.e, a = e.location, out = s.spd > 0 && far(ahead(a, s.yaw, 1), s.home) > G.range;
+    const e = s.e, a = e.location, out = s.spd !== 0 && far(ahead(a, s.yaw, Math.sign(s.spd)), s.home) > G.range;
     if (out) s.spd = 0;
     s.fall = e.isOnGround ? 0.08 : Math.min(3, ((s.fall ?? 0) + 0.08) * 0.98);
     const v = ahead({ x: 0, y: 0, z: 0 }, s.yaw, s.spd * G.car.step);
@@ -162,7 +163,7 @@ function show(s, n) {
   s.p.playSound("random.click", { volume: 0.5, pitch: 1.8 });
 }
 function look(s, side) {
-  const list = network().nodes.get(s.m.key) === s.m && s.m.on ? cams(s.m) : [], i = list.findIndex(n => n.key === s.cam);
+  const list = network().nodes.get(s.m.key) === s.m && s.m.on ? s.list && s.t % 10 ? s.list : s.list = cams(s.m) : [], i = list.findIndex(n => n.key === s.cam);
   if (!list.length) return end(s, "§cNo camera has power any more");
   const press = side && !s.turn;
   s.turn = side;

@@ -24,7 +24,7 @@ const percent = (c, n = Math.max(0, health(c)) / full(c)) => Math.ceil(n * 100);
 export const status = c => { const f = percent(c, fuel(c) / tank(c)), h = percent(c); return `§7${CARS[c.typeId].electric ? "Battery" : "Fuel"} ${f <= 15 ? "§c" : "§f"}${f}%    §7${CARS[c.typeId].kind === "car" ? "Car" : "Body"} ${h <= 25 ? "§c" : "§f"}${h}%${has(c, "roof_gun") ? `    §7Gun ${rounds(c) ? "§f" : "§c"}${rounds(c)}` : ""}`; };
 
 /** Electric ones are found like this: nobody can use them before the repair. */
-export const broken = c => c.getDynamicProperty("wl:broken") === true;
+export const broken = c => !!R.needs[c.typeId] && c.getDynamicProperty("wl:broken") === true;
 export function wreck(c) { c.setDynamicProperty("wl:broken", true); c.setDynamicProperty(HP, Math.floor(CARS[c.typeId].hp * R.broken.hp)); c.setDynamicProperty(FUEL, 0); }
 /** One tap repairs it, for whoever has everything. */
 function revive(p, c) {
@@ -34,7 +34,7 @@ function revive(p, c) {
   if (!free && needs.some(([k, n]) => count(p, k) < n)) return say(p, `§eBroken. To repair it, bring ${needs.map(([k, n]) => `${n}x ${NAMES[k]}`).join(", ")}, then tap it`);
   if (!free) for (const [k, n] of needs) take(p, k, n);
   c.setDynamicProperty("wl:broken", undefined);
-  c.setDynamicProperty(HP, Math.floor(d.hp * R.broken.after));
+  c.setDynamicProperty(HP, Math.max(health(c), Math.floor(d.hp * R.broken.after)));
   c.setDynamicProperty(FUEL, Math.floor(tank(c) * R.broken.charge));
   gain(p, "mechanics", R.broken.xp);
   c.dimension.playSound("random.anvil_use", c.location, { volume: 0.8, pitch: 1.1 });
@@ -316,7 +316,7 @@ export const carComponent = {
 export function startCars() {
   // looks for cars that somebody got into. Only those cost something every tick
   system.runInterval(() => each(c => { if (CARS[c.typeId].kind === "car" && !busy.has(c.id) && riders(c).length) busy.set(c.id, c); }), 4);
-  system.runInterval(() => { for (const [id, c] of busy) if (c.isValid) attempt(() => drive(c)); else busy.delete(id); }, 1);
+  system.runInterval(() => { for (const [id, c] of busy) if (c.isValid) attempt(() => drive(c)); else { busy.delete(id); state.delete(id); } }, 1);
   system.runInterval(half, 10);
   world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     if (R.needs[e.target.typeId] && !e.player.isSneaking && broken(e.target)) {

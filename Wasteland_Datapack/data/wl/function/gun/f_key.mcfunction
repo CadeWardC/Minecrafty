@@ -1,3 +1,5 @@
+# a gun in both hands: the one on the left goes into the backpack
+execute if items entity @s weapon.mainhand *[minecraft:custom_data~{gun:{}}] run return run function wl:gun/two
 # F put the gun in the other hand: put both hands back as they were
 execute anchored eyes run summon minecraft:item_display ~ ~ ~ {Tags:["wl.hands"]}
 item replace entity @e[type=minecraft:item_display,tag=wl.hands,distance=..3,limit=1] contents from entity @s weapon.mainhand

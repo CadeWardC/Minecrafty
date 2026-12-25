@@ -439,7 +439,7 @@ def build(B):
     """)
     # ------------------------------------------------------------ what a tap says
     has = lambda text, col="gray": T(text, col)
-    front = {"no_rod": T("Needs a Fuel Rod   ", "yellow"), **{f"box_{i}": T("First " + ", then ".join(P.GROUPS[g] for g in o) + "   ", "yellow") for i, o in enumerate(P.ORDERS)}, "tread_on": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min left   ", "gray")}', "tread_off": T("Needs a zombie   ", "yellow"),
+    front = {"no_rod": T("Needs a Fuel Rod   ", "yellow"), **{f"crush_{len(P.CRUSH) + i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.REFINE)}, **{f"box_{i}": T("First " + ", then ".join(P.GROUPS[g] for g in o) + "   ", "yellow") for i, o in enumerate(P.ORDERS)}, "tread_on": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min left   ", "gray")}', "tread_off": T("Needs a zombie   ", "yellow"),
              "lift": f'{num("#min")},{T(" cans in it   ", "gray")}', "pump": f'{num("#min")},{T(" cans left   ", "gray")}', "charging": f'{T("Battery ", "gray")},{num("#min")},{T("%   ", "white")}', "no_car": T("Park an electric car or bike next to it, or carry a drone here   ", "yellow"), "crush_empty": T("Hold ore, scrap or old tires   ", "yellow"), "oil_empty": T("Hold a Can of Crude Oil   ", "yellow"), **{f"crush_{i}": f'{num("#min")},{T(f" {name(r[0])}", "white")},{T(" left   ", "gray")}' for i, r in enumerate(P.CRUSH)}, "run": f'{T("Running", "green")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "idle": f'{T("Off", "yellow")},{T(", ", "gray")},{num("#min")},{T(" min of fuel   ", "gray")}', "empty": T("No fuel   ", "red"), "seen": f'{T("Zombies! ", "red")},{T("Power is on   ", "gray")}', "quiet": T("Quiet   ", "green"), "closed": T("On   ", "green"), "open": T("Off   ", "red"), "none": '""'}
     def show(f, bank, dark): return f"title @a[tag=wl.who] actionbar [\"\",{front[f]},{T('Makes ', 'gray')},{num('#make')},{T(' W   needs ', 'gray')},{num('#use').replace('white', 'red') if dark else num('#use')},{T(' W', 'gray')}" + (f",{T('   stored ', 'gray')},{num('#full')},{T('%', 'white')}" if bank else "") + (f",{T('   Not enough power', 'red')}" if dark else "") + "]"
     fn("power/tell", f"""
@@ -524,8 +524,17 @@ def build(B):
     function wl:power/cut
     """)
     # ------------------------------------------------------------ treadmills: whoever steps on one is stuck in the middle of it, running. Called by dev/tick
-    TR = P.TREAD; zombie = "@e[type=#wl:diggers,tag=wl.z,tag=!wl.tank"; mine = f"{zombie},tag=wl.tread,distance=..1.4,limit=1,sort=nearest]"
+    TR = P.TREAD; zombie = "@e[type=#wl:diggers,tag=wl.z,tag=!wl.tank"; mine = "@e[type=#wl:diggers,tag=wl.mz,distance=..1.4,limit=1]"
+    # which one is its own: a treadmill next to it has another
+    fn("power/mine", f"""
+    tag @e[type=#wl:diggers,tag=wl.mz,distance=..4] remove wl.mz
+    scoreboard players operation #tid {V} = @s wl.id
+    execute as {zombie},tag=wl.tread,distance=..1.4] if score @s wl.id = #tid {V} run tag @s add wl.mz
+    execute unless entity {mine} as {zombie},tag=wl.tread,distance=..0.7,limit=1,sort=nearest] unless score @s wl.id matches -2147483648.. run function wl:power/own
+    """)
+    fn("power/own", f"scoreboard players operation @s wl.id = #tid {V}\ntag @s add wl.mz")
     fn("dev/treadmill", f"""
+    function wl:power/mine
     execute if entity {mine} run return run function wl:power/hold
     execute if entity @s[tag=wl.on] run scoreboard players set #dirty {V} 1
     function wl:power/off
@@ -535,11 +544,11 @@ def build(B):
     function wl:power/on
     function wl:power/hold
     """)
-    fn("power/caught", f"tag @s add wl.tread\ndata modify entity @s PersistenceRequired set value 1b\n{sound('block.lever.click', '.8', '.7')}")
+    fn("power/caught", f"function wl:power/own\ntag @s add wl.tread\ndata modify entity @s PersistenceRequired set value 1b\n{sound('block.lever.click', '.8', '.7')}")
     fn("power/hold", f"function wl:power/on\nexecute rotated as @s positioned ~ ~-.1 ~ run tp {mine} ~ ~ ~ ~ 0")
-    fn("power/wear", f"scoreboard players remove @s wl.tank 1\nexecute if score @s wl.tank matches 1.. run return 0\nexecute as {mine} run function wl:power/worn\nfunction wl:power/off")
+    fn("power/wear", f"scoreboard players remove @s wl.tank 1\nexecute if score @s wl.tank matches 1.. run return 0\nfunction wl:power/mine\nexecute as {mine} run function wl:power/worn\nfunction wl:power/off")
     fn("power/worn", "tag @s remove wl.tread\ntag @s add wl.done\nkill @s")
-    fn("power/free", f"execute as {mine} run data modify entity @s PersistenceRequired set value 0b\ntag {mine} remove wl.tread")
+    fn("power/free", f"function wl:power/mine\nexecute as {mine} run data modify entity @s PersistenceRequired set value 0b\ntag {mine} remove wl.tread")
 
     # ------------------------------------------------------------ fuse box: not enough for everything, so it goes out group by group
     fn("power/order", f"scoreboard players add @s wl.mode 1\nexecute if score @s wl.mode matches {len(P.ORDERS)}.. run scoreboard players set @s wl.mode 0\n{sound('block.lever.click', '.6', '1')}")

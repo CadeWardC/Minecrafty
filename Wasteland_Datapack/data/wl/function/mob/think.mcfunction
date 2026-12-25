@@ -8,8 +8,8 @@ scoreboard players set #seen wl.v 0
 execute on target if entity @s[type=minecraft:player,gamemode=!creative,gamemode=!spectator,tag=!wl.safe] run function wl:mob/prey
 # seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works
 execute if score #seen wl.v matches 1 if score @s wl.chase matches ..80 run function wl:mob/look
-execute if score #seen wl.v matches 1 unless score @s wl.chase matches 1.. run return run tag @a[tag=wl.prey] remove wl.prey
-execute if score #seen wl.v matches 0 unless score @s wl.chase matches 1.. run return 0
+execute if score #seen wl.v matches 1 unless score @s wl.chase matches 1.. run return run function wl:mob/calm
+execute if score #seen wl.v matches 0 unless score @s wl.chase matches 1.. run return run function wl:mob/calm
 execute if score #seen wl.v matches 0 run return run function wl:mob/remember
 scoreboard players remove @s wl.chase 1
 scoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1

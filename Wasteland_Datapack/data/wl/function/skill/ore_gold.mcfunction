@@ -1,5 +1,7 @@
 execute if score #dug wl.v matches ..0 run return 0
 execute unless items entity @s weapon.mainhand #wl:pick_2 run return 0
+# silk touch gives the block back: nothing for that, or one ore would pay for ever
+execute if items entity @s weapon.mainhand *[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]] run return 0
 scoreboard players remove #dug wl.v 1
 scoreboard players set #xp wl.v 6
 function wl:skill/gain_digging
@@ -14,5 +16,5 @@ scoreboard players operation #m wl.v *= @s wl.digging
 execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
-execute if score #lucky wl.v matches 1 unless items entity @s weapon.mainhand *[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]] run give @s minecraft:raw_gold 1
+execute if score #lucky wl.v matches 1 run give @s minecraft:raw_gold 1
 function wl:skill/ore_gold

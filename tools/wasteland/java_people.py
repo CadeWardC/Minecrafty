@@ -41,7 +41,8 @@ def build(B):
 
     # ------------------------------------------------------------ safe zones. The building brings a marker for its middle and one for everybody who works there
     fn("haven/second", f"""
-    execute as @a at @s run function wl:haven/player
+    # whoever steers a gadget is not where their body is
+    execute as @a[tag=!wl.remote] at @s run function wl:haven/player
     execute as @e[type=minecraft:marker,tag=wl.haven] at @s if entity @a[distance=..64] run function wl:haven/look
     """)
     fn("haven/player", f"""
@@ -115,7 +116,10 @@ def build(B):
         execute if score #n {V} matches ..{n - 1} run {msg("", "red").split(chr(10))[1]}
         function wl:trade/sell
         """)
-        fn(f"trade/sold{i}", f"clear @s {pred(k)} {n}\ngive @s {B['arg']('scrap')} {p}\n{msg(f'Sold {many(k, n)} for {p} Scrap Metal', 'green')}\nplaysound minecraft:entity.experience_orb.pickup player @s ~ ~ ~ .5 1.2")
+        # the plainest gun goes first: empty with nothing on it, then loaded, then one with parts
+        bare = lambda x="": f'minecraft:music_disc_5[minecraft:custom_data~{{wl:"{k}",gun:{{scope:"none",mz:"none",rail:"none",mg:"none",tr:"none",ch:"none"{x}}}}}]'
+        gone = f"scoreboard players set #n {V} 0\nexecute store result score #n {V} run clear @s {bare(',ammo:0')} 1\nexecute if score #n {V} matches 0 store result score #n {V} run clear @s {bare()} 1\nexecute if score #n {V} matches 0 run clear @s {pred(k)} 1" if k in GUNS else f"clear @s {pred(k)} {n}"
+        fn(f"trade/sold{i}", f"{gone}\ngive @s {B['arg']('scrap')} {p}\n{msg(f'Sold {many(k, n)} for {p} Scrap Metal', 'green')}\nplaysound minecraft:entity.experience_orb.pickup player @s ~ ~ ~ .5 1.2")
 
     # ------------------------------------------------------------ the clock for air drops and the hunter
     fn("raid/second", f"""
@@ -126,6 +130,8 @@ def build(B):
     execute if score #hunter {V} matches 1.. run function wl:hunter/second
     # left over from something that ended while this place wasn't loaded
     execute unless score #drop {V} matches 2 run kill @e[type=minecraft:item_display,tag=wl.crate]
+    # nobody came for it: the raiders took what was in it
+    execute if score #drop {V} matches 0 at @e[type=minecraft:marker,tag=wl.drop] if data block ~ ~ ~ LootTable run function wl:drop/missed
     execute if score #drop {V} matches 0 run kill @e[type=minecraft:marker,tag=wl.drop]
     execute if score #drop {V} matches 0 as @e[type=minecraft:skeleton,tag=wl.raider] run data merge entity @s {{PersistenceRequired:0b}}
     execute if score #hunter {V} matches 0 as @e[type=minecraft:item_display,tag=wl.hdisp] at @s run function wl:hunter/gone
@@ -216,6 +222,7 @@ def build(B):
     execute if score #drop {V} matches 4 if score #drop_left {V} matches ..0 run function wl:drop/clear
     """)
     fn("drop/over", f"tellraw @a[{HOME}] {T('The air drop is gone.', 'gray')}\nfunction wl:drop/clear")
+    fn("drop/missed", "data remove block ~ ~ ~ LootTable\nsetblock ~ ~ ~ minecraft:air")
     fn("drop/clear", f"scoreboard players set #drop {V} 0")
     fn("drop/wait", f"""
     execute if score #diff {V} matches 0 run return 0

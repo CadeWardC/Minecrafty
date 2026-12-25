@@ -18,18 +18,24 @@ const is = (item, key) => !!item && !!IDS[key]?.includes(item.typeId);
 const working = new Map();              // player id -> { block, dim, have: what they own of everything that matters }
 const MATTERS = [...new Set(GRID.flatMap(r => [r.item, ...Object.keys(r.cost)]))];
 const KEY = Object.fromEntries(MATTERS.flatMap(k => IDS[k].map(id => [id, k])));
-function owned(p) {
+function carried(p) {
   const n = Object.fromEntries(MATTERS.map(k => [k, 0])), c = inventory(p), add = it => { const k = it && KEY[it.typeId]; if (k) n[k] += it.amount; };
   for (let i = 0; i < c.size; i++) add(c.getItem(i));
   add(p.getComponent("minecraft:cursor_inventory")?.item);
+  return n;
+}
+function owned(p) {
+  const n = carried(p), add = it => { const k = it && KEY[it.typeId]; if (k) n[k] += it.amount; };
   for (const e of p.dimension.getEntities({ type: "minecraft:item", location: p.location, maxDistance: NEAR + 3 })) add(e.getComponent("minecraft:item")?.itemStack);      // what lies on the ground still is there: dropping things isn't making things
   return n;
 }
 /** Something was made when the thing is there and what it takes is gone. What still lies in the squares counts as gone too, so nothing is given for moving things around. */
 export function look(p, s) {
-  const now = owned(p), have = s.have;
+  const now = owned(p), have = s.have, got = carried(p), had = s.had;
+  s.had = got;
   for (const r of GRID) {
-    let times = Math.floor((now[r.item] - have[r.item]) / r.n);
+    // it has to turn up in their own hands: what a friend throws over doesn't count
+    let times = Math.floor(Math.min(now[r.item] - have[r.item], got[r.item] - had[r.item]) / r.n);
     for (const [k, n] of Object.entries(r.cost)) times = Math.min(times, Math.floor((have[k] - now[k]) / n));
     if (times <= 0) continue;
     have[r.item] += r.n * times;
@@ -44,8 +50,9 @@ export function look(p, s) {
   }
   const after = owned(p);
   for (const k of MATTERS) have[k] = Math.max(have[k], after[k]);
+  s.had = carried(p);
 }
-export const sitDown = (p, block) => { const s = { at: block.location, dim: block.dimension.id, have: owned(p) }; working.set(p.id, s); return s; };
+export const sitDown = (p, block) => { const s = { at: block.location, dim: block.dimension.id, have: owned(p), had: carried(p) }; working.set(p.id, s); return s; };
 
 // ---- the other five have slots of their own (see benchui.py). The finished thing, the recipe book and what is on a gun are only shown: they carry a mark ----
 const MARK = "§1§2§3§r";
@@ -79,9 +86,9 @@ function whoTook(o, mark) {
   if (!who) tidy(attempt(() => box(o.block.below())));                // a hopper took it
   return who;
 }
-/** Gives a stack back to whoever uses the bench. */
+/** Gives a stack back to whoever put it in: the one of them whose things changed last. */
 function back(o, item) {
-  const p = users(o)[0], rest = p ? inventory(p).addItem(item) : item;
+  const all = users(o), p = all.find(q => q.id === o.last) ?? all[0], rest = p ? inventory(p).addItem(item) : item;
   if (rest) o.block.dimension.spawnItem(rest, p ? p.location : { x: o.block.x + 0.5, y: o.block.y + 1.2, z: o.block.z + 0.5 });
 }
 /** Puts what lies in slot i where it belongs, or gives it back. */
@@ -239,7 +246,12 @@ export function startBenches() {
   });
   world.afterEvents.blockContainerOpened.subscribe(({ block, openSource }) => { const p = openSource.entity; if (p?.typeId === "minecraft:player") openBench(block, p); });
   world.afterEvents.blockContainerClosed.subscribe(({ block, closeSource }) => { const o = open.get(keyOf(block)); if (!o || !closeSource.entity) return; o.by.delete(closeSource.entity.id); if (!o.by.size) close(o); });
-  world.afterEvents.playerInventoryItemChange.subscribe(({ player, slot, itemStack }) => { if (itemStack && markOf(itemStack) && ![...open.values()].some(o => far(player, o.block.location) <= NEAR + 2)) attempt(() => inventory(player).setItem(slot)); });
+  world.afterEvents.playerInventoryItemChange.subscribe(({ player, slot, itemStack }) => {
+    for (const o of open.values()) if (o.by.has(player.id)) o.last = player.id;
+    if (itemStack && markOf(itemStack) && ![...open.values()].some(o => far(player, o.block.location) <= NEAR + 2)) attempt(() => inventory(player).setItem(slot));
+  });
+  // a turret, a trunk or a boat was opened: they are not at the Workbench any more
+  world.afterEvents.entityContainerOpened.subscribe(({ openSource }) => working.delete(openSource.entity?.id));
   system.runInterval(() => {
     for (const o of [...open.values()]) attempt(() => {
       if (!o.block.isValid || kindOf(o.block) !== o.kind) return void open.delete(keyOf(o.block));
@@ -256,7 +268,7 @@ export function startBenches() {
 // ---- the Chemistry Station still is a menu ----
 export async function openChem(player, block, message = "") {
   const tab = TABS.find(t => t.name === CHEM), form = new ActionFormData().title(tab.name);
-  if (!message) player.dimension.playSound("block.brewing_stand.brew", block.center(), { volume: 0.8 });
+  if (!message) player.dimension.playSound("random.potion.brewed", block.center(), { volume: 0.8 });
   form.body("§7You have: " + [...new Set(tab.recipes.flatMap(r => Object.keys(r.cost)))].map(k => `${NAMES[k]} §f${count(player, k)}§7`).join(", ") + (message ? "\n\n" + message : ""));
   for (const r of tab.recipes) form.button(`${canMake(player, r) ? "" : "§8"}${r.label}\n§8${cost(r)}`, r.icon);
   form.button("Close");

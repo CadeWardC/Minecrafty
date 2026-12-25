@@ -24,6 +24,8 @@ ROCK = dict(low=7, high=24, wait=14, damage=8, dig=16)
 BLAST = dict(near=10, far=5, mobs=24, dig=14)
 SCREAM = dict(range=20, windup=5, wait=80, calls=6)
 HORDE = dict(low=600, high=1200, size=(10, 18), distance=40, share=4, friend=5, near=96)      # seconds between hordes. One horde for every 4 players online, and `friend` more zombies for everybody else within `near` blocks
+# by day only a few wander about, out of sight: every so many seconds one or two near everybody who has fewer than `most` within `near` blocks
+DAY = dict(every=40, size=(1, 2), most=4, near=56, distance=34)
 # after dark, in game ticks: faster (percent), from how many blocks they notice you by day and at night (Bedrock removes monsters 44 blocks away with a simulation distance of 4), bigger hordes (percent), more of the special kinds (the first `kinds` of 1000 walkers are left out), more Scavenging XP
 NIGHT = dict(dusk=12000, start=13000, end=23000, speed=20, sight=(28, 48), horde=40, kinds=250, xp=2)
 LIMIT = dict(near=60, all=250)                            # hordes, screamers and ruins add no more zombies than this around one player and in the world

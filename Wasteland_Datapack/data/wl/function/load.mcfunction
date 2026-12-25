@@ -1,3 +1,5 @@
+# a big base takes more commands in a tick than the game allows at first
+gamerule max_command_sequence_length 1000000
 scoreboard objectives add wl.v dummy
 scoreboard objectives add wl.use trigger
 scoreboard objectives add wl.made dummy

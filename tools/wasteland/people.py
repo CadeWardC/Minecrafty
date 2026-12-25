@@ -1,7 +1,7 @@
 """Survivors, safe zones, traders, air drops and the hunter helicopter, shared by both editions: numbers, prices, skins."""
 import random
 from PIL import Image
-import cars as C, undead as U
+import cars as C, power as E, undead as U
 
 # ---- raiders: armed survivors who guard air drops. damage in half hearts per hit, hit = chance in % (Java) ----
 RAIDER = dict(name="Raider", hp=24, speed=.27, damage=3, range=20, wait=(24, 44), hit=50, loot=[("ammo_rifle", 60, 4, 12), ("ammo_pistol", 40, 4, 12), ("scrap", 60, 1, 3), ("bandage", 25, 1, 1), ("rifle", 3, 1, 1)])
@@ -25,7 +25,7 @@ TRADERS = {
     "garage": dict(name="Mechanic", hello="If it has an engine, I can keep it running.", sells=[("fuel_can", 1, 14), ("repair_kit", 1, 16), ("steel", 4, 24), ("wheel", 1, 14), ("battery", 1, 20), ("engine", 1, 48), ("chassis", 1, 56), ("rotor", 1, 90), ("old_tire", 2, 8), ("cable", 2, 12), ("circuit", 1, 26), ("generator", 1, 110), ("barricade_steel", 2, 20), ("bike", 1, 128)]),
     "doctor": dict(name="Doctor", hello="Sit down. Where does it hurt?", sells=[("bandage", 2, 10), ("medkit", 1, 32), ("painkillers", 1, 18), ("adrenaline", 1, 26), ("bread", 4, 6), ("cooked_beef", 3, 9), ("golden_apple", 1, 48), ("water_bucket", 1, 20), ("oak_sapling", 2, 6), ("torch", 16, 5)])}
 # what every trader pays Scrap Metal for: (item, how many, scrap)
-BUYS = [("rotten_flesh", 8, 1), ("steel", 4, 10), ("crude_oil", 1, 3), ("engine", 1, 14), ("battery", 1, 5), ("receiver", 1, 8), ("lens", 1, 2), ("pistol", 1, 16), ("pump", 1, 24), ("smg", 1, 24), ("rifle", 1, 40), ("iron_ingot", 4, 5), ("gold_ingot", 2, 6), ("diamond", 1, 12), ("emerald", 1, 8)]
+BUYS = [("rotten_flesh", 8, 1), ("steel", 4, 10), ("crude_oil", 1, 3), ("engine", 1, 14), ("battery", 1, 5), ("receiver", 1, 8), ("lens", 1, 2), ("pistol", 1, 16), ("pump", 1, 24), ("smg", 1, 20), ("rifle", 1, 40), ("iron_ingot", 4, 5), ("gold_ingot", 2, 6), ("diamond", 1, 12), ("emerald", 1, 8)]
 # the game's own items in those lists: name, Bedrock picture
 OTHER = {"rotten_flesh": ("Rotten Flesh", "items/rotten_flesh"), "bread": ("Bread", "items/bread"), "cooked_beef": ("Steak", "items/beef_cooked"), "golden_apple": ("Golden Apple", "items/apple_golden"), "water_bucket": ("Water Bucket", "items/bucket_water"), "oak_sapling": ("Oak Sapling", "blocks/sapling_oak"),
          "torch": ("Torch", "blocks/torch_on"), "iron_ingot": ("Iron Ingot", "items/iron_ingot"), "gold_ingot": ("Gold Ingot", "items/gold_ingot"), "diamond": ("Diamond", "items/diamond"), "emerald": ("Emerald", "items/emerald")}
@@ -34,7 +34,7 @@ def check(tabs):
     """Nobody may get rich by standing in a safe zone: buying, building at the bench and selling again must always lose scrap."""
     price = {k: p / n for t in TRADERS.values() for k, n, p in t["sells"]}; price["scrap"] = 1; pays = {k: p / n for k, n, p in BUYS}
     for k in pays: assert pays[k] < price.get(k, 1e9) * .75, k
-    known = dict(price); known.setdefault("steel", 4)
+    known = dict(price); known["steel"] = min(4, *(n / x for a, n, b, x in E.CRUSH if (a, b) == ("scrap", "metal_dust")))      # a bundle, or dust out of a crusher
     for _ in range(4):                                       # cheapest way to get everything that can be built from what is for sale
         for _, _, rs in tabs:
             for r, n, c in rs:

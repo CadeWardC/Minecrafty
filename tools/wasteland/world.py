@@ -559,13 +559,13 @@ def plaza(seed, kind):
         for i in range(3, w - 3):
             for q in ((i, 3), (i, w - 4), (3, i), (w - 4, i)):
                 if abs(i - m) > 2 and p.r.random() < .75: p.set(q[0], 1, q[1], p.r.choice(("sand", "sand", "cobblestone"))); p.set(q[0], 2, q[1], "iron_bars") if p.r.random() < .3 else None
-        p.loot(6, 1, 6, "military"); p.loot(w - 7, 1, w - 7, "military"); p.loot(6, 1, w - 7, "medical"); p.spot(m, 1, 6, "zombie"); p.spot(m, 1, w - 7, "zombie"); p.spot(w - 7, 1, 7, "armored" if seed % 2 else "zombie")
+        p.loot(8, 1, 8, "military"); p.loot(w - 7, 1, w - 7, "military"); p.loot(6, 1, w - 7, "medical"); p.spot(m, 1, 6, "zombie"); p.spot(m, 1, w - 7, "zombie"); p.spot(w - 7, 1, 7, "armored" if seed % 2 else "zombie")
     else:
         p.fill((m - 2, 0, m - 2), (m + 2, 0, m + 2), "stone_bricks"); p.shell((m - 2, 1, m - 2), (m + 2, 1, m + 2), "cracked_stone_bricks"); p.fill((m - 1, 1, m - 1), (m + 1, 1, m + 1), "water"); p.fill((m, 1, m), (m, 4, m), "stone_bricks"); p.set(m, 5, m, "cracked_stone_bricks")
         for x in range(5, w - 4, 6):
             for z in range(5, w - 4, 6):
                 if max(abs(x - m), abs(z - m)) > 4 and p.r.random() < .8: dead_tree(p, x, z)
-        p.loot(3, 1, 3, "home"); p.loot(w - 4, 1, w - 4, "shop"); p.spot(m + 4, 1, 4, "zombie")
+        p.loot(w - 4, 1, 3, "home"); p.loot(w - 4, 1, w - 4, "shop"); p.spot(m + 4, 1, 4, "zombie")
     for x, z, way in ((m, 0, "north"), (m, w - 1, "south"), (0, m, "west"), (w - 1, m, "east")): p.b.pop((x, 1, z), None); p.link(x, 1, z, way, "wl:street", "wl:street", "wl:street_" + zone, 2)
     return done(p)
 

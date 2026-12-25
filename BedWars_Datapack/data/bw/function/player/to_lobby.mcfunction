@@ -1,5 +1,6 @@
 tag @s add bw.in
 scoreboard players set @s bw.state 0
+scoreboard players set @s bw.team 0
 scoreboard players set @s bw.deaths 0
 team leave @s
 gamemode adventure @s

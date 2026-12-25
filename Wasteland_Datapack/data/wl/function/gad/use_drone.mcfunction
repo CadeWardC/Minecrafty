@@ -2,6 +2,7 @@ advancement revoke @s only wl:use_drone
 execute if score @s wl.th matches 1.. run return 0
 scoreboard players set @s wl.th 20
 execute if entity @s[tag=wl.remote] run return 0
+execute unless items entity @s weapon.mainhand *[minecraft:custom_data~{wl:"drone"}] run return run title @s actionbar {"text": "Hold it in your main hand", "color": "yellow"}
 scoreboard players set #d wl.v 0
 execute store result score #d wl.v run data get entity @s SelectedItem.components."minecraft:damage"
 scoreboard players set #b wl.v 90

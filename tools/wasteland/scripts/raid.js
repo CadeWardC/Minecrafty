@@ -59,7 +59,7 @@ function fall() {
   if (drop.y > drop.ground && drop.crate.isValid) { attempt(() => drop.crate.teleport({ x: drop.x + 0.5, y: drop.y, z: drop.z + 0.5 })); return; }
   attempt(() => drop.crate.remove());
   const dim = ow(), at = { x: drop.x, y: drop.ground, z: drop.z }, b = attempt(() => dim.getBlock(at));
-  if (!b) { drop.stage = "far"; dismiss(); return; }                                     // everybody left before it was down
+  if (!b) { drop.stage = "far"; drop.crate = undefined; dismiss(); return; }                                     // everybody left before it was down
   b.setType("minecraft:barrel");
   b.setPermutation(b.permutation.withState("facing_direction", 1));
   const box = b.getComponent("minecraft:inventory").container;
@@ -67,11 +67,24 @@ function fall() {
   dim.playSound("random.anvil_land", at, { volume: 1.5, pitch: 0.7 });
   drop.stage = "down";
 }
+/** Nobody came for these: the raiders took what was in them. A place that isn't loaded waits. */
+const OLD = "wl:olddrops", missed = () => JSON.parse(world.getDynamicProperty(OLD) ?? "[]");
+function clear() {
+  const all = missed(), left = all.filter(at => {
+    const b = attempt(() => ow().getBlock(at));
+    if (b?.typeId === "minecraft:barrel") { b.getComponent("minecraft:inventory").container.clearAll(); b.setType("minecraft:air"); }
+    return !b;
+  });
+  if (left.length < all.length) world.setDynamicProperty(OLD, left.length ? JSON.stringify(left) : undefined);
+}
 function dropSecond() {
+  clear();
   if (!drop) return;
   const now = system.currentTick;
   if (drop.done) { if (now > drop.done + 6000 || !people().some(p => flat(p.location, drop) < 64)) { dismiss(); drop = undefined; } return; }
-  if (now > drop.until && drop.stage !== "falling") { dismiss(); tell(drop, 400, "§7The air drop is gone."); drop = undefined; return; }
+  if (now > drop.until && drop.stage !== "falling") {
+    if (drop.stage === "down") world.setDynamicProperty(OLD, JSON.stringify([...missed(), { x: drop.x, y: drop.ground, z: drop.z }]));
+    dismiss(); tell(drop, 400, "§7The air drop is gone."); drop = undefined; return; }
   if (drop.stage === "far" && world.getDifficulty() !== "Peaceful" && people().some(p => flat(p.location, drop) < DROP.close)) arrive();
   if (drop.stage === "down") {
     const b = attempt(() => ow().getBlock({ x: drop.x, y: drop.ground, z: drop.z }));
@@ -172,8 +185,17 @@ function count(name, rules, go) {
   // if it can't happen right now it tries again in 10 seconds
   world.setDynamicProperty(name, left > 0 ? left : go() ? roll(rules.low, rules.high) : 10);
 }
+/** The drop outlasts a restart. One that was falling starts again as soon as somebody is close. */
+function remember() { world.setDynamicProperty("wl:airdrop", drop && !drop.done ? JSON.stringify([drop.x, drop.y, drop.z, drop.ground ?? 0, drop.stage === "down" ? 1 : 0, drop.until - system.currentTick]) : undefined); }
+function recall() {
+  const saved = world.getDynamicProperty("wl:airdrop");
+  if (!saved || drop) return;
+  const [x, y, z, ground, down, left] = JSON.parse(saved);
+  drop = { x, y, z, ground, stage: down ? "down" : "far", until: system.currentTick + left };
+}
 function second() {
   attempt(dropSecond);
+  attempt(remember);
   const who = people();
   if (!who.length || world.getDifficulty() === "Peaceful") return;
   count("wl:drop", DROP, () => callDrop(who[roll(0, who.length - 1)]));
@@ -196,7 +218,8 @@ export function startRaids() {
   world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => attempt(() => looted(player, block.location)));
   world.afterEvents.playerBreakBlock.subscribe(({ player, block }) => attempt(() => looted(player, block.location)));
   // left over from before a restart
-  const mine = { "wl:raider": e => squad.has(e.id), "wl:crate": e => drop?.crate?.id === e.id, "wl:hunter": e => hunter?.e.id === e.id, "wl:wreck": e => wreck?.e.id === e.id };
+  world.afterEvents.worldLoad.subscribe(() => attempt(recall));
+  const mine = { "wl:raider": e => squad.has(e.id) || drop?.stage === "down" && !drop.done && flat(e.location, drop) < 64 && !!squad.add(e.id), "wl:crate": e => drop?.crate?.id === e.id, "wl:hunter": e => hunter?.e.id === e.id, "wl:wreck": e => wreck?.e.id === e.id };
   world.afterEvents.entityLoad.subscribe(({ entity: e }) => system.run(() => attempt(() => { if (mine[e.typeId] && !mine[e.typeId](e)) e.remove(); })));
   world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
     const id = attempt(() => e.typeId), by = damageSource.damagingEntity;
@@ -210,6 +233,6 @@ export function startRaids() {
     attempt(() => { wreck = { e: ow().spawnEntity("wl:wreck", at), at, yaw, v: 0.05, dx: (Math.random() - 0.5) * 0.2, dz: (Math.random() - 0.5) * 0.2 }; });
     attempt(() => e.remove());
     tell(at, 120, by?.typeId === "minecraft:player" ? `§6${by.name} shot down the helicopter!` : "§6The helicopter was shot down!");
-    if (by?.typeId === "minecraft:player") gain(by, "gunplay", H.xp);
+    for (const p of ow().getPlayers({ location: at, maxDistance: 64 })) if (fair(p)) gain(p, "gunplay", H.xp);
   });
 }

@@ -35,6 +35,7 @@ def build(B):
         execute if score @s wl.th matches 1.. run return 0
         scoreboard players set @s wl.th 20
         execute if entity @s[tag=wl.remote] run return 0
+        execute unless items entity @s weapon.mainhand {pred(k)} run return run {bar("Hold it in your main hand", "yellow")}
         scoreboard players set #d {V} 0
         execute store result score #d {V} run data get entity @s SelectedItem.components."minecraft:damage"
         scoreboard players set #b {V} {most}

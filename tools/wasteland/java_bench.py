@@ -47,7 +47,7 @@ def build(B):
     execute if entity @s[tag=wl.open] run clear {near} *[{SHOWN}]
     kill @e[type=item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:barrel"}}}}]
     execute if entity @s[tag=wl.b_workbench] run kill @e[type=item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:crafting_table"}}}}]
-    kill @e[type=item_display,tag=wl.bench_model,distance=..1.5,limit=1,sort=nearest]
+    execute positioned ~ ~1.01 ~ run kill @e[type=item_display,tag=wl.bench_model,distance=..0.4]
     {lines(f"execute if entity @s[tag=wl.b_{k}] run {drop(k)}" for k in own)}
     execute unless entity @s[tag=wl.b] run {drop("gun_bench")}
     playsound minecraft:block.anvil.break block @a ~ ~ ~ .5 1.4
@@ -78,7 +78,8 @@ def build(B):
         scoreboard players set #xp {V} {skills.craft_xp(c) if sk != "scavenging" else 2 * n}
         function wl:skill/gain_{sk}
         """)
-        fn(f"made/{id}_no", f"# thrown out of the table at once? Then it stays made, and nothing comes back\nexecute store result score #n {V} run clear @s {pred(r)} {n}\nexecute if score #n {V} matches {n}.. run function wl:made/{id}_back\ntellraw @s {T('You need a ' + BENCHES['workbench']['name'] + ' for that', 'red')}")
+        new = pred(r)[:-1] + ",minecraft:damage=0,minecraft:enchantments={}]" if r in ITEMS and "minecraft:max_damage" in comps(r) else pred(r)          # never the old one they wear
+        fn(f"made/{id}_no", f"# thrown out of the table at once? Then it stays made, and nothing comes back\nscoreboard players set #n {V} 0\nexecute if items entity @s player.cursor {pred(r)} run scoreboard players set #n {V} {n if n == 1 else 0}\nexecute if score #n {V} matches 1 run item replace entity @s player.cursor with minecraft:air\nexecute if score #n {V} matches 0 store result score #n {V} run clear @s {new} {n}\nexecute if score #n {V} matches {n}.. run function wl:made/{id}_back\ntellraw @s {T('You need a ' + BENCHES['workbench']['name'] + ' for that', 'red')}")
     w(DP, f"data/{NS}/advancement/recipes_9.json", {"criteria": {"tick": {"trigger": "minecraft:tick"}}, "rewards": {"recipes": [f"{NS}:{i}" for i in ids.values()]}})
 
     # ---------------------------------------------------------------- slots: what all five have in common
@@ -88,7 +89,9 @@ def build(B):
     $data modify storage wl:ui b set from block ~ ~ ~ Items[{{Slot:$(c)b}}]
     $item replace block ~ ~ ~ container.$(c) with minecraft:air
     data remove storage wl:ui b.Slot
-    execute at @p[distance=..{REACH + 2}] run summon minecraft:item ~ ~ ~ {{Tags:["wl.back"],PickupDelay:0,Item:{{id:"minecraft:stone",count:1}}}}
+    # to whoever clicked in a list, if somebody did
+    execute at @a[tag=wl.click,distance=..{REACH + 2},limit=1] run summon minecraft:item ~ ~ ~ {{Tags:["wl.back"],PickupDelay:0,Item:{{id:"minecraft:stone",count:1}}}}
+    execute unless entity @a[tag=wl.click,distance=..{REACH + 2}] at @p[distance=..{REACH + 2}] run summon minecraft:item ~ ~ ~ {{Tags:["wl.back"],PickupDelay:0,Item:{{id:"minecraft:stone",count:1}}}}
     execute unless entity @p[distance=..{REACH + 2}] run summon minecraft:item ~ ~1 ~ {{Tags:["wl.back"],PickupDelay:0,Item:{{id:"minecraft:stone",count:1}}}}
     data modify entity @e[type=item,tag=wl.back,limit=1] Item set from storage wl:ui b
     tag @e[type=item,tag=wl.back] remove wl.back
@@ -106,6 +109,7 @@ def build(B):
     tag @a[tag=wl.cur] add wl.took
     $execute unless entity @a[tag=wl.took] as {near} if items entity @s container.* *[minecraft:custom_data~{{uk:"$(uk)"}}] run tag @s add wl.took
     $execute unless entity @a[tag=wl.took] as {near} if items entity @s weapon.offhand *[minecraft:custom_data~{{uk:"$(uk)"}}] run tag @s add wl.took
+    $execute unless entity @a[tag=wl.took] as @e[type=item,distance=..{REACH + 2}] if items entity @s contents *[minecraft:custom_data~{{uk:"$(uk)"}}] on origin if entity @s[type=player,distance=..{REACH + 2}] run tag @s add wl.took
     $execute unless entity @a[tag=wl.took] as @e[type=item,distance=..{REACH + 2}] if items entity @s contents *[minecraft:custom_data~{{uk:"$(uk)"}}] run tag @p[distance=..{REACH + 2}] add wl.took
     $execute as @e[type=item,distance=..{REACH + 2}] if items entity @s contents *[minecraft:custom_data~{{uk:"$(uk)"}}] run kill @s
     $clear {near} *[minecraft:custom_data~{{uk:"$(uk)"}}]
@@ -168,6 +172,8 @@ def build(B):
         execute if score #took {V} matches 0 run return 0
         """ + lines(f"execute if score #r {V} matches {i} run return run function wl:ui/{b}/build_{i}" for i, *_ in M))
         fn(f"ui/{b}/book", f"""
+        # they clicked it with something on the mouse: that lies here now
+        execute if items block ~ ~ ~ container.{K} * run function wl:ui/{b}/sort {{c:{K}}}
         function wl:ui/who {{uk:"book"}}
         item replace block ~ ~ ~ container.{K} with {book}
         execute if score #took {V} matches 1 as @a[tag=wl.took,limit=1] run function wl:ui/{b}/list
@@ -210,6 +216,11 @@ def build(B):
     fn("bench/click", f"""
     scoreboard players operation #use {V} = @s wl.use
     scoreboard players set @s wl.use 0
+    tag @s add wl.click
+    function wl:bench/clicked
+    tag @s remove wl.click
+    """)
+    fn("bench/clicked", f"""
     """ + lines(f"execute if score #use {V} matches {CODE + M[0][0]}..{CODE + M[-1][0]} run return run execute at @e[type=interaction,tag=wl.bench,tag=wl.open,{me(b)},distance=..{REACH},limit=1,sort=nearest] positioned ~ ~.5 ~ run function wl:ui/{b}/fill" for b in U.BUILD for M in [U.MAKES[b]]) + "\nfunction wl:bench/chem")
     for b in U.BUILD: fn(f"ui/{b}/fill", lines(f"execute if score #use {V} matches {CODE + i} run return run function wl:ui/{b}/fill_{i}" for i, *_ in U.MAKES[b]))
 
@@ -241,10 +252,12 @@ def build(B):
     fn(f"ui/{b}/number", f'execute store result score @s wl.made run scoreboard players add #guns {V} 1\nexecute store result block ~ ~ ~ Items[{{Slot:{G}b}}].components."minecraft:custom_data".wl_in int 1 run scoreboard players get @s wl.made')
     fn(f"ui/{b}/remake", f"""
     data modify storage wl:ui keep set from storage wl:gun h
+    data modify storage wl:ui old set from block ~ ~ ~ Items[{{Slot:{G}b}}].components
     summon minecraft:armor_stand ~ ~ ~ {{Marker:1b,Invisible:1b,Silent:1b,Tags:["wl.hand"]}}
     execute as @e[type=armor_stand,tag=wl.hand,distance=..1,limit=1] run function wl:gun/make_it
     item replace block ~ ~ ~ container.{G} from entity @e[type=armor_stand,tag=wl.hand,distance=..1,limit=1] weapon.mainhand
     kill @e[type=armor_stand,tag=wl.hand,distance=..1]
+    """ + lines(f'execute if data storage wl:ui old."minecraft:{q}" run data modify block ~ ~ ~ Items[{{Slot:{G}b}}].components."minecraft:{q}" set from storage wl:ui old."minecraft:{q}"' for q in ("custom_name", "enchantments")) + f"""
     function wl:ui/{b}/number
     playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1.3
     """)

@@ -45,7 +45,7 @@ def build(B):
     for k, (what, chance, other) in LUCKY.items(): fn(f"car/{k}", f"""
         execute store result score #r {V} run random value 1..100
         execute if score #r {V} matches {chance + 1}.. run {f"return run function wl:car/put_{other}" if other else "return 0"}
-        data merge entity @s {{data:{{hp:{int(CARS[what]['hp'] * C.BROKEN['hp'])},fuel:0,broken:1b}}}}
+        {f"data merge entity @s {{data:{{hp:{int(CARS[what]['hp'] * C.BROKEN['hp'])},fuel:0,broken:1b}}}}" if what in C.ELECTRIC else ""}
         function wl:car/put_{what}
         """)
     part = lambda kind, tags, extra="": f'summon minecraft:{kind} ~ ~ ~ {{Tags:["wl.carpart","wl.new",{",".join(chr(34) + t + chr(34) for t in tags)}]{extra}}}'
@@ -967,11 +967,13 @@ def build(B):
     spots = [(x, y, z) for x, z in ((1.8, .2), (-1.8, .2), (1.8, -1.2), (-1.8, -1.2), (0, -2.9), (0, 2.9)) for y in (.1, 1.1, -.9)]
     fn("car/way_out", lines(lambda x, y, z: f"execute if score #out {V} matches 0 positioned ^{x} ^{y} ^{z} if block ~ ~ ~ #wl:walk_through if block ~ ~1 ~ #wl:walk_through unless block ~ ~-1 ~ #wl:walk_through run function wl:car/step_out", spots))
     fn("car/step_out", f"scoreboard players set #out {V} 1\ntp @s ~ ~ ~")
-    fn("car/rejoin", "# whoever left the game in a car took their seat with them. The car has a new one by now\nscoreboard players set @s wl.quit 0\nexecute on vehicle if entity @s[tag=wl.seat] run kill @s\nride @s dismount\nattribute @s minecraft:camera_distance modifier remove wl:ride\ntag @s remove wl.ride\ntag @s remove wl.hush")
+    fn("car/rejoin", "# whoever left the game in a car took their seat with them. The car has a new one by now\nscoreboard players set @s wl.quit 0\nscoreboard players set #up " + V + " 0\nexecute on vehicle if entity @s[tag=wl.seat] run scoreboard players set #up " + V + " 1\nexecute on vehicle if entity @s[tag=wl.seat] run kill @s\nride @s dismount\nattribute @s minecraft:camera_distance modifier remove wl:ride\ntag @s remove wl.ride\ntag @s remove wl.hush\n# up in the air? Then with a parachute\nexecute if score #up " + V + " matches 1 unless entity @s[gamemode=spectator] at @s if block ~ ~-1 ~ #wl:walk_through if block ~ ~-2 ~ #wl:walk_through if block ~ ~-3 ~ #wl:walk_through run function wl:car/chute")
 
     # ------------------------------------------------------------ twice a second, every car near a player
     fn("car/half", f"execute as {HULL}] at @s if entity @a[distance=..32] run function wl:car/check")
     fn("car/check", f"""
+    # only the electric ones are found broken. Before 0.9.1 armored trucks were too, and nothing could repair them
+    tag @s[tag=wl.broken,tag=!wl.ev] remove wl.broken
     scoreboard players operation #id {V} = @s wl.id
     function wl:car/mine
     # the click box is only there while someone stands outside, so riders can shoot past it
