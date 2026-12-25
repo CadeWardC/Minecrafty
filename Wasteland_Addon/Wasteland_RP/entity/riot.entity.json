@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:riot",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/riot"
+      },
+      "geometry": {
+        "default": "geometry.wl_riot"
+      },
+      "animations": {
+        "look": "animation.wl_zombie.look",
+        "walk": "animation.wl_zombie.walk",
+        "arms": "animation.wl_zombie.arms"
+      },
+      "scripts": {
+        "animate": [
+          "look",
+          "walk",
+          "arms"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#161a24",
+        "overlay_color": "#212733"
+      }
+    }
+  }
+}

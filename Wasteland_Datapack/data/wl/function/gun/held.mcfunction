@@ -7,5 +7,7 @@ execute if predicate wl:sneaking run scoreboard players set #aiming wl.v 1
 execute unless score @s wl.aim = #aiming wl.v run function wl:gun/aim_change
 execute if score @s wl.rl matches 1.. run function wl:gun/reload_tick
 execute if score @s wl.aimt matches 1.. if score @s wl.hold matches 0 run function wl:gun/release
+execute if score #even wl.v matches 0 if items entity @s weapon.mainhand *[minecraft:custom_data~{gun:{rail:"flashlight"}}] unless score @s wl.nolamp matches 1 run function wl:gun/torch
+execute if score #even wl.v matches 0 if items entity @s weapon.mainhand *[minecraft:custom_data~{gun:{rail:"laser"}}] run function wl:gun/laser
 scoreboard players remove @s wl.hud 1
 execute unless score @s wl.hud matches 1.. run function wl:gun/hud_refresh

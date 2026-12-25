@@ -8,3 +8,4 @@ execute if score @s wl.job matches 2 run return run function wl:power/out_2
 execute if score @s wl.job matches 3 run return run function wl:power/out_3
 execute if score @s wl.job matches 4 run return run function wl:power/out_4
 execute if score @s wl.job matches 5 run return run function wl:power/out_5
+execute if score @s wl.job matches 6 run return run function wl:power/out_6

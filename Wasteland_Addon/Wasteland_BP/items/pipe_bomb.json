@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:pipe_bomb",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_pipe_bomb",
+      "minecraft:display_name": {
+        "value": "item.wl:pipe_bomb"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

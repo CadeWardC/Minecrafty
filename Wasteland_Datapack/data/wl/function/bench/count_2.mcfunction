@@ -1,7 +1,9 @@
-execute store result storage wl:ui d.coal int 1 store result score #coal wl.v run clear @s #minecraft:coals 0
-execute store result storage wl:ui d.bone_meal int 1 store result score #bone_meal wl.v run clear @s minecraft:bone_meal 0
-execute store result storage wl:ui d.flint int 1 store result score #flint wl.v run clear @s minecraft:flint 0
 execute store result storage wl:ui d.steel int 1 store result score #steel wl.v run clear @s minecraft:music_disc_otherside[minecraft:custom_data~{wl:"steel"}] 0
-execute store result storage wl:ui d.gunpowder int 1 store result score #gunpowder wl.v run clear @s minecraft:gunpowder 0
-execute store result storage wl:ui d.scrap int 1 store result score #scrap wl.v run clear @s minecraft:music_disc_relic[minecraft:custom_data~{wl:"scrap"}] 0
-execute store result storage wl:ui d.paper int 1 store result score #paper wl.v run clear @s minecraft:paper 0
+execute store result storage wl:ui d.plastic int 1 store result score #plastic wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"plastic"}] 0
+execute store result storage wl:ui d.magazine int 1 store result score #magazine wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"magazine"}] 0
+execute store result storage wl:ui d.lens int 1 store result score #lens wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"lens"}] 0
+execute store result storage wl:ui d.glass int 1 store result score #glass wl.v run clear @s minecraft:glass 0
+execute store result storage wl:ui d.copper_wire int 1 store result score #copper_wire wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"copper_wire"}] 0
+execute store result storage wl:ui d.circuit int 1 store result score #circuit wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"circuit"}] 0
+execute store result storage wl:ui d.barrel int 1 store result score #barrel wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"barrel"}] 0
+execute store result storage wl:ui d.trigger int 1 store result score #trigger wl.v run clear @s minecraft:music_disc_5[minecraft:custom_data~{wl:"trigger"}] 0

@@ -1,6 +1,6 @@
 function wl:bench/count_5
-execute if score #silicon wl.v matches 4.. if score #glass wl.v matches 3.. if score #circuit wl.v matches 1.. if score #steel wl.v matches 2.. run return run function wl:bench/make_32
-data modify storage wl:ui d.msg set value "Not enough. Solar Panel needs 4 Silicon, 3 Glass, 1 Circuit Board, 2 Steel Ingot"
+execute if score #stick wl.v matches 6.. if score #leather wl.v matches 1.. run return run function wl:bench/make_32
+data modify storage wl:ui d.msg set value "Not enough. Gun Stock needs 6 Stick, 1 Leather"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_5

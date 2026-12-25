@@ -11,4 +11,6 @@ execute if score #use wl.v matches 208 run function wl:trade/buy8
 execute if score #use wl.v matches 209 run function wl:trade/buy9
 execute if score #use wl.v matches 210 run function wl:trade/buy10
 execute if score #use wl.v matches 211 run function wl:trade/buy11
+execute if score #use wl.v matches 212 run function wl:trade/buy12
+execute if score #use wl.v matches 213 run function wl:trade/buy13
 function wl:trade/page_guns

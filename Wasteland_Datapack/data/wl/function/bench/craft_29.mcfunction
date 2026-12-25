@@ -1,6 +1,6 @@
 function wl:bench/count_5
-execute if score #copper wl.v matches 1.. run return run function wl:bench/make_29
-data modify storage wl:ui d.msg set value "Not enough. Copper Wire x4 needs 1 Copper Ingot"
+execute if score #steel wl.v matches 3.. run return run function wl:bench/make_29
+data modify storage wl:ui d.msg set value "Not enough. Gun Barrel needs 3 Steel Ingot"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_5

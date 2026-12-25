@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:plastic_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:plastic_armor"
+      }
+    ]
+  }
+}

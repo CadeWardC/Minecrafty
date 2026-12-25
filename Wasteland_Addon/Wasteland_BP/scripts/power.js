@@ -1,11 +1,11 @@
 import { ItemStack, system, world } from "@minecraft/server";
-import { openBench } from "./bench.js";
+import { openBench, openChem } from "./bench.js";
 import { broken, fuel, full, health, state, tank } from "./cars.js";
 import { hurt } from "./guns.js";
 import { CARS, DEVICES, IDS, NAMES, POWER, RULES, SKILL_RULES } from "./config.js";
 import { all, playersNear } from "./roster.js";
 import { gain, lucky } from "./skills.js";
-import { hunt, unaware } from "./undead.js";
+import { asleep, hunt, unaware, wake } from "./undead.js";
 import { count, give, take } from "./util.js";
 
 // Every machine is a point, every cable joins two of them. Once a second each network adds up what is made and what is used.
@@ -192,6 +192,8 @@ function second(real = true) {
     if (n.k === "charger") attempt(() => charge(n, beat));
     if (n.k === "gas_pump") attempt(() => serve(n, beat));
     if (n.k === "crusher") attempt(() => crush(n, beat));
+    if (n.k === "refinery") attempt(() => crush(n, beat));
+    if (n.k === "medstation" && beat % 2 === 0) attempt(() => treat(n));
     if (n.k === "alarm" && beat % POWER.alarm.every === 0) attempt(() => { if (all("wl_undead").some(e => e.dimension.id === n.dim && !unaware(e) && !e.hasTag(TREAD) && far(e.location, middle(n)) <= POWER.alarm.near)) ring(n); });
   }
   const seen = new Set();
@@ -220,7 +222,7 @@ function run(n, beat) {
   keep(n);
   // loud: whoever hears it comes to look
   if (!playersNear(dim, at, 48).length) return;
-  const N = POWER.noise, ears = dim.getEntities({ location: at, maxDistance: N.range, families: ["wl_undead"] }).filter(unaware);
+  const N = POWER.noise, ears = dim.getEntities({ location: at, maxDistance: N.range, families: ["wl_undead"] }).filter(e => unaware(e) && !asleep(e));
   for (let i = 0; i < N.most && ears.length; i++) hunt(ears.splice(Math.floor(Math.random() * ears.length), 1)[0], RULES.chase * 3);
 }
 
@@ -325,16 +327,29 @@ function serve(n, beat) {
   const c = n.fuel > 0 && parked(n, P.range, q => !electric(q) && fuel(q) < tank(q));
   if (c) flow(n, c, beat);
 }
-const job = key => POWER.crush.find(r => r[0] === key);
+/** Whoever stands next to a medical station gets better. */
+function treat(n) {
+  const M = POWER.medic, [id, strength, time] = M.effect, dim = world.getDimension(n.dim);
+  for (const p of playersNear(dim, middle(n), M.range)) attempt(() => {
+    const h = p.getComponent("minecraft:health");
+    if (h.currentValue >= h.effectiveMax || h.currentValue <= 0) return;
+    p.addEffect(id, time, { amplifier: strength, showParticles: false });
+    dim.spawnParticle("minecraft:heart_particle", { x: p.location.x, y: p.location.y + 2.1, z: p.location.z });
+  });
+}
+const job = key => [...POWER.crush, ...POWER.refine].find(r => r[0] === key);
 function crush(n, beat) {
   if (!n.many) return;
   const dim = world.getDimension(n.dim), at = middle(n, 1.4), [, need, out, many] = job(n.item);
-  if (beat % 2) dim.playSound("block.grindstone.use", at, { volume: 0.5, pitch: 0.6 });
-  if ((n.busy = (n.busy ?? 0) + 1) < POWER.crushTime) return;
+  const oil = n.k === "refinery";
+  if (oil) { dim.playSound("block.blastfurnace.fire_crackle", at, { volume: 0.7, pitch: 0.7 }); attempt(() => dim.spawnParticle("minecraft:basic_smoke_particle", at)); }
+  else if (beat % 2) dim.playSound("block.grindstone.use", at, { volume: 0.5, pitch: 0.6 });
+  if ((n.busy = (n.busy ?? 0) + 1) < (oil ? POWER.refineTime : POWER.crushTime)) return;
   n.busy = 0;
   n.many -= need;
   const e = dim.spawnItem(new ItemStack(IDS[out][0], many), at);
   e.clearVelocity();
+  if (oil) dim.spawnItem(new ItemStack("wl:plastic", POWER.plastic), at).clearVelocity();
   if (n.many < need) n.many = 0;
   keep(n);
 }
@@ -361,7 +376,7 @@ export function alarmed(p) {
 
 // ---- tapping a machine ----
 const min = n => `${Math.ceil(n.fuel / 60)} min`;
-const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "gas_pump" ? `§f${Math.floor(n.fuel / POWER.can)}§7 cans left   ` : n.k === "charger" ? (c => c ? `§7Battery §f${Math.floor(fuel(c) / tank(c) * 100)}%   ` : "§ePark an electric car or bike next to it   ")(parked(n, POWER.charger.range, electric)) : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
+const extra = n => SENSOR.has(n.k) ? (n.on ? "§cZombies! §7Power is on   " : "§aQuiet   ") : n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "refinery" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold a Can of Crude Oil   ") : n.k === "gas_pump" ? `§f${Math.floor(n.fuel / POWER.can)}§7 cans left   ` : n.k === "charger" ? (c => c ? `§7Battery §f${Math.floor(fuel(c) / tank(c) * 100)}%   ` : "§ePark an electric car or bike next to it   ")(parked(n, POWER.charger.range, electric)) : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
 function tell(p, n) {
   if (!n.here) return;
   const s = sum(reach(n, new Set())), own = n.k !== "generator" && n.k !== "switch" ? extra(n) : n.k === "generator" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.k === "switch" ? (n.on ? "§aOn   " : "§cOff   ") : "";
@@ -410,7 +425,8 @@ export function tapMachine(p, block) {
     return tell(p, n);
   }
   if (n.k === "power_bench") { second(false); return void openBench(p, block).catch(e => console.error("bench: " + e)); }
-  const r = n.k === "crusher" && held && POWER.crush.find(q => IDS[q[0]].includes(held));
+  if (n.k === "chem") { second(false); if (n.on) return void openChem(p, block).catch(e => console.error("chem: " + e)); }
+  const r = held && ({ crusher: POWER.crush, refinery: POWER.refine })[n.k]?.find(q => IDS[q[0]].includes(held));
   if (r) return feed(p, n, r);
   if (n.k === "gate" && !n.on) {
     const up = !n.open;
@@ -439,6 +455,8 @@ export function wireTurret(p, t) {
   n.here = true;
   runCable(p, n);
 }
+/** Is there power on this machine right now? */
+export const powered = block => !!nodes.get(spot(block.dimension, block.location))?.on;
 export const boosted = t => !!nodes.get(spot(t.dimension, t.location))?.on;
 
 export const machineComponent = {
@@ -462,7 +480,7 @@ function half() {
     const a = e.location, dim = e.dimension.id, y = a.y + 0.9;
     for (const n of live) {
       if (n.dim !== dim) continue;
-      if (n.k === "spotlight") { if (Math.hypot(a.x - n.beam.x, a.y - n.beam.y, a.z - n.beam.z) <= L.range) e.addEffect("slowness", 40, { amplifier: 1, showParticles: false }); continue; }
+      if (n.k === "spotlight") { if (Math.hypot(a.x - n.beam.x, a.y - n.beam.y, a.z - n.beam.z) <= L.range) { e.addEffect("slowness", 40, { amplifier: 1, showParticles: false }); if (asleep(e)) wake(e); } continue; }
       if (Math.hypot(a.x - n.at.x - 0.5, a.z - n.at.z - 0.5) > F.range || Math.abs(y - n.at.y - 0.5) > F.range || (shocked.get(e.id) ?? 0) > now) continue;
       shocked.set(e.id, now + 20);
       e.addEffect("slowness", F.stun, { amplifier: 5, showParticles: false });

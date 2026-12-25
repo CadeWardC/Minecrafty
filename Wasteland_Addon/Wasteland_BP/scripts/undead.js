@@ -150,7 +150,31 @@ export const night = () => dark;
 /** A zombie that is not after anybody. */
 export const unaware = e => !!MOBS[e.typeId] && !mind.get(e.id)?.hunting && !attempt(() => e.target);
 const changed = new Map();                                                 // zombies that know what time it is: entity id -> dark or not
-const speedNow = e => MOBS[e.typeId].speed * (dark ? 1 + RULES.night.speed / 100 : 1);
+// ---- sleepwalkers see and hear nothing. A light or a blow wakes them ----
+const AWAKE = "wl.awake";
+export const asleep = e => e.typeId === "wl:sleeper" && !e.hasTag(AWAKE);
+export function wake(e) {
+  if (!asleep(e)) return;
+  e.addTag(AWAKE);
+  attempt(() => e.triggerEvent("wl:wake"));
+  e.getComponent("minecraft:movement").setCurrentValue(speedNow(e));
+  changed.set(e.id, dark);
+  e.dimension.playSound("mob.zombie_villager.say", e.location, { volume: 1.5, pitch: 0.6 });
+  attempt(() => e.dimension.spawnParticle("minecraft:villager_angry", add(e.location, 0, 1.9, 0)));
+  if (playersNear(e.dimension, e.location, RULES.awake.near * 2).length) hunt(e, RULES.chase * 3); else calm(e);
+}
+// ---- riot zombies: bullets from the front hit the shield, unless something stuns them ----
+export function shielded(e, dir) {
+  if (e.typeId !== "wl:riot" || attempt(() => e.getEffect("slowness")?.amplifier) === RULES.shield.stun) return false;
+  const y = e.getRotation().y * Math.PI / 180, flat = Math.hypot(dir.x, dir.z) || 1;
+  return (Math.sin(y) * dir.x - Math.cos(y) * dir.z) / flat >= Math.cos(RULES.shield.front * Math.PI / 180);
+}
+export function shock(e) {
+  attempt(() => e.addEffect("slowness", RULES.shield.time, { amplifier: e.typeId === "wl:tank" ? 1 : RULES.shield.stun, showParticles: false }));
+  attempt(() => e.dimension.spawnParticle("minecraft:critical_hit_emitter", add(e.location, 0, 1, 0)));
+  attempt(() => e.dimension.playSound("wl.zap", e.location, { volume: 0.7 }));
+}
+const speedNow = e => (e.typeId === "wl:sleeper" && !asleep(e) ? RULES.awake.speed : MOBS[e.typeId].speed) * (dark ? 1 + RULES.night.speed / 100 : 1);
 const calm = e => e.triggerEvent(dark ? "wl:calm_down_night" : "wl:calm_down");
 export function clockwork() {
   const N = RULES.night, t = world.getTimeOfDay(), part = t >= N.start && t < N.end ? "night" : t >= N.dusk && t < N.start ? "dusk" : "day";
@@ -165,6 +189,7 @@ export function clockwork() {
     said = part;
   }
   for (const e of all("wl_undead")) if (changed.get(e.id) !== dark) attempt(() => {
+    if (asleep(e)) return;
     e.getComponent("minecraft:movement").setCurrentValue(speedNow(e));
     if (!mind.get(e.id)?.hunting) calm(e);
     changed.set(e.id, dark);
@@ -173,6 +198,7 @@ export function clockwork() {
 
 // ---- thinking ----
 export function hunt(e, time) {
+  if (asleep(e)) return;
   const m = mind.get(e.id) ?? { chase: 0, wait: 0, at: e.location };
   mind.set(e.id, m);
   if (!m.hunting) { m.hunting = true; attempt(() => e.triggerEvent("wl:hunt")); }
@@ -183,6 +209,7 @@ function think(e) {
   let m = mind.get(e.id);
   if (!m) mind.set(e.id, m = { chase: 0, wait: 0, at: e.location });
   m.seen = system.currentTick;
+  if (asleep(e)) return;
   if (m.wait > 0) m.wait--;
   if (m.chase > 0 && --m.chase === 0) { m.hunting = false; calm(e); return; }
   const reach = RULES.night.sight[+dark], target = playersNear(e.dimension, e.location, m.hunting ? 64 : reach).find(p => m.hunting || dist(e.location, p.location) <= reach * (1 - quiet(p)));
@@ -237,7 +264,8 @@ export function gather(p, n, far) {
       top = undefined;
     }
     if (!top) return;
-    const e = dim.spawnEntity(randomKind(), { x: top.location.x + 0.5, y: top.location.y + 1, z: top.location.z + 0.5 });
+    const kind = randomKind(), e = dim.spawnEntity(kind === "wl:sleeper" ? "wl:walker" : kind, {            // nobody walks in a horde asleep
+      x: top.location.x + 0.5, y: top.location.y + 1, z: top.location.z + 0.5 });
     came++;
     system.runTimeout(() => attempt(() => hunt(e, RULES.chase * 2)), 2);
   });
@@ -287,6 +315,7 @@ export function startUndead() {
     if (kind !== "wl:walker") attempt(() => { e.dimension.spawnEntity(kind, e.location); e.remove(); });
   });
   world.afterEvents.entitySpawn.subscribe(({ entity }) => attempt(() => { if (entity.typeId === "wl:tank") entity.dimension.playSound("wl.roar", entity.location, { volume: 3 }); }));
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity: e }) => attempt(() => { if (e.isValid && e.getComponent("minecraft:health").currentValue > 0) wake(e); }), { entityTypes: ["wl:sleeper"] });
   world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
     const m = attempt(() => MOBS[e.typeId]);
     if (!m) return;

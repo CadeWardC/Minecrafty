@@ -22,5 +22,9 @@ execute if score #scrap wl.v matches 24.. run data modify storage wl:ui t.c9 set
 data modify storage wl:ui t.c10 set value "dark_gray"
 execute if score #scrap wl.v matches 48.. run data modify storage wl:ui t.c10 set value "white"
 data modify storage wl:ui t.c11 set value "dark_gray"
-execute if score #scrap wl.v matches 24.. run data modify storage wl:ui t.c11 set value "white"
+execute if score #scrap wl.v matches 70.. run data modify storage wl:ui t.c11 set value "white"
+data modify storage wl:ui t.c12 set value "dark_gray"
+execute if score #scrap wl.v matches 40.. run data modify storage wl:ui t.c12 set value "white"
+data modify storage wl:ui t.c13 set value "dark_gray"
+execute if score #scrap wl.v matches 24.. run data modify storage wl:ui t.c13 set value "white"
 function wl:trade/show_guns with storage wl:ui t

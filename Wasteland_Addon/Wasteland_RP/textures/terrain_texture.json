@@ -28,6 +28,9 @@
     "wl_dark": {
       "textures": "textures/blocks/wl/dark"
     },
+    "wl_riot": {
+      "textures": "textures/blocks/wl/riot"
+    },
     "wl_shiny": {
       "textures": "textures/blocks/wl/shiny"
     },
@@ -411,6 +414,90 @@
     },
     "wl_gas_pump_on_3": {
       "textures": "textures/blocks/wl/gas_pump_on_3"
+    },
+    "wl_gauge": {
+      "textures": "textures/blocks/wl/gauge"
+    },
+    "wl_gauge_1": {
+      "textures": "textures/blocks/wl/gauge_1"
+    },
+    "wl_gauge_2": {
+      "textures": "textures/blocks/wl/gauge_2"
+    },
+    "wl_gauge_3": {
+      "textures": "textures/blocks/wl/gauge_3"
+    },
+    "wl_gauge_on": {
+      "textures": "textures/blocks/wl/gauge_on"
+    },
+    "wl_gauge_on_1": {
+      "textures": "textures/blocks/wl/gauge_on_1"
+    },
+    "wl_gauge_on_2": {
+      "textures": "textures/blocks/wl/gauge_on_2"
+    },
+    "wl_gauge_on_3": {
+      "textures": "textures/blocks/wl/gauge_on_3"
+    },
+    "wl_brew": {
+      "textures": "textures/blocks/wl/brew"
+    },
+    "wl_brew_1": {
+      "textures": "textures/blocks/wl/brew_1"
+    },
+    "wl_brew_2": {
+      "textures": "textures/blocks/wl/brew_2"
+    },
+    "wl_brew_3": {
+      "textures": "textures/blocks/wl/brew_3"
+    },
+    "wl_brew_on": {
+      "textures": "textures/blocks/wl/brew_on"
+    },
+    "wl_brew_on_1": {
+      "textures": "textures/blocks/wl/brew_on_1"
+    },
+    "wl_brew_on_2": {
+      "textures": "textures/blocks/wl/brew_on_2"
+    },
+    "wl_brew_on_3": {
+      "textures": "textures/blocks/wl/brew_on_3"
+    },
+    "wl_cross": {
+      "textures": "textures/blocks/wl/cross"
+    },
+    "wl_cross_1": {
+      "textures": "textures/blocks/wl/cross_1"
+    },
+    "wl_cross_2": {
+      "textures": "textures/blocks/wl/cross_2"
+    },
+    "wl_cross_3": {
+      "textures": "textures/blocks/wl/cross_3"
+    },
+    "wl_cross_on": {
+      "textures": "textures/blocks/wl/cross_on"
+    },
+    "wl_cross_on_1": {
+      "textures": "textures/blocks/wl/cross_on_1"
+    },
+    "wl_cross_on_2": {
+      "textures": "textures/blocks/wl/cross_on_2"
+    },
+    "wl_cross_on_3": {
+      "textures": "textures/blocks/wl/cross_on_3"
+    },
+    "wl_vat": {
+      "textures": "textures/blocks/wl/vat"
+    },
+    "wl_vat_1": {
+      "textures": "textures/blocks/wl/vat_1"
+    },
+    "wl_vat_2": {
+      "textures": "textures/blocks/wl/vat_2"
+    },
+    "wl_vat_3": {
+      "textures": "textures/blocks/wl/vat_3"
     }
   }
 }

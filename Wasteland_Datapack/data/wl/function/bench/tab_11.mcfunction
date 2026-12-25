@@ -1,0 +1,16 @@
+function wl:bench/count_11
+data modify storage wl:ui d.c80 set value "dark_gray"
+execute if score #chassis wl.v matches 1.. if score #engine wl.v matches 1.. if score #propeller wl.v matches 1.. if score #wing wl.v matches 2.. if score #wheel wl.v matches 2.. if score #battery wl.v matches 1.. run data modify storage wl:ui d.c80 set value "white"
+data modify storage wl:ui d.c81 set value "dark_gray"
+execute if score #chassis wl.v matches 1.. if score #engine wl.v matches 2.. if score #rotor wl.v matches 1.. if score #battery wl.v matches 1.. if score #steel wl.v matches 10.. run data modify storage wl:ui d.c81 set value "white"
+data modify storage wl:ui d.c82 set value "dark_gray"
+execute if score #chassis wl.v matches 3.. if score #engine wl.v matches 2.. if score #propeller wl.v matches 2.. if score #wing wl.v matches 4.. if score #wheel wl.v matches 3.. if score #battery wl.v matches 2.. if score #steel wl.v matches 24.. run data modify storage wl:ui d.c82 set value "white"
+data modify storage wl:ui d.c83 set value "dark_gray"
+execute if score #chassis wl.v matches 2.. if score #engine wl.v matches 3.. if score #rotor wl.v matches 2.. if score #battery wl.v matches 2.. if score #steel wl.v matches 30.. run data modify storage wl:ui d.c83 set value "white"
+data modify storage wl:ui d.c84 set value "dark_gray"
+execute if score #steel wl.v matches 6.. if score #leather wl.v matches 2.. if score #stick wl.v matches 4.. run data modify storage wl:ui d.c84 set value "white"
+data modify storage wl:ui d.c85 set value "dark_gray"
+execute if score #steel wl.v matches 5.. if score #scrap wl.v matches 2.. run data modify storage wl:ui d.c85 set value "white"
+data modify storage wl:ui d.c86 set value "dark_gray"
+execute if score #steel wl.v matches 12.. if score #copper wl.v matches 4.. run data modify storage wl:ui d.c86 set value "white"
+function wl:bench/show_11 with storage wl:ui d

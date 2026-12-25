@@ -27,6 +27,9 @@ AMMO = dict(range=8, times=2)                     # what a powered bench this cl
 LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicle that stands still, and seconds it takes to pump a can
 CHARGER = dict(range=5, time=180)                 # fills an empty battery in this many seconds, whatever is parked this close
 PUMP = dict(range=4, most=8, start=(2, 5), every=180)      # a ruined gas station: cans in it at most and when it is found. With power another one comes up every so many seconds
+MEDIC = dict(range=4, effect=("regeneration", 1, 60))        # a medical station: everybody this close gets half a heart back about once a second
+REFINE_TIME = 8; REFINE = (("crude_oil", 1, "fuel_can", 1),)       # a refinery makes plastic too
+PLASTIC = 4
 CRUSH_TIME = 3                                    # seconds for each
 CRUSH = (("raw_iron", 1, "metal_dust", 2), ("scrap", 2, "metal_dust", 1), ("raw_copper", 1, "copper_wire", 8), ("old_tire", 1, "rubber", 2), ("bone", 1, "bone_meal", 6), ("gravel", 1, "sand", 1))      # what goes in, what comes out
 
@@ -49,6 +52,9 @@ MACHINES = {
     "crusher":   M("Crusher", "Turns ore and junk into more. Uses 30 W", 100, "waxed_copper_grate", use=30, turn=2, hook=1.3),
     "charger":   M("Charging Station", "Charges the electric car or bike parked next to it. Uses 30 W", 80, "waxed_copper_grate", use=30, turn=2, hook=1.6, box=(1.02, 1.6)),
     "gas_pump": M("Gas Pump", "Give it power, then tap it with an Empty Can or park next to it. Uses 10 W", 200, "red_concrete", use=10, turn=2, hook=1.75, box=(1.02, 1.75)),
+    "refinery":  M("Refinery", "Turns Cans of Crude Oil into fuel and plastic. Uses 40 W", 100, "waxed_copper_grate", use=40, turn=2, hook=1.7, box=(1.02, 1.7)),
+    "chem":      M("Chemistry Station", "Makes special ammo, bombs, medicine and acid. Uses 25 W", 80, "waxed_copper_grate", use=25, turn=2, hook=1.35),
+    "medstation": M("Medical Station", "Heals everybody within 4 blocks. Uses 15 W", 80, "waxed_copper_grate", use=15, turn=2, hook=1.5, box=(1.02, 1.5)),
     "tripwire":  M("Tripwire", "Lets power through when a zombie walks over it. Pieces that touch work as one", 20, "light[level=0]", box=(1.02, .3), hook=.2, turn=2),
     "motion":    M("Motion Sensor", "Lets power through when a zombie is within 12 blocks", 40, "waxed_lightning_rod", box=(.7, 1.02), hook=.95, turn=2),
 }
@@ -104,6 +110,15 @@ def textures():
         im, d = base((214, 218, 218), 4); edge(d, (244, 246, 246), (150, 156, 158)); R(d, 3, 2, 12, 12, (34, 38, 44)); d.polygon([(9, 3), (5, 8), (7, 8), (6, 11), (10, 6), (8, 6)], fill=c + (255,)); out[n] = im
     for n, c in (("gas_pump", (52, 58, 52)), ("gas_pump_on", (150, 236, 130))):
         im, d = base((172, 44, 38)); edge(d, (214, 86, 74), (104, 24, 22)); R(d, 3, 2, 12, 7, (30, 32, 34)); R(d, 4, 3, 11, 4, c); R(d, 4, 6, 8, 6, c); R(d, 3, 10, 12, 13, (206, 200, 186)); out[n] = im
+    for n, c in (("gauge", (44, 48, 54)), ("gauge_on", (240, 170, 60))):
+        im, d = base((150, 154, 150)); edge(d, (200, 204, 200), (92, 96, 94)); d.ellipse((3, 3, 12, 12), fill=(24, 26, 30, 255)); d.ellipse((5, 5, 10, 10), fill=c + (255,)); d.line((8, 8, 11, 4), fill=(230, 60, 50, 255)); out[n] = im
+    for n, c in (("brew", (72, 88, 80)), ("brew_on", (150, 236, 90))):
+        im, d = base((190, 214, 210), 4); edge(d, (230, 246, 242), (120, 140, 138)); R(d, 2, 6, 13, 14, c); R(d, 2, 6, 13, 6, tuple(min(255, q + 40) for q in c)); out[n] = im
+    for n, c in (("cross", (150, 60, 56)), ("cross_on", (240, 60, 52))):
+        im, d = base((226, 228, 224), 4); edge(d, (250, 250, 246), (164, 168, 164)); R(d, 6, 3, 9, 12, c); R(d, 3, 6, 12, 9, c); out[n] = im
+    im, d = base((94, 116, 88)); edge(d, (138, 162, 130), (54, 70, 50))
+    for y in (4, 11): R(d, 0, y, 15, y, (64, 82, 60))
+    out["vat"] = im
     return out
 FULL = ((0, 0, 0), (16, 16, 16))
 def machine(k, on):
@@ -124,6 +139,9 @@ def machine(k, on):
     if k == "crusher": return [(*FULL, "jaws"), ((0, 16, 0), (16, 20, 2), "box"), ((0, 16, 14), (16, 20, 16), "box"), ((0, 16, 2), (2, 20, 14), "box"), ((14, 16, 2), (16, 20, 14), "box"), ((12.5, 12, -.6), (14.5, 14, 0), "green" if on else "red")]
     if k == "charger": return [((0, 0, 0), (16, 2, 16), "dark"), ((2, 2, 4), (14, 24, 13), "white"), ((3, 11, 3.4), (13, 22, 4), "charge_on" if on else "charge"), ((2, 24, 4), (14, 25, 13), "live" if on else "dark"), ((14, 12, 7), (16, 17, 10), "dark"), ((14.6, 3, 8), (15.6, 12, 9), "rubber"), ((2, 3, 3.6), (14, 5, 4), "hazard")]
     if k == "gas_pump": return [((-.1, 0, -.1), (16.1, 2, 16.1), "box"), ((1, 2, 2), (15, 26, 14), "red"), ((2, 14, 1.4), (14, 25, 2), "gas_pump_on" if on else "gas_pump"), ((.5, 26, 1.5), (15.5, 28, 14.5), "white"), ((15, 13, 6), (17, 19, 10), "dark"), ((15.6, 3, 7.5), (16.6, 13, 8.5), "rubber"), ((2, 4, 1.6), (14, 11, 2), "white")]
+    if k == "refinery": return [((0, 0, 0), (16, 3, 16), "dark"), ((1, 3, 3), (9, 22, 13), "vat"), ((10, 3, 5), (15, 26, 11), "gate"), ((9, 17, 7), (10, 19, 9), "copper"), ((3, 22, 6), (7, 24, 10), "dark"), ((11, 26, 6.5), (14, 28, 9.5), "live" if on else "dark"), ((2, 9, 2.2), (8, 15, 3), "gauge_on" if on else "gauge"), ((1, 3.2, 1.6), (15, 5, 2.4), "hazard")]
+    if k == "chem": return [((0, 0, 0), (16, 13, 16), "gate"), ((-.2, 13, -.2), (16.2, 14.6, 16.2), "plate"), ((2, 14.6, 8), (7, 21, 13), "brew_on" if on else "brew"), ((3.6, 21, 9.6), (5.4, 23.6, 11.4), "white"), ((9.4, 14.6, 9), (12, 19, 11.6), "brew_on" if on else "brew"), ((12.8, 14.6, 4), (14.8, 18, 6), "brew"), ((2, 14.6, 2), (8, 15.6, 6), "dark"), ((3, 3, -.6), (13, 10, 0), "dial_on" if on else "dial")]
+    if k == "medstation": return [((1, 0, 3), (15, 3, 13), "dark"), ((2, 3, 4), (14, 24, 12), "white"), ((3, 11, 3.2), (13, 21, 4), "cross_on" if on else "cross"), ((3, 5, 3.4), (13, 8, 4), "dial_on" if on else "dial"), ((14, 14, 6), (15.6, 20, 10), "dark"), ((2, 24, 5), (14, 25, 11), "live" if on else "dark")]
     if k == "tripwire": return [((x, 0, 7), (x + 2, 4, 9), "hazard") for x in (0, 14)] + [((2, 2.4, 7.7), (14, 3, 8.3), "siren_on" if on else "rubber")]
     if k == "motion": return [((4, 0, 4), (12, 1.5, 12), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((3.5, 8, 5), (12.5, 15, 11), "box"), ((5, 9.5, 4), (11, 13.5, 5), "siren_on" if on else "green")]
 SHAPES = {k: machine(k, False) for k in MACHINES}

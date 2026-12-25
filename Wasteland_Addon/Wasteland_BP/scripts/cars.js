@@ -3,7 +3,7 @@ import { CARS, CAR_RULES as R, GUNS, MOBS, NAMES, SKILL_RULES, UP } from "./conf
 import { hurt } from "./guns.js";
 import { all } from "./roster.js";
 import { gain, perk, tail } from "./skills.js";
-import { passable } from "./undead.js";
+import { passable, shielded } from "./undead.js";
 import { blocked, count, give, take } from "./util.js";
 
 // Every tick this file works out where a car goes and pushes it there, with the same rules as on Java. Speeds are in 1/1000 blocks per tick and angles in 1/10 degree.
@@ -218,7 +218,7 @@ function half() {
 function shoot(c) {
   const dim = c.dimension, a = c.location, yaw = c.getRotation().y, r = yaw * Math.PI / 180, [up, fore] = UP.gun.at[c.typeId], from = { x: a.x - Math.sin(r) * fore, y: a.y + up, z: a.z + Math.cos(r) * fore };
   const near = dim.getEntities({ location: a, maxDistance: UP.gun.range, families: ["monster"], excludeTags: ["wl.tread"] }).filter(e => e.getComponent("minecraft:health")?.currentValue > 0).map(e => { const to = e.getHeadLocation(); return { e, to, d: Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) }; }).sort((p, q) => p.d - q.d).slice(0, 6);
-  const t = near.find(q => !blocked(dim, from, q.to, 0.4));
+  const t = near.find(q => !shielded(q.e, { x: q.to.x - from.x, y: 0, z: q.to.z - from.z }) && !blocked(dim, from, q.to, 0.4));
   if (!t) return;
   c.setDynamicProperty(ROUNDS, rounds(c) - 1);
   c.setProperty("wl:aim", Math.round(angle(Math.atan2(from.x - t.to.x, t.to.z - from.z) * 1800 / Math.PI - yaw * 10) / 10));

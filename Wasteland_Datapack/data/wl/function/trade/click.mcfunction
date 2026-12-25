@@ -3,11 +3,11 @@ scoreboard players set @s wl.use 0
 execute unless entity @e[type=minecraft:interaction,tag=wl.shop,distance=..7] run return run dialog clear @s
 data modify storage wl:ui t.msg set value " "
 data modify storage wl:ui t.col set value "gray"
-execute if score #use wl.v matches 200..211 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_guns,distance=..7] run function wl:trade/buy_guns
+execute if score #use wl.v matches 200..213 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_guns,distance=..7] run function wl:trade/buy_guns
 execute if score #use wl.v matches 260 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_guns,distance=..7] run function wl:trade/page_guns
-execute if score #use wl.v matches 212..225 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_garage,distance=..7] run function wl:trade/buy_garage
+execute if score #use wl.v matches 214..227 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_garage,distance=..7] run function wl:trade/buy_garage
 execute if score #use wl.v matches 261 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_garage,distance=..7] run function wl:trade/page_garage
-execute if score #use wl.v matches 226..233 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_doctor,distance=..7] run function wl:trade/buy_doctor
+execute if score #use wl.v matches 228..237 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_doctor,distance=..7] run function wl:trade/buy_doctor
 execute if score #use wl.v matches 262 if entity @e[type=minecraft:interaction,tag=wl.shop,tag=wl.w_doctor,distance=..7] run function wl:trade/page_doctor
 execute if score #use wl.v matches 300 run function wl:trade/sell
 execute if score #use wl.v matches 301 run function wl:trade/sell0

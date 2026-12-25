@@ -12,8 +12,10 @@ execute if data entity @s {IsBaby:1b} run return 0
 execute store result score #r wl.v run random value 1..1000
 # more of the special kinds after dark
 execute if score #night wl.v matches 1 store result score #r wl.v run random value 251..1000
-execute if score #r wl.v matches 701..840 run function wl:mob/make/runner
-execute if score #r wl.v matches 841..900 run function wl:mob/make/spitter
-execute if score #r wl.v matches 901..950 run function wl:mob/make/bomber
-execute if score #r wl.v matches 951..985 run function wl:mob/make/screamer
+execute if score #r wl.v matches 621..760 run function wl:mob/make/runner
+execute if score #r wl.v matches 761..820 run function wl:mob/make/spitter
+execute if score #r wl.v matches 821..870 run function wl:mob/make/bomber
+execute if score #r wl.v matches 871..905 run function wl:mob/make/screamer
+execute if score #r wl.v matches 906..940 run function wl:mob/make/riot
+execute if score #r wl.v matches 941..985 unless entity @s[tag=wl.horde] run function wl:mob/make/sleeper
 execute if score #r wl.v matches 986..1000 run function wl:mob/make/tank

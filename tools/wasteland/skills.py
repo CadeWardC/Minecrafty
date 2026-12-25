@@ -25,7 +25,7 @@ SKILLS = {
 XP = dict(kill=8, loot=15, repair=10, fix=5, ram=3, trip=20, drive=2,
           sneak=4, ambush=5, heal=3, dig=1, ore=6)     # sneak = every 2 seconds close to a zombie, heal = per point of health (half a heart), fix = car health per XP, trip = blocks per payout of "drive", ram = per point of damage the car takes
 AMMO = ("ammo_pistol", 6, 12)
-WORTH = {"steel": 2, "stick": .25, "bone_meal": .25, "paper": .25, "barrel": 5, "receiver": 5, "trigger": 5, "stock": 5, "magazine": 5, "lens": 5, "engine": 5, "wheel": 5, "battery": 5, "chassis": 5, "wing": 5, "propeller": 5, "rotor": 8, "copper_wire": .25, "circuit": 3}
+WORTH = {"steel": 2, "stick": .25, "bone_meal": .25, "paper": .25, "barrel": 5, "receiver": 5, "trigger": 5, "stock": 5, "magazine": 5, "lens": 5, "engine": 5, "wheel": 5, "battery": 5, "chassis": 5, "wing": 5, "propeller": 5, "rotor": 8, "copper_wire": .25, "circuit": 3, "plastic": .5}
 def craft_xp(cost): return max(1, round(sum(WORTH.get(k, 1) * n for k, n in cost.items())))
 TAB_SKILL = {"Defenses": "building", "Power": "building", "Machines": "building", "Salvage": "scavenging"}   # every other bench tab is mechanics
 DEATH = dict(skills=(3, 5), percent=(40, 60))      # a death hits this many skills at random, and each of them loses this much of its levels. Skills at level 0 are not picked

@@ -90,7 +90,7 @@ export function startWorld() {
   world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => {
     const effects = MEDS[itemStack.typeId];
     if (!effects) return;
-    const more = heal(source, itemStack.typeId, effects);
+    const more = effects.some(([id]) => id === "regeneration") ? heal(source, itemStack.typeId, effects) : 0;      // painkillers and the like heal nothing
     for (const [id, strength, time] of effects) source.addEffect("minecraft:" + id, time + (id === "regeneration" ? more : 0), { amplifier: strength, showParticles: false });
   });
 }

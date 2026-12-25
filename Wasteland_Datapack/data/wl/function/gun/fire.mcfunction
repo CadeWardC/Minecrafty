@@ -31,4 +31,5 @@ scoreboard players operation #ry wl.v *= #rec wl.v
 execute store result storage wl:gun r.y double 0.0001 run scoreboard players get #ry wl.v
 execute store result storage wl:gun r.p double -0.01 run scoreboard players get #rec wl.v
 function wl:gun/recoil with storage wl:gun r
+execute unless score @s wl.loud matches 1.. run function wl:gun/noise
 function wl:gun/hud

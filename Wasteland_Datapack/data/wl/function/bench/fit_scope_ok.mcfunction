@@ -1,1 +1,1 @@
-$return run execute if data storage wl:guns all.$(id).scope
+$return run execute if data storage wl:guns fit.$(id).scope

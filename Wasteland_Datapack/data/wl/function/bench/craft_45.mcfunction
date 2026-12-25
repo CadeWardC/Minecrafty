@@ -1,6 +1,6 @@
-function wl:bench/count_6
-execute if score #steel wl.v matches 6.. if score #battery wl.v matches 1.. if score #circuit wl.v matches 2.. if score #copper_wire wl.v matches 8.. if score #rubber wl.v matches 2.. run return run function wl:bench/make_45
-data modify storage wl:ui d.msg set value "Not enough. Charging Station needs 6 Steel Ingot, 1 Car Battery, 2 Circuit Board, 8 Copper Wire, 2 Rubber"
+function wl:bench/count_7
+execute if score #silicon wl.v matches 4.. if score #glass wl.v matches 3.. if score #circuit wl.v matches 1.. if score #steel wl.v matches 2.. run return run function wl:bench/make_45
+data modify storage wl:ui d.msg set value "Not enough. Solar Panel needs 4 Silicon, 3 Glass, 1 Circuit Board, 2 Steel Ingot"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_6
+function wl:bench/tab_7

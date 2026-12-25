@@ -71,6 +71,30 @@
       "wl:shell"
     ]
   },
+  "silenced": {
+    "subtitle": "subtitles.wl.silenced",
+    "sounds": [
+      "wl:silenced"
+    ]
+  },
+  "launch": {
+    "subtitle": "subtitles.wl.launch",
+    "sounds": [
+      "wl:launch"
+    ]
+  },
+  "blocked": {
+    "subtitle": "subtitles.wl.blocked",
+    "sounds": [
+      "wl:blocked"
+    ]
+  },
+  "zap": {
+    "subtitle": "subtitles.wl.zap",
+    "sounds": [
+      "wl:zap"
+    ]
+  },
   "hit": {
     "subtitle": "subtitles.wl.hit",
     "sounds": [

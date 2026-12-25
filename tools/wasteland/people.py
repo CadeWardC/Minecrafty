@@ -15,15 +15,15 @@ SAFE = dict(radius=24, height=24)
 # what is in a landed crate, and what a shot down helicopter leaves behind: like the containers in world.py
 M = "minecraft:"
 LOOT = {
-    "airdrop": [("rifle", 10, 1, 1), ("hunting", 8, 1, 1), ("lmg", 6, 1, 1), ("auto_shotgun", 8, 1, 1), ("sniper", 6, 1, 1), ("scope", 8, 1, 1), ("ammo_rifle", 30, 24, 48), ("ammo_shell", 14, 12, 24), ("ammo_magnum", 12, 12, 24), ("medkit", 16, 1, 2), ("turret", 8, 1, 2), ("steel", 18, 8, 20), ("fuel_can", 14, 1, 3), ("repair_kit", 14, 1, 3), ("barricade_steel", 10, 4, 10), ("mine", 10, 2, 5), (M+"golden_apple", 8, 1, 2), (M+"diamond", 6, 1, 3)],
+    "airdrop": [("rifle", 10, 1, 1), ("hunting", 8, 1, 1), ("lmg", 6, 1, 1), ("auto_shotgun", 8, 1, 1), ("sniper", 6, 1, 1), ("scope", 8, 1, 1), ("ammo_rifle", 30, 24, 48), ("ammo_shell", 14, 12, 24), ("ammo_magnum", 12, 12, 24), ("medkit", 16, 1, 2), ("launcher", 5, 1, 1), ("grenade", 10, 3, 6), ("ammo_ap", 10, 16, 32), ("turret", 8, 1, 2), ("steel", 18, 8, 20), ("fuel_can", 14, 1, 3), ("repair_kit", 14, 1, 3), ("barricade_steel", 10, 4, 10), ("mine", 10, 2, 5), (M+"golden_apple", 8, 1, 2), (M+"diamond", 6, 1, 3)],
     "hunter": [("rotor", 20, 1, 1), ("engine", 20, 1, 2), ("battery", 14, 1, 1), ("chassis", 10, 1, 1), ("steel", 24, 6, 14), ("scrap", 24, 8, 16), ("ammo_rifle", 24, 20, 40), ("fuel_can", 14, 1, 2), ("lmg", 5, 1, 1)]}
 ROLLS = dict(airdrop=(8, 11), hunter=(5, 7))
 
 # ---- traders: what they sell, as (item, how many, price in Scrap Metal). Scrap is the money ----
 TRADERS = {
-    "guns": dict(name="Gun Dealer", hello="Guns, ammo, no questions.", sells=[("ammo_pistol", 24, 12), ("ammo_magnum", 12, 14), ("ammo_shell", 8, 10), ("ammo_rifle", 20, 18), ("pistol", 1, 60), ("magnum", 1, 75), ("pump", 1, 90), ("smg", 1, 100), ("rifle", 1, 128), ("red_dot", 1, 24), ("scope", 1, 48), ("mine", 2, 24)]),
+    "guns": dict(name="Gun Dealer", hello="Guns, ammo, no questions.", sells=[("ammo_pistol", 24, 12), ("ammo_magnum", 12, 14), ("ammo_shell", 8, 10), ("ammo_rifle", 20, 18), ("pistol", 1, 60), ("magnum", 1, 75), ("pump", 1, 90), ("smg", 1, 100), ("rifle", 1, 128), ("red_dot", 1, 24), ("scope", 1, 48), ("silencer", 1, 70), ("flashlight", 1, 40), ("mine", 2, 24)]),
     "garage": dict(name="Mechanic", hello="If it has an engine, I can keep it running.", sells=[("fuel_can", 1, 14), ("repair_kit", 1, 16), ("steel", 4, 24), ("wheel", 1, 14), ("battery", 1, 20), ("engine", 1, 48), ("chassis", 1, 56), ("rotor", 1, 90), ("old_tire", 2, 8), ("cable", 2, 12), ("circuit", 1, 26), ("generator", 1, 110), ("barricade_steel", 2, 20), ("bike", 1, 128)]),
-    "doctor": dict(name="Doctor", hello="Sit down. Where does it hurt?", sells=[("bandage", 2, 10), ("medkit", 1, 32), ("bread", 4, 6), ("cooked_beef", 3, 9), ("golden_apple", 1, 48), ("water_bucket", 1, 20), ("oak_sapling", 2, 6), ("torch", 16, 5)])}
+    "doctor": dict(name="Doctor", hello="Sit down. Where does it hurt?", sells=[("bandage", 2, 10), ("medkit", 1, 32), ("painkillers", 1, 18), ("adrenaline", 1, 26), ("bread", 4, 6), ("cooked_beef", 3, 9), ("golden_apple", 1, 48), ("water_bucket", 1, 20), ("oak_sapling", 2, 6), ("torch", 16, 5)])}
 # what every trader pays Scrap Metal for: (item, how many, scrap)
 BUYS = [("rotten_flesh", 8, 1), ("steel", 4, 10), ("crude_oil", 1, 3), ("engine", 1, 14), ("battery", 1, 5), ("receiver", 1, 8), ("lens", 1, 2), ("pistol", 1, 16), ("pump", 1, 24), ("smg", 1, 24), ("rifle", 1, 40), ("iron_ingot", 4, 5), ("gold_ingot", 2, 6), ("diamond", 1, 12), ("emerald", 1, 8)]
 # the game's own items in those lists: name, Bedrock picture

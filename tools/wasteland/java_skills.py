@@ -195,6 +195,7 @@ def build(B):
 
     # ---- medic. The advancement comes before the medicine works, so the missing health is still missing ----
     for k, d in MEDS.items():
+        if not any(e == "regeneration" for e, _, _ in d["effects"]): continue          # painkillers and the like heal nothing
         regen = next(t for e, a, t in d["effects"] if e == "regeneration"); points = sum(t * 2 ** a // 50 if e == "regeneration" else 4 * 2 ** a for e, a, t in d["effects"])
         w(DP, f"data/wl/advancement/{k}.json", {"criteria": {"use": {"trigger": "minecraft:consume_item", "conditions": {"item": {"predicates": {"minecraft:custom_data": {"wl": k}}}}}}, "rewards": {"function": f"wl:skill/{k}"}})
         fn(f"skill/{k}", f"""

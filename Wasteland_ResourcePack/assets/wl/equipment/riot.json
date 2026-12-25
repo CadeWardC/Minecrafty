@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:riot"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:riot"
+      }
+    ]
+  }
+}

@@ -1,7 +1,8 @@
 """Wasteland: the one place for items, prices and recipes. Both editions are built from this file."""
-from guns import GUNS, SCOPES
+from guns import GUNS, SCOPES, PARTS, SPECIAL
 from undead import DEVICES
 from cars import CARS, UPGRADES
+from gear import BOMBS, PIECES
 NS = "wl"
 
 # ---- items: key -> (name, java base item, stack size, tooltip) ----
@@ -53,12 +54,22 @@ ITEMS = {
     "circuit":      ("Circuit Board", "music_disc_5", 64, "The brain of a machine"),
     "cable":        ("Power Cable", "music_disc_5", 64, "Tap one machine, then the next. Reaches 16 blocks"),
     "metal_dust":   ("Metal Dust", "music_disc_11", 64, "Out of a crusher. Smelt into steel"),
+    # oil and chemistry
+    "plastic":      ("Plastic", "music_disc_5", 64, "Out of a refinery. Gun parts, armor, medicine"),
+    "painkillers":  ("Painkillers", "music_disc_5", 16, "You take 20% less damage for a minute"),
+    "adrenaline":   ("Adrenaline", "music_disc_5", 16, "Much faster for 30 seconds"),
+    **{d["item"]: (d["name"], "music_disc_5", 64, d["tip"] + ". Fits every gun. Keep it in your hotbar to load it") for d in SPECIAL.values()},
+    **{k: (d["name"], "music_disc_5", 16, d["tip"]) for k, d in BOMBS.items()},
+    **{k: (d["name"], "music_disc_5", 16, d["tip"]) for k, d in PARTS.items()},
+    **{k: (d["name"], "music_disc_5", 1, d["tip"]) for k, d in PIECES.items()},
     # car upgrades: use one on a car and it stays on
     **{k: (u["name"], "music_disc_5", 16, u["tip"]) for k, u in UPGRADES.items()},
 }
 # seconds to use, and (effect, strength - 1, ticks). Instant health I is 2 hearts, regeneration II gives back half a heart every 25 ticks
 MEDS = {"bandage": dict(time=1.6, effects=[("instant_health", 0, 1), ("regeneration", 1, 100)]),
-        "medkit":  dict(time=2.8, effects=[("instant_health", 1, 1), ("regeneration", 1, 300)])}
+        "medkit":  dict(time=2.8, effects=[("instant_health", 1, 1), ("regeneration", 1, 300)]),
+        "painkillers": dict(time=1.2, effects=[("resistance", 0, 1200), ("absorption", 0, 1200)]),
+        "adrenaline":  dict(time=.8, effects=[("speed", 2, 600), ("jump_boost", 0, 600)])}
 BENCH = ("Gunsmithing Bench", "Place it, then right-click. Sneak and punch to pick it up")
 
 # ---- vanilla ingredients: key -> (name, java item or tag, bedrock ids) ----
@@ -101,6 +112,23 @@ TABS = [
         ("red_dot", 1, {"steel": 1, "lens": 1, "redstone": 2}),
         ("scope", 1, {"steel": 2, "lens": 2}),
         ("sniper", 1, {"steel": 3, "lens": 4}),
+    ]),
+    ("Accessories", "light_purple", [
+        ("silencer", 1, {"steel": 3, "plastic": 2}),
+        ("ext_mag", 1, {"magazine": 1, "steel": 1, "plastic": 2}),
+        ("flashlight", 1, {"lens": 1, "glass": 1, "copper_wire": 2, "plastic": 1}),
+        ("laser", 1, {"lens": 2, "circuit": 1, "copper_wire": 2, "plastic": 1}),
+        ("launcher", 1, {"barrel": 2, "trigger": 1, "steel": 6, "plastic": 3}),
+    ]),
+    ("Armor", "blue", [
+        ("scrap_helmet", 1, {"scrap": 6, "leather": 1}),
+        ("scrap_chestplate", 1, {"scrap": 12, "leather": 3}),
+        ("scrap_leggings", 1, {"scrap": 10, "leather": 2}),
+        ("scrap_boots", 1, {"scrap": 5, "leather": 1}),
+        ("plastic_helmet", 1, {"plastic": 5, "steel": 1, "leather": 1}),
+        ("plastic_chestplate", 1, {"plastic": 9, "steel": 3, "leather": 1}),
+        ("plastic_leggings", 1, {"plastic": 7, "steel": 2, "leather": 1}),
+        ("plastic_boots", 1, {"plastic": 4, "steel": 1, "leather": 1}),
     ]),
     ("Ammo", "gold", [
         ("gunpowder", 3, {"coal": 1, "bone_meal": 2, "flint": 1}),
@@ -146,6 +174,9 @@ TABS = [
         ("power_bench", 1, {"steel": 8, "scrap": 8, "circuit": 2, "copper_wire": 6}),
         ("lift", 1, {"steel": 12, "engine": 1, "circuit": 1, "rubber": 2}),
         ("charger", 1, {"steel": 6, "battery": 1, "circuit": 2, "copper_wire": 8, "rubber": 2}),
+        ("refinery", 1, {"steel": 14, "engine": 1, "circuit": 2, "copper_wire": 6, "glass": 2}),
+        ("chem", 1, {"steel": 8, "glass": 6, "circuit": 1, "copper_wire": 4}),
+        ("medstation", 1, {"steel": 6, "plastic": 4, "medkit": 1, "circuit": 2, "copper_wire": 4}),
         ("crusher", 1, {"steel": 12, "engine": 1, "circuit": 1, "copper_wire": 4}),
         ("tripwire", 4, {"steel": 1, "copper_wire": 3}),
         ("motion", 1, {"steel": 2, "circuit": 1, "lens": 1, "copper_wire": 2}),
@@ -179,6 +210,18 @@ TABS = [
         ("rotor", 1, {"steel": 12, "copper": 4}),
     ]),
     # always worth less steel than the iron that went in, so there is no loop
+    ("Chemistry", "dark_aqua", [
+        ("ammo_fire", 20, {"steel": 2, "gunpowder": 3, "fat": 2}),
+        ("ammo_shock", 20, {"steel": 2, "gunpowder": 2, "copper_wire": 4, "acid": 1}),
+        ("ammo_ap", 20, {"steel": 5, "gunpowder": 4}),
+        ("pipe_bomb", 2, {"steel": 2, "gunpowder": 5, "copper_wire": 1}),
+        ("molotov", 2, {"glass": 2, "fat": 3, "paper": 1}),
+        ("grenade", 3, {"steel": 3, "gunpowder": 6, "plastic": 1}),
+        ("medkit", 1, {"bandage": 3, "acid": 1, "plastic": 1}),
+        ("painkillers", 2, {"bone_meal": 2, "redstone": 1, "plastic": 1}),
+        ("adrenaline", 1, {"acid": 1, "redstone": 2, "plastic": 1}),
+        ("acid", 2, {"gunpowder": 2, "copper": 1, "glass": 1}),
+    ]),
     ("Salvage", "green", [
         ("scrap", 2, {"bucket": 1}),
         ("scrap", 4, {"minecart": 1}),
@@ -186,6 +229,7 @@ TABS = [
         ("scrap", 1, {"rail": 4}),
     ]),
 ]
+CHEM = "Chemistry"           # this one opens at a Chemistry Station with power, not at the bench
 RECIPES = [(t, r, n, c) for t, (_, _, rs) in enumerate(TABS) for r, n, c in rs]      # index = recipe id
 
 def label(tab, r, n, c):

@@ -1,10 +1,11 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { benchComponent } from "./bench.js";
-import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_POWER, KIT_UP, SCOPES } from "./config.js";
+import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
 import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
 import { barricadeComponent, startDefense, trapComponent, turretComponent } from "./defense.js";
+import { startGear } from "./gear.js";
 import { startGuns } from "./guns.js";
 import { startHavens } from "./havens.js";
 import { callDrop, callHunter, startRaids, whereDrop } from "./raid.js";
@@ -19,8 +20,8 @@ import { give } from "./util.js";
 
 IDS.gun_bench = ["wl:gun_bench"];
 const KIT = { gun_bench: 1, steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
-const bare = Object.values(GUNS).filter(g => g.scope === "none");
-const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(g => [g.ammo, 128]), ...Object.keys(SCOPES).map(s => [s, 3])]);
+const bare = Object.values(GUNS).filter(g => g.scope === "none" && !g.sil && g.rail === "none");
+const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(g => [g.ammo, 128]), ...[...Object.keys(SCOPES), ...Object.keys(PARTS)].map(s => [s, 3]), ["grenade", 16]]);
 
 const KIT_DEFENSE = { barricade_wood: 32, barricade_steel: 32, spikes: 16, wire: 16, mine: 16, turret: 4, repair_kit: 8, ammo_pistol: 64, bandage: 8, medkit: 4 };
 
@@ -39,9 +40,10 @@ system.beforeEvents.startup.subscribe(e => {
     return { status: CustomCommandStatus.Success };
   });
   kit("wl:kit", "Testing: a bench and enough material to try everything", KIT);
-  kit("wl:kit_guns", "Testing: every gun, scopes and plenty of ammo", KIT_GUNS);
+  kit("wl:kit_guns", "Testing: every gun, scopes, accessories and plenty of ammo", KIT_GUNS);
   kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
   kit("wl:kit_power", "Testing: generators, cables and everything on them", KIT_POWER);
+  kit("wl:kit_oil", "Testing: bombs, special ammo, armor and medicine", KIT_OIL);
   kit("wl:kit_cars", "Testing: every car, fuel and repairs", KIT_CARS);
   kit("wl:kit_upgrades", "Testing: car upgrades, enough for every car", KIT_UP);
   kit("wl:kit_air", "Testing: every plane and helicopter, fuel and repairs", KIT_AIR);
@@ -74,6 +76,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 startRoster();
 startDrops();
 startGuns();
+startGear();
 startUndead();
 startDefense();
 startPower();

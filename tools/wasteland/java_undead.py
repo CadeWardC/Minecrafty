@@ -1,10 +1,11 @@
 """Java zombies, hordes, base damage, barricades, traps and turrets. Called by build_java.py, which passes its helpers."""
 import json, os, zipfile
 import power as P
+import guns, gear
 import undead as U
 from java_skills import PERK
 from cars import HITS, HUSH
-from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, HORDE, NIGHT, LIMIT, TOUGH, TRAP, TURRET
+from undead import MOBS, DEVICES, SPIT, ROCK, BLAST, SCREAM, SHIELD, AWAKE, HORDE, NIGHT, LIMIT, TOUGH, TRAP, TURRET
 
 def build(B):
     w, fn, T, J, DP, RP, OV, pred, stack, comps = (B[k] for k in ("w", "fn", "T", "J", "DP", "RP", "OV", "pred", "stack", "comps"))
@@ -21,6 +22,7 @@ def build(B):
     execute as @e[type=minecraft:zombie,tag=wl.bomber,tag=!wl.boomed] at @s run function wl:mob/bomber
     execute as @e[type=minecraft:item_display,tag=wl.fusebox] run function wl:mob/fusebox
     execute as @e[type=minecraft:item_display,tag=wl.shot] at @s run function wl:mob/shot
+    execute as @e[type=minecraft:item_display,tag=wl.bomb] at @s run function wl:bomb/tick
     execute as @e[type=minecraft:marker,tag=wl.put] at @s align xyz positioned ~.5 ~ ~.5 run function wl:dev/place
     scoreboard players add #tick {V} 1
     execute if score #tick {V} matches 20.. run scoreboard players set #tick {V} 0
@@ -40,6 +42,7 @@ def build(B):
     execute store result score #grief {V} run gamerule mob_griefing
     execute as @e[type=#wl:diggers,tag=wl.z] at @s run function wl:mob/think
     execute as @e[type=minecraft:marker,tag=wl.pool] at @s run function wl:mob/pool
+    execute as @e[type=minecraft:marker,tag=wl.fire] at @s run function wl:bomb/burn
     execute as @e[type=minecraft:item_display,tag=wl.crack] at @s run function wl:mob/crack_age
     """)
     fn("undead/devices", "execute as @e[type=minecraft:item_display,tag=wl.dev] at @s run function wl:dev/tick")
@@ -47,7 +50,7 @@ def build(B):
     # ------------------------------------------------------------ new zombies: weighted roll
     lo, rolls = 1, []
     for k, m in MOBS.items():
-        if k != "walker": rolls.append(f"execute if score #r {V} matches {lo}..{lo + m['weight'] - 1} run function wl:mob/make/{k}")
+        if k != "walker": rolls.append(f"execute if score #r {V} matches {lo}..{lo + m['weight'] - 1} {'unless entity @s[tag=wl.horde] ' if k == 'sleeper' else ''}run function wl:mob/make/{k}")
         lo += m["weight"]
     fn("mob/new", f"""
     tag @s add wl.z
@@ -79,9 +82,9 @@ def build(B):
     scoreboard players set #sly {V} 0
     execute if entity @a[scores={{wl.stealth=1..}}] run scoreboard players set #sly {V} 1
     execute if entity @a[tag=wl.hush] run scoreboard players set #sly {V} 1
-    execute if score #sly {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.horde] at @s run function wl:mob/notice
+    execute if score #sly {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.horde,tag=!wl.asleep] at @s run function wl:mob/notice
     execute if score #sly {V} matches 0 as @e[type=#wl:diggers,tag=wl.z,scores={{wl.quiet=1..}}] at @s run function wl:mob/notice
-    execute if score #night {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.night] run function wl:night/on
+    execute if score #night {V} matches 1 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.night,tag=!wl.asleep] run function wl:night/on
     execute if score #night {V} matches 0 as @e[type=#wl:diggers,tag=wl.night] run function wl:night/off
     """)
     # nothing is said when the world starts
@@ -118,7 +121,7 @@ def build(B):
     # a skin is a set of armour with no protection that covers the whole body
     for k in SPECIAL:
         m = MOBS[k]; worn = lambda slot: {"id": "minecraft:music_disc_5", "count": 1, "components": {"minecraft:equippable": {"slot": slot, "asset_id": f"wl:{k}", "damage_on_hurt": False}, "!minecraft:jukebox_playable": {}}}
-        nbt = J({"DeathLootTable": f"wl:entities/{k}", "equipment": {s: worn(s) for s in ("head", "chest", "legs")}, "drop_chances": {s: 0.0 for s in ("head", "chest", "legs")}})[:-1] + f",Health:{m['hp']}f,CanPickUpLoot:0b,CanBreakDoors:0b" + "}"
+        nbt = J({"DeathLootTable": f"wl:entities/{k}", "equipment": {**{s: worn(s) for s in ("head", "chest", "legs")}, **({"mainhand": {"id": "minecraft:music_disc_5", "count": 1, "components": {"minecraft:item_model": "wl:riot_shield"}}} if k == "riot" else {})}, "drop_chances": {s: 0.0 for s in ("head", "chest", "legs", *(["mainhand"] if k == "riot" else []))}})[:-1] + f",Health:{m['hp']}f,CanPickUpLoot:0b,CanBreakDoors:0b" + "}"
         fn(f"mob/make/{k}", f"""
         tag @s add wl.typed
         tag @s add wl.{k}
@@ -127,13 +130,60 @@ def build(B):
         attribute @s minecraft:attack_damage base set {m['damage']}
         attribute @s minecraft:scale base set {m['scale']}
         scoreboard players set @s wl.dig {m['dig']}
-        """ + ("attribute @s minecraft:knockback_resistance base set 1\nattribute @s minecraft:attack_knockback base set 1.5\nattribute @s minecraft:step_height base set 1.1\nplaysound wl:roar hostile @a ~ ~ ~ 3\n" if k == "tank" else "") + f"data merge entity @s {nbt}" + ('\nexecute at @s run summon minecraft:item_display ~ ~ ~ {Tags:["wl.fusebox","wl.new"]}\nexecute at @s run ride @e[type=minecraft:item_display,tag=wl.new,distance=..1,limit=1] mount @s\nexecute at @s run tag @e[type=minecraft:item_display,tag=wl.new,distance=..4] remove wl.new' if k == "bomber" else ""))
+        """ + ("attribute @s minecraft:knockback_resistance base set 1\nattribute @s minecraft:attack_knockback base set 1.5\nattribute @s minecraft:step_height base set 1.1\nplaysound wl:roar hostile @a ~ ~ ~ 3\ntag @s add wl.hard\n" if k == "tank" else "tag @s add wl.hard\n" if k == "riot" else "tag @s add wl.asleep\nattribute @s minecraft:follow_range base set 0\n" if k == "sleeper" else "") + f"data merge entity @s {nbt}" + ('\nexecute at @s run summon minecraft:item_display ~ ~ ~ {Tags:["wl.fusebox","wl.new"]}\nexecute at @s run ride @e[type=minecraft:item_display,tag=wl.new,distance=..1,limit=1] mount @s\nexecute at @s run tag @e[type=minecraft:item_display,tag=wl.new,distance=..4] remove wl.new' if k == "bomber" else ""))
         fn(f"spawn/{k}", f'summon minecraft:zombie ~ ~ ~ {{Tags:["wl.fresh","wl.typed","wl.z"]}}\nexecute as @e[type=minecraft:zombie,tag=wl.fresh,distance=..2] run function wl:mob/new_typed\nexecute as @e[type=minecraft:zombie,tag=wl.fresh,distance=..2] at @s run function wl:mob/make/{k}\ntag @e[tag=wl.fresh,distance=..2] remove wl.fresh')
     fn("spawn/walker", 'summon minecraft:zombie ~ ~ ~ {Tags:["wl.typed"]}')
     fn("mob/new_typed", f"scoreboard players set @s wl.chase 0\nscoreboard players set @s wl.pw 0\nattribute @s minecraft:follow_range base set {NIGHT['sight'][0]}\nscoreboard players set @s wl.quiet 0\nexecute if score #sly {V} matches 1 at @s run function wl:mob/notice")
 
     # ------------------------------------------------------------ twice a second: chase, dig, special moves
+    # ---- sleepwalkers see and hear nothing. A light or a blow wakes them
+    fn("mob/doze", f"""
+    execute store result score #h {V} run data get entity @s Health
+    execute if score #h {V} matches ..{MOBS['sleeper']['hp'] - 1} run function wl:mob/wake
+    """)
+    fn("mob/wake", f"""
+    execute unless entity @s[tag=wl.asleep] run return 0
+    tag @s remove wl.asleep
+    attribute @s minecraft:follow_range base set {NIGHT['sight'][0]}
+    attribute @s minecraft:movement_speed base set {AWAKE['speed']}
+    playsound minecraft:entity.zombie_villager.ambient hostile @a ~ ~ ~ 1.5 .6
+    particle minecraft:angry_villager ~ ~1.9 ~ .2 .1 .2 0 3
+    execute unless entity @p[distance=..{AWAKE['near'] * 2},{ALIVE}] run return 0
+    tag @p[distance=..{AWAKE['near'] * 2},{ALIVE}] add wl.hunted
+    function wl:horde/hunt
+    tag @a[tag=wl.hunted] remove wl.hunted
+    """)
+    # ---- riot zombies: bullets from the front hit the shield, unless something stuns them. #from = which way the bullet flies, 1 in #blocked
+    fn("mob/shield_shot", f"execute store result score #from {V} run data get entity @a[tag=wl.shooter,limit=1] Rotation[0]\nfunction wl:mob/shield\nexecute if score #blocked {V} matches 1 run function wl:mob/clang")
+    fn("mob/clang", "playsound wl:blocked hostile @a ~ ~ ~ 1 1\nparticle minecraft:crit ~ ~ ~ .1 .1 .1 .2 4")
+    fn("mob/shield", f"""
+    scoreboard players set #blocked {V} 0
+    execute if data entity @s active_effects[{{id:"minecraft:slowness",amplifier:{SHIELD['stun']}b}}] run return 0
+    execute store result score #yaw {V} run data get entity @s Rotation[0]
+    scoreboard players operation #yaw {V} -= #from {V}
+    scoreboard players add #yaw {V} 900
+    scoreboard players set #w {V} 360
+    scoreboard players operation #yaw {V} %= #w {V}
+    # 0 = shot in the face, 180 = in the back
+    execute if score #yaw {V} matches ..{SHIELD['front']} run scoreboard players set #blocked {V} 1
+    execute if score #yaw {V} matches {360 - SHIELD['front']}.. run scoreboard players set #blocked {V} 1
+    """)
+    # the same for a gun without a player: runs as the zombie, from the gun, looking at the zombie
+    fn("mob/shield_gun", f"""
+    summon minecraft:marker ~ ~ ~ {{Tags:["wl.eye"]}}
+    tp @e[type=minecraft:marker,tag=wl.eye,limit=1] ~ ~ ~ ~ ~
+    execute store result score #from {V} run data get entity @e[type=minecraft:marker,tag=wl.eye,limit=1] Rotation[0]
+    kill @e[type=minecraft:marker,tag=wl.eye]
+    function wl:mob/shield
+    """)
+    fn("mob/shock", f"""
+    execute unless entity @s[tag=wl.tank] run effect give @s minecraft:slowness {guns.SPECIAL['shock']['stun'] // 20} {SHIELD['stun']} true
+    execute if entity @s[tag=wl.tank] run effect give @s minecraft:slowness {guns.SPECIAL['shock']['stun'] // 20} 1 true
+    execute at @s run particle minecraft:electric_spark ~ ~1 ~ .3 .5 .3 .1 8
+    execute at @s run playsound wl:zap hostile @a ~ ~ ~ .7 1
+    """)
     fn("mob/think", f"""
+    execute if entity @s[tag=wl.asleep] run return run function wl:mob/doze
     scoreboard players set #seen {V} 0
     execute on target if entity @s[type=minecraft:player,{ALIVE}] run function wl:mob/prey
     # seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works
@@ -330,7 +380,7 @@ def build(B):
     execute if score @s wl.pw matches 1.. run return 0
     tag @s remove wl.screaming
     scoreboard players set @s wl.pw {SCREAM['wait']}
-    execute as @e[type=#wl:diggers,tag=wl.z,distance=..48] run scoreboard players set @s wl.chase {U.CHASE}
+    execute as @e[type=#wl:diggers,tag=wl.z,tag=!wl.asleep,distance=..48] run scoreboard players set @s wl.chase {U.CHASE}
     scoreboard players set #n {V} {SCREAM['calls']}
     execute as @a[tag=wl.prey,limit=1] at @s run function wl:horde/call
     """)
@@ -476,6 +526,9 @@ def build(B):
     for name, X in (("turret", TURRET), ("strong", P.BOOST)): fn(f"dev/aim_{name}", f"""
     execute if score #shot {V} matches 1 run return 0
     execute unless data entity @s {{DeathTime:0s}} run return 0
+    scoreboard players set #blocked {V} 0
+    execute if entity @s[tag=wl.riot] run function wl:mob/shield_gun
+    execute if score #blocked {V} matches 1 run return 0
     scoreboard players set #left {V} {X['range'] * 2 + 2}
     function wl:dev/los
     """)
@@ -551,9 +604,11 @@ def build(B):
             for i in (1, 2, 3): put(f"{k}_{i}", model(U.SHAPES[k], i))
     w(RP, "assets/wl/items/empty.json", {"model": {"type": "minecraft:empty"}})
     put("turret_head", model(U.TURRET_HEAD))
+    # held in an outstretched arm it stands upright in front of the whole zombie
+    shield = model(U.RIOT_SHIELD); shield["display"] = {f"thirdperson_{h}hand": {"rotation": [0, 0, 0], "translation": [-6, 0, 3], "scale": [1, 1, 1]} for h in ("right", "left")}; shield["gui_light"] = "front"; put("riot_shield", shield)
     put("turret_item", {**model([((3, 0, 3), (13, 6, 13), "crate")] + [((a[0], a[1] + 6, a[2]), (b[0], b[1] + 6, b[2]), t) for a, b, t in U.TURRET_HEAD])})
     for i in range(10): put(f"crack_{i}", {"parent": "minecraft:block/block", "textures": {"particle": f"wl:block/crack_{i}", "c": f"wl:block/crack_{i}"}, "elements": [{"from": [-.06] * 3, "to": [16.06] * 3, "faces": {f: {"texture": "#c", "uv": [0, 0, 16, 16]} for f in ("north", "south", "east", "west", "up", "down")}}]})
-    import guns
+    pass
     guns.write_sounds(os.path.join(RP, "assets/wl/sounds"), U.sounds())
     label = dict(scream="Screamer screams", roar="Tank roars", horde="Horde howls", turret="Turret fires", alarm="Alarm rings")
     p = os.path.join(RP, "assets/wl/sounds.json"); s = json.load(open(p)); s.update({k: {"subtitle": f"subtitles.wl.{k}", "sounds": [f"wl:{k}"]} for k in label}); w(RP, "assets/wl/sounds.json", s)

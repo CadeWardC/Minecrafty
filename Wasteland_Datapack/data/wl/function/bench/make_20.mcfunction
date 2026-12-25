@@ -4,12 +4,12 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_20
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Magazine"},minecraft:item_model="wl:magazine",minecraft:lore=[{"text": "Gun part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "magazine"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Plastic Helmet"},minecraft:item_model="wl:plastic_helmet",minecraft:lore=[{"text": "Light, and tougher than iron. Armor 3", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "plastic_helmet"},minecraft:max_stack_size=1,minecraft:max_damage=230,minecraft:damage=0,minecraft:rarity="common",!minecraft:jukebox_playable,minecraft:equippable={"slot": "head", "asset_id": "wl:plastic_armor", "equip_sound": "minecraft:item.armor.equip_leather"},minecraft:attribute_modifiers=[{"type": "minecraft:armor", "id": "wl:armor_head", "amount": 3, "operation": "add_value", "slot": "head"}]] 1
 
-data modify storage wl:ui d.msg set value "Made Magazine"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Magazine and kept the materials"
+data modify storage wl:ui d.msg set value "Made Plastic Helmet"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Plastic Helmet and kept the materials"
 
-scoreboard players set #xp wl.v 3
+scoreboard players set #xp wl.v 6
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1

@@ -1,25 +1,34 @@
 import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
-import { GUNS, HEADS, SCOPES } from "./config.js";
+import { GUNS, HEADS, PARTS, SCOPES, SPECIAL } from "./config.js";
+import { noise, send, switchLight } from "./gear.js";
 import { safe } from "./havens.js";
 import { ambush, gain, perk, tail } from "./skills.js";
-import { count, inventory, take, wall } from "./util.js";
+import { shielded, shock } from "./undead.js";
+import { count, give, inventory, take, wall } from "./util.js";
 
-// Hold use to fire, sneak to aim, punch the air (left click) to reload.
-const AMMO = "wl:ammo";
+// Hold use to fire, sneak to aim, punch the air (left click) to reload. Punching while aiming works what is under the barrel.
+const AMMO = "wl:ammo", BIG = "wl:big", KIND = "wl:kind";
+const HARD = ["wl:tank", "wl:riot"];
+const magOf = (g, big) => big ? Math.floor(g.mag * PARTS.ext_mag.mag) : g.mag;
 const states = new Map();
 const hand = p => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 
 /** A gun item with rounds in it and its numbers in the tooltip. */
-export function makeGun(id, ammo = 0) {
-  const it = new ItemStack(id);
+export function makeGun(id, ammo = 0, big = false, kind = "none") {
+  const it = new ItemStack(id), g = GUNS[id];
   it.setDynamicProperty(AMMO, ammo);
-  it.setLore(GUNS[id].tooltip.map(l => "§r§7" + l));
+  if (big) it.setDynamicProperty(BIG, true);
+  if (kind !== "none") it.setDynamicProperty(KIND, kind);
+  const lines = big ? g.tooltip.map(l => l.replace(/Magazine \d+/, "Magazine " + magOf(g, true))) : [...g.tooltip];
+  if (big) { const at = lines.findIndex(l => l.startsWith("Fitted: ")); if (at < 0) lines.push("Fitted: " + PARTS.ext_mag.name); else lines[at] += ", " + PARTS.ext_mag.name; }
+  it.setLore(lines.map(l => "§r§7" + l));
   return it;
 }
 
 function newState(p, item) {
-  return { id: item.typeId, slot: p.selectedSlotIndex, gun: GUNS[item.typeId], ammo: item.getDynamicProperty(AMMO) ?? 0, saved: true, next: 0, using: false, reloadAt: 0, aiming: false, hudAt: 0 };
+  const gun = GUNS[item.typeId], big = !!item.getDynamicProperty(BIG);
+  return { id: item.typeId, slot: p.selectedSlotIndex, gun, big, mag: magOf(gun, big), kind: item.getDynamicProperty(KIND) ?? "none", ammo: item.getDynamicProperty(AMMO) ?? 0, saved: true, next: 0, using: false, reloadAt: 0, aiming: false, hudAt: 0 };
 }
 
 /** Rounds are counted here while shooting and written to the item afterwards, because changing the item stops the trigger. */
@@ -29,6 +38,7 @@ function save(p, st) {
   const c = inventory(p), it = c?.getItem(st.slot);
   if (it?.typeId !== st.id) return;
   it.setDynamicProperty(AMMO, st.ammo);
+  it.setDynamicProperty(KIND, st.kind === "none" ? undefined : st.kind);
   c.setItem(st.slot, it);
 }
 
@@ -43,33 +53,52 @@ function putAway(p, st) {
   states.delete(p.id);
 }
 
+const rounds = (st, kind = st.kind) => SPECIAL[kind]?.item ?? st.gun.ammo;
+/** What goes in next: special rounds out of the hotbar first, then normal ones. The last special ones in the gun are shot first. */
+function choose(p, st) {
+  const c = inventory(p);
+  for (const [k, d] of Object.entries(SPECIAL)) for (let i = 0; i < 9; i++) if (c?.getItem(i)?.typeId === "wl:" + d.item) return k;
+  if (st.kind === "none" || (!count(p, rounds(st)) && st.ammo > 0) || !count(p, st.gun.ammo)) return st.kind;
+  return "none";
+}
+
 function hud(p, st) {
   st.hudAt = system.currentTick + 20;
-  const left = count(p, st.gun.ammo), nm = `§7${st.gun.name}   `;
+  const left = count(p, rounds(st, st.ammo > 0 ? st.kind : choose(p, st))), nm = `§7${st.gun.name}   `;
   const low = st.ammo > 0 ? "§f" : "§c";
   const note = st.reloadAt ? "   §eReloading" : st.ammo > 0 ? "" : left ? "   §ePunch to reload" : "";
-  p.onScreenDisplay.setActionBar(st.ammo <= 0 && !left ? `${nm}§cOut of ammo${tail(p)}` : `${nm}${low}${st.ammo} §8/ §7${left}${note}${tail(p)}`);
+  const what = SPECIAL[st.kind] && st.ammo > 0 ? `  §6${SPECIAL[st.kind].short}` : "";
+  p.onScreenDisplay.setActionBar(st.ammo <= 0 && !left ? `${nm}§cOut of ammo${tail(p)}` : `${nm}${low}${st.ammo} §8/ §7${left}${what}${note}${tail(p)}`);
 }
 
 // ---- reloading ----
 export function startReload(p) {
   const st = states.get(p.id);
-  if (!st || st.reloadAt || st.ammo >= st.gun.mag) return;
-  if (!count(p, st.gun.ammo)) return hud(p, st);
+  if (!st || st.reloadAt) return;
+  const next = choose(p, st);
+  if (next === st.kind && st.ammo >= st.mag) return;
+  if (!count(p, rounds(st, next))) return hud(p, st);
   st.reloadAt = system.currentTick + Math.round(st.gun.reload * (1 - perk(p, "reload")));
   p.dimension.playSound("wl.reload_start", p.location, { volume: 0.8 });
   hud(p, st);
 }
 
 function finishReload(p, st) {
-  const left = count(p, st.gun.ammo), n = Math.min(st.gun.shells ? 1 : st.gun.mag, st.gun.mag - st.ammo, left);
+  const next = choose(p, st), left = count(p, rounds(st, next));
   st.reloadAt = 0;
+  if (next !== st.kind && left) {                            // what is still in the gun goes back into the backpack
+    if (st.ammo > 0) give(p, rounds(st), st.ammo);
+    st.ammo = 0;
+    st.kind = next;
+    st.saved = false;
+  }
+  const n = Math.min(st.gun.shells ? 1 : st.mag, st.mag - st.ammo, left);
   if (n > 0) {
-    take(p, st.gun.ammo, n);
+    take(p, rounds(st), n);
     st.ammo += n;
     st.saved = false;
     // shotguns go on with the next shell
-    const more = st.gun.shells && st.ammo < st.gun.mag && left > n;
+    const more = st.gun.shells && st.ammo < st.mag && left > n;
     if (more) st.reloadAt = system.currentTick + Math.round(st.gun.reload * (1 - perk(p, "reload")));
     p.dimension.playSound(more ? "wl.shell" : "wl.reload_end", p.location, { volume: 0.8 });
     if (!more) save(p, st);
@@ -105,22 +134,32 @@ const along = (o, d, t) => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z *
 function fire(p, st) {
   const g = st.gun, dim = p.dimension, from = p.getHeadLocation(), view = p.getViewDirection();
   const range = st.aiming ? g.range_aim : g.range, calm = 1 - perk(p, "steady"), spread = (st.aiming ? g.aim : g.hip) * calm;
-  dim.playSound("wl." + g.base, p.location, { volume: 3 });
+  dim.playSound("wl." + (g.sil ? "silenced" : g.base), p.location, { volume: g.sil ? 1 : 3 });
+  const kind = SPECIAL[st.kind];
+  let clang = false;
   const hits = new Map();
   let mark = 0;
   for (let i = 0; i < g.pellets; i++) {
     const dir = spreadOut(view, spread);
     const stop = wall(dim, from, dir, range * 2);
     let end = stop ? stop.far : range * 2;
-    let bodies = g.pierce;
-    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:wreck"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
+    let bodies = g.pierce + (kind?.pierce ?? 0);
+    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:wreck", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
     for (const { entity: e, distance } of seen) {
       if (bodies <= 0) break;
       if (!((e.getComponent("minecraft:health")?.currentValue ?? 0) > 0)) continue;
+      if (!kind?.pierce && shielded(e, dir)) {
+        bodies = 0;
+        end = distance;
+        clang = true;
+        if (kind?.stun) shock(e);
+        attempt(() => dim.spawnParticle("minecraft:basic_crit_particle", along(from, dir, distance)));
+        break;
+      }
       bodies--;
       if (bodies === 0) end = distance;
       const head = HEADS.includes(e.typeId) && !e.getComponent("minecraft:is_baby") && from.y + dir.y * distance - e.location.y >= 1.4;
-      const damage = g.damage * (1 + perk(p, "damage")) * (distance > range ? 0.5 : 1) * (head ? 2 : 1);
+      const damage = g.damage * (1 + perk(p, "damage")) * (distance > range ? 0.5 : 1) * (head ? 2 : 1) * (kind?.hard && HARD.includes(e.typeId) ? kind.hard : 1);
       mark = Math.max(mark, head ? 2 : 1);
       hits.set(e, (hits.get(e) ?? 0) + damage);
       attempt(() => dim.spawnParticle("minecraft:critical_hit_emitter", along(from, dir, distance)));
@@ -133,7 +172,11 @@ function fire(p, st) {
     const damage = dealt * ambush(p, e);
     if (e.matches({ families: ["monster"] })) xp += Math.min(damage, e.getComponent("minecraft:health").currentValue);
     hurt(e, damage, p);
+    if (kind?.burn) e.setOnFire(kind.burn, true);
+    if (kind?.stun) shock(e);
   });
+  if (clang) dim.playSound("wl.blocked", p.location, { volume: 1 });
+  noise(p, g.noise);
   if (xp) gain(p, "gunplay", Math.max(1, Math.floor(xp)));
   if (mark) p.playSound("wl.hit", { volume: 0.6, pitch: mark === 2 ? 1.5 : 1 });
   attempt(() => p.runCommand(`camerashake add @s ${Math.min(0.9, (st.aiming ? g.recoil_aim : g.recoil) * calm * 0.2).toFixed(2)} 0.12 rotational`));
@@ -178,31 +221,57 @@ export function startGuns() {
   const stop = ({ source }) => { const st = states.get(source.id); if (st) st.using = false; };
   world.afterEvents.itemStopUse.subscribe(stop);
   world.afterEvents.itemReleaseUse.subscribe(stop);
-  world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => { if (swingSource === "Attack" || swingSource === "Mine") startReload(player); });
+  world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => {
+    if (swingSource !== "Attack" && swingSource !== "Mine") return;
+    const st = states.get(player.id), rail = st?.gun.rail;
+    if (player.isSneaking && rail === "launcher") launch(player, st);
+    else if (player.isSneaking && rail === "flashlight") { if (system.currentTick >= (st.click ?? 0)) { st.click = system.currentTick + 6; st.hudAt = system.currentTick + 30; switchLight(player); } }
+    else startReload(player);
+  });
   world.beforeEvents.playerLeave.subscribe(({ player }) => { const st = states.get(player.id); if (st) attempt(() => save(player, st)); states.delete(player.id); });
   system.runInterval(() => { for (const p of world.getAllPlayers()) attempt(() => tickPlayer(p)); });
 }
 
-// ---- scopes: a gun with a scope is an item of its own ----
-export const heldGun = p => GUNS[hand(p)?.typeId];
+// ---- grenade launcher ----
+const loaded = new Map();      // player id -> when the next grenade is in
+export function launch(p, st) {
+  const now = system.currentTick, say = t => { if (st) st.hudAt = now + 30; p.onScreenDisplay.setActionBar(t); };
+  if (st && now < (st.click ?? 0)) return;
+  if (st) st.click = now + 6;
+  if ((loaded.get(p.id) ?? 0) > now) return say("§eThe next grenade is not in yet");
+  if (!count(p, "grenade")) return say("§eNo grenades. Make some at a Chemistry Station");
+  take(p, "grenade", 1);
+  loaded.set(p.id, now + PARTS.launcher.wait);
+  p.dimension.playSound("wl.launch", p.location, { volume: 2 });
+  send(p, "grenade");
+  attempt(() => p.runCommand("camerashake add @s 0.6 0.15 rotational"));
+  system.runTimeout(() => attempt(() => p.playSound("wl.reload_end", { volume: 0.8, pitch: 0.8 })), PARTS.launcher.wait);
+  say(`§7Grenades left: §f${count(p, "grenade")}`);
+}
 
-/** Fits a scope to the gun in hand (or takes it off with "none") and returns the line to show. */
-export function fitScope(p, scope) {
+// ---- scopes and accessories: a gun with something on it is an item of its own, except for the magazine, which does not show ----
+export const heldGun = p => GUNS[hand(p)?.typeId];
+const ALL = { ...Object.fromEntries(Object.entries(SCOPES).map(([k, n]) => [k, { name: n, slot: "scope" }])), ...PARTS };
+const idOf = g => `wl:${g.base}` + (g.scope === "none" ? "" : "_" + g.scope) + (g.sil ? "_silencer" : "") + (g.rail === "none" ? "" : "_" + g.rail);
+/** Everything that is on the gun in hand. */
+export function fitted(p) {
   const item = hand(p), g = GUNS[item?.typeId];
+  return g ? [g.scope, g.sil ? "silencer" : "none", g.rail, item.getDynamicProperty(BIG) ? "ext_mag" : "none"].filter(k => k !== "none") : [];
+}
+/** Fits something to the gun in hand (or takes everything off with "none") and returns the line to show. */
+export function fitPart(p, key) {
+  const item = hand(p), g = GUNS[item?.typeId], on = fitted(p);
   if (!g) return "§cHold the gun in your main hand first";
-  if (g.scope === scope) return scope === "none" ? "§cThis gun has no scope" : `§7It already has a ${SCOPES[scope]}`;
-  const id = scope === "none" ? `wl:${g.base}` : `wl:${g.base}_${scope}`;
-  if (!GUNS[id]) return `§cThe ${SCOPES[scope]} does not fit this gun`;
-  if (scope !== "none" && !count(p, scope)) return `§cYou need a ${SCOPES[scope]}. Build one in the Scopes tab`;
-  const st = states.get(p.id);
-  const ammo = st ? st.ammo : item.getDynamicProperty(AMMO) ?? 0;
+  if (key === "none" && !on.length) return "§cNothing is fitted to this gun";
+  if (on.includes(key)) return `§7It already has a ${ALL[key].name}`;
+  const slot = ALL[key]?.slot, now = key === "none" ? { base: g.base, scope: "none", sil: 0, rail: "none" } : { ...g, ...(slot === "scope" ? { scope: key } : slot === "muzzle" ? { sil: 1 } : slot === "rail" ? { rail: key } : {}) }, id = idOf(now);
+  if (key !== "none" && (!GUNS[id] || PARTS[key] && !PARTS[key].fits.includes(g.base))) return `§cThe ${ALL[key].name} does not fit this gun`;
+  if (key !== "none" && !count(p, key)) return `§cYou need a ${ALL[key].name}. Build one in the ${slot === "scope" ? "Scopes" : "Accessories"} tab`;
+  const st = states.get(p.id), ammo = st ? st.ammo : item.getDynamicProperty(AMMO) ?? 0, kind = st ? st.kind : item.getDynamicProperty(KIND) ?? "none";
   if (st) { st.saved = true; putAway(p, st); }
-  if (scope !== "none") take(p, scope, 1);
-  p.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand, makeGun(id, ammo));
-  if (g.scope !== "none") {
-    const rest = inventory(p).addItem(new ItemStack("wl:" + g.scope));
-    if (rest) p.dimension.spawnItem(rest, p.location);
-  }
+  if (key !== "none") take(p, key, 1);
+  p.getComponent("minecraft:equippable").setEquipment(EquipmentSlot.Mainhand, makeGun(id, ammo, key === "ext_mag" || key !== "none" && on.includes("ext_mag"), kind));
+  for (const k of on) if (key === "none" || ALL[k].slot === slot) give(p, k, 1);
   p.playSound("smithing_table.use", { pitch: 1.3 });
-  return scope === "none" ? "§aScope taken off" : `§aFitted ${SCOPES[scope]}`;
+  return key === "none" ? "§aEverything taken off" : `§aFitted ${ALL[key].name}`;
 }

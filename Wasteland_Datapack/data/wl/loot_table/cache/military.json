@@ -148,7 +148,11 @@
                   "gun": {
                     "id": "rifle",
                     "scope": "none",
-                    "ammo": 0
+                    "ammo": 0,
+                    "sil": 0,
+                    "rail": "none",
+                    "big": 0,
+                    "kind": "none"
                   }
                 },
                 "minecraft:max_stack_size": 1,
@@ -196,7 +200,11 @@
                   "gun": {
                     "id": "hunting",
                     "scope": "none",
-                    "ammo": 0
+                    "ammo": 0,
+                    "sil": 0,
+                    "rail": "none",
+                    "big": 0,
+                    "kind": "none"
                   }
                 },
                 "minecraft:max_stack_size": 1,
@@ -244,7 +252,11 @@
                   "gun": {
                     "id": "auto_shotgun",
                     "scope": "none",
-                    "ammo": 0
+                    "ammo": 0,
+                    "sil": 0,
+                    "rail": "none",
+                    "big": 0,
+                    "kind": "none"
                   }
                 },
                 "minecraft:max_stack_size": 1,
@@ -292,7 +304,11 @@
                   "gun": {
                     "id": "lmg",
                     "scope": "none",
-                    "ammo": 0
+                    "ammo": 0,
+                    "sil": 0,
+                    "rail": "none",
+                    "big": 0,
+                    "kind": "none"
                   }
                 },
                 "minecraft:max_stack_size": 1,
@@ -821,6 +837,280 @@
                 "type": "minecraft:uniform",
                 "min": 2,
                 "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Grenade Launcher"
+                },
+                "minecraft:item_model": "wl:launcher",
+                "minecraft:lore": [
+                  {
+                    "text": "Aim and reload to fire a Grenade",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "launcher"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Grenade"
+                },
+                "minecraft:item_model": "wl:grenade",
+                "minecraft:lore": [
+                  {
+                    "text": "For the Grenade Launcher",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "grenade"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Pipe Bomb"
+                },
+                "minecraft:item_model": "wl:pipe_bomb",
+                "minecraft:lore": [
+                  {
+                    "text": "Throw it at a crowd. Blocks are safe",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {},
+                "minecraft:custom_data": {
+                  "wl": "pipe_bomb",
+                  "bomb": "pipe_bomb"
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Piercing Rounds"
+                },
+                "minecraft:item_model": "wl:ammo_ap",
+                "minecraft:lore": [
+                  {
+                    "text": "Goes through bodies and riot shields. Fits every gun. Keep it in your hotbar to load it",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "ammo_ap"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 18
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Fire Rounds"
+                },
+                "minecraft:item_model": "wl:ammo_fire",
+                "minecraft:lore": [
+                  {
+                    "text": "Sets zombies on fire. Fits every gun. Keep it in your hotbar to load it",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "ammo_fire"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 18
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Laser"
+                },
+                "minecraft:item_model": "wl:laser",
+                "minecraft:lore": [
+                  {
+                    "text": "Twice as accurate without aiming",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "laser"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Extended Mag"
+                },
+                "minecraft:item_model": "wl:ext_mag",
+                "minecraft:lore": [
+                  {
+                    "text": "Half as many shots again",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "ext_mag"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Silencer"
+                },
+                "minecraft:item_model": "wl:silencer",
+                "minecraft:lore": [
+                  {
+                    "text": "Few zombies hear you. 10% less damage",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "silencer"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
               }
             }
           ]

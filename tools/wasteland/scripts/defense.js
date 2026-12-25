@@ -4,6 +4,7 @@ import { hurt } from "./guns.js";
 import { boosted, wireTurret } from "./power.js";
 import { due } from "./roster.js";
 import { gain, lucky } from "./skills.js";
+import { shielded } from "./undead.js";
 import { blocked, count, take } from "./util.js";
 
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
@@ -123,7 +124,7 @@ function aim(t) {
   for (const { e, to, d } of near) {
     if (!(e.getComponent("minecraft:health")?.currentValue > 0)) continue;
     const dir = { x: (to.x - from.x) / d, y: (to.y - from.y) / d, z: (to.z - from.z) / d };
-    if (blocked(dim, from, to, 0.4)) continue;
+    if (shielded(e, dir) || blocked(dim, from, to, 0.4)) continue;
     t.setRotation({ x: 0, y: Math.atan2(-dir.x, dir.z) * 180 / Math.PI });
     t.setDynamicProperty(AMMO, rounds(t) - 1);
     dim.playSound("wl.turret", from, { volume: 2 });

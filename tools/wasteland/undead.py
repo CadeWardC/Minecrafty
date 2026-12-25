@@ -7,14 +7,18 @@ import power as P
 # weight = how often out of 1000: the stronger, the rarer. dig = damage to a block per hit (2 hits a second)
 def Z(name, weight, hp, speed, damage, scale, dig, loot): return dict(name=name, weight=weight, hp=hp, speed=speed, damage=damage, scale=scale, dig=dig, loot=loot)
 MOBS = {
-    "walker":   Z("Walker", 700, 20, .23, 3, 1, 1, [("rotten_flesh", 70, 1, 2), ("scrap", 35, 1, 2)]),
+    "walker":   Z("Walker", 620, 20, .23, 3, 1, 1, [("rotten_flesh", 70, 1, 2), ("scrap", 35, 1, 2)]),
     "runner":   Z("Runner", 140, 14, .36, 3, .95, 1, [("rotten_flesh", 50, 1, 1), ("scrap", 50, 1, 2)]),
     "spitter":  Z("Spitter", 60, 18, .22, 2, 1.1, 1, [("bone_meal", 80, 2, 4), ("scrap", 50, 1, 3), ("acid", 70, 1, 2)]),
     "bomber":   Z("Bomber", 50, 12, .27, 2, 1.15, 1, [("gunpowder", 100, 2, 4)]),
     "screamer": Z("Screamer", 35, 16, .25, 2, 1.05, 1, [("redstone", 80, 2, 4), ("scrap", 80, 2, 4)]),
+    "riot":     Z("Riot Zombie", 35, 34, .22, 4, 1.05, 2, [("plastic", 100, 2, 4), ("scrap", 60, 1, 3), ("ammo_shell", 25, 2, 5)]),
+    "sleeper":  Z("Sleepwalker", 45, 26, .13, 5, 1, 1, [("rotten_flesh", 60, 1, 2), ("painkillers", 20, 1, 1), ("scrap", 40, 1, 2)]),
     "tank":     Z("Tank", 15, 200, .25, 12, 1.6, 8, [("scrap", 100, 8, 12), ("steel", 100, 4, 8)]),
 }
 assert sum(m["weight"] for m in MOBS.values()) == 1000
+SHIELD = dict(front=70, stun=5)                          # a riot shield stops bullets that come from this many degrees around the front, unless something stuns it (slowness, strength - 1)
+AWAKE = dict(speed=.33, near=16)                          # a sleepwalker that a light hits, or that gets hurt
 SPIT = dict(low=4, high=22, wait=9, damage=2)            # distances in blocks, waits in half seconds
 ROCK = dict(low=7, high=24, wait=14, damage=8, dig=16)
 BLAST = dict(near=10, far=5, mobs=24, dig=14)
@@ -48,7 +52,7 @@ def faces(p):
 def skin(k):
     r = random.Random(k); im = Image.new("RGBA", (64, 32)); px = im.load()
     C = dict(walker=((104, 134, 84), (72, 92, 108), (62, 60, 78)), runner=((150, 128, 112), (150, 40, 36), (44, 46, 54)), spitter=((132, 172, 70), (92, 104, 50), (70, 72, 46)), bomber=((172, 128, 96), (190, 96, 34), (84, 62, 46)),
-             screamer=((206, 200, 196), (220, 214, 206), (188, 182, 176)), tank=((150, 104, 92), (140, 94, 84), (54, 66, 92)))[k]
+             screamer=((206, 200, 196), (220, 214, 206), (188, 182, 176)), riot=((118, 140, 104), (34, 40, 52), (28, 32, 42)), sleeper=((168, 176, 160), (116, 140, 186), (104, 126, 170)), tank=((150, 104, 92), (140, 94, 84), (54, 66, 92)))[k]
     def fill(p, f, y0, y1, c, j=9):
         u, v, w, h = faces(p)[f]
         for y in range(y0, min(y1, h)):
@@ -58,12 +62,12 @@ def skin(k):
     for p, c in (("head", C[0]), ("body", C[1]), ("arm", C[0]), ("leg", C[2])):
         for f in faces(p): fill(p, f, 0, 99, dim(c, .8 if f in ("bottom", "back") else 1))
     side = ("front", "back", "left", "right")
-    if k in ("walker", "runner", "bomber"):                                  # sleeves
-        for f in side: fill("arm", f, 0, 9 if k == "runner" else 5, C[1])
+    if k in ("walker", "runner", "bomber", "riot", "sleeper"):                                  # sleeves
+        for f in side: fill("arm", f, 0, 9 if k in ("runner", "riot", "sleeper") else 5, C[1])
         fill("arm", "top", 0, 4, C[1])
     for f in side: fill("leg", f, 10, 12, (40, 36, 36))
     # face: sunken eyes, open mouth
-    eye = dict(walker=(20, 20, 22), runner=(232, 50, 40), spitter=(240, 240, 120), bomber=(255, 190, 60), screamer=(16, 14, 16), tank=(232, 210, 120))[k]
+    eye = dict(walker=(20, 20, 22), runner=(232, 50, 40), spitter=(240, 240, 120), bomber=(255, 190, 60), screamer=(16, 14, 16), riot=(240, 90, 50), sleeper=(120, 128, 114), tank=(232, 210, 120))[k]
     for x in (1, 2, 5, 6): dot("head", "front", x, 3, dim(C[0], .55)); dot("head", "front", x, 4, eye)
     for x in range(2, 6): dot("head", "front", x, 6, (70, 18, 20))
     if k == "runner":
@@ -94,6 +98,18 @@ def skin(k):
                 for x in range(8): dot("body", f, x, y, dim(C[1], .74))
         for f in side:
             for x, y in ((1, 2), (2, 3), (1, 6), (2, 7), (1, 8)): dot("arm", f, x, y, (178, 60, 56))
+    if k == "riot":                                                          # helmet with a visor, vest
+        for f in side: fill("head", f, 0, 3 if f == "front" else 6, (30, 34, 44))
+        fill("head", "top", 0, 8, (30, 34, 44))
+        for x in range(8): dot("head", "front", x, 3, (120, 160, 190)); dot("body", "front", x, 3, (206, 210, 216)); dot("body", "back", x, 3, (206, 210, 216))
+        for f in side: fill("body", f, 9, 10, (70, 62, 44)); fill("leg", f, 5, 7, (52, 58, 70))
+    if k == "sleeper":                                                       # pajamas, eyes shut
+        for f in side:
+            for y in range(12):
+                for x in range(1, 8 if f in ("front", "back") else 4, 2): dot("body", f, x, y, (206, 214, 230)); (dot("leg", f, x, y, (188, 198, 220)) if x < 4 and y < 10 else None)
+            for y in range(9):
+                for x in (1, 3): dot("arm", f, x, y, (206, 214, 230))
+        for x in range(2, 6): dot("head", "front", x, 6, dim(C[0], .7))
     if k == "walker":
         for x, y in ((2, 4), (3, 5), (3, 4), (6, 8), (5, 9)): dot("body", "front", x, y, (110, 26, 26))
     return im
@@ -119,6 +135,7 @@ def textures():
     for x, y in ((5, 4), (6, 4), (10, 12), (9, 5)): R(d, x, y, x, y, (150, 90, 54))
     out["barricade_steel"] = im
     im, d = base((70, 74, 84)); R(d, 0, 0, 15, 0, (108, 114, 126)); R(d, 0, 15, 15, 15, (40, 42, 50)); out["dark"] = im
+    im, d = base((132, 162, 184), 5); R(d, 0, 0, 15, 5, (176, 204, 222)); d.line((2, 14, 9, 7), fill=(206, 226, 238, 255)); d.line((5, 14, 12, 7), fill=(206, 226, 238, 255)); R(d, 1, 8, 14, 10, (38, 44, 56)); R(d, 3, 9, 12, 9, (222, 226, 232)); out["riot"] = im
     im, d = base((176, 186, 200)); R(d, 0, 0, 15, 0, (226, 234, 244)); out["shiny"] = im
     im, d = base((176, 40, 34)); R(d, 0, 0, 15, 0, (226, 96, 80)); out["red"] = im
     im, d = base((108, 90, 64)); out["ground"] = im
@@ -146,6 +163,8 @@ SHAPES = {
 }
 SHAPES.update(P.SHAPES)
 # the part of the turret that turns: gun pointing at low z, turning around the middle, standing on y 0
+# a riot shield, held upright: in pixels around the hand
+RIOT_SHIELD = [((0, -9, 7), (16, 15, 8.4), "riot"), ((-.6, -9.6, 6.8), (16.6, -8.4, 8.6), "dark"), ((-.6, 14.4, 6.8), (16.6, 15.6, 8.6), "dark"), ((-.6, -9, 6.7), (.6, 15, 8.7), "dark"), ((15.4, -9, 6.7), (16.6, 15, 8.7), "dark")]
 TURRET_HEAD = [((6, 0, 6), (10, 3, 10), "dark"), ((4.5, 3, 4), (11.5, 9, 13), "crate"), ((6, 5, -6), (7.4, 6.4, 4), "shiny"), ((8.6, 5, -6), (10, 6.4, 4), "shiny"), ((7.2, 9, 6), (8.8, 10.4, 8), "red")]
 def icon(k):
     """Flat 16x16 picture for Bedrock menus and the turret item."""

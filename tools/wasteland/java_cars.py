@@ -903,7 +903,7 @@ def build(B):
     damage @e[tag=wl.tgt,limit=1] {C.ROOF['damage']} wl:bullet
     tag @e[tag=wl.tgt] remove wl.tgt
     """)
-    fn("car/gun_aim", f"execute if score #shot {V} matches 1 run return 0\nexecute unless data entity @s {{DeathTime:0s}} run return 0\nscoreboard players set #left {V} {C.ROOF['range'] * 2 + 2}\nfunction wl:dev/los")
+    fn("car/gun_aim", f"execute if score #shot {V} matches 1 run return 0\nexecute unless data entity @s {{DeathTime:0s}} run return 0\nscoreboard players set #blocked {V} 0\nexecute if entity @s[tag=wl.riot] run function wl:mob/shield_gun\nexecute if score #blocked {V} matches 1 run return 0\nscoreboard players set #left {V} {C.ROOF['range'] * 2 + 2}\nfunction wl:dev/los")
     fn("car/tell", f"""
     scoreboard players operation #a {V} = #tank {V}
     scoreboard players operation #a {V} /= #100 {V}

@@ -1,7 +1,7 @@
 """Builds Wasteland_Datapack and Wasteland_ResourcePack (Java 26.2 to 26.4.1). Run: python tools/wasteland/build_java.py
 Needs Minecraft 26.2 and 26.4.1 installed: mob loot tables are copied from the game so vanilla drops stay as they are."""
 import copy, json, os, shutil, zipfile
-import art, guns
+import art, gear, guns
 from data import *
 from power import AMMO
 import java_skills, skills
@@ -28,13 +28,20 @@ def comps(k):
     if k in CARS: return {**BENCH_COMPS, "minecraft:item_name": {"text": CARS[k]["name"]}, "minecraft:item_model": f"{NS}:{k}_item", "minecraft:lore": [{"text": CARS[k]["tip"], "color": "gray", "italic": False}, {"text": "Place it, park it at a Charging Station, right-click to get in" if CARS[k].get("electric") else "Place it, fill it with a Fuel Can, right-click to get in", "color": "gray", "italic": False}],
                           "minecraft:custom_data": {NS: k}, "minecraft:max_stack_size": 1, "minecraft:entity_data": {"id": "minecraft:marker", "Tags": ["wl.put_car", f"wl.k_{k}"], "data": {"hp": CARS[k]["hp"], "fuel": 0}}}
     n, base, stack, tip = ITEMS[k]
+    if k in PIECES:
+        a = PIECES[k]; return {"minecraft:item_name": {"text": n}, "minecraft:item_model": f"{NS}:{k}", "minecraft:lore": [{"text": tip, "color": "gray", "italic": False}], "minecraft:custom_data": {NS: k}, "minecraft:max_stack_size": 1, "minecraft:max_damage": a["wear"], "minecraft:damage": 0, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {},
+            "minecraft:equippable": {"slot": a["slot"], "asset_id": f"{NS}:{a['set']}_armor", "equip_sound": "minecraft:item.armor.equip_leather"}, "minecraft:attribute_modifiers": [{"type": "minecraft:armor", "id": f"{NS}:armor_{a['slot']}", "amount": a["points"], "operation": "add_value", "slot": a["slot"]}]}
+    if k in gear.THROWN: return {**{q: v for q, v in comps_plain(k).items() if q != "minecraft:custom_data"}, "minecraft:custom_data": {NS: k, "bomb": k}, "minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
+    return comps_plain(k)
+def comps_plain(k):
+    n, base, stack, tip = ITEMS[k]
     return {**({"minecraft:consumable": {"consume_seconds": 1, "animation": "none", "sound": "minecraft:block.anvil.hit", "has_consume_particles": False}} if k == "repair_kit" else {"minecraft:consumable": {"consume_seconds": MEDS[k]["time"], "animation": "bow", "sound": "minecraft:item.armor.equip_leather", "has_consume_particles": False, "on_consume_effects": [{"type": "minecraft:apply_effects", "effects": [{"id": "minecraft:" + e, "amplifier": a, "duration": t, "show_particles": False} for e, a, t in MEDS[k]["effects"]]}]}} if k in MEDS else {}),
             "minecraft:item_name": {"text": n}, "minecraft:item_model": f"{NS}:{k}", "minecraft:lore": [{"text": tip, "color": "gray", "italic": False}],
             "minecraft:custom_data": {NS: k}, "minecraft:max_stack_size": stack, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {}}
 def gun_base(g, s): return "spyglass" if s == "sniper" else "music_disc_5"      # the sniper scope uses the spyglass view
-def gun_comps(g, s, ammo=0):
-    c = {"minecraft:item_name": {"text": GUNS[g]["name"]}, "minecraft:item_model": f"{NS}:{guns.vid(g, s)}", "minecraft:lore": [{"text": x, "color": "gray", "italic": False} for x in guns.tooltip(g, s)],
-         "minecraft:custom_data": {NS: g, "gun": {"id": g, "scope": s, "ammo": ammo}}, "minecraft:max_stack_size": 1, "minecraft:rarity": "common", "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
+def gun_comps(g, s, ammo=0, m=0, u="none", big=0, kind="none"):
+    c = {"minecraft:item_name": {"text": GUNS[g]["name"]}, "minecraft:item_model": f"{NS}:{guns.vid(g, s, m, u)}", "minecraft:lore": [{"text": x, "color": "gray", "italic": False} for x in guns.tooltip(g, s, m, u, big)],
+         "minecraft:custom_data": {NS: g, "gun": {"id": g, "scope": s, "ammo": ammo, "sil": m, "rail": u, "big": big, "kind": kind}}, "minecraft:max_stack_size": 1, "minecraft:rarity": "common", "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
     if s != "sniper": c.update({"minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "!minecraft:jukebox_playable": {}})
     return c
 # the bench item is a spawn egg that "spawns" a marker; the marker then turns into the bench
@@ -100,7 +107,7 @@ function wl:raid/load
 """)
 fn("tick", """
 scoreboard players enable @a wl.use
-execute as @a[scores={wl.use=200..}] at @s run function wl:trade/click
+execute as @a[scores={wl.use=200..999}] at @s run function wl:trade/click
 execute as @a[scores={wl.use=1..}] at @s run function wl:bench/click
 function wl:gun/tick
 function wl:undead/tick
@@ -164,13 +171,18 @@ def btn(label, code, tip, width=190): return f'{{label:{label},tooltip:{tip},wid
 def dialog(title, body, actions, cols, exit): return (f'dialog show @s {{type:"minecraft:multi_action",title:{title},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:400}}' for b in body) +
     f'],pause:false,after_action:"none",columns:{cols},exit_action:{exit},actions:[{",".join(actions)}]}}')
 fn("bench/open", "playsound minecraft:block.smithing_table.use block @s ~ ~ ~ .6 1.2\nfunction wl:bench/main")
-TIP = {"Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, gate, alarm, sensors, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
-fn("bench/main", dialog(T(BENCH[0], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS)] + [btn(T("Fit a Scope", "yellow"), 50, T("Put a scope on the gun in your hand, or take it off", "gray"))], 2, f'{{label:{T("Close")}}}'))
+CODE = 1000            # a click on recipe i is CODE + i
+TIP = {"Accessories": "Silencer, flashlight, laser and more", "Armor": "Scrap armor and plastic armor", "Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, gate, alarm, sensors, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
+fn("bench/main", dialog(T(BENCH[0], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS) if n != CHEM] + [btn(T("Work on your Gun", "yellow"), 50, T("Fit a scope or an accessory to the gun in your hand", "gray"))], 2, f'{{label:{T("Close")}}}'))
 cost = lambda c: ", ".join(f"{n} {name(k)}" for k, n in c.items())
 can = lambda c: " ".join(f"if score #{k} wl.v matches {n}.." for k, n in c.items())
+CH = [100 + 2 + i for i, (n, _, _) in enumerate(TABS) if n == CHEM][0] - 100; CI = [CODE + i for i, r in enumerate(RECIPES) if TABS[r[0]][0] == CHEM]
 click = ["scoreboard players operation #use wl.v = @s wl.use", "scoreboard players set @s wl.use 0",
-         "execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run dialog clear @s",
-         f'execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run return run title @s actionbar {T("You need to be next to a gunsmithing bench", "red")}',
+         "scoreboard players set #chem wl.v 0", f"execute if score #use wl.v matches {CH} run scoreboard players set #chem wl.v 1", f"execute if score #use wl.v matches {CI[0]}..{CI[-1]} run scoreboard players set #chem wl.v 1",
+         "execute if score #chem wl.v matches 1 unless entity @e[type=item_display,tag=wl.d_chem,tag=wl.on,distance=..8] run dialog clear @s",
+         f'execute if score #chem wl.v matches 1 unless entity @e[type=item_display,tag=wl.d_chem,tag=wl.on,distance=..8] run return run title @s actionbar {T("You need to be next to a chemistry station with power", "red")}',
+         "execute if score #chem wl.v matches 0 unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run dialog clear @s",
+         f'execute if score #chem wl.v matches 0 unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run return run title @s actionbar {T("You need to be next to a gunsmithing bench", "red")}',
          'data modify storage wl:ui d.msg set value " "', 'data modify storage wl:ui d.col set value "gray"', "execute if score #use wl.v matches 1 run function wl:bench/main"]
 for t, (tn, col, rs) in enumerate(TABS):
     mats = list(dict.fromkeys(k for _, _, c in rs for k in c)); mine = [(i, r) for i, r in enumerate(RECIPES) if r[0] == t]
@@ -178,11 +190,11 @@ for t, (tn, col, rs) in enumerate(TABS):
     fn(f"bench/count_{t}", "\n".join(f"execute store result storage wl:ui d.{k} int 1 store result score #{k} wl.v run clear @s {pred(k)} 0" for k in mats))
     fn(f"bench/tab_{t}", f"function wl:bench/count_{t}\n" + "\n".join(f'data modify storage wl:ui d.c{i} set value "dark_gray"\nexecute {can(c)} run data modify storage wl:ui d.c{i} set value "white"' for i, (_, _, _, c) in mine) + f"\nfunction wl:bench/show_{t} with storage wl:ui d")
     have = "[" + T("You have:  ", "gray") + "," + ",".join(f'{T(name(k) + " ", "gray")},{{text:"$({k})   ",color:"yellow"}}' for k in mats) + "]"
-    fn(f"bench/show_{t}", "$" + dialog(T(tn, col, bold=True), [have, '{text:"$(msg)",color:"$(col)"}'], [btn(f'{{text:{J(label(t, r, n, c))},color:"$(c{i})"}}', 100 + i, T("Needs " + cost(c), "gray")) for i, (_, r, n, c) in mine], 2,
-        f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set 1"}}}}'))
+    fn(f"bench/show_{t}", "$" + dialog(T(tn, col, bold=True), [have, '{text:"$(msg)",color:"$(col)"}'], [btn(f'{{text:{J(label(t, r, n, c))},color:"$(c{i})"}}', CODE + i, T("Needs " + cost(c), "gray")) for i, (_, r, n, c) in mine], 2,
+        f'{{label:{T("Close")}}}' if tn == CHEM else f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set 1"}}}}'))
     for i, (_, r, n, c) in mine:
         made = name(r) + (f" x{n}" if n > 1 else "")
-        click.append(f"execute if score #use wl.v matches {100 + i} run function wl:bench/craft_{i}")
+        click.append(f"execute if score #use wl.v matches {CODE + i} run function wl:bench/craft_{i}")
         fn(f"bench/craft_{i}", f"""
         function wl:bench/count_{t}
         execute {can(c)} run return run function wl:bench/make_{i}
@@ -213,10 +225,11 @@ for t, (tn, col, rs) in enumerate(TABS):
         playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
         function wl:bench/tab_{t}
         """)
-click += ["execute if score #use wl.v matches 50 run function wl:bench/fit"] + [f"execute if score #use wl.v matches {51 + i} run function wl:bench/fit_{s}" for i, s in enumerate(guns.SCOPES)] + ["execute if score #use wl.v matches 54 run function wl:bench/fit_none"]
+click += ["execute if score #use wl.v matches 50 run function wl:bench/fit"] + [f"execute if score #use wl.v matches {51 + i} run function wl:bench/fit_{s}" for i, s in enumerate([*guns.SCOPES, *guns.PARTS])] + ["execute if score #use wl.v matches 60 run function wl:bench/fit_none"]
 fn("bench/click", "\n".join(click))
 import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())
+import java_gear; java_gear.build(globals())
 import java_power; java_power.build(globals())
 import java_cars; java_cars.build(globals())
 java_skills.build(globals())

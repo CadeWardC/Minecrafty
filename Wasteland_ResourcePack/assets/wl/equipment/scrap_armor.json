@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:scrap_armor"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:scrap_armor"
+      }
+    ]
+  }
+}

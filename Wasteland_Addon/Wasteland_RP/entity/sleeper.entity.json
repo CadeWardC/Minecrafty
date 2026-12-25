@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:sleeper",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/sleeper"
+      },
+      "geometry": {
+        "default": "geometry.wl_zombie"
+      },
+      "animations": {
+        "look": "animation.wl_zombie.look",
+        "walk": "animation.wl_zombie.walk",
+        "arms": "animation.wl_zombie.arms"
+      },
+      "scripts": {
+        "animate": [
+          "look",
+          "walk",
+          "arms"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#a6ae9e",
+        "overlay_color": "#7088b6"
+      }
+    }
+  }
+}

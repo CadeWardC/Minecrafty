@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "bomb": "pipe_bomb"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "wl:bomb/throw_pipe_bomb"
+  }
+}

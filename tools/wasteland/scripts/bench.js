@@ -1,8 +1,8 @@
 import { ActionFormData } from "@minecraft/server-ui";
-import { BENCH, NAMES, POWER, SCOPES, TABS } from "./config.js";
-import { fitScope, heldGun } from "./guns.js";
+import { BENCH, CHEM, NAMES, PARTS, POWER, SCOPES, TABS } from "./config.js";
+import { fitPart, fitted, heldGun } from "./guns.js";
 import { gain, lucky } from "./skills.js";
-import { benchNear } from "./power.js";
+import { benchNear, powered } from "./power.js";
 import { count, give, take } from "./util.js";
 
 const made = r => NAMES[r.item] + (r.n > 1 ? ` x${r.n}` : "");
@@ -13,31 +13,35 @@ const canMake = (p, r) => Object.entries(r.cost).every(([k, n]) => count(p, k) >
 function inReach(player, block) {
   try {
     const a = player.location, b = block.location;
-    return player.dimension.id === block.dimension.id && ["wl:gun_bench", "wl:power_bench"].includes(block.typeId) && Math.hypot(a.x - b.x - 0.5, a.y - b.y, a.z - b.z - 0.5) <= 8;
+    return player.dimension.id === block.dimension.id && (["wl:gun_bench", "wl:power_bench"].includes(block.typeId) || block.typeId === "wl:chem" && powered(block)) && Math.hypot(a.x - b.x - 0.5, a.y - b.y, a.z - b.z - 0.5) <= 8;
   } catch { return false; }
 }
 
 export async function openBench(player, block) {
   const form = new ActionFormData().title(BENCH).body("What do you want to work on?");
-  for (const t of TABS) form.button(t.color + t.name, t.icon);
-  form.button("§6Fit a Scope", "textures/items/wl/scope");
+  const tabs = TABS.filter(t => t.name !== CHEM);
+  for (const t of tabs) form.button(t.color + t.name, t.icon);
+  form.button("§6Work on your Gun", "textures/items/wl/scope");
   const res = await form.show(player);
   if (res.canceled) return;
-  if (res.selection === TABS.length) return openFit(player, block, "");
-  await openTab(player, block, TABS[res.selection], "");
+  if (res.selection === tabs.length) return openFit(player, block, "");
+  await openTab(player, block, tabs[res.selection], "");
 }
+/** Chemistry has a station of its own. */
+export const openChem = (player, block) => { player.dimension.playSound("block.brewing_stand.brew", block.center(), { volume: 0.8 }); return openTab(player, block, TABS.find(t => t.name === CHEM), ""); };
+const away = tab => tab?.name === CHEM ? "§cYou need to be next to a chemistry station with power" : "§cYou need to be next to a gunsmithing bench";
 
 async function openFit(player, block, message) {
-  const g = heldGun(player), keys = Object.keys(SCOPES);
-  const form = new ActionFormData().title("Fit a Scope").body(`§7In your hand: §f${g ? g.name + (g.scope === "none" ? "" : " with " + SCOPES[g.scope]) : "nothing"}` + (message ? "\n\n" + message : ""));
-  for (const k of keys) form.button(SCOPES[k], "textures/items/wl/" + k);
-  form.button("Take it off");
+  const g = heldGun(player), names = { ...SCOPES, ...Object.fromEntries(Object.entries(PARTS).map(([k, d]) => [k, d.name])) }, keys = Object.keys(names);
+  const form = new ActionFormData().title("Work on your Gun").body(`§7In your hand: §f${g ? [g.name, ...fitted(player).map(k => names[k])].join(" + ") : "nothing"}` + (message ? "\n\n" + message : ""));
+  for (const k of keys) form.button(names[k] + (PARTS[k] ? "\n§8" + PARTS[k].tip : ""), "textures/items/wl/" + k);
+  form.button("Take everything off");
   form.button("Back");
   const res = await form.show(player);
   if (res.canceled) return;
   if (res.selection > keys.length) return openBench(player, block);
-  if (!inReach(player, block)) return player.onScreenDisplay.setActionBar("§cYou need to be next to a gunsmithing bench");
-  return openFit(player, block, fitScope(player, keys[res.selection] ?? "none"));
+  if (!inReach(player, block)) return player.onScreenDisplay.setActionBar(away());
+  return openFit(player, block, fitPart(player, keys[res.selection] ?? "none"));
 }
 
 async function openTab(player, block, tab, message) {
@@ -45,11 +49,11 @@ async function openTab(player, block, tab, message) {
   const have = "§7You have: " + mats.map(k => `${NAMES[k]} §f${count(player, k)}§7`).join(", ");
   const form = new ActionFormData().title(tab.name).body(have + (tab.recipes[0].ammo && benchNear(player) ? "\n§bPowered bench: twice as much" : "") + (message ? "\n\n" + message : ""));
   for (const r of tab.recipes) form.button(`${canMake(player, r) ? "" : "§8"}${r.label}\n§8${cost(r)}`, r.icon);
-  form.button("Back");
+  form.button(tab.name === CHEM ? "Close" : "Back");
   const res = await form.show(player);
   if (res.canceled) return;
-  if (res.selection === tab.recipes.length) return openBench(player, block);
-  if (!inReach(player, block)) return player.onScreenDisplay.setActionBar("§cYou need to be next to a gunsmithing bench");
+  if (res.selection === tab.recipes.length) return tab.name === CHEM ? undefined : openBench(player, block);
+  if (!inReach(player, block)) return player.onScreenDisplay.setActionBar(away(tab));
   return openTab(player, block, tab, craft(player, tab.recipes[res.selection]));
 }
 

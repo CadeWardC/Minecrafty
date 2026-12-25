@@ -1,6 +1,6 @@
-function wl:bench/count_6
-execute if score #steel wl.v matches 2.. if score #circuit wl.v matches 1.. if score #battery wl.v matches 1.. if score #copper_wire wl.v matches 2.. run return run function wl:bench/make_42
-data modify storage wl:ui d.msg set value "Not enough. Alarm needs 2 Steel Ingot, 1 Circuit Board, 1 Car Battery, 2 Copper Wire"
+function wl:bench/count_7
+execute if score #copper wl.v matches 1.. run return run function wl:bench/make_42
+data modify storage wl:ui d.msg set value "Not enough. Copper Wire x4 needs 1 Copper Ingot"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
-function wl:bench/tab_6
+function wl:bench/tab_7

@@ -2,7 +2,7 @@
 import random
 from PIL import Image, ImageDraw
 from data import ITEMS
-import guns
+import guns, gear
 
 STEEL = [(62, 70, 82), (104, 116, 132), (150, 163, 180), (205, 216, 228)]
 RUST = [(74, 40, 26), (124, 66, 38), (168, 96, 54), (206, 138, 84)]
@@ -125,11 +125,33 @@ def nitro(r, d):
     r(4, 5, 10, 14, (46, 108, 206)); r(4, 5, 5, 14, (104, 164, 246)); r(10, 6, 10, 14, (28, 72, 150)); r(5, 3, 9, 4, (46, 108, 206)); r(6, 1, 8, 2, STEEL[2]); r(9, 1, 12, 1, STEEL[3]); r(4, 8, 10, 11, (232, 232, 226)); r(6, 9, 8, 10, RED[2])
 def roof_gun(r, d):
     r(1, 4, 9, 5, STEEL[2]); r(1, 7, 9, 8, STEEL[1]); r(8, 3, 14, 9, DARK[2]); r(8, 3, 14, 3, DARK[3]); r(10, 10, 12, 12, DARK[1]); r(7, 13, 15, 14, STEEL[1]); r(1, 4, 1, 5, DARK[0]); r(1, 7, 1, 8, DARK[0])
-ART = dict(metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
+def plastic(r, d):
+    d.polygon([(2, 9), (7, 5), (14, 6), (9, 11)], fill=(214, 222, 230, 255)); d.polygon([(2, 9), (9, 11), (9, 13), (2, 11)], fill=(160, 174, 190, 255)); d.polygon([(9, 11), (14, 6), (14, 8), (9, 13)], fill=(128, 144, 164, 255)); d.line((4, 8, 8, 6), fill=(255, 255, 255, 255))
+    d.polygon([(5, 5), (9, 2), (13, 3), (10, 5)], fill=(238, 152, 50, 255)); d.line((6, 4, 9, 2), fill=(255, 206, 130, 255))
+def painkillers(r, d):
+    r(4, 5, 11, 14, (232, 140, 44)); r(4, 5, 5, 14, (255, 186, 96)); r(11, 5, 11, 14, (170, 92, 22)); r(3, 2, 12, 4, (240, 240, 236)); r(3, 4, 12, 4, (176, 178, 174)); r(4, 8, 11, 11, (244, 242, 234)); r(6, 9, 9, 10, RED[2])
+def adrenaline(r, d):
+    d.line((3, 13, 5, 11), fill=(210, 220, 230, 255)); d.polygon([(4, 10), (9, 5), (11, 7), (6, 12)], fill=(120, 230, 90, 255)); d.line((5, 10, 9, 6), fill=(206, 255, 170, 255)); d.line((8, 4, 12, 8), fill=STEEL[2] + (255,), width=2); d.line((11, 5, 13, 3), fill=STEEL[3] + (255,), width=2); d.line((11, 1, 15, 5), fill=RED[2] + (255,), width=2)
+def pipe_bomb(r, d):
+    d.polygon([(2, 10), (9, 3), (12, 6), (5, 13)], fill=STEEL[1] + (255,)); d.line((3, 10, 9, 4), fill=STEEL[3] + (255,)); d.line((2, 9, 6, 13), fill=DARK[2] + (255,), width=2); d.line((8, 3, 12, 7), fill=DARK[2] + (255,), width=2); d.line((5, 7, 8, 10), fill=RED[2] + (255,)); d.line((7, 5, 10, 8), fill=RED[2] + (255,)); d.line((11, 4, 13, 1), fill=BRASS[2] + (255,)); r(13, 1, 14, 2, (255, 200, 80))
+def molotov(r, d):
+    r(5, 7, 10, 14, (92, 140, 70)); r(5, 7, 6, 14, (150, 200, 120)); r(5, 10, 10, 14, (200, 132, 40)); r(5, 10, 6, 14, (240, 180, 80)); r(7, 4, 8, 6, (92, 140, 70)); r(6, 2, 9, 4, (232, 226, 206)); r(7, 0, 9, 2, (255, 150, 40)); r(8, 1, 8, 1, (255, 236, 130))
+def grenade(r, d):
+    r(5, 6, 10, 11, (94, 116, 70)); r(5, 6, 6, 11, (140, 164, 108)); r(6, 3, 9, 5, BRASS[2]); r(7, 2, 8, 2, BRASS[3]); r(5, 8, 10, 8, (214, 180, 60)); r(5, 12, 10, 14, STEEL[1]); r(5, 12, 6, 14, STEEL[3])
+def worn(a, piece):
+    main, trim, dark = ([tuple(max(0, min(255, int(q * k))) for q in c) for k in (.6, 1, 1.35)] for c in gear.COL[a])
+    def f(r, d):
+        if piece == "helmet": r(3, 4, 12, 11, main[1]); r(4, 3, 11, 3, main[2]); r(3, 4, 4, 11, main[2]); r(5, 8, 10, 11, dark[1]); r(5, 8, 10, 8, dark[0]); r(7, 3, 8, 7, trim[1])
+        elif piece == "chestplate": r(2, 3, 13, 6, main[1]); r(4, 3, 11, 13, main[1]); r(2, 3, 5, 3, main[2]); r(10, 3, 13, 3, main[2]); r(6, 3, 9, 4, (0, 0, 0)); d.rectangle((6, 3, 9, 4), fill=(0, 0, 0, 0)); r(6, 7, 9, 9, trim[1]); r(4, 11, 11, 11, dark[1]); r(4, 5, 4, 13, main[2]); r(11, 5, 11, 13, main[0])
+        elif piece == "leggings": r(4, 2, 11, 5, main[1]); r(4, 2, 11, 2, dark[1]); r(4, 5, 6, 13, main[1]); r(9, 5, 11, 13, main[1]); r(4, 3, 4, 13, main[2]); r(11, 3, 11, 13, main[0]); r(4, 9, 6, 10, trim[1]); r(9, 9, 11, 10, trim[1])
+        else: r(3, 6, 6, 12, main[1]); r(9, 6, 12, 12, main[1]); r(2, 10, 6, 12, main[1]); r(9, 10, 13, 12, main[1]); r(3, 6, 6, 6, trim[1]); r(9, 6, 12, 6, trim[1]); r(2, 13, 6, 13, dark[1]); r(9, 13, 13, 13, dark[1])
+    return f
+FIRE, BLUE, BLACK = ([(120, 30, 14), (206, 70, 24), (246, 132, 40), (255, 206, 96)], [(20, 60, 110), (40, 130, 210), (96, 200, 255), (206, 246, 255)], [(20, 22, 26), (52, 56, 66), (90, 96, 110), (150, 158, 172)])
+ART = dict(plastic=plastic, painkillers=painkillers, adrenaline=adrenaline, pipe_bomb=pipe_bomb, molotov=molotov, grenade=grenade, ammo_fire=rounds((2, 7, 12), 6, 2, FIRE), ammo_shock=rounds((2, 7, 12), 6, 2, BLUE), ammo_ap=rounds((2, 7, 12), 6, 2, BLACK), **{k: worn(d["set"], d["piece"]) for k, d in gear.PIECES.items()}, metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
     barrel=barrel, receiver=receiver, trigger=trigger, stock=stock, magazine=magazine, lens=lens, ammo_pistol=rounds((2, 7, 12), 8, 2, RUST), ammo_magnum=rounds((3, 9), 8, 4, STEEL), ammo_shell=shell,
     ammo_rifle=rounds((2, 7, 12), 5, 2, RUST), engine=engine, wheel=wheel, battery=battery, chassis=chassis, wing=wing, propeller=propeller, rotor=rotor, repair_kit=repair_kit, bandage=bandage, medkit=medkit)
-assert {*ART, *guns.SCOPES} == set(ITEMS)
-def items(): return {**{k: item(f) for k, f in ART.items()}, **{k: guns.side(guns.scope_shape(k, 0, 0)) for k in guns.SCOPES}}
+assert {*ART, *guns.SCOPES, *guns.PARTS} == set(ITEMS)
+def items(): return {**{k: item(f) for k, f in ART.items()}, **{k: guns.side(guns.scope_shape(k, 0, 0)) for k in guns.SCOPES}, **{k: guns.side(guns.part_shape(k, 0, 0)) for k in guns.PARTS}}
 
 def bench():
     rnd = random.Random(7); out = {}

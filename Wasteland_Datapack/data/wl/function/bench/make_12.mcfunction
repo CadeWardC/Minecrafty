@@ -4,12 +4,12 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_12
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Pistol Ammo"},minecraft:item_model="wl:ammo_pistol",minecraft:lore=[{"text": "Pistol and SMG", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "ammo_pistol"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 24
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Extended Mag"},minecraft:item_model="wl:ext_mag",minecraft:lore=[{"text": "Half as many shots again", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "ext_mag"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable] 1
 
-data modify storage wl:ui d.msg set value "Made Pistol Ammo x24"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Pistol Ammo x24 and kept the materials"
-execute if entity @e[type=item_display,tag=wl.d_power_bench,tag=wl.on,distance=..8] run function wl:bench/more_12
-scoreboard players set #xp wl.v 4
+data modify storage wl:ui d.msg set value "Made Extended Mag"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Extended Mag and kept the materials"
+
+scoreboard players set #xp wl.v 8
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1

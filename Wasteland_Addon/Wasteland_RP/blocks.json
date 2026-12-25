@@ -75,6 +75,15 @@
   "wl:gas_pump": {
     "sound": "metal"
   },
+  "wl:refinery": {
+    "sound": "metal"
+  },
+  "wl:chem": {
+    "sound": "metal"
+  },
+  "wl:medstation": {
+    "sound": "metal"
+  },
   "wl:tripwire": {
     "sound": "metal"
   },

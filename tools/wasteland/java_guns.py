@@ -1,12 +1,13 @@
 """Java guns: held right-click fires, sneak aims, F reloads. Called by build_java.py, which passes its helpers."""
 import guns
-from guns import GUNS, SCOPES, variants, vid, stats
+import gear
+from guns import GUNS, SCOPES, PARTS, SPECIAL, NOISE, HEARD, RAILS, looks, variants, vid, stats
 from java_skills import TAIL, scale
 from PIL import Image, ImageDraw
 
 def build(B):
     w, fn, T, J, DP, RP, OV, pred, arg = (B[k] for k in ("w", "fn", "T", "J", "DP", "RP", "OV", "pred", "arg"))
-    ammos = list(dict.fromkeys(d["ammo"] for d in GUNS.values()))
+    ammos = list(dict.fromkeys(d["ammo"] for d in GUNS.values())) + [d["item"] for d in SPECIAL.values()]
     V = "wl.v"; ISGUN = "*[minecraft:custom_data~{gun:{}}]"
 
     # ---- numbers go into storage as whole numbers (x100) and are looked up by gun and scope ----
@@ -14,16 +15,23 @@ def build(B):
     for g, s in variants():
         d = stats(g, s); m = 2 / d["zoom"] - 1
         table.setdefault(g, {})[s] = dict(name=d["name"], ammo=d["ammo"], sound=g, mag=d["mag"], dmg=int(d["damage"] * 100), delay=d["delay"], auto=int(d["auto"]), reload=d["reload"], shells=int(d["shells"]), pellets=d["pellets"], pierce=d["pierce"],
-            hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), sniper=int(s == "sniper"), overlay=int(s == "scope"),
+            hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), noise=NOISE[g], sniper=int(s == "sniper"), overlay=int(s == "scope"),
             slow=0.0 if s == "sniper" else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
-    NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "sniper", "overlay"]
-    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over"]
-    fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}")
+    NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay"]
+    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp"]
+    fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
 
     # ---- every tick, every player ----
     fn("gun/tick", "\n".join(f"scoreboard players add @a wl.{o} 0" for o in ("hold", "aim", "on")) + f"""
     scoreboard players remove @a[scores={{wl.cd=1..}}] wl.cd 1
     scoreboard players remove @a[scores={{wl.hold=1..}}] wl.hold 1
+    scoreboard players remove @a[scores={{wl.loud=1..}}] wl.loud 1
+    scoreboard players remove @a[scores={{wl.th=1..}}] wl.th 1
+    execute as @a[scores={{wl.gl=1..}}] at @s run function wl:gun/next_grenade
+    execute as @a unless score @s wl.pid matches 1.. run function wl:gun/number
+    scoreboard players add #even {V} 1
+    execute if score #even {V} matches 2.. run scoreboard players set #even {V} 0
+    execute if score #even {V} matches 0 as @e[type=minecraft:marker,tag=wl.glow] at @s run function wl:gun/glow_age
     execute as @a at @s if items entity @s weapon.offhand {ISGUN} run function wl:gun/f_key
     execute as @a at @s if items entity @s weapon.mainhand {ISGUN} run function wl:gun/held
     execute as @a[scores={{wl.on=1}}] unless items entity @s weapon.mainhand {ISGUN} run function wl:gun/put_away
@@ -38,6 +46,8 @@ def build(B):
     execute unless score @s wl.aim = #aiming {V} run function wl:gun/aim_change
     execute if score @s wl.rl matches 1.. run function wl:gun/reload_tick
     execute if score @s wl.aimt matches 1.. if score @s wl.hold matches 0 run function wl:gun/release
+    execute if score #even {V} matches 0 if items entity @s weapon.mainhand *[minecraft:custom_data~{{gun:{{rail:"flashlight"}}}}] unless score @s wl.nolamp matches 1 run function wl:gun/torch
+    execute if score #even {V} matches 0 if items entity @s weapon.mainhand *[minecraft:custom_data~{{gun:{{rail:"laser"}}}}] run function wl:gun/laser
     scoreboard players remove @s wl.hud 1
     execute unless score @s wl.hud matches 1.. run function wl:gun/hud_refresh
     """)
@@ -83,10 +93,26 @@ def build(B):
     # ---- reading and writing the gun in hand ----
     fn("gun/read", """
     data modify storage wl:gun h set from entity @s SelectedItem.components."minecraft:custom_data".gun
+    # guns from before 0.7 know nothing about accessories
+    execute unless data storage wl:gun h.rail run data merge storage wl:gun {h:{sil:0,rail:"none",big:0,kind:"none"}}
     function wl:gun/lookup with storage wl:gun h
-    """ + f"execute store result score #ammo {V} run data get storage wl:gun h.ammo\n" + "\n".join(f"execute store result score #{n} {V} run data get storage wl:gun s.{n}" for n in NUM))
+    data modify storage wl:gun s.tag set value ""
+    """ + f"execute store result score #ammo {V} run data get storage wl:gun h.ammo\n" + "\n".join(f"execute store result score #{n} {V} run data get storage wl:gun s.{n}" for n in NUM) + f"""
+    execute if data storage wl:gun h{{sil:1}} run function wl:gun/silenced
+    execute if data storage wl:gun h{{rail:"laser"}} run scoreboard players operation #hip {V} /= #2 {V}
+    execute if data storage wl:gun h{{big:1}} run function wl:gun/big_mag
+    scoreboard players set #kind {V} 0
+    """ + "\n".join(f'execute if data storage wl:gun h{{kind:"{k}"}} run function wl:gun/kind_{k}' for k in SPECIAL))
+    fn("gun/silenced", f"scoreboard players set #w {V} {round(PARTS['silencer']['damage'] * 100)}\nscoreboard players operation #dmg {V} *= #w {V}\nscoreboard players operation #dmg {V} /= #100 {V}\nscoreboard players set #w {V} {round(PARTS['silencer']['noise'] * 100)}\nscoreboard players operation #noise {V} *= #w {V}\nscoreboard players operation #noise {V} /= #100 {V}\ndata modify storage wl:gun s.sound set value \"silenced\"")
+    fn("gun/big_mag", f"scoreboard players set #w {V} {round(PARTS['ext_mag']['mag'] * 2)}\nscoreboard players operation #mag {V} *= #w {V}\nscoreboard players operation #mag {V} /= #2 {V}")
+    for i, (k, d) in enumerate(SPECIAL.items(), 1): fn(f"gun/kind_{k}", f"""
+    scoreboard players set #kind {V} {i}
+    data modify storage wl:gun s.ammo set value "{d['item']}"
+    data modify storage wl:gun s.tag set value "  {d['short']}"
+    """ + (f"scoreboard players add #pierce {V} {d['pierce']}" if "pierce" in d else ""))
+    fn("gun/number", f"scoreboard players add #people {V} 1\nscoreboard players operation @s wl.pid = #people {V}")
     fn("gun/lookup", "$data modify storage wl:gun s set from storage wl:guns all.$(id).$(scope)")
-    tag = '{gun:{ammo:$(ammo)}}'
+    tag = '{gun:{ammo:$(ammo),kind:"$(kind)"}}'
     fn("gun/write", f"execute store result storage wl:gun h.ammo int 1 run scoreboard players get #ammo {V}\nfunction wl:gun/write_ammo with storage wl:gun h")
     for root, key in (("", "function"), (OV + "/", "type")): w(DP, f"{root}data/wl/function/gun/write_ammo.mcfunction", f'$item modify entity @s weapon.mainhand {{"{key}":"minecraft:set_custom_data","tag":{tag}}}\n')
     fn("gun/count_ammo", f"scoreboard players set #left_ammo {V} 0\n" + "\n".join(f'execute if data storage wl:gun s{{ammo:"{a}"}} store result score #left_ammo {V} run clear @s {pred(a)} 0' for a in ammos))
@@ -163,8 +189,20 @@ def build(B):
     execute store result storage wl:gun r.y double 0.0001 run scoreboard players get #ry {V}
     execute store result storage wl:gun r.p double -0.01 run scoreboard players get #rec {V}
     function wl:gun/recoil with storage wl:gun r
+    execute unless score @s wl.loud matches 1.. run function wl:gun/noise
     function wl:gun/hud
     """)
+    # a shot is heard: a few zombies that are not after anybody come to look
+    fn("gun/noise", f"""
+    scoreboard players set @s wl.loud {HEARD['every']}
+    execute if entity @s[gamemode=creative] run return 0
+    execute if entity @s[tag=wl.safe] run return 0
+    execute store result storage wl:gun n.r int 1 run scoreboard players get #noise {V}
+    tag @s add wl.hunted
+    function wl:gun/heard with storage wl:gun n
+    tag @s remove wl.hunted
+    """)
+    fn("gun/heard", f"$execute as @e[type=#wl:diggers,tag=wl.z,tag=!wl.asleep,distance=..$(r),scores={{wl.chase=..0}},limit={HEARD['most']},sort=nearest] at @s run function wl:horde/hunt")
     fn("gun/recoil", "$rotate @s ~$(y) ~$(p)")
     fn("gun/pellet", f"""
     # two dice each way, so most bullets land near the middle
@@ -203,6 +241,10 @@ def build(B):
     execute if score #bodies {V} matches ..0 run return 0
     execute unless data entity @s {{DeathTime:0s}} run return 0
     tag @s add wl.hit
+    scoreboard players set #blocked {V} 0
+    execute if entity @s[tag=wl.riot] unless score #kind {V} matches 3 run function wl:mob/shield_shot
+    execute if score #blocked {V} matches 1 if score #kind {V} matches 2 run function wl:mob/shock
+    execute if score #blocked {V} matches 1 run return run scoreboard players set #bodies {V} 0
     scoreboard players remove #bodies {V} 1
     scoreboard players operation #d {V} = #dmg {V}
     execute if score #left {V} <= #far {V} run scoreboard players operation #d {V} /= #2 {V}
@@ -212,6 +254,7 @@ def build(B):
     execute if score #head {V} matches 1 run scoreboard players operation #d {V} *= #2 {V}
     execute if score #head {V} matches 1 run scoreboard players set #hitmark {V} 2
     execute if score #hitmark {V} matches 0 run scoreboard players set #hitmark {V} 1
+    execute if score #kind {V} matches 3 if entity @s[tag=wl.hard] run function wl:gun/hard
     # it did not see that coming. The first bullet that hits pays, pellets of one shot count once
     execute if entity @s[type=#wl:diggers] run function wl:gun/ambush
     # skill XP: the health this takes off a monster
@@ -221,8 +264,11 @@ def build(B):
     execute store result storage wl:gun d.n double 0.01 run scoreboard players get #d {V}
     data modify storage wl:gun d.type set from storage wl:gun s.type
     function wl:gun/hurt with storage wl:gun d
+    execute if score #kind {V} matches 1 run data modify entity @s Fire set value {SPECIAL['fire']['burn'] * 20}s
+    execute if score #kind {V} matches 2 run function wl:mob/shock
     particle minecraft:damage_indicator ~ ~ ~ .1 .1 .1 .1 2
     """)
+    fn("gun/hard", f"scoreboard players set #w {V} {round(SPECIAL['ap']['hard'] * 2)}\nscoreboard players operation #d {V} *= #w {V}\nscoreboard players operation #d {V} /= #2 {V}")
     who = "@a[tag=wl.shooter,limit=1]"
     fn("gun/ambush", f"""
     function wl:mob/unaware
@@ -243,11 +289,57 @@ def build(B):
     item replace entity @s weapon.offhand from entity @e[type=minecraft:item_display,tag=wl.hands,distance=..3,limit=1] contents
     kill @e[type=minecraft:item_display,tag=wl.hands,distance=..3]
     function wl:gun/read
+    # aiming: the button works what is under the barrel
+    execute if predicate wl:sneaking if data storage wl:gun h{rail:"launcher"} run return run function wl:gun/launch
+    execute if predicate wl:sneaking if data storage wl:gun h{rail:"flashlight"} run return run function wl:gun/switch
     function wl:gun/reload_start
     """)
+    # which rounds go in next: special ones out of the hotbar first, then normal ones. #swap = not what is in the gun now
+    fn("gun/choose", f"""
+    data modify storage wl:gun h.want set value ""
+    """ + "\n".join(f'execute if data storage wl:gun h{{want:""}} if items entity @s hotbar.* {pred(d["item"])} run data modify storage wl:gun h.want set value "{k}"' for k, d in SPECIAL.items()) + f"""
+    execute if data storage wl:gun h{{want:""}} if data storage wl:gun h{{kind:"none"}} run data modify storage wl:gun h.want set value "none"
+    execute if data storage wl:gun h{{want:""}} run function wl:gun/any_normal
+    scoreboard players set #swap {V} 0
+    execute store success score #swap {V} run data modify storage wl:gun h.want set from storage wl:gun h.kind
+    execute if score #swap {V} matches 0 run return 0
+    # that wrote over it, so find it again
+    data modify storage wl:gun h.want set value "none"
+    """ + "\n".join(f'execute if items entity @s hotbar.* {pred(d["item"])} run return run function wl:gun/want_{k}' for k, d in SPECIAL.items()) + """
+    function wl:gun/normal with storage wl:gun h
+    """)
+    fn("gun/normal", "$data modify storage wl:gun s.ammo set from storage wl:guns all.$(id).none.ammo")
+    for k, d in SPECIAL.items(): fn(f"gun/want_{k}", f'data modify storage wl:gun h.want set value "{k}"\ndata modify storage wl:gun s.ammo set value "{d["item"]}"')
+    # the special ones ran out or went into the backpack: back to normal rounds, if there are any. The last ones in the gun are shot first
+    fn("gun/any_normal", f"""
+    function wl:gun/count_ammo
+    execute if score #left_ammo {V} matches ..0 if score #ammo {V} matches 1.. run return run data modify storage wl:gun h.want set from storage wl:gun h.kind
+    data modify storage wl:gun h.was set from storage wl:gun s.ammo
+    function wl:gun/normal with storage wl:gun h
+    function wl:gun/count_ammo
+    data modify storage wl:gun s.ammo set from storage wl:gun h.was
+    execute if score #left_ammo {V} matches 1.. run return run data modify storage wl:gun h.want set value "none"
+    data modify storage wl:gun h.want set from storage wl:gun h.kind
+    """)
+    # what is still in the gun goes back into the backpack
+    fn("gun/unload", f"""
+    function wl:gun/unload_n with storage wl:gun h
+    scoreboard players set #ammo {V} 0
+    data modify storage wl:gun h.kind set from storage wl:gun h.want
+    data modify storage wl:gun s.tag set value ""
+    """ + "\n".join(f'execute if data storage wl:gun h{{kind:"{k}"}} run data modify storage wl:gun s.tag set value "  {d["short"]}"' for k, d in SPECIAL.items()))
+    fn("gun/unload_n", f"""
+    $data modify storage wl:gun o.ammo set from storage wl:guns all.$(id).none.ammo
+    """ + "\n".join(f'execute if data storage wl:gun h{{kind:"{k}"}} run data modify storage wl:gun o.ammo set value "{d["item"]}"' for k, d in SPECIAL.items()) + f"""
+    execute if score #ammo {V} matches ..0 run return 0
+    execute store result storage wl:gun o.n int 1 run scoreboard players get #ammo {V}
+    function wl:gun/give_back with storage wl:gun o
+    """)
+    fn("gun/give_back", "\n".join(f'$execute if data storage wl:gun o{{ammo:"{a}"}} run give @s {arg(a)} $(n)' for a in ammos))
     fn("gun/reload_start", f"""
     execute if score @s wl.rl matches 1.. run return 0
-    execute if score #ammo {V} >= #mag {V} run return 0
+    function wl:gun/choose
+    execute if score #swap {V} matches 0 if score #ammo {V} >= #mag {V} run return 0
     function wl:gun/count_ammo
     execute if score #left_ammo {V} matches ..0 run return run function wl:gun/hud
     function wl:skill/reload
@@ -264,7 +356,9 @@ def build(B):
     fn("gun/reload_done", f"""
     function wl:gun/read
     function wl:skill/reload
+    function wl:gun/choose
     function wl:gun/count_ammo
+    execute if score #left_ammo {V} matches 1.. if score #swap {V} matches 1 run function wl:gun/unload
     scoreboard players operation #n {V} = #mag {V}
     scoreboard players operation #n {V} -= #ammo {V}
     execute if score #shells {V} matches 1 if score #n {V} matches 2.. run scoreboard players set #n {V} 1
@@ -284,58 +378,74 @@ def build(B):
 
     # ---- ammo line above the hotbar ----
     sc = lambda n, c: f'{{"score":{{"name":"#{n}","objective":"{V}"}},"color":"{c}"}}'
-    nm = '{"storage":"wl:gun","nbt":"s.name","interpret":true,"color":"gray"}'
+    nm = '{"storage":"wl:gun","nbt":"s.name","interpret":true,"color":"gray"}'; kd = '{"storage":"wl:gun","nbt":"s.tag","interpret":true,"color":"gold"}'
     fn("gun/hud_refresh", "function wl:gun/read\nfunction wl:gun/hud")
     fn("gun/hud", f"""
     scoreboard players set @s wl.hud 20
     function wl:skill/tail
+    execute if score #ammo {V} matches ..0 run function wl:gun/choose
     function wl:gun/count_ammo
-    execute if score @s wl.rl matches 1.. run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "gray")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{T("   Reloading", "yellow")},{TAIL}]
+    execute if score @s wl.rl matches 1.. run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "gray")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{T("   Reloading", "yellow")},{TAIL}]
     execute if score #ammo {V} matches ..0 if score #left_ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   Out of ammo", "red")},{TAIL}]
-    execute if score #ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "red")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{T("   Press F to reload", "yellow")},{TAIL}]
-    title @s actionbar [{nm},{T("   ")},{sc("ammo", "white")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{TAIL}]
+    execute if score #ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "red")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{T("   Press F to reload", "yellow")},{TAIL}]
+    title @s actionbar [{nm},{T("   ")},{sc("ammo", "white")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{TAIL}]
     """)
 
-    # ---- fitting scopes at the bench ----
-    for g, s in variants(): fn(f"gun/make/{g}_{s}", f'$item replace entity @s weapon.mainhand with minecraft:{B["gun_base"](g, s)}' + B["compstr"](B["gun_comps"](g, s, "@@")).replace('"@@"', "$(ammo)"))
+    # ---- fitting scopes and accessories at the bench ----
+    for g, s, m, u in looks():
+        for big in (0, 1): fn(f"gun/make/{g}_{s}_{m}_{u}_{big}", f'$item replace entity @s weapon.mainhand with minecraft:{B["gun_base"](g, s)}' + B["compstr"](B["gun_comps"](g, s, "@@", m, u, big, "$(kind)")).replace('"@@"', "$(ammo)"))
+    fn("gun/make_it", "$function wl:gun/make/$(id)_$(scope)_$(sil)_$(rail)_$(big) with storage wl:gun h")
     say = lambda text, col: f'data modify storage wl:ui d.msg set value {J(text)}\ndata modify storage wl:ui d.col set value "{col}"\n'
     bad = "playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1\nfunction wl:bench/fit"
-    btns = [B["btn"](T(d["name"]), 51 + i, T(d["tip"], "gray")) for i, d in enumerate(SCOPES.values())] + [B["btn"](T("Take it off"), 54, T("Get the scope back", "gray"))]
+    ALL = {**SCOPES, **PARTS}; field = {**{s: ("scope", f'"{s}"') for s in SCOPES}, "silencer": ("sil", "1"), "ext_mag": ("big", "1"), **{k: ("rail", f'"{k}"') for k in RAILS}}
+    btns = [B["btn"](T(d["name"]), 51 + i, T(d["tip"], "gray")) for i, d in enumerate(ALL.values())] + [B["btn"](T("Take everything off"), 60, T("Get it all back", "gray"))]
     fn("bench/fit", f"""
     data modify storage wl:ui d.gun set value "nothing"
     data modify storage wl:ui d.fit set value ""
     execute if items entity @s weapon.mainhand {ISGUN} run function wl:bench/fit_name
     function wl:bench/fit_show with storage wl:ui d
     """)
-    fn("bench/fit_name", "function wl:gun/read\ndata modify storage wl:ui d.gun set from storage wl:gun s.name\n" + "\n".join(f'execute if data storage wl:gun h{{scope:"{s}"}} run data modify storage wl:ui d.fit set value "  with {d["name"]}"' for s, d in SCOPES.items()))
-    fn("bench/fit_show", "$" + B["dialog"](T("Fit a Scope", "yellow", bold=True), ["[" + T("In your hand:  ", "gray") + ',{text:"$(gun)$(fit)",color:"yellow"}]', '{text:"$(msg)",color:"$(col)"}'], btns, 2, f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set 1"}}}}'))
-    old = "\n".join(f'execute if data storage wl:ui o{{scope:"{x}"}} run give @s {arg(x)}' for x in SCOPES)
-    for s in [*SCOPES, "none"]:
-        nice = SCOPES[s]["name"] if s != "none" else ""
-        fn(f"bench/fit_{s}", f"execute unless items entity @s weapon.mainhand {ISGUN} run return run function wl:bench/fit_hold\nfunction wl:gun/read\n" + (f"""
-        execute if data storage wl:gun h{{scope:"none"}} run return run function wl:bench/fit_bare
-        """ if s == "none" else f"""
-        execute if data storage wl:gun h{{scope:"{s}"}} run return run function wl:bench/fit
-        execute store result score #n {V} run clear @s {pred(s)} 0
-        execute if score #n {V} matches 0 run return run function wl:bench/fit_{s}_missing
-        execute store success score #n {V} run function wl:bench/fit_{s}_ok with storage wl:gun h
-        execute if score #n {V} matches 0 run return run function wl:bench/fit_{s}_wrong
-        clear @s {pred(s)} 1
-        """) + f"""
+    fn("bench/fit_name", "function wl:gun/read\ndata modify storage wl:ui d.gun set from storage wl:gun s.name\n" + "\n".join(f'execute if data storage wl:gun h{{{f}:{v}}} run function wl:bench/fit_add {{n:"{ALL[k]["name"]}"}}' for k, (f, v) in field.items()))
+    fn("bench/fit_add", '$data modify storage wl:ui d.new set value "$(n)"\nfunction wl:bench/fit_join with storage wl:ui d'); fn("bench/fit_join", '$data modify storage wl:ui d.fit set value "$(fit)   + $(new)"')
+    fn("bench/fit_show", "$" + B["dialog"](T("Work on your Gun", "yellow", bold=True), ["[" + T("In your hand:  ", "gray") + ',{text:"$(gun)$(fit)",color:"yellow"}]', '{text:"$(msg)",color:"$(col)"}'], btns, 2, f'{{label:{T("Back")},action:{{type:"minecraft:run_command",command:"trigger wl.use set 1"}}}}'))
+    back = lambda keys: "\n".join(f"execute if data storage wl:ui o{{{field[k][0]}:{field[k][1]}}} run give @s {arg(k)}" for k in keys)
+    for k, (f, v) in field.items():
+        nice = ALL[k]["name"]; same = [q for q in field if field[q][0] == f and q != k]
+        fn(f"bench/fit_{k}", f"""
+        execute unless items entity @s weapon.mainhand {ISGUN} run return run function wl:bench/fit_hold
+        function wl:gun/read
+        execute if data storage wl:gun h{{{f}:{v}}} run return run function wl:bench/fit
+        execute store result score #n {V} run clear @s {pred(k)} 0
+        execute if score #n {V} matches 0 run return run function wl:bench/fit_{k}_missing
+        execute store success score #n {V} run function wl:bench/fit_{k}_ok with storage wl:gun h
+        execute if score #n {V} matches 0 run return run function wl:bench/fit_{k}_wrong
+        clear @s {pred(k)} 1
         data modify storage wl:ui o set from storage wl:gun h
-        function wl:bench/fit_{s}_make with storage wl:gun h
+        data modify storage wl:gun h.{f} set value {v}
+        function wl:gun/make_it with storage wl:gun h
         function wl:gun/stop
-        {old}
-        {say("Fitted " + nice if nice else "Scope taken off", "green")}playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1.3
+        {back(same)}
+        {say("Fitted " + nice, "green")}playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1.3
         function wl:bench/fit
         """)
-        fn(f"bench/fit_{s}_make", f"$function wl:gun/make/$(id)_{s} {{ammo:$(ammo)}}")
-        if nice:
-            fn(f"bench/fit_{s}_ok", f"$return run execute if data storage wl:guns all.$(id).{s}")
-            fn(f"bench/fit_{s}_missing", say(f"You need a {nice}. Build one in the Scopes tab", "red") + bad)
-            fn(f"bench/fit_{s}_wrong", say(f"The {nice} does not fit this gun", "red") + bad)
-    fn("bench/fit_hold", say("Hold the gun in your main hand first", "red") + bad); fn("bench/fit_bare", say("This gun has no scope", "red") + bad)
-    fn("kit_guns", "# testing: every gun, scopes and plenty of ammo\n" + "\n".join(f"give @s {arg(g)}" for g in GUNS) + "\n" + "\n".join(f"give @s {arg(a)} 128" for a in ammos) + "\n" + "\n".join(f"give @s {arg(s)} 3" for s in SCOPES))
+        fn(f"bench/fit_{k}_ok", f"$return run execute if data storage wl:guns fit.$(id).{k}")
+        fn(f"bench/fit_{k}_missing", say(f"You need a {nice}. Build one in the {'Scopes' if k in SCOPES else 'Accessories'} tab", "red") + bad)
+        fn(f"bench/fit_{k}_wrong", say(f"The {nice} does not fit this gun", "red") + bad)
+    fn("bench/fit_none", f"""
+    execute unless items entity @s weapon.mainhand {ISGUN} run return run function wl:bench/fit_hold
+    function wl:gun/read
+    execute if data storage wl:gun h{{scope:"none",sil:0,rail:"none",big:0}} run return run function wl:bench/fit_bare
+    data modify storage wl:ui o set from storage wl:gun h
+    data merge storage wl:gun {{h:{{scope:"none",sil:0,rail:"none",big:0}}}}
+    function wl:gun/make_it with storage wl:gun h
+    function wl:gun/stop
+    {back(field)}
+    {say("Everything taken off", "green")}playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1.3
+    function wl:bench/fit
+    """)
+    fn("bench/fit_hold", say("Hold the gun in your main hand first", "red") + bad); fn("bench/fit_bare", say("Nothing is fitted to this gun", "red") + bad)
+    rails(B, V)
+    fn("kit_guns", "# testing: every gun, scopes and plenty of ammo\n" + "\n".join(f"give @s {arg(g)}" for g in GUNS) + "\n" + "\n".join(f"give @s {arg(a)} 128" for a in ammos) + "\n" + "\n".join(f"give @s {arg(s)} 3" for s in [*SCOPES, *PARTS]) + f"\ngive @s {arg('grenade')} 16")
 
     # ---- tags and damage ----
     w(DP, "data/wl/tags/block/bullet_pass.json", {"values": ["#minecraft:replaceable", "#minecraft:flowers", "#minecraft:saplings", "#minecraft:crops", "#minecraft:climbable", "#minecraft:all_signs", "#minecraft:rails", "#minecraft:buttons", "#minecraft:pressure_plates", "#minecraft:wool_carpets",
@@ -347,23 +457,83 @@ def build(B):
 
     # ---- resource pack: models, scope view, sounds ----
     guns.palette().save(_mk(RP, "assets/wl/textures/item/gun_palette.png"))
-    for g, s in variants():
+    for g, s, m_, u_ in looks():
         els = []
-        for z0, y0, z1, y1, hw, c in guns.shape(g, s):
+        for z0, y0, z1, y1, hw, c in guns.shape(g, s, m_, u_):
             u, v = guns.swatch(c); u, v = u / 2, v / 2; f = lambda a, b: {"texture": "#0", "uv": [u, v, u + min(4, max(.5, a / 4)), v + 4]}
             els.append({"from": [round(8 - hw, 3), round(y0, 3), round(z0, 3)], "to": [round(8 + hw, 3), round(y1, 3), round(z1, 3)], "faces": {"north": f(hw * 2, 0), "south": f(hw * 2, 0), "east": f(z1 - z0, 0), "west": f(z1 - z0, 0), "up": f(hw * 2, 0), "down": f(hw * 2, 0)}})
         z0, z1 = guns.ends(g); n = z1 - z0; k = round(min(1, 15 / n * 1.12), 3); mid = (z0 + z1) / 2; small = n < 20
-        w(RP, f"assets/wl/models/item/{vid(g, s)}.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "gui_light": "front", "elements": els, "display": DISPLAY(k, mid, small)})
-        w(RP, f"assets/wl/items/{vid(g, s)}.json", {"hand_animation_on_swap": False, "model": {"type": "minecraft:model", "model": f"wl:item/{vid(g, s)}"}})
+        w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "gui_light": "front", "elements": els, "display": DISPLAY(k, mid, small)})
+        w(RP, f"assets/wl/items/{vid(g, s, m_, u_)}.json", {"hand_animation_on_swap": False, "model": {"type": "minecraft:model", "model": f"wl:item/{vid(g, s, m_, u_)}"}})
     lens = Image.new("RGBA", (256, 256), (0, 0, 0, 255)); d = ImageDraw.Draw(lens); d.ellipse((66, 66, 189, 189), fill=(0, 0, 0, 0)); d.ellipse((65, 65, 190, 190), outline=(36, 40, 48, 255), width=3)
     for a, b, wd in ((68, 108, 2), (147, 187, 2), (108, 147, 1)): d.line((a, 127, b, 127), fill=(0, 0, 0, 235), width=wd); d.line((127, a, 127, b), fill=(0, 0, 0, 235), width=wd)
     for i in range(1, 5): d.line((125 if i % 2 else 123, 127 + i * 7, 129 if i % 2 else 131, 127 + i * 7), fill=(0, 0, 0, 220), width=1)
     d.point((127, 127), fill=(214, 30, 24, 255)); lens.save(_mk(RP, "assets/wl/textures/font/scope.png")); Image.new("RGBA", (256, 256), (0, 0, 0, 255)).save(_mk(RP, "assets/wl/textures/font/black.png"))
     H = 116; asc = H // 2 - 3                             # titles are drawn 4 times as large, centred: this covers the whole screen height
     w(RP, "assets/wl/font/scope.json", {"providers": [{"type": "bitmap", "file": "wl:font/black.png", "height": H, "ascent": asc, "chars": ["\ue000"]}, {"type": "space", "advances": {"\ue001": -1}}, {"type": "bitmap", "file": "wl:font/scope.png", "height": H, "ascent": asc, "chars": ["\ue002"]}]})
-    guns.write_sounds(_mk(RP, "assets/wl/sounds/x")[:-2]); label = {**{g: d["name"] + " fires" for g, d in GUNS.items()}, "dry": "Gun clicks", "reload_start": "Gun reloads", "reload_end": "Gun reloaded", "shell": "Shell loads", "hit": "Bullet hits"}
+    guns.write_sounds(_mk(RP, "assets/wl/sounds/x")[:-2]); label = {**{g: d["name"] + " fires" for g, d in GUNS.items()}, "dry": "Gun clicks", "reload_start": "Gun reloads", "reload_end": "Gun reloaded", "shell": "Shell loads", "silenced": "Silenced gun fires", "launch": "Grenade launcher fires", "blocked": "Shield stops a bullet", "zap": "Electricity crackles", "hit": "Bullet hits"}
     w(RP, "assets/wl/sounds.json", {k: {"subtitle": f"subtitles.wl.{k}", "sounds": [f"wl:{k}"]} for k in label})
     w(RP, "assets/wl/lang/en_us.json", {**{f"subtitles.wl.{k}": v for k, v in label.items()}, **{f"death.attack.wl.{t}": "%1$s was shot" for t in ("bullet", "pellet")}, **{f"death.attack.wl.{t}.player": "%1$s was shot by %2$s" for t in ("bullet", "pellet")}})
+
+def rails(B, V):
+    """What hangs under the barrel: flashlight, laser and grenade launcher."""
+    fn, T, pred = B["fn"], B["T"], B["pred"]; F, L, G = PARTS["flashlight"], PARTS["laser"], PARTS["launcher"]
+    # ---- flashlight: a light block where the beam ends and one on the way. A marker in each forgets it when the beam moves on
+    fn("gun/switch", f"""
+    scoreboard players add @s wl.nolamp 1
+    execute if score @s wl.nolamp matches 2.. run scoreboard players set @s wl.nolamp 0
+    playsound minecraft:block.lever.click player @a ~ ~ ~ .5 1.6
+    execute if score @s wl.nolamp matches 1 run return run title @s actionbar {T("Light off", "gray")}
+    title @s actionbar {T("Light on", "yellow")}
+    """)
+    fn("gun/torch", f"scoreboard players set #left {V} {F['reach']}\nexecute anchored eyes positioned ^ ^ ^ run function wl:gun/beam")
+    r = F["reach"]
+    fn("gun/beam", f"""
+    execute unless block ~ ~ ~ #wl:bullet_pass positioned ^ ^ ^-1 run return run function wl:gun/glow
+    """ + "\n".join(f"execute if score #left {V} matches {max(1, r - b + 1)}..{r - a} positioned ~ ~-.9 ~ as @e[type=minecraft:zombie,tag=wl.asleep,distance=..{round(.7 + F['wide'] * b, 1)}] at @s run function wl:mob/wake" for a, b in ((0, 4), (4, 9), (9, 14), (14, 20))) + f"""
+    execute if score #left {V} matches {r - 5} run function wl:gun/glow
+    execute if score #left {V} matches {r - 12} run function wl:gun/glow
+    scoreboard players remove #left {V} 1
+    execute if score #left {V} matches 0 run return run function wl:gun/glow
+    execute positioned ^ ^ ^1 run function wl:gun/beam
+    """)
+    fn("gun/glow", f"""
+    execute align xyz positioned ~.5 ~.5 ~.5 if entity @e[type=minecraft:marker,tag=wl.glow,distance=..0.4] run return run scoreboard players set @e[type=minecraft:marker,tag=wl.glow,distance=..0.4] wl.age 3
+    execute unless block ~ ~ ~ #minecraft:air run return 0
+    setblock ~ ~ ~ minecraft:light[level=13]
+    execute align xyz positioned ~.5 ~.5 ~.5 run summon minecraft:marker ~ ~ ~ {{Tags:["wl.glow","wl.new"]}}
+    execute align xyz positioned ~.5 ~.5 ~.5 run scoreboard players set @e[type=minecraft:marker,tag=wl.glow,distance=..0.4] wl.age 3
+    """)
+    fn("gun/glow_age", """
+    scoreboard players remove @s wl.age 1
+    execute if score @s wl.age matches 1.. run return 0
+    execute if block ~ ~ ~ minecraft:light run setblock ~ ~ ~ minecraft:air
+    kill @s
+    """)
+    # ---- laser: a red dot on whatever it points at
+    fn("gun/laser", f"scoreboard players set #left {V} {L['reach'] * 2}\nexecute anchored eyes positioned ^ ^ ^1 run function wl:gun/dot")
+    fn("gun/dot", f"""
+    execute unless block ~ ~ ~ #wl:bullet_pass positioned ^ ^ ^-.4 run return run function wl:gun/dot_here
+    execute positioned ~ ~-.9 ~ if entity @e[type=#wl:hostile,distance=..0.9] positioned ~ ~.9 ~ run return run function wl:gun/dot_here
+    scoreboard players remove #left {V} 1
+    execute if score #left {V} matches 1.. positioned ^ ^ ^.5 run function wl:gun/dot
+    """)
+    fn("gun/dot_here", "particle minecraft:dust{color:[1.0,0.05,0.05],scale:0.6} ~ ~ ~ 0 0 0 0 1 force")
+    # ---- grenade launcher
+    fn("gun/launch", f"""
+    execute if score @s wl.gl matches 1.. run return run title @s actionbar {T("The next grenade is not in yet", "yellow")}
+    execute store result score #n {V} run clear @s {pred("grenade")} 0
+    execute if score #n {V} matches 0 run return run title @s actionbar {T("No grenades. Make some at a Chemistry Station", "yellow")}
+    clear @s {pred("grenade")} 1
+    scoreboard players set @s wl.gl {G['wait']}
+    playsound wl:launch player @a ~ ~ ~ 2
+    function wl:bomb/go_grenade
+    rotate @s ~ ~-3
+    scoreboard players remove #n {V} 1
+    title @s actionbar [{T("Grenades left: ", "gray")},{{"score":{{"name":"#n","objective":"{V}"}},"color":"white"}}]
+    scoreboard players set @s wl.hud 30
+    """)
+    fn("gun/next_grenade", "scoreboard players remove @s wl.gl 1\nexecute if score @s wl.gl matches 0 run playsound wl:reload_end player @s ~ ~ ~ .8 .8")
 
 def _mk(root, path):
     import os; p = os.path.join(root, path); os.makedirs(os.path.dirname(p), exist_ok=True); return p

@@ -122,6 +122,72 @@
     "wl_metal_dust": {
       "textures": "textures/items/wl/metal_dust"
     },
+    "wl_plastic": {
+      "textures": "textures/items/wl/plastic"
+    },
+    "wl_painkillers": {
+      "textures": "textures/items/wl/painkillers"
+    },
+    "wl_adrenaline": {
+      "textures": "textures/items/wl/adrenaline"
+    },
+    "wl_ammo_fire": {
+      "textures": "textures/items/wl/ammo_fire"
+    },
+    "wl_ammo_shock": {
+      "textures": "textures/items/wl/ammo_shock"
+    },
+    "wl_ammo_ap": {
+      "textures": "textures/items/wl/ammo_ap"
+    },
+    "wl_pipe_bomb": {
+      "textures": "textures/items/wl/pipe_bomb"
+    },
+    "wl_molotov": {
+      "textures": "textures/items/wl/molotov"
+    },
+    "wl_grenade": {
+      "textures": "textures/items/wl/grenade"
+    },
+    "wl_silencer": {
+      "textures": "textures/items/wl/silencer"
+    },
+    "wl_ext_mag": {
+      "textures": "textures/items/wl/ext_mag"
+    },
+    "wl_flashlight": {
+      "textures": "textures/items/wl/flashlight"
+    },
+    "wl_laser": {
+      "textures": "textures/items/wl/laser"
+    },
+    "wl_launcher": {
+      "textures": "textures/items/wl/launcher"
+    },
+    "wl_scrap_helmet": {
+      "textures": "textures/items/wl/scrap_helmet"
+    },
+    "wl_scrap_chestplate": {
+      "textures": "textures/items/wl/scrap_chestplate"
+    },
+    "wl_scrap_leggings": {
+      "textures": "textures/items/wl/scrap_leggings"
+    },
+    "wl_scrap_boots": {
+      "textures": "textures/items/wl/scrap_boots"
+    },
+    "wl_plastic_helmet": {
+      "textures": "textures/items/wl/plastic_helmet"
+    },
+    "wl_plastic_chestplate": {
+      "textures": "textures/items/wl/plastic_chestplate"
+    },
+    "wl_plastic_leggings": {
+      "textures": "textures/items/wl/plastic_leggings"
+    },
+    "wl_plastic_boots": {
+      "textures": "textures/items/wl/plastic_boots"
+    },
     "wl_spiked_ram": {
       "textures": "textures/items/wl/spiked_ram"
     },
@@ -176,65 +242,317 @@
     "wl_pistol": {
       "textures": "textures/items/wl/pistol"
     },
+    "wl_pistol_flashlight": {
+      "textures": "textures/items/wl/pistol_flashlight"
+    },
+    "wl_pistol_laser": {
+      "textures": "textures/items/wl/pistol_laser"
+    },
+    "wl_pistol_silencer": {
+      "textures": "textures/items/wl/pistol_silencer"
+    },
+    "wl_pistol_silencer_flashlight": {
+      "textures": "textures/items/wl/pistol_silencer_flashlight"
+    },
+    "wl_pistol_silencer_laser": {
+      "textures": "textures/items/wl/pistol_silencer_laser"
+    },
     "wl_pistol_red_dot": {
       "textures": "textures/items/wl/pistol_red_dot"
+    },
+    "wl_pistol_red_dot_flashlight": {
+      "textures": "textures/items/wl/pistol_red_dot_flashlight"
+    },
+    "wl_pistol_red_dot_laser": {
+      "textures": "textures/items/wl/pistol_red_dot_laser"
+    },
+    "wl_pistol_red_dot_silencer": {
+      "textures": "textures/items/wl/pistol_red_dot_silencer"
+    },
+    "wl_pistol_red_dot_silencer_flashlight": {
+      "textures": "textures/items/wl/pistol_red_dot_silencer_flashlight"
+    },
+    "wl_pistol_red_dot_silencer_laser": {
+      "textures": "textures/items/wl/pistol_red_dot_silencer_laser"
     },
     "wl_magnum": {
       "textures": "textures/items/wl/magnum"
     },
+    "wl_magnum_flashlight": {
+      "textures": "textures/items/wl/magnum_flashlight"
+    },
+    "wl_magnum_laser": {
+      "textures": "textures/items/wl/magnum_laser"
+    },
     "wl_magnum_red_dot": {
       "textures": "textures/items/wl/magnum_red_dot"
+    },
+    "wl_magnum_red_dot_flashlight": {
+      "textures": "textures/items/wl/magnum_red_dot_flashlight"
+    },
+    "wl_magnum_red_dot_laser": {
+      "textures": "textures/items/wl/magnum_red_dot_laser"
     },
     "wl_magnum_scope": {
       "textures": "textures/items/wl/magnum_scope"
     },
+    "wl_magnum_scope_flashlight": {
+      "textures": "textures/items/wl/magnum_scope_flashlight"
+    },
+    "wl_magnum_scope_laser": {
+      "textures": "textures/items/wl/magnum_scope_laser"
+    },
     "wl_smg": {
       "textures": "textures/items/wl/smg"
+    },
+    "wl_smg_flashlight": {
+      "textures": "textures/items/wl/smg_flashlight"
+    },
+    "wl_smg_laser": {
+      "textures": "textures/items/wl/smg_laser"
+    },
+    "wl_smg_silencer": {
+      "textures": "textures/items/wl/smg_silencer"
+    },
+    "wl_smg_silencer_flashlight": {
+      "textures": "textures/items/wl/smg_silencer_flashlight"
+    },
+    "wl_smg_silencer_laser": {
+      "textures": "textures/items/wl/smg_silencer_laser"
     },
     "wl_smg_red_dot": {
       "textures": "textures/items/wl/smg_red_dot"
     },
+    "wl_smg_red_dot_flashlight": {
+      "textures": "textures/items/wl/smg_red_dot_flashlight"
+    },
+    "wl_smg_red_dot_laser": {
+      "textures": "textures/items/wl/smg_red_dot_laser"
+    },
+    "wl_smg_red_dot_silencer": {
+      "textures": "textures/items/wl/smg_red_dot_silencer"
+    },
+    "wl_smg_red_dot_silencer_flashlight": {
+      "textures": "textures/items/wl/smg_red_dot_silencer_flashlight"
+    },
+    "wl_smg_red_dot_silencer_laser": {
+      "textures": "textures/items/wl/smg_red_dot_silencer_laser"
+    },
     "wl_pump": {
       "textures": "textures/items/wl/pump"
+    },
+    "wl_pump_flashlight": {
+      "textures": "textures/items/wl/pump_flashlight"
+    },
+    "wl_pump_laser": {
+      "textures": "textures/items/wl/pump_laser"
     },
     "wl_pump_red_dot": {
       "textures": "textures/items/wl/pump_red_dot"
     },
+    "wl_pump_red_dot_flashlight": {
+      "textures": "textures/items/wl/pump_red_dot_flashlight"
+    },
+    "wl_pump_red_dot_laser": {
+      "textures": "textures/items/wl/pump_red_dot_laser"
+    },
     "wl_auto_shotgun": {
       "textures": "textures/items/wl/auto_shotgun"
+    },
+    "wl_auto_shotgun_flashlight": {
+      "textures": "textures/items/wl/auto_shotgun_flashlight"
+    },
+    "wl_auto_shotgun_laser": {
+      "textures": "textures/items/wl/auto_shotgun_laser"
     },
     "wl_auto_shotgun_red_dot": {
       "textures": "textures/items/wl/auto_shotgun_red_dot"
     },
+    "wl_auto_shotgun_red_dot_flashlight": {
+      "textures": "textures/items/wl/auto_shotgun_red_dot_flashlight"
+    },
+    "wl_auto_shotgun_red_dot_laser": {
+      "textures": "textures/items/wl/auto_shotgun_red_dot_laser"
+    },
     "wl_rifle": {
       "textures": "textures/items/wl/rifle"
+    },
+    "wl_rifle_flashlight": {
+      "textures": "textures/items/wl/rifle_flashlight"
+    },
+    "wl_rifle_laser": {
+      "textures": "textures/items/wl/rifle_laser"
+    },
+    "wl_rifle_launcher": {
+      "textures": "textures/items/wl/rifle_launcher"
+    },
+    "wl_rifle_silencer": {
+      "textures": "textures/items/wl/rifle_silencer"
+    },
+    "wl_rifle_silencer_flashlight": {
+      "textures": "textures/items/wl/rifle_silencer_flashlight"
+    },
+    "wl_rifle_silencer_laser": {
+      "textures": "textures/items/wl/rifle_silencer_laser"
+    },
+    "wl_rifle_silencer_launcher": {
+      "textures": "textures/items/wl/rifle_silencer_launcher"
     },
     "wl_rifle_red_dot": {
       "textures": "textures/items/wl/rifle_red_dot"
     },
+    "wl_rifle_red_dot_flashlight": {
+      "textures": "textures/items/wl/rifle_red_dot_flashlight"
+    },
+    "wl_rifle_red_dot_laser": {
+      "textures": "textures/items/wl/rifle_red_dot_laser"
+    },
+    "wl_rifle_red_dot_launcher": {
+      "textures": "textures/items/wl/rifle_red_dot_launcher"
+    },
+    "wl_rifle_red_dot_silencer": {
+      "textures": "textures/items/wl/rifle_red_dot_silencer"
+    },
+    "wl_rifle_red_dot_silencer_flashlight": {
+      "textures": "textures/items/wl/rifle_red_dot_silencer_flashlight"
+    },
+    "wl_rifle_red_dot_silencer_laser": {
+      "textures": "textures/items/wl/rifle_red_dot_silencer_laser"
+    },
+    "wl_rifle_red_dot_silencer_launcher": {
+      "textures": "textures/items/wl/rifle_red_dot_silencer_launcher"
+    },
     "wl_rifle_scope": {
       "textures": "textures/items/wl/rifle_scope"
+    },
+    "wl_rifle_scope_flashlight": {
+      "textures": "textures/items/wl/rifle_scope_flashlight"
+    },
+    "wl_rifle_scope_laser": {
+      "textures": "textures/items/wl/rifle_scope_laser"
+    },
+    "wl_rifle_scope_launcher": {
+      "textures": "textures/items/wl/rifle_scope_launcher"
+    },
+    "wl_rifle_scope_silencer": {
+      "textures": "textures/items/wl/rifle_scope_silencer"
+    },
+    "wl_rifle_scope_silencer_flashlight": {
+      "textures": "textures/items/wl/rifle_scope_silencer_flashlight"
+    },
+    "wl_rifle_scope_silencer_laser": {
+      "textures": "textures/items/wl/rifle_scope_silencer_laser"
+    },
+    "wl_rifle_scope_silencer_launcher": {
+      "textures": "textures/items/wl/rifle_scope_silencer_launcher"
     },
     "wl_hunting": {
       "textures": "textures/items/wl/hunting"
     },
+    "wl_hunting_flashlight": {
+      "textures": "textures/items/wl/hunting_flashlight"
+    },
+    "wl_hunting_laser": {
+      "textures": "textures/items/wl/hunting_laser"
+    },
+    "wl_hunting_silencer": {
+      "textures": "textures/items/wl/hunting_silencer"
+    },
+    "wl_hunting_silencer_flashlight": {
+      "textures": "textures/items/wl/hunting_silencer_flashlight"
+    },
+    "wl_hunting_silencer_laser": {
+      "textures": "textures/items/wl/hunting_silencer_laser"
+    },
     "wl_hunting_red_dot": {
       "textures": "textures/items/wl/hunting_red_dot"
+    },
+    "wl_hunting_red_dot_flashlight": {
+      "textures": "textures/items/wl/hunting_red_dot_flashlight"
+    },
+    "wl_hunting_red_dot_laser": {
+      "textures": "textures/items/wl/hunting_red_dot_laser"
+    },
+    "wl_hunting_red_dot_silencer": {
+      "textures": "textures/items/wl/hunting_red_dot_silencer"
+    },
+    "wl_hunting_red_dot_silencer_flashlight": {
+      "textures": "textures/items/wl/hunting_red_dot_silencer_flashlight"
+    },
+    "wl_hunting_red_dot_silencer_laser": {
+      "textures": "textures/items/wl/hunting_red_dot_silencer_laser"
     },
     "wl_hunting_scope": {
       "textures": "textures/items/wl/hunting_scope"
     },
+    "wl_hunting_scope_flashlight": {
+      "textures": "textures/items/wl/hunting_scope_flashlight"
+    },
+    "wl_hunting_scope_laser": {
+      "textures": "textures/items/wl/hunting_scope_laser"
+    },
+    "wl_hunting_scope_silencer": {
+      "textures": "textures/items/wl/hunting_scope_silencer"
+    },
+    "wl_hunting_scope_silencer_flashlight": {
+      "textures": "textures/items/wl/hunting_scope_silencer_flashlight"
+    },
+    "wl_hunting_scope_silencer_laser": {
+      "textures": "textures/items/wl/hunting_scope_silencer_laser"
+    },
     "wl_hunting_sniper": {
       "textures": "textures/items/wl/hunting_sniper"
+    },
+    "wl_hunting_sniper_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper_flashlight"
+    },
+    "wl_hunting_sniper_laser": {
+      "textures": "textures/items/wl/hunting_sniper_laser"
+    },
+    "wl_hunting_sniper_silencer": {
+      "textures": "textures/items/wl/hunting_sniper_silencer"
+    },
+    "wl_hunting_sniper_silencer_flashlight": {
+      "textures": "textures/items/wl/hunting_sniper_silencer_flashlight"
+    },
+    "wl_hunting_sniper_silencer_laser": {
+      "textures": "textures/items/wl/hunting_sniper_silencer_laser"
     },
     "wl_lmg": {
       "textures": "textures/items/wl/lmg"
     },
+    "wl_lmg_flashlight": {
+      "textures": "textures/items/wl/lmg_flashlight"
+    },
+    "wl_lmg_laser": {
+      "textures": "textures/items/wl/lmg_laser"
+    },
+    "wl_lmg_launcher": {
+      "textures": "textures/items/wl/lmg_launcher"
+    },
     "wl_lmg_red_dot": {
       "textures": "textures/items/wl/lmg_red_dot"
     },
+    "wl_lmg_red_dot_flashlight": {
+      "textures": "textures/items/wl/lmg_red_dot_flashlight"
+    },
+    "wl_lmg_red_dot_laser": {
+      "textures": "textures/items/wl/lmg_red_dot_laser"
+    },
+    "wl_lmg_red_dot_launcher": {
+      "textures": "textures/items/wl/lmg_red_dot_launcher"
+    },
     "wl_lmg_scope": {
       "textures": "textures/items/wl/lmg_scope"
+    },
+    "wl_lmg_scope_flashlight": {
+      "textures": "textures/items/wl/lmg_scope_flashlight"
+    },
+    "wl_lmg_scope_laser": {
+      "textures": "textures/items/wl/lmg_scope_laser"
+    },
+    "wl_lmg_scope_launcher": {
+      "textures": "textures/items/wl/lmg_scope_launcher"
     }
   }
 }

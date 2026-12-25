@@ -40,4 +40,7 @@ execute if entity @s[tag=wl.d_crusher] if score @s wl.job matches 2 run return r
 execute if entity @s[tag=wl.d_crusher] if score @s wl.job matches 3 run return run function wl:power/tell_crush_3
 execute if entity @s[tag=wl.d_crusher] if score @s wl.job matches 4 run return run function wl:power/tell_crush_4
 execute if entity @s[tag=wl.d_crusher] if score @s wl.job matches 5 run return run function wl:power/tell_crush_5
+execute if entity @s[tag=wl.d_refinery] run scoreboard players operation #min wl.v = @s wl.many
+execute if entity @s[tag=wl.d_refinery] unless score @s wl.many matches 1.. run return run function wl:power/tell_oil_empty
+execute if entity @s[tag=wl.d_refinery] run return run function wl:power/tell_crush_6
 function wl:power/tell_none

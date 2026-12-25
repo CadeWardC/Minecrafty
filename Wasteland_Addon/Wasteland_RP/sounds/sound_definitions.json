@@ -92,6 +92,34 @@
         "sounds/wl/hit"
       ]
     },
+    "wl.silenced": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/silenced"
+      ]
+    },
+    "wl.launch": {
+      "category": "player",
+      "max_distance": 48.0,
+      "sounds": [
+        "sounds/wl/launch"
+      ]
+    },
+    "wl.blocked": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/blocked"
+      ]
+    },
+    "wl.zap": {
+      "category": "player",
+      "max_distance": 16.0,
+      "sounds": [
+        "sounds/wl/zap"
+      ]
+    },
     "wl.scream": {
       "category": "hostile",
       "max_distance": 48.0,
