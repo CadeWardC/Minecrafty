@@ -12,6 +12,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Electric dirt bike and car, charging station, gas pumps (0.6.0)
 - [x] Oil and chemistry: refinery, special ammo, bombs, armor, gun accessories, riot zombies, sleepwalkers (0.7.0)
 - [x] Six benches, better cities, titanium, radiation, reactor, bunkers, gadgets (0.8.0)
+- [x] Benches with real slots, and a Workbench you lay recipes out on (0.9.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -85,9 +86,10 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] A bench for each thing: guns, attachments, cars, aircraft, electricity
 - [x] Deeper recipes for the big things
 
-**10. Benches that work like a crafting table** (being talked through, not started)
-- [ ] A grid at each bench: put the parts in by hand, the right layout gives the item
-- [ ] A list at the bench that shows every layout
+**10. Benches that work like a crafting table** (done)
+- [x] The Workbench is a crafting table: lay out parts, ammo, armor and walls by hand
+- [x] The other benches have a slot for every part, and a look of their own
+- [x] A list at the bench that shows what you can build and fills in the parts
 
 Still open for the cities: factory and buried themes, sewers, rooftop bridges, movie theater, survivors in trouble, a trader van, smoke on the horizon, animals.
 

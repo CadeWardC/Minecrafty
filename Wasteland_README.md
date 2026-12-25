@@ -64,7 +64,7 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 - Raw iron or an iron ingot + coal or charcoal = Steel Blend. Smelt it.
 - 4 Scrap Metal = Scrap Bundle. Smelt it. A blast furnace is twice as fast.
 
-**Scrap** drops from zombies and husks you kill, or salvage buckets, minecarts, iron doors and rails at the Workbench.
+**Scrap** drops from zombies and husks you kill, or put a bucket, minecart, iron door or rails in the Workbench.
 
 **Fuel**, either way:
 - 4 Animal Fat + coal + Empty Fuel Can = Fuel Can. Cows, pigs, sheep and chickens drop fat.
@@ -72,18 +72,23 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 
 **Empty Fuel Can**: 6 steel makes 2 (`_S_` / `S_S` / `SSS`).
 
-**Workbench:** 3 Scrap Metal, 4 planks, 1 crafting table (`SSS` / `PCP` / `P_P`), in a crafting table. It makes armor, defenses, salvage and the five other benches.
+**Workbench:** 3 Scrap Metal, 4 planks, 1 crafting table (`SSS` / `PCP` / `P_P`), in a crafting table. It is a crafting table itself, for gun and vehicle parts, ammo, armor, defenses, scopes, salvage and the five other benches. Lay the materials out in the grid. Its recipe book shows every pattern, and so does the [wiki](https://cadewardc.github.io/Minecrafty/wiki/stations.html).
 
 | Bench | Cost | What it makes |
 |---|---|---|
-| Gunsmithing Bench | 4 Steel Ingot, 4 Scrap Metal, 8 Stick | Guns, gun parts and ammo |
-| Attachment Bench | 4 Steel Ingot, 1 Optic Lens, 8 Stick | Scopes and accessories, and fitting them to your gun |
-| Garage Bench | 8 Steel Ingot, 10 Scrap Metal | Cars, bikes, their parts and upgrades |
-| Electrical Bench | 5 Steel Ingot, 6 Copper Ingot, 4 Redstone | Cables, lights, generators and machines |
-| Aircraft Bench | 12 Steel Ingot, 8 Scrap Metal, 1 Circuit Board | Planes, helicopters and their parts |
+| Gunsmithing Bench | 3 Steel Ingot, 3 Scrap Metal, 2 Stick | Guns |
+| Attachment Bench | 2 Steel Ingot, 1 Optic Lens, 5 Stick | Puts scopes and accessories on your gun |
+| Garage Bench | 5 Steel Ingot, 3 Scrap Metal | Cars, bikes and car upgrades |
+| Electrical Bench | 4 Copper Ingot, 1 Redstone, 3 Steel Ingot | Cables, lights, generators and machines |
+| Aircraft Bench | 5 Steel Ingot, 1 Circuit Board, 2 Scrap Metal | Planes and helicopters |
 
-Those five are made at the Workbench. Right-click a bench to open it.
-Java: sneak and punch to pick it up. Bedrock: mine it.
+Those five are made at the Workbench. They have a slot for every part, with a faint picture of what goes in:
+1. Put the parts in. When they fit, the finished thing shows up on the right.
+2. Take it. That uses the parts.
+3. Tap the red book for a list. Pick something, and the parts you have go in by themselves.
+4. A red sign means something is missing. Its text says what.
+
+Mine a bench to pick it up. What was in it drops too. Benches from before 0.9 change by themselves, on Bedrock when you tap them.
 
 ## Module 2: how it works
 
@@ -93,7 +98,7 @@ Java: sneak and punch to pick it up. Bedrock: mine it.
 | Aim | Sneak | Sneak |
 | Reload | F (swap hands), or fire an empty gun | Punch the air, or fire an empty gun |
 
-Build guns and ammo at the Gunsmithing Bench, scopes at the Attachment Bench. Guns come empty. To put a scope on, hold the gun, open the Attachment Bench and choose **Work on your Gun**. Accessories go on the same way.
+Make gun parts, ammo, scopes and accessories at the Workbench, and put guns together at the Gunsmithing Bench. Guns come empty. To put a scope or accessory on, open the Attachment Bench, put the gun in the middle and the part next to it. Take the part out to get it off.
 
 | Gun | Damage | Magazine | Fire | Range | Ammo | Scopes |
 |---|---|---|---|---|---|---|
@@ -119,7 +124,7 @@ Bullets don't hurt other players.
 - **Java zoom** needs *FOV Effects* at 100% (Options > Accessibility). Aiming also slows you down, because that is how the zoom works.
 - **Bedrock:** guns show as flat items in the hand and scopes zoom without a scope circle. Recoil is a camera shake.
 
-**Accessories:** one at the muzzle, one under the barrel, one magazine, one at the trigger. Made in the Accessories tab of the Attachment Bench.
+**Accessories:** one at the muzzle, one under the barrel, one magazine, one at the trigger. Made at the Workbench, put on at the Attachment Bench.
 
 | Accessory | Made from | What it does |
 |---|---|---|
@@ -127,7 +132,7 @@ Bullets don't hurt other players.
 | Extended Mag | 1 Magazine, 1 Steel Ingot, 2 Plastic | Half as many shots again |
 | Flashlight | 1 Optic Lens, 1 Glass, 2 Copper Wire, 1 Plastic | Lights up 20 blocks. Wakes Sleepwalkers |
 | Laser | 2 Optic Lens, 1 Circuit Board, 2 Copper Wire, 1 Plastic | Twice as accurate from the hip |
-| Grenade Launcher | 2 Gun Barrel, 1 Trigger Group, 6 Steel Ingot, 3 Plastic | Fires Grenades, one every 5 seconds. Assault Rifle and LMG |
+| Grenade Launcher | 4 Steel Ingot, 2 Gun Barrel, 2 Plastic, 1 Trigger Group | Fires Grenades, one every 5 seconds. Assault Rifle and LMG |
 | Choke | 1 Gun Barrel, 2 Steel Ingot | Tighter spread, hits farther |
 | Long Barrel | 2 Gun Barrel, 2 Steel Ingot | Reaches 40% farther. Takes half a second to aim |
 | Bayonet | 4 Steel Ingot, 1 Stick | Punch to stab, even with an empty gun |
@@ -167,16 +172,16 @@ To keep servers fast, hordes and screamers add no zombies once there are 60 arou
 - Leaves, wool and glass take 4 hits, wood and dirt 12, stone 24, metal and deepslate 48. One zombie hits twice a second, and several add up.
 - Nothing breaks obsidian. To turn block damage off, set the game rule for mob griefing to false.
 
-Build defenses at the Workbench, in the **Defenses** tab:
+Build defenses at the Workbench:
 
 | Defense | Cost | What it does |
 |---|---|---|
-| Wooden Barricade x2 | 8 Stick, 2 Scrap Metal | 60 zombie hits |
+| Wooden Barricade x2 | 7 Stick, 2 Scrap Metal | 60 zombie hits |
 | Steel Barricade x2 | 3 Steel Ingot, 2 Scrap Metal | 240 zombie hits |
 | Spike Trap x2 | 1 Steel Ingot, 4 Scrap Metal | 4 damage every half second, about 120 uses |
 | Barbed Wire x3 | 1 Steel Ingot, 2 Scrap Metal | Slows zombies a lot and does 1 damage a second |
 | Land Mine x2 | 1 Steel Ingot, 4 Gunpowder, 1 Redstone | 30 damage to everything within 3.5 blocks, once. Blocks are safe |
-| Auto Turret x1 | 8 Steel Ingot, 1 Gun Barrel, 1 Gun Receiver, 1 Trigger Group, 4 Redstone | 4 damage, 2 shots a second, 16 blocks. Uses Pistol Ammo |
+| Auto Turret x1 | 1 Gun Barrel, 1 Gun Receiver, 4 Steel Ingot, 2 Redstone, 1 Trigger Group | 4 damage, 2 shots a second, 16 blocks. Uses Pistol Ammo |
 
 - **Pick up:** just mine it. On Bedrock, sneak and punch the turret.
 - **Repair** barricades and turrets with a Repair Kit. Java: look at it and hold right-click for a second (sneak for the turret). Bedrock: right-click it.
@@ -190,7 +195,7 @@ Build it at the Electrical Bench. It works in a world you already have: nothing 
 | Machine | Cost | What it does |
 |---|---|---|
 | Power Cable x2 | 3 Copper Wire, 1 Rubber | Joins two machines, up to 16 blocks |
-| Copper Wire x4 | 1 Copper Ingot | For everything here |
+| Copper Wire x8 | 2 Copper Ingot | For everything here |
 | Circuit Board x1 | 1 Silicon, 3 Copper Wire, 1 Redstone | For solar panels and spotlights |
 | Fuel Generator x1 | 1 Engine, 6 Steel Ingot, 6 Copper Wire, 2 Rubber | Makes 100 W. One Fuel Can runs 10 minutes, the tank holds 4. Zombies within 32 blocks hear it |
 | Solar Panel x1 | 4 Silicon, 3 Glass, 1 Circuit Board, 2 Steel Ingot | Makes 20 W by day, under open sky |
@@ -203,21 +208,21 @@ Build it at the Electrical Bench. It works in a world you already have: nothing 
 | Zombie Treadmill x1 | 5 Steel Ingot, 4 Rubber, 2 Wheel, 1 Electric Motor | Makes 40 W while a zombie is caught on it. One zombie lasts 10 minutes. Not for tanks. Turrets and fences leave the runner alone |
 | Fuse Box x1 | 3 Steel Ingot, 1 Circuit Board, 4 Copper Wire | When there is not enough power it picks what stays on. Tap it to choose what comes first: defenses, lamps or machines |
 | Electric Gate x3 | 4 Steel Ingot, 1 Circuit Board, 1 Electric Motor | Opens for people within 5 blocks, 14 in a car. Pieces that touch move together. 1 W each. Tap it to open it without power |
-| Alarm x1 | 2 Steel Ingot, 1 Circuit Board, 1 Car Battery, 2 Copper Wire | Rings 30 seconds before a horde, and when a zombie that is after you is 24 blocks away. Uses 3 W |
-| Powered Bench x1 | 8 Steel Ingot, 8 Scrap Metal, 1 Circuit Board, 1 Electric Motor | A bench that makes twice as much ammo, also at benches within 8 blocks. Uses 20 W |
+| Alarm x1 | 2 Steel Ingot, 1 Circuit Board, 1 Car Battery, 2 Copper Wire, 2 Redstone | Rings 30 seconds before a horde, and when a zombie that is after you is 24 blocks away. Uses 3 W |
+| Powered Bench x1 | 8 Steel Ingot, 8 Scrap Metal, 1 Circuit Board, 1 Electric Motor | A Workbench within 8 blocks makes twice as much ammo. Uses 20 W |
 | Garage Lift x1 | 10 Steel Ingot, 2 Electric Motor, 1 Circuit Board, 2 Rubber | Repairs vehicles parked within 5 blocks, 3 health a second. Use Fuel Cans on it and it fills the tank too. Uses 15 W |
-| Crusher x1 | 12 Steel Ingot, 2 Electric Motor, 1 Circuit Board | Tap it with ore or junk, 3 seconds each. Uses 30 W |
+| Crusher x1 | 12 Steel Ingot, 2 Electric Motor, 1 Circuit Board, 2 Wheel | Tap it with ore or junk, 3 seconds each. Uses 30 W |
 | Tripwire x4 | 1 Steel Ingot, 3 Copper Wire | Lets power through when a zombie walks over it. Pieces that touch work as one. You can walk through it |
-| Motion Sensor x1 | 2 Steel Ingot, 1 Circuit Board, 1 Optic Lens, 2 Copper Wire | Lets power through when a zombie is within 12 blocks |
-| Charging Station x1 | 5 Steel Ingot, 1 Car Battery, 1 Circuit Board, 1 Transformer, 2 Rubber | Charges electric cars and bikes within 5 blocks, full in 3 minutes. Uses 30 W |
+| Motion Sensor x1 | 2 Steel Ingot, 1 Circuit Board, 1 Optic Lens, 2 Copper Wire, 1 Redstone | Lets power through when a zombie is within 12 blocks |
+| Charging Station x1 | 5 Steel Ingot, 1 Circuit Board, 1 Transformer, 2 Rubber | Charges electric cars and bikes within 5 blocks, full in 3 minutes. Uses 30 W |
 | Refinery | 12 Steel Ingot, 1 Electric Motor, 1 Transformer, 1 Circuit Board, 2 Glass | Turns crude oil into fuel and plastic. Uses 40 W |
 | Chemistry Station | 6 Steel Ingot, 6 Glass, 1 Circuit Board, 1 Transformer | Makes special ammo, bombs and medicine. Uses 25 W |
-| Medical Station | 5 Steel Ingot, 4 Plastic, 1 First Aid Kit, 1 Circuit Board, 1 Transformer | Heals everybody within 4 blocks, half a heart a second. Uses 15 W |
-| Electric Motor | 2 Steel Ingot, 6 Copper Wire, 2 Redstone | For everything that moves |
-| Transformer | 3 Steel Ingot, 8 Copper Wire, 1 Rubber | For big machines, and to fix a city power station |
+| Medical Station | 5 Steel Ingot, 1 First Aid Kit, 1 Circuit Board, 1 Transformer | Heals everybody within 4 blocks, half a heart a second. Uses 15 W |
+| Electric Motor | 6 Copper Wire, 2 Steel Ingot, 1 Redstone | For everything that moves |
+| Transformer | 3 Steel Ingot, 5 Copper Wire, 1 Rubber | For big machines, and to fix a city power station |
 | Radio | 3 Steel Ingot, 2 Circuit Board, 1 Car Battery, 4 Copper Wire | Uses 10 W. Once a day it can name a locked bunker and its code |
 | Security Camera x2 | 2 Steel Ingot, 1 Optic Lens, 1 Circuit Board, 2 Copper Wire | An eye on your gate. Uses 2 W |
-| Security Monitor | 3 Steel Ingot, 2 Glass, 2 Circuit Board, 1 Plastic | Shows every camera on the same cables. Uses 5 W |
+| Security Monitor | 3 Steel Ingot, 2 Glass, 2 Circuit Board | Shows every camera on the same cables. Uses 5 W |
 | Reactor | 6 Titanium, 20 Steel Ingot, 3 Transformer, 1 Control Panel, 1 Electric Motor | Makes 500 W. One Fuel Rod runs an hour |
 
 - **Connect:** hold a Power Cable, tap one machine, then the next. Tap the same two again to take the cable down. Cables go through walls.
@@ -243,7 +248,7 @@ Build it at the Electrical Bench. It works in a world you already have: nothing 
 | Adrenaline | 1 Battery Acid, 2 Redstone, 1 Plastic | Much faster for 30 seconds |
 | Battery Acid x2 | 2 Gunpowder, 1 Copper Ingot, 1 Glass | For battery banks |
 
-**Armor:** Scrap (12 points for a full set) needs scrap and leather. Plastic (17, iron has 15) needs plastic, steel and leather. Titanium (21) is the best. A full Hazard Suit (9) keeps radiation out. All are in the Armor tab of the Workbench. You wear them like any other armor.
+**Armor:** Scrap (12 points for a full set) needs scrap and leather. Plastic (17, iron has 15) needs plastic, steel and leather. Titanium (21) is the best. A full Hazard Suit (9) keeps radiation out. All are made at the Workbench. You wear them like any other armor.
 - **Materials:** rubber is smelted from Old Tires (garages, farms, oil rigs, the Mechanic). Silicon is smelted from a Silicon Mix (2 sand and 1 coal, by hand). Battery Acid drops from Spitters. Circuit Boards and wire also turn up in offices and garages.
 - **Pick up:** Java: sneak and punch. Bedrock: mine it. Whole cans of fuel come back, a charge does not.
 
@@ -261,8 +266,8 @@ The numbers are in `tools/wasteland/power.py`.
 | Gadget | Cost | What it does |
 |---|---|---|
 | RC Car Bomb | 2 Steel Ingot, 1 Wheel, 1 Electric Motor, 1 Car Battery, 1 Circuit Board, 8 Gunpowder | Drive it under a horde and set it off. 60 seconds of battery |
-| Drone | 2 Titanium, 4 Plastic, 2 Electric Motor, 1 Car Battery, 2 Circuit Board, 1 Optic Lens | Look around, or drop grenades from above. 90 seconds of battery |
-| Zip Line | 2 Steel Ingot, 6 Copper Wire, 1 Rubber | Tap one Power Pole, then another up to 48 blocks away. Tap the higher pole with an empty hand and ride down |
+| Drone | 6 Plastic, 2 Titanium, 2 Electric Motor, 1 Car Battery, 2 Circuit Board, 1 Optic Lens | Look around, or drop grenades from above. 90 seconds of battery |
+| Zip Line | 2 Steel Ingot, 6 Copper Wire, 1 Wheel | Tap one Power Pole, then another up to 48 blocks away. Tap the higher pole with an empty hand and ride down |
 
 | | Java | Bedrock |
 |---|---|---|
@@ -278,14 +283,14 @@ Your body stays where it is. If a zombie gets close, you wake up. A Charging Sta
 
 ## Car upgrades
 
-Make them in the **Car Upgrades** tab, hold one and use it on the car. It stays on, even when you pick the car up. They fit every car, but no aircraft.
+Make them at the Garage Bench, hold one and use it on the car. It stays on, even when you pick the car up. They fit every car, but no aircraft.
 
 | Upgrade | Cost | What it does |
 |---|---|---|
 | Spiked Ram | 10 Steel Ingot, 6 Scrap Metal | 60% more ramming damage, a third of the damage and speed loss |
 | Armor Plates | 16 Steel Ingot, 2 Rubber | 50% more health |
-| Nitro | 4 Steel Ingot, 2 Battery Acid, 6 Gunpowder, 2 Copper Wire | Jump, or push forward twice: 40% faster for 3 seconds, then 15 seconds of rest. Burns 3 times the fuel. Fits both bikes too |
-| Roof Gun | 8 Steel Ingot, 2 Gun Barrel, 1 Gun Receiver, 1 Trigger Group, 1 Circuit Board | Shoots by itself while someone is inside: 8 damage twice a second, 24 blocks. Use Rifle Ammo on the car to load it, up to 256 |
+| Nitro | 4 Steel Ingot, 2 Battery Acid, 6 Gunpowder | Jump, or push forward twice: 40% faster for 3 seconds, then 15 seconds of rest. Burns 3 times the fuel. Fits both bikes too |
+| Roof Gun | 6 Steel Ingot, 1 Auto Turret, 1 Circuit Board | Shoots by itself while someone is inside: 8 damage twice a second, 24 blocks. Use Rifle Ammo on the car to load it, up to 256 |
 
 The numbers are in `tools/wasteland/cars.py`.
 
@@ -298,9 +303,9 @@ Build cars and their parts at the Garage Bench. Place the car like a block, then
 | Dirt Bike | 2 | 83 km/h | 80 | 13 | 1 cans, 2000 blocks each | none | 1 Engine, 2 Wheel, 1 Car Battery, 3 Steel Ingot |
 | Scrap Buggy | 2 | 68 km/h | 150 | 22 | 2 cans, 1200 blocks each | 27 slots | 1 Chassis, 1 Engine, 4 Wheel, 1 Car Battery, 4 Steel Ingot |
 | Muscle Car | 4 | 79 km/h | 220 | 37 | 3 cans, 900 blocks each | 27 slots | 1 Chassis, 1 V8 Engine, 1 Gearbox, 1 Suspension, 4 Wheel, 1 Car Battery, 4 Steel Ingot |
-| Pickup Truck | 4 | 54 km/h | 350 | 36 | 4 cans, 800 blocks each | 54 slots | 2 Chassis, 2 Engine, 1 Gearbox, 1 Suspension, 4 Wheel, 1 Car Battery, 8 Steel Ingot |
-| Camper Van | 4 | 50 km/h | 300 | 30 | 4 cans, 850 blocks each | 108 slots (Bedrock 54) | 2 Chassis, 1 Engine, 1 Gearbox, 1 Suspension, 4 Wheel, 1 Car Battery, 12 Steel Ingot |
-| Armored Truck | 6 | 42 km/h | 700 | 52 | 5 cans, 500 blocks each | 54 slots | 3 Chassis, 2 V8 Engine, 2 Gearbox, 2 Suspension, 6 Wheel, 2 Car Battery, 26 Steel Ingot |
+| Pickup Truck | 4 | 54 km/h | 350 | 36 | 4 cans, 800 blocks each | 54 slots | 2 Chassis, 2 Engine, 1 Gearbox, 1 Suspension, 4 Wheel, 1 Car Battery, 8 Steel Ingot, 4 Scrap Metal |
+| Camper Van | 4 | 50 km/h | 300 | 30 | 4 cans, 850 blocks each | 108 slots (Bedrock 54) | 2 Chassis, 1 Engine, 1 Gearbox, 1 Suspension, 4 Wheel, 1 Car Battery, 12 Steel Ingot, 4 Glass |
+| Armored Truck | 6 | 42 km/h | 700 | 52 | 5 cans, 500 blocks each | 54 slots | 3 Chassis, 2 V8 Engine, 2 Gearbox, 2 Suspension, 6 Wheel, 2 Car Battery, 12 Steel Ingot, 1 Armor Plates |
 
 ### Electric ones
 
@@ -341,7 +346,7 @@ Everyone can do everything, and you get better at what you do. There are nine sk
 | **Melee** | Hit zombies and other monsters without a gun | Hits do 50% more damage and push much harder |
 | **Stealth** | Sneak past zombies that have not noticed you, surprise them | Zombies have to be 50% closer to notice you; 50% more damage to those that have not |
 | **Medic** | Heal yourself and friends | Bandages and kits heal 50% more; friends within 6 blocks are healed 50% as much; 25% chance to keep the item |
-| **Scavenging** | Search containers, kill zombies, take things apart in the Salvage tab | 50% chance of extra scrap from a kill; 15% chance of ammo from a kill; 50% chance to salvage twice as much |
+| **Scavenging** | Search containers, kill zombies, take things apart at the Workbench | 50% chance of extra scrap from a kill; 15% chance of ammo from a kill; 50% chance to salvage twice as much |
 | **Digging** | Dig stone, dirt, sand and ores | Dig 40% faster; 25% chance to get more out of an ore (not with silk touch); 5% chance to dig up scrap |
 | **Building** | Make defenses, repair barricades and turrets | 25% chance to make twice as many defenses; 50% chance to keep the Repair Kit |
 | **Driving** | Drive, fly, run over zombies | 40% less fuel used; 50% less crash damage; 10% higher top speed |
@@ -467,8 +472,8 @@ Not on Peaceful. To try them: `/function wl:airdrop`, `/function wl:hunter`, `/f
 
 ## Good to know
 
-- Java has no custom items, so materials are renamed music discs that vanilla recipes never use.
-  A real *otherside*, *Pigstep* or similar disc can therefore be used in these crafting and furnace recipes. The bench itself can't be fooled.
+- Java has no custom items, so materials are renamed music discs and pottery sherds that vanilla recipes never use.
+  A real *otherside*, *Pigstep* or similar disc can therefore be used in the Workbench and the furnace. The benches with slots can't be fooled.
 - Java 26.3 should work, but only 26.2 and 26.4.1 were tested.
 - On Bedrock, steering with real controls and how the cars, aircraft, traders, raiders, the skill page, the sky and the fog look on screen were not tested.
 - To change recipes, prices or drops, edit `tools/wasteland/data.py` (guns: `guns.py`, cars: `cars.py`, electricity: `power.py`, skills: `skills.py`, ruins and loot: `world.py`, traders, air drops and the hunter: `people.py`), then run `python tools/wasteland/build_java.py` and `python tools/wasteland/build_bedrock.py`.
@@ -476,7 +481,7 @@ Not on Peaceful. To try them: `/function wl:airdrop`, `/function wl:hunter`, `/f
 ## Testing
 
 `bash test_servers/wasteland/java.sh` and `bash test_servers/wasteland/bedrock.sh` (Git Bash) play the packs with a fake player on Mojang's servers.
-They check every recipe, bench button and drop, shoot every gun, let every zombie attack every kind of wall, drive, crash and repair every car, take off, fly, land and crash every aircraft, earn, use and lose every skill, build new worlds, visit every kind of ruin and search it, buy and sell every offer in a safe zone, fetch an air drop and shoot down the hunter.
+They lay out every recipe, build everything at every bench, check every drop, shoot every gun, let every zombie attack every kind of wall, drive, crash and repair every car, take off, fly, land and crash every aircraft, earn, use and lose every skill, build new worlds, visit every kind of ruin and search it, buy and sell every offer in a safe zone, fetch an air drop and shoot down the hunter.
 `java.sh lag` measures how long a tick takes with 200 zombies after one player.
 On Linux, `bedrock.sh` needs the Bedrock server unpacked in `test_servers/bedrock`, and `java.sh` needs Java 25 and a `server.jar` in `test_servers/java_26.2` and `test_servers/java_26.4.1`, each started once.
 Bedrock's fake player can't steer a car, so there the test supplies the keys and the movement. For aircraft it supplies only the keys.
