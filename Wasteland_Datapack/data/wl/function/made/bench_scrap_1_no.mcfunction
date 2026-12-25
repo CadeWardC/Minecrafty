@@ -1,3 +1,4 @@
-clear @s *[minecraft:custom_data~{wl:"scrap"}] 4
-function wl:made/bench_scrap_1_back
+# thrown out of the table at once? Then it stays made, and nothing comes back
+execute store result score #n wl.v run clear @s *[minecraft:custom_data~{wl:"scrap"}] 4
+execute if score #n wl.v matches 4.. run function wl:made/bench_scrap_1_back
 tellraw @s {"text": "You need a Workbench for that", "color": "red"}
