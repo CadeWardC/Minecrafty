@@ -8,7 +8,7 @@ function list(family) {
   const now = system.currentTick;
   let l = lists.get(family);
   if (!l || now - l.at >= KEEP) {
-    const dims = new Set(world.getAllPlayers().map(p => p.dimension)), who = [...dims].flatMap(d => d.getEntities({ families: [family] }));
+    const dims = new Map(world.getAllPlayers().map(p => [p.dimension.id, p.dimension])).values(), who = [...dims].flatMap(d => d.getEntities({ families: [family] }));
     // everyone gets one tick out of ten, by the last digit of its id
     lists.set(family, l = { at: now, who, turns: Array.from({ length: 10 }, (_, i) => who.filter(e => +e.id.slice(-1) === i)) });
   }

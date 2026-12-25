@@ -35,6 +35,9 @@
       "minecraft:selection_box": false,
       "minecraft:light_dampening": 0,
       "minecraft:loot": "loot_tables/wl/empty.json",
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
       "minecraft:tick": {
         "interval_range": [
           20,

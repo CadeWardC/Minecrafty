@@ -7,9 +7,10 @@ import { shielded, shock } from "./undead.js";
 import { count, give, inventory, take, wall } from "./util.js";
 
 // Hold use to fire, sneak to aim, punch the air (left click) to reload. Punching while aiming works what is under the barrel.
-const AMMO = "wl:ammo", BIG = "wl:big", MORE = "wl:more", KIND = "wl:kind";
+const AMMO = "wl:ammo", BIG = "wl:big", MORE = "wl:more", KIND = "wl:kind", GUN = "wl:gun";
 const HARD = ["wl:tank", "wl:riot"];
 const states = new Map();
+const unsaved = new Map();     // number of a gun -> { ammo, kind } while the item itself still says something older
 const hand = p => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 
@@ -30,21 +31,30 @@ export function makeGun(id, ammo = 0, more = [], kind = "none") {
   return it;
 }
 
+/** What really is in a gun. The item can be behind, when it was dropped or moved right after a shot. */
+const inside = item => unsaved.get(item.getDynamicProperty(GUN)) ?? { ammo: item.getDynamicProperty(AMMO) ?? 0, kind: item.getDynamicProperty(KIND) ?? "none" };
 function newState(p, item) {
   const more = unseen(item), gun = tune(GUNS[item.typeId], more);
-  return { id: item.typeId, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, kind: item.getDynamicProperty(KIND) ?? "none", ammo: item.getDynamicProperty(AMMO) ?? 0, saved: true, next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0 };
+  let no = item.getDynamicProperty(GUN);
+  // every gun has a number of its own, so two of the same kind are never mixed up
+  if (!no) { no = Math.random().toString(36).slice(2); item.setDynamicProperty(GUN, no); inventory(p).setItem(p.selectedSlotIndex, item); }
+  return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0 };
 }
 
 /** Rounds are counted here while shooting and written to the item afterwards, because changing the item stops the trigger. */
 function save(p, st) {
   if (st.saved) return;
-  st.saved = true;
   const c = inventory(p), it = c?.getItem(st.slot);
-  if (it?.typeId !== st.id) return;
+  if (it?.getDynamicProperty(GUN) !== st.no) return;            // it went somewhere else: `unsaved` knows until somebody holds it again
+  st.saved = true;
+  unsaved.delete(st.no);
   it.setDynamicProperty(AMMO, st.ammo);
   it.setDynamicProperty(KIND, st.kind === "none" ? undefined : st.kind);
   c.setItem(st.slot, it);
 }
+
+/** The count changed. */
+function counted(st) { st.saved = false; unsaved.set(st.no, { ammo: st.ammo, kind: st.kind }); }
 
 function setAim(p, st, on) {
   st.aiming = on;
@@ -85,6 +95,7 @@ export function startReload(p) {
   if (!count(p, rounds(st, next))) return hud(p, st);
   st.reloadAt = system.currentTick + Math.round(st.gun.reload * (1 - perk(p, "reload")));
   p.dimension.playSound("wl.reload_start", p.location, { volume: 0.8 });
+  save(p, st);
   hud(p, st);
 }
 
@@ -95,13 +106,13 @@ function finishReload(p, st) {
     if (st.ammo > 0) give(p, rounds(st), st.ammo);
     st.ammo = 0;
     st.kind = next;
-    st.saved = false;
+    counted(st);
   }
   const n = Math.min(st.gun.shells ? 1 : st.mag, st.mag - st.ammo, left);
   if (n > 0) {
     take(p, rounds(st), n);
     st.ammo += n;
-    st.saved = false;
+    counted(st);
     // shotguns go on with the next shell
     const more = st.gun.shells && st.ammo < st.mag && left > n;
     if (more) st.reloadAt = system.currentTick + Math.round(st.gun.reload * (1 - perk(p, "reload")));
@@ -123,7 +134,7 @@ function pullTrigger(p, st) {
   }
   st.next = now + st.gun.delay;
   st.ammo--;
-  st.saved = false;
+  counted(st);
   fire(p, st);
   hud(p, st);
 }
@@ -141,7 +152,7 @@ function fire(p, st) {
   const steady = st.aiming && system.currentTick - st.aimAt >= (g.slow ?? 0);          // a long barrel takes a moment
   const range = steady ? g.range_aim : g.range, calm = 1 - perk(p, "steady"), spread = (steady ? g.aim : g.hip) * calm;
   dim.playSound("wl." + (g.muz === "silencer" ? "silenced" : g.base), p.location, { volume: g.muz === "silencer" ? 1 : 3 });
-  const kind = SPECIAL[st.kind];
+  const kind = SPECIAL[st.kind], mine = attempt(() => p.getComponent("minecraft:riding")?.entityRidingOn?.id);
   let clang = false;
   const hits = new Map();
   let mark = 0;
@@ -153,6 +164,7 @@ function fire(p, st) {
     const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:wreck", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
     for (const { entity: e, distance } of seen) {
       if (bodies <= 0) break;
+      if (e.id === mine) continue;                             // out of the window, not through the door
       if (!((e.getComponent("minecraft:health")?.currentValue ?? 0) > 0)) continue;
       if (!kind?.pierce && shielded(e, dir)) {
         bodies = 0;
@@ -205,7 +217,7 @@ export function hurt(e, damage, by) {
 }
 function strike(e, damage, by) {
   if (!e.isValid) return;                // gone before the bullet got there
-  if (e.matches({ families: ["wl_trader"] }) || (by && e.typeId === "minecraft:player" && safe(e.dimension, e.location))) return;
+  if (e.matches({ families: ["wl_trader"] }) || (by && e.typeId === "minecraft:player" && (safe(e.dimension, e.location) || safe(by.dimension, by.location)))) return;
   const h = e.getComponent("minecraft:health"), before = h.currentValue, how = by ? { cause: EntityDamageCause.entityAttack, damagingEntity: by } : { cause: EntityDamageCause.contact };
   if (before <= damage) { e.applyDamage(before * 4 + 1000, how); return; }
   e.applyDamage(damage, how);
@@ -215,7 +227,7 @@ function strike(e, damage, by) {
 function tickPlayer(p) {
   const item = hand(p);
   let st = states.get(p.id);
-  if (st && (!item || item.typeId !== st.id || p.selectedSlotIndex !== st.slot)) { putAway(p, st); st = undefined; }
+  if (st && (!item || item.typeId !== st.id || p.selectedSlotIndex !== st.slot || item.getDynamicProperty(GUN) !== st.no)) { putAway(p, st); st = undefined; }
   if (!item || !GUNS[item.typeId]) return;
   if (!st) states.set(p.id, st = newState(p, item));
   const now = system.currentTick;
@@ -251,9 +263,10 @@ export function startGuns() {
     st.reloadAt = 0;
     if (system.currentTick < (st.stabAt ?? 0)) return;
     st.stabAt = system.currentTick + 10;
-    hurt(e, st.gun.stab, p);
+    const monster = e.matches({ families: ["monster"] }), damage = st.gun.stab * (1 + perk(p, "strength")) * (monster ? ambush(p, e) : 1), left = e.getComponent("minecraft:health")?.currentValue ?? 0;
+    hurt(e, damage, p);
     p.dimension.playSound("game.player.attack.strong", p.location, { volume: 0.8, pitch: 1.3 });
-    if (e.matches({ families: ["monster"] })) gain(p, "melee", 3);
+    if (monster && left > 0) gain(p, "melee", Math.max(1, Math.round(Math.min(damage, left))));
     hud(p, st);
   }));
   world.beforeEvents.playerLeave.subscribe(({ player }) => { const st = states.get(player.id); if (st) attempt(() => save(player, st)); states.delete(player.id); });
@@ -291,5 +304,9 @@ export function partsOf(item) {
 export function refit(item, on) {
   const { base } = GUNS[item.typeId], id = idOf({ base, scope: on.scope ?? "none", muz: on.muzzle ?? "none", rail: on.rail ?? "none" });
   if (!GUNS[id] || Object.values(on).some(k => PARTS[k] && !PARTS[k].fits.includes(base))) return;
-  return makeGun(id, item.getDynamicProperty(AMMO) ?? 0, HIDDEN.map(s => on[s]).filter(k => k), item.getDynamicProperty(KIND) ?? "none");
+  const { ammo, kind } = inside(item), gun = makeGun(id, ammo, HIDDEN.map(s => on[s]).filter(k => k), kind);
+  gun.nameTag = item.nameTag;
+  return gun;
 }
+/** How much would be lost with this one? A trader gets the plainest. */
+export const worth = item => Object.keys(partsOf(item)).length * 1000 + inside(item).ammo + (item.nameTag ? 1e6 : 0);

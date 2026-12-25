@@ -15,7 +15,7 @@ const rad = a => a / 1800 * Math.PI;
 function fly(c) {
   const d = CARS[c.typeId], heli = d.kind === "heli", people = riders(c), driver = people.find(p => p.typeId === "minecraft:player"), here = c.location;
   let s = state.get(c.id);
-  if (!s) state.set(c.id, s = { spd: 0, hs: 0, vy: 0, pit: 0, rol: 0, yaw: c.getRotation().y * 10, px: here.x, pz: here.z, up: false, sound: 0, trip: 0, people: [] });
+  if (!s) state.set(c.id, s = { spd: 0, hs: 0, vy: 0, pit: 0, rol: 0, yaw: c.getRotation().y * 10, px: here.x, pz: here.z, up: false, on: c.getProperty("wl:on"), sound: 0, trip: 0, people: [] });
   jumped(c, s, people);
   s.wait = Math.min(0, (s.wait ?? 0) + 1);
   const ground = c.isOnGround;
@@ -237,8 +237,10 @@ export function startFlying() {
     for (const [id, p] of strapped) if (!p.isValid) strapped.delete(id); else if (!pilots(p)) strap(p, false);     // out some other way: dead, moved, packed up
     for (const [p, since] of chutes) if (!p.isValid) chutes.delete(p); else if (system.currentTick - since > 10 && (p.isOnGround || p.isInWater || p.getComponent("minecraft:riding"))) { chutes.delete(p); attempt(() => p.removeEffect("slow_falling")); }
   }, 4);
-  world.afterEvents.playerSpawn.subscribe(({ player }) => {
+  world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     chutes.delete(player);
+    // whoever left the game up in the air doesn't fall to death when they come back
+    if (initialSpawn && !player.isOnGround && !player.isFlying) attempt(() => { player.addEffect("slow_falling", F.chute, { showParticles: false }); chutes.set(player, system.currentTick); });
     strapped.delete(player.id);                                              // the game remembers it for who left in the air
     attempt(() => player.inputPermissions.setPermissionCategory(InputPermissionCategory.Dismount, true));
   });

@@ -28,6 +28,7 @@ export function hitBarricade(block, power) {
 }
 
 export const barricadeComponent = {
+  onPlace({ block, previousBlock }) { if (previousBlock?.type.id !== block.typeId) { const l = block.location; parts.delete(`${block.dimension.id},${l.x},${l.y},${l.z}`); } },
   onPlayerInteract({ block, player }) {
     if (!player || hand(player)?.typeId !== "wl:repair_kit") return;
     const l = block.location;
@@ -184,6 +185,4 @@ export function startDefense() {
     else if (["wl:ammo_pistol", "wl:repair_kit", "wl:cable"].includes(hand(p)?.typeId)) useTurret(p, t);
     else p.onScreenDisplay.setActionBar("§eSneak and punch to pick up the turret");
   });
-  // a turret zombies destroyed still leaves its ammo
-  world.afterEvents.entityDie.subscribe(({ deadEntity: t }) => { const n = attempt(() => rounds(t), 0); if (n > 0) t.dimension.spawnItem(new ItemStack("wl:ammo_pistol", Math.min(64, n)), t.location); }, { entityTypes: ["wl:turret"] });
 }

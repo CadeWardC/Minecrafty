@@ -1,12 +1,12 @@
 // The wasteland: containers fill when somebody opens them and again an hour later, zombies and cars wait in the ruins, bandages heal
-import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
-import { GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
+import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecraft/server";
+import { CAR_RULES, GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
 import { makeGun } from "./guns.js";
 import { gain, heal } from "./skills.js";
 import { wreck } from "./cars.js";
 import { settle } from "./havens.js";
 import { contaminate } from "./nuclear.js";
-import { randomKind, room } from "./undead.js";
+import { MADE, randomKind, room } from "./undead.js";
 
 const attempt = f => { try { return f(); } catch { /* the place unloaded or the thing is gone */ } };
 const roll = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -38,6 +38,21 @@ export function fill(block, kind) {
   world.setDynamicProperty(key(block.location), clock);
 }
 
+/** Loot goes in while somebody walks up. Done only when they tap it, the screen could open before anything was in there. */
+const fresh = new Set();                         // filled, but nobody has looked inside yet: that pays experience
+function stock() {
+  for (const p of world.getAllPlayers()) attempt(() => {
+    const a = p.location, dim = p.dimension, r = 8;
+    if (p.getGameMode() === "Spectator") return;
+    const at = (x, y, z) => ({ x: Math.floor(a.x) + x, y: Math.max(-64, Math.min(319, Math.floor(a.y) + y)), z: Math.floor(a.z) + z });
+    for (const l of dim.getBlocks(new BlockVolume(at(-r, -5, -r), at(r, 7, r)), { includeTypes: ["minecraft:barrel"] }, true).getBlockLocationIterator()) attempt(() => {
+      const b = dim.getBlock(l), kind = kindOf(b);
+      if (kind && due(b, kind)) { fill(b, kind); fresh.add(key(l)); }
+    });
+  });
+}
+const paid = (p, l) => { if (fresh.delete(key(l))) gain(p, "scavenging", SKILL_RULES.xp.loot); };
+
 export const spotComponent = {
   onTick({ block }) {
     const dim = block.dimension, at = block.bottomCenter();
@@ -55,9 +70,9 @@ export const spotComponent = {
     if (WORLD.posts.includes(what)) { settle(what, dim, block.location); return; }
     if (what === "rad") { contaminate(dim, block.location); return; }
     if (what === "sleeper") { dim.spawnEntity("wl:sleeper", at).triggerEvent("wl:stay"); return; }
-    if (what === "zombie") { dim.spawnEntity(randomKind(), at).triggerEvent("wl:stay"); return; }
+    if (what === "zombie") { const e = dim.spawnEntity(randomKind(), at); e.addTag(MADE); e.triggerEvent("wl:stay"); return; }
     const car = dim.spawnEntity("wl:" + what, at);
-    if (rare) { wreck(car); return; }
+    if (rare && CAR_RULES.needs[car.typeId]) { wreck(car); return; }
     car.setDynamicProperty("wl:hp", roll(...WORLD.hp)); car.setDynamicProperty("wl:fuel", roll(...WORLD.fuel));
   },
 };
@@ -74,19 +89,23 @@ export function* tidy() {
 export function startWorld() {
   system.runInterval(() => system.runJob(tidy()), 12000);
   world.afterEvents.worldLoad.subscribe(() => { clock += world.getDynamicProperty("wl:clock") ?? 0; });
+  system.runInterval(stock, 10);
   system.runInterval(() => { clock += 100; world.setDynamicProperty("wl:clock", clock); }, 100);
   world.beforeEvents.playerInteractWithBlock.subscribe(({ block, player, isFirstEvent, itemStack }) => {
     const kind = kindOf(block);
-    if (!kind || isFirstEvent === false || (player.isSneaking && itemStack) || !due(block, kind)) return;
-    system.run(() => attempt(() => { if (!due(block, kind)) return; fill(block, kind); gain(player, "scavenging", SKILL_RULES.xp.loot); }));
+    if (!kind || isFirstEvent === false || (player.isSneaking && itemStack)) return;
+    const l = block.location;
+    if (!due(block, kind)) { if (fresh.has(key(l))) system.run(() => attempt(() => paid(player, l))); return; }
+    system.run(() => attempt(() => { if (!due(block, kind)) return; fill(block, kind); fresh.add(key(l)); paid(player, l); }));
   });
   world.beforeEvents.playerBreakBlock.subscribe(({ block, player }) => {
     const kind = kindOf(block);
     if (!kind) return;
-    const { dimension: dim, location: l } = block, at = block.center(), fresh = due(block, kind);
+    const { dimension: dim, location: l } = block, at = block.center(), full = due(block, kind);
     system.run(() => attempt(() => {
       if (dim.getBlock(l)?.typeId === "minecraft:barrel") return;
-      if (fresh) { for (const it of contents(kind)) dim.spawnItem(it, at); gain(player, "scavenging", SKILL_RULES.xp.loot); }
+      if (full) { for (const it of contents(kind)) dim.spawnItem(it, at); fresh.add(key(l)); }
+      paid(player, l);
       world.setDynamicProperty(key(l)); dim.getBlock(l).below().setType("minecraft:smooth_stone");
     }));
   });

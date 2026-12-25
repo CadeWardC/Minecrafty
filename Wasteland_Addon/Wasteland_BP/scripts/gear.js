@@ -173,6 +173,8 @@ function beams() {
 
 export function startGear() {
   // lights left over from when the world was closed go out as soon as their place is loaded
+  // bombs that were in the air when their place was closed
+  world.afterEvents.entityLoad.subscribe(({ entity: e }) => { if (/^wl:\w+_flying$/.test(attempt(() => e.typeId))) system.run(() => attempt(() => { if (!flying.some(b => b.it.id === e.id)) e.remove(); })); });
   world.afterEvents.worldLoad.subscribe(() => attempt(() => { for (const k of JSON.parse(world.getDynamicProperty(SAVED) ?? "[]")) if (!lights.has(k)) lights.set(k, 0); }));
   world.afterEvents.itemUse.subscribe(({ source, itemStack }) => { const k = itemStack?.typeId.slice(3); if (BOMBS.thrown.includes(k)) attempt(() => toss(source, k)); });
   world.afterEvents.playerLeave.subscribe(({ playerId }) => { loud.delete(playerId); next.delete(playerId); off.delete(playerId); });
