@@ -4,7 +4,38 @@
     "description": {
       "identifier": "wl:truck",
       "is_spawnable": false,
-      "is_summonable": true
+      "is_summonable": true,
+      "properties": {
+        "wl:aim": {
+          "type": "int",
+          "range": [
+            -180,
+            180
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wl:spiked_ram": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "wl:armor_plates": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "wl:nitro": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "wl:roof_gun": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "components": {
       "minecraft:type_family": {

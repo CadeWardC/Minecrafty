@@ -1,0 +1,10 @@
+scoreboard players set @s wl.rounds 0
+execute if entity @s[tag=wl.t_buggy] run summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.roof"],teleport_duration:2,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:buggy_gun"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1.0f,0f],scale:[2f,2f,2f]}}
+execute if entity @s[tag=wl.t_muscle] run summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.roof"],teleport_duration:2,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:muscle_gun"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1.0f,0f],scale:[2f,2f,2f]}}
+execute if entity @s[tag=wl.t_truck] run summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.roof"],teleport_duration:2,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:truck_gun"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1.0f,0f],scale:[2f,2f,2f]}}
+execute if entity @s[tag=wl.t_van] run summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.roof"],teleport_duration:2,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:van_gun"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1.0f,0f],scale:[2f,2f,2f]}}
+execute if entity @s[tag=wl.t_armored] run summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.roof"],teleport_duration:2,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:armored_gun"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1.3f,0f],scale:[2.6f,2.6f,2.6f]}}
+scoreboard players operation @e[tag=wl.new,distance=..3] wl.id = #id wl.v
+team join wl.car @e[tag=wl.new,distance=..3]
+tag @e[tag=wl.new,distance=..3] add wl.me
+tag @e[tag=wl.new,distance=..3] remove wl.new

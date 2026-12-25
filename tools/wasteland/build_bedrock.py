@@ -70,7 +70,7 @@ COL = {"gold": "§6", "red": "§c", "dark_aqua": "§9", "light_purple": "§5", "
 icon = lambda k: f"textures/items/wl/{k}" if k in ITEMS or k in GUNS or k in DEVICES or k in CARS else f"textures/items/{k}"
 SALVAGE = {"bucket": "textures/items/bucket_empty", "minecart": "textures/items/minecart_normal", "iron_door": "textures/items/door_iron", "rail": "textures/blocks/rail_normal"}
 cfg = dict(BENCH=BENCH[0], NAMES={**NAMES6, **{k: name(k) for k in [*ITEMS, *VANILLA, *GUNS, *DEVICES, *CARS]}}, IDS={**IDS6, **{k: [f"wl:{k}"] for k in [*ITEMS, *GUNS, *DEVICES, *CARS]}, **{k: ["minecraft:" + x for x in v[2]] for k, v in VANILLA.items()}},
-    TABS=[dict(name=n, color=COL[c], icon=icon(rs[0][0]), recipes=[dict(item=r, n=a, cost=co, label=label(t, r, a, co), icon=SALVAGE.get(next(iter(co)), icon(r)), skill=skills.TAB_SKILL.get(n, "mechanics"), xp=2 * a if n == "Salvage" else skills.craft_xp(co)) for r, a, co in rs]) for t, (n, c, rs) in enumerate(TABS)],
+    TABS=[dict(name=n, color=COL[c], icon=icon(rs[0][0]), recipes=[dict(item=r, n=a, cost=co, label=label(t, r, a, co), ammo=n == "Ammo", icon=SALVAGE.get(next(iter(co)), icon(r)), skill=skills.TAB_SKILL.get(n, "mechanics"), xp=2 * a if n == "Salvage" else skills.craft_xp(co)) for r, a, co in rs]) for t, (n, c, rs) in enumerate(TABS)],
     SCOPES={k: v["name"] for k, v in guns.SCOPES.items()}, HEADS=[f"wl:{k}" for k in [*bedrock_undead.MOBS, "raider"]] + ["minecraft:" + x for x in "zombie husk drowned zombie_villager zombie_villager_v2 skeleton stray bogged wither_skeleton villager villager_v2 wandering_trader pillager vindicator evocation_illager witch piglin piglin_brute zombie_pigman".split()],
     GUNS={f"wl:{guns.vid(g, s)}": dict({k: v for k, v in guns.stats(g, s).items() if k not in ("scopes", "tip")}, base=g, scope=s, tooltip=guns.tooltip(g, s)) for g, s in guns.variants()},
     DROPS={f"minecraft:{m}": dict(item=k, chance=c / 100, min=a, max=b, byPlayer=k == "scrap") for m, (k, c, a, b) in DROPS.items()}, **UN3["cfg"],
@@ -82,7 +82,7 @@ for f in ("main.js", "bench.js", "drops.js", "guns.js", "undead.js", "defense.js
 w(RP, "texts/en_US.lang", "\n".join([f"item.wl:{k}={v[0]}" for k, v in ITEMS.items()] + [f"item.wl:{guns.vid(g, s)}={GUNS[g]['name']}" for g, s in guns.variants()] + [f"tile.wl:gun_bench.name={BENCH[0]}"] + UN3["lang"]) + "\n")
 for r in (BP, RP): w(r, "texts/languages.json", ["en_US"]); w(r, "pack_icon.png", art.icon())
 w(BP, "texts/en_US.lang", "pack.name=Wasteland\n")
-U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 4, 0]    # raise V for every release, or Minecraft refuses the import as a duplicate
+U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 5, 0]    # raise V for every release, or Minecraft refuses the import as a duplicate
 w(BP, "manifest.json", {"format_version": 2, "header": {"name": "Wasteland (Behavior)", "description": "Co-op wasteland survival", "uuid": U.format(1, 1), "version": V, "min_engine_version": EV},
     "modules": [{"type": "data", "uuid": U.format(1, 2), "version": V}, {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U.format(1, 3), "version": V}],
     "dependencies": [{"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}, {"uuid": U.format(2, 1), "version": V}]})

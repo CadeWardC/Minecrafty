@@ -15,6 +15,10 @@ scoreboard objectives add wl.hint dummy
 scoreboard objectives add wl.acc dummy
 scoreboard objectives add wl.rate dummy
 scoreboard objectives add wl.str dummy
+scoreboard objectives add wl.rounds dummy
+scoreboard objectives add wl.nit dummy
+scoreboard objectives add wl.fwd dummy
+scoreboard objectives add wl.again dummy
 scoreboard objectives add wl.quit minecraft.custom:minecraft.leave_game
 team add wl.car
 team modify wl.car collisionRule never

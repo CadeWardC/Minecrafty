@@ -119,7 +119,7 @@ export function pickUpTurret(t) {
 function aim(t) {
   if (rounds(t) <= 0) return;
   const dim = t.dimension, R = boosted(t) ? POWER.boost : RULES.turret, from = { x: t.location.x, y: t.location.y + 1.3, z: t.location.z };
-  const near = dim.getEntities({ location: t.location, maxDistance: R.range, families: ["monster"] }).map(e => ({ e, to: e.getHeadLocation() })).map(q => ({ ...q, d: Math.hypot(q.to.x - from.x, q.to.y - from.y, q.to.z - from.z) })).sort((a, b) => a.d - b.d).slice(0, 6);
+  const near = dim.getEntities({ location: t.location, maxDistance: R.range, families: ["monster"], excludeTags: ["wl.tread"] }).map(e => ({ e, to: e.getHeadLocation() })).map(q => ({ ...q, d: Math.hypot(q.to.x - from.x, q.to.y - from.y, q.to.z - from.z) })).sort((a, b) => a.d - b.d).slice(0, 6);
   for (const { e, to, d } of near) {
     if (!(e.getComponent("minecraft:health")?.currentValue > 0)) continue;
     const dir = { x: (to.x - from.x) / d, y: (to.y - from.y) / d, z: (to.z - from.z) / d };

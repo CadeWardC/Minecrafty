@@ -12,3 +12,9 @@ execute if entity @s[tag=wl.d_fence] positioned ~ ~1 ~ as @e[type=minecraft:item
 execute if entity @s[tag=wl.d_fence] positioned ~ ~-1 ~ as @e[type=minecraft:item_display,tag=wl.d_fence,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
 execute if entity @s[tag=wl.d_fence] positioned ~ ~ ~1 as @e[type=minecraft:item_display,tag=wl.d_fence,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
 execute if entity @s[tag=wl.d_fence] positioned ~ ~ ~-1 as @e[type=minecraft:item_display,tag=wl.d_fence,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute if entity @s[tag=wl.d_gate] positioned ~1 ~ ~ as @e[type=minecraft:item_display,tag=wl.d_gate,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute if entity @s[tag=wl.d_gate] positioned ~-1 ~ ~ as @e[type=minecraft:item_display,tag=wl.d_gate,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute if entity @s[tag=wl.d_gate] positioned ~ ~1 ~ as @e[type=minecraft:item_display,tag=wl.d_gate,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute if entity @s[tag=wl.d_gate] positioned ~ ~-1 ~ as @e[type=minecraft:item_display,tag=wl.d_gate,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute if entity @s[tag=wl.d_gate] positioned ~ ~ ~1 as @e[type=minecraft:item_display,tag=wl.d_gate,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute if entity @s[tag=wl.d_gate] positioned ~ ~ ~-1 as @e[type=minecraft:item_display,tag=wl.d_gate,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood

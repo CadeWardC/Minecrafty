@@ -8,6 +8,7 @@ give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Power Pole"},minec
 execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Power Pole"},minecraft:item_model="wl:pole",minecraft:lore=[{"text": "Carries cables. Stack a few and zombies can't reach", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "pole"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_pole"]}] 4
 data modify storage wl:ui d.msg set value "Made Power Pole x4"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Power Pole x8, twice as much"
+
 scoreboard players set #xp wl.v 4
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

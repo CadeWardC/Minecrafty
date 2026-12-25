@@ -1,10 +1,10 @@
 function wl:bench/count_8
 data modify storage wl:ui d.c57 set value "dark_gray"
-execute if score #bucket wl.v matches 1.. run data modify storage wl:ui d.c57 set value "white"
+execute if score #steel wl.v matches 10.. if score #scrap wl.v matches 6.. run data modify storage wl:ui d.c57 set value "white"
 data modify storage wl:ui d.c58 set value "dark_gray"
-execute if score #minecart wl.v matches 1.. run data modify storage wl:ui d.c58 set value "white"
+execute if score #steel wl.v matches 16.. if score #rubber wl.v matches 2.. run data modify storage wl:ui d.c58 set value "white"
 data modify storage wl:ui d.c59 set value "dark_gray"
-execute if score #iron_door wl.v matches 1.. run data modify storage wl:ui d.c59 set value "white"
+execute if score #steel wl.v matches 4.. if score #acid wl.v matches 2.. if score #gunpowder wl.v matches 6.. if score #copper_wire wl.v matches 2.. run data modify storage wl:ui d.c59 set value "white"
 data modify storage wl:ui d.c60 set value "dark_gray"
-execute if score #rail wl.v matches 4.. run data modify storage wl:ui d.c60 set value "white"
+execute if score #steel wl.v matches 8.. if score #barrel wl.v matches 2.. if score #receiver wl.v matches 1.. if score #trigger wl.v matches 1.. if score #circuit wl.v matches 1.. run data modify storage wl:ui d.c60 set value "white"
 function wl:bench/show_8 with storage wl:ui d

@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "wl:steel_from_metal_dust"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "wl:metal_dust",
+    "output": "wl:steel"
+  }
+}

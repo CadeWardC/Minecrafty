@@ -47,5 +47,26 @@
   },
   "wl:fence": {
     "sound": "metal"
+  },
+  "wl:treadmill": {
+    "sound": "metal"
+  },
+  "wl:fusebox": {
+    "sound": "metal"
+  },
+  "wl:gate": {
+    "sound": "metal"
+  },
+  "wl:alarm": {
+    "sound": "metal"
+  },
+  "wl:power_bench": {
+    "sound": "metal"
+  },
+  "wl:lift": {
+    "sound": "metal"
+  },
+  "wl:crusher": {
+    "sound": "metal"
   }
 }

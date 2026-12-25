@@ -2,5 +2,7 @@
 execute positioned ~ ~-.51 ~ run kill @e[type=minecraft:interaction,tag=wl.tap,distance=..0.3]
 execute unless entity @s[tag=wl.m] run return 0
 execute as @e[type=minecraft:marker,tag=wl.end,distance=..0.4] run function wl:power/lose
-execute if score @s wl.tank matches 600.. run function wl:power/cans
+execute if score @s wl.tank matches 600.. if entity @s[tag=!wl.d_treadmill] run function wl:power/cans
+execute if entity @s[tag=wl.d_treadmill] run function wl:power/free
+execute if score @s wl.many matches 1.. run function wl:power/spill
 scoreboard players set #dirty wl.v 1

@@ -3,6 +3,7 @@ Needs Minecraft 26.2 and 26.4.1 installed: mob loot tables are copied from the g
 import copy, json, os, shutil, zipfile
 import art, guns
 from data import *
+from power import AMMO
 import java_skills, skills
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -163,13 +164,13 @@ def btn(label, code, tip, width=190): return f'{{label:{label},tooltip:{tip},wid
 def dialog(title, body, actions, cols, exit): return (f'dialog show @s {{type:"minecraft:multi_action",title:{title},body:[' + ",".join(f'{{type:"minecraft:plain_message",contents:{b},width:400}}' for b in body) +
     f'],pause:false,after_action:"none",columns:{cols},exit_action:{exit},actions:[{",".join(actions)}]}}')
 fn("bench/open", "playsound minecraft:block.smithing_table.use block @s ~ ~ ~ .6 1.2\nfunction wl:bench/main")
-TIP = {"Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
+TIP = {"Ammo": "Bullets, shells and gunpowder", "Gun Parts": "Barrels, receivers and more", "Defenses": "Barricades, traps and turrets", "Power": "Cables, generators, lamps and electric fences", "Machines": "Treadmill, fuse box, gate, alarm, garage lift and crusher", "Car Upgrades": "Ram, armor, nitro and a gun for the roof", "Vehicles": "Cars, engines, wheels and repair kits", "Aircraft": "Planes, helicopters and their parts", "Salvage": "Turn old iron things into scrap", "Guns": "Eight guns. They come empty", "Scopes": "Build one here, then fit it to a gun"}
 fn("bench/main", dialog(T(BENCH[0], "gold", bold=True), [T("What do you want to work on?", "gray")], [btn(T(n, c), 2 + i, T(TIP[n], "gray")) for i, (n, c, _) in enumerate(TABS)] + [btn(T("Fit a Scope", "yellow"), 50, T("Put a scope on the gun in your hand, or take it off", "gray"))], 2, f'{{label:{T("Close")}}}'))
 cost = lambda c: ", ".join(f"{n} {name(k)}" for k, n in c.items())
 can = lambda c: " ".join(f"if score #{k} wl.v matches {n}.." for k, n in c.items())
 click = ["scoreboard players operation #use wl.v = @s wl.use", "scoreboard players set @s wl.use 0",
-         "execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] run dialog clear @s",
-         f'execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] run return run title @s actionbar {T("You need to be next to a gunsmithing bench", "red")}',
+         "execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run dialog clear @s",
+         f'execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run return run title @s actionbar {T("You need to be next to a gunsmithing bench", "red")}',
          'data modify storage wl:ui d.msg set value " "', 'data modify storage wl:ui d.col set value "gray"', "execute if score #use wl.v matches 1 run function wl:bench/main"]
 for t, (tn, col, rs) in enumerate(TABS):
     mats = list(dict.fromkeys(k for _, _, c in rs for k in c)); mine = [(i, r) for i, r in enumerate(RECIPES) if r[0] == t]
@@ -192,6 +193,12 @@ for t, (tn, col, rs) in enumerate(TABS):
         """)
         sk = skills.TAB_SKILL.get(tn, "mechanics"); saves = sk == "mechanics"; twice = name(r) + f" x{n * 2}"
         fn(f"bench/pay_{i}", "\n".join(f"clear @s {pred(k)} {x}" for k, x in c.items()))
+        if tn == "Ammo": fn(f"bench/more_{i}", f"""
+        # a powered bench
+        give @s {arg(r)} {n * (AMMO["times"] - 1)}
+        data modify storage wl:ui d.msg set value {J("Made " + name(r) + f" x{n * AMMO['times']}")}
+        execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value {J("Made " + name(r) + f" x{n * AMMO['times']} and kept the materials")}
+        """)
         fn(f"bench/make_{i}", f"""
         {java_skills.lucky({"building": "double", "scavenging": "salvage", "mechanics": "save"}[sk])}
         {f"execute if score #lucky wl.v matches 0 run " if saves else ""}function wl:bench/pay_{i}
@@ -199,6 +206,7 @@ for t, (tn, col, rs) in enumerate(TABS):
         {"" if saves else f"execute if score #lucky wl.v matches 1 run give @s {arg(r)} {n}"}
         data modify storage wl:ui d.msg set value {J("Made " + made)}
         execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value {J("Made " + made + " and kept the materials" if saves else "Made " + twice + ", twice as much")}
+        {f"execute if entity @e[type=item_display,tag=wl.d_power_bench,tag=wl.on,distance=..8] run function wl:bench/more_{i}" if tn == "Ammo" else ""}
         scoreboard players set #xp wl.v {skills.craft_xp(c) if sk != "scavenging" else 2 * n}
         function wl:skill/gain_{sk}
         data modify storage wl:ui d.col set value "green"

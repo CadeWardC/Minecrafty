@@ -568,6 +568,13 @@
           ]
         }
       },
+      "wl:leave": {
+        "remove": {
+          "component_groups": [
+            "wl:stay"
+          ]
+        }
+      },
       "minecraft:entity_spawned": {
         "add": {
           "component_groups": [

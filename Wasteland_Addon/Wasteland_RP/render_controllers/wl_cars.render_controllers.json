@@ -1,0 +1,33 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.wl_more": {
+      "geometry": "Geometry.more",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.more"
+      ],
+      "part_visibility": [
+        {
+          "ram": "query.property('wl:spiked_ram')"
+        },
+        {
+          "plates": "query.property('wl:armor_plates')"
+        },
+        {
+          "nitro": "query.property('wl:nitro')"
+        },
+        {
+          "mount": "query.property('wl:roof_gun')"
+        },
+        {
+          "gun": "query.property('wl:roof_gun')"
+        }
+      ]
+    }
+  }
+}

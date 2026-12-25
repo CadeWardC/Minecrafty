@@ -22,10 +22,18 @@ summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.seat","wl.s
 summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.seat","wl.seat3"],teleport_duration:2}
 summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.hold0"],teleport_duration:2}
 summon minecraft:chest_minecart ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.trunk","wl.trunk0"],NoGravity:1b,Invulnerable:1b,CustomName:"Trunk",DisplayState:{Name:"minecraft:barrier",id:"minecraft:barrier"},CustomDisplayTile:1b}
+execute if data entity @s data.ups.spiked_ram run tag @e[type=minecraft:pig,tag=wl.new,distance=..1] add wl.u_spiked_ram
+execute if data entity @s data.ups.armor_plates run tag @e[type=minecraft:pig,tag=wl.new,distance=..1] add wl.u_armor_plates
+execute if data entity @s data.ups.nitro run tag @e[type=minecraft:pig,tag=wl.new,distance=..1] add wl.u_nitro
+execute if data entity @s data.ups.roof_gun run tag @e[type=minecraft:pig,tag=wl.new,distance=..1] add wl.u_roof_gun
+execute store result score @e[type=minecraft:pig,tag=wl.new,distance=..1,limit=1] wl.rounds run data get entity @s data.rounds
+scoreboard players set @e[type=minecraft:pig,tag=wl.new,distance=..1] wl.nit 0
+execute if data entity @s data.ups.roof_gun run summon minecraft:item_display ~ ~ ~ {Tags:["wl.carpart","wl.new","wl.roof"],teleport_duration:2,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:muscle_gun"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1.0f,0f],scale:[2f,2f,2f]}}
 scoreboard players operation @e[tag=wl.new,distance=..3] wl.id = #id wl.v
 team join wl.car @e[tag=wl.new,distance=..3]
 tag @e[tag=wl.new,distance=..3] add wl.me
 tag @e[tag=wl.new,distance=..3] remove wl.new
+execute as @e[type=minecraft:pig,tag=wl.me,distance=..1,limit=1] at @s run function wl:car/dress
 execute as @e[tag=wl.me,tag=wl.trunk0,distance=..3,limit=1] run ride @s mount @e[tag=wl.me,tag=wl.hold0,distance=..3,limit=1]
 playsound minecraft:block.anvil.place block @a ~ ~ ~ .6 .8
 tag @e[tag=wl.me,distance=..12] remove wl.me

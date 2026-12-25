@@ -1,6 +1,6 @@
 function wl:bench/count_7
-execute if score #steel wl.v matches 12.. if score #copper wl.v matches 4.. run return run function wl:bench/make_56
-data modify storage wl:ui d.msg set value "Not enough. Rotor Blades needs 12 Steel Ingot, 4 Copper Ingot"
+execute if score #steel wl.v matches 2.. if score #scrap wl.v matches 3.. run return run function wl:bench/make_56
+data modify storage wl:ui d.msg set value "Not enough. Repair Kit needs 2 Steel Ingot, 3 Scrap Metal"
 data modify storage wl:ui d.col set value "red"
 playsound minecraft:block.dispenser.fail block @s ~ ~ ~ .6 1
 function wl:bench/tab_7

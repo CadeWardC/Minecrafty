@@ -8,6 +8,7 @@ give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Steel Barricade"},
 execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Steel Barricade"},minecraft:item_model="wl:barricade_steel",minecraft:lore=[{"text": "Four times as tough as wood", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "barricade_steel"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_barricade_steel"]}] 2
 data modify storage wl:ui d.msg set value "Made Steel Barricade x2"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Steel Barricade x4, twice as much"
+
 scoreboard players set #xp wl.v 8
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

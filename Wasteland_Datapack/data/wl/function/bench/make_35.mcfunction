@@ -8,6 +8,7 @@ give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Power Switch"},min
 execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Power Switch"},minecraft:item_model="wl:switch",minecraft:lore=[{"text": "Tap it to cut or join the power", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "switch"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_switch"]}] 1
 data modify storage wl:ui d.msg set value "Made Power Switch"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Power Switch x2, twice as much"
+
 scoreboard players set #xp wl.v 4
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

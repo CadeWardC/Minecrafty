@@ -1,9 +1,10 @@
 import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
-import { CAR_RULES, DEVICES, MOBS, RULES } from "./config.js";
+import { CAR_RULES, DEVICES, MOBS, POWER, RULES } from "./config.js";
 import { damageCar } from "./cars.js";
 import { hurt } from "./guns.js";
 import { hitBarricade, stepOnTraps } from "./defense.js";
 import { expel, safe } from "./havens.js";
+import { alarmed } from "./power.js";
 import { all, due, fair, playersNear } from "./roster.js";
 import { quiet } from "./skills.js";
 import { blocked, wall } from "./util.js";
@@ -22,7 +23,7 @@ const HOLDS = /^minecraft:(obsidian|bedrock|barrier|allow|deny|border_block|invi
 const THROUGH = /torch|_carpet$|sapling|flower|tulip|orchid|allium|bluet|daisy|lily|dandelion|poppy|grass$|^minecraft:.*(fern|vine|ladder|rail|button|pressure_plate|sign|banner|redstone_wire|trip_wire|tripwire_hook|web|lever|reeds|_mushroom|snow_layer|deadbush|seagrass|kelp|fire|crop|wheat|carrots|potatoes|beetroot|_roots$|sprouts)$/;
 const SOFT = /leaves|wool$|glass|^minecraft:(.*ice|iron_bars|hay_block|.*bed|snow|sponge|scaffolding|cactus|melon_block|.*pumpkin|glowstone|sea_lantern|slime|honey_block|bamboo)$/;
 const HARD = /deepslate|^minecraft:(iron_block|iron_door|iron_trapdoor|.*anvil|ancient_debris|netherite_block|diamond_block|emerald_block|gold_block|.*copper(_block)?)$/;
-export const passable = b => b.isAir || b.isLiquid || !!DEVICES[b.typeId]?.floor || THROUGH.test(b.typeId);
+export const passable = b => b.isAir || b.isLiquid || !!DEVICES[b.typeId]?.floor || b.typeId === "wl:gate" && b.permutation.getState("wl:on") === 1 || THROUGH.test(b.typeId);
 const toughness = b => RULES.tough[HARD.test(b.typeId) || b.hasTag("minecraft:iron_tier_destructible") || b.hasTag("minecraft:diamond_tier_destructible") ? "hard" : SOFT.test(b.typeId) ? "soft"
   : b.hasTag("minecraft:is_axe_item_destructible") || b.hasTag("minecraft:is_shovel_item_destructible") || b.hasTag("wood") || b.hasTag("dirt") || b.hasTag("sand") ? "wood" : "stone"];
 
@@ -191,7 +192,7 @@ function think(e) {
   if (m.chase <= 0) return;
   const here = e.location, d = dist(here, target.location);
   MOVES[e.typeId]?.(e, target, m, d);
-  if (dist(here, m.at) < 0.35 && world.gameRules.mobGriefing) digWay(e, target, MOBS[e.typeId].dig);
+  if (dist(here, m.at) < 0.35 && world.gameRules.mobGriefing && !e.hasTag("wl.tread")) digWay(e, target, MOBS[e.typeId].dig);
   m.at = here;
 }
 
@@ -250,6 +251,14 @@ export function startHorde(p) {
   return gather(p, Math.floor((roll(...H.size) + Math.max(0, friends) * H.friend) * (dark ? 1 + RULES.night.horde / 100 : 1)), H.distance);
 }
 
+/** An alarm with power hears them early. */
+export function bringHorde(p) {
+  if (!alarmed(p)) return startHorde(p);
+  for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 80 })) q.sendMessage(`§cThe alarm! A horde will be here in ${POWER.alarm.lead} seconds.`);
+  system.runTimeout(() => attempt(() => alarmed(p)), POWER.alarm.lead * 10);
+  system.runTimeout(() => attempt(() => { if (fair(p) && !safe(p.dimension, p.location) && p.getComponent("minecraft:health").currentValue > 0) startHorde(p); }), POWER.alarm.lead * 20);
+}
+
 export function second() {
   const targets = world.getDimension("overworld").getPlayers().filter(p => fair(p) && !safe(p.dimension, p.location));
   if (!targets.length || world.getDifficulty() === "Peaceful") return;
@@ -262,7 +271,7 @@ export function second() {
     const [p] = targets.splice(roll(0, targets.length - 1), 1);
     if (picked.some(at => dist(at, p.location) < RULES.horde.near)) { n++; continue; }
     picked.push(p.location);
-    startHorde(p);
+    bringHorde(p);
   }
 }
 

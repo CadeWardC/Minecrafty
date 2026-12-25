@@ -15,19 +15,36 @@ NOISE = dict(range=32, every=10, most=3)          # a running generator: every 1
 FENCE = dict(damage=3, range=1.35, stun=40)        # once a second for each zombie. Stun in ticks
 LIGHT = dict(middle=8, range=7)                   # the spotlight slows what is in a ball this far in front of it, this wide
 BOOST = dict(damage=6, range=24)                  # a turret on power, which also shoots twice as fast
+TREAD = dict(last=600, range=.95)                 # a zombie that steps on a treadmill is stuck there and runs for this many seconds
+# When there is not enough power, a fuse box gives it out group by group. Tapping it changes the order
+GROUPS = dict(guard="defenses", light="lamps", work="machines")
+ORDERS = (("guard", "light", "work"), ("light", "guard", "work"), ("work", "guard", "light"))
+GATE = dict(near=5, car=14)                       # it opens for people this close, or this far away in a car. Every half second
+ALARM = dict(range=48, lead=30, near=24, every=5) # it calls hordes this many seconds early for people this close, and rings when a zombie that hunts somebody is this near
+AMMO = dict(range=8, times=2)                     # what a powered bench this close does for the Ammo tab
+LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicle that stands still, and seconds it takes to pump a can
+CRUSH_TIME = 3                                    # seconds for each
+CRUSH = (("raw_iron", 1, "metal_dust", 2), ("scrap", 2, "metal_dust", 1), ("raw_copper", 1, "copper_wire", 8), ("old_tire", 1, "rubber", 2), ("bone", 1, "bone_meal", 6), ("gravel", 1, "sand", 1))      # what goes in, what comes out
 
-def M(name, tip, hp, java, make=0, use=0, box=(1.02, 1.02), hook=1., turn=0, **k): return dict(name=name, tip=tip, hp=hp, floor=False, java=java, power=dict(make=make, use=use, box=box, hook=hook, turn=turn, **k))      # turn: 2 faces you, 4 faces away, 0 never turns. hook: how high cables hang on it
+def M(name, tip, hp, java, make=0, use=0, box=(1.02, 1.02), hook=1., turn=0, group="work", **k): return dict(name=name, tip=tip, hp=hp, floor=False, java=java, power=dict(make=make, use=use, box=box, hook=hook, turn=turn, group=group, **k))      # turn: 2 faces you, 4 faces away, 0 never turns. hook: how high cables hang on it
 MACHINES = {
     "generator": M("Fuel Generator", "Makes 100 W. Loud. Use a Fuel Can on it, tap it to start", 80, "waxed_exposed_copper_grate", make=100, turn=2, hook=1.15),
     "solar":     M("Solar Panel", "Makes 20 W by day, under open sky", 30, "daylight_detector", make=20, box=(1.02, .42), hook=.38),
     "bank":      M("Battery Bank", "Stores power for the night", 80, "waxed_weathered_copper_grate", hook=1.1),
     "pole":      M("Power Pole", "Carries cables. Stack a few and zombies can't reach", 40, "waxed_lightning_rod", box=(.7, 1.02)),
     "switch":    M("Power Switch", "Tap it to cut or join the power", 60, "waxed_oxidized_copper_grate", turn=2),
-    "lamp":      M("Lamp", "Bright light. Uses 5 W", 20, "waxed_copper_bulb", use=5),
-    "spotlight": M("Spotlight", "Slows zombies in front of it. Uses 15 W", 40, "waxed_copper_bulb", use=15, turn=4),
-    "fence":     M("Electric Fence", "Shocks and stuns zombies. Pieces that touch share power. Uses 2 W", 80, "barrier", use=2, turn=2),
+    "lamp":      M("Lamp", "Bright light. Uses 5 W", 20, "waxed_copper_bulb", use=5, group="light"),
+    "spotlight": M("Spotlight", "Slows zombies in front of it. Uses 15 W", 40, "waxed_copper_bulb", use=15, turn=4, group="guard"),
+    "fence":     M("Electric Fence", "Shocks and stuns zombies. Pieces that touch share power. Uses 2 W", 80, "barrier", use=2, turn=2, group="guard"),
+    "treadmill": M("Zombie Treadmill", "A zombie that steps on it runs for you. Makes 40 W", 80, "daylight_detector", make=40, box=(1.02, .42), hook=.95, turn=2),
+    "fusebox":   M("Fuse Box", "Not enough power? It picks what stays on. Tap it to change the order", 60, "waxed_copper_grate", turn=2),
+    "gate":      M("Electric Gate", "Opens for you and your car. Pieces that touch move together. Uses 1 W", 120, "barrier", use=1, turn=2, group="guard"),
+    "alarm":     M("Alarm", "Rings when zombies hunt you, and 30 seconds before a horde. Uses 3 W", 40, "waxed_copper_grate", use=3, turn=2, hook=1.35, group="guard"),
+    "power_bench": M("Powered Bench", "A bench that makes twice as much ammo. Uses 20 W", 80, "waxed_copper_grate", use=20, turn=2),
+    "lift":      M("Garage Lift", "Repairs what is parked next to it. Put in Fuel Cans and it fills the tank too. Uses 15 W", 80, "daylight_detector", use=15, box=(1.02, .42), hook=.95, turn=2),
+    "crusher":   M("Crusher", "Turns ore and junk into more. Uses 30 W", 100, "waxed_copper_grate", use=30, turn=2, hook=1.3),
 }
-TURRET = dict(use=20, hook=.95)                    # a turret takes power too once it has a cable
+TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
 
 # ---------------------------------------------------------------- textures and shapes, in pixels: (from, to, texture). Front is low z
 def textures():
@@ -58,6 +75,23 @@ def textures():
     im, d = base((96, 88, 66), 4); edge(d, (70, 74, 80), (50, 54, 60)); R(d, 4, 4, 11, 11, (128, 118, 88)); out["lamp"] = im
     im, d = base((255, 236, 164), 4); edge(d, (120, 112, 92), (96, 90, 74)); R(d, 4, 4, 11, 11, (255, 250, 220)); out["lamp_on"] = im
     for n, c in (("white", (222, 224, 220)), ("copper", (198, 108, 66)), ("hazard", (232, 196, 40)), ("live", (150, 226, 255)), ("green", (90, 210, 90)), ("rubber", (30, 30, 34)), ("post", (104, 74, 46))): im, d = base(c); out[n] = im
+    im, d = base((40, 40, 44), 4)
+    for y in range(1, 16, 3): R(d, 0, y, 15, y, (66, 66, 72))
+    out["belt"] = im
+    for n, c in (("fuses", (70, 72, 70)), ("fuses_on", (110, 236, 120))):
+        im, d = base((128, 132, 128)); edge(d, (176, 182, 176), (78, 82, 78)); R(d, 2, 2, 13, 13, (52, 54, 56))
+        for y in (3, 6, 9): R(d, 4, y, 9, y + 1, (30, 30, 32)); R(d, 8, y, 9, y + 1, (212, 200, 170)); R(d, 11, y, 12, y + 1, c)
+        out[n] = im
+    im, d = base((96, 104, 112)); edge(d, (150, 160, 168), (56, 62, 68)); R(d, 0, 7, 15, 8, (72, 80, 88)); out["gate"] = im
+    for n, c in (("siren", (122, 34, 30)), ("siren_on", (255, 84, 64))): im, d = base(c, 4); R(d, 0, 12, 15, 15, (60, 62, 66)); out[n] = im
+    im, d = base((116, 82, 50)); edge(d, (150, 110, 70), (74, 50, 30)); R(d, 1, 2, 14, 7, (70, 76, 84)); R(d, 2, 3, 6, 6, (150, 160, 170)); R(d, 9, 3, 13, 6, (196, 142, 40)); R(d, 1, 10, 14, 10, (84, 58, 34)); out["tools"] = im
+    im, d = base((134, 140, 146))
+    for x in range(0, 16, 4):
+        for y in range(0, 16, 4): R(d, x + (y // 4 % 2) * 2, y, min(15, x + (y // 4 % 2) * 2 + 1), y, (184, 190, 196))
+    out["plate"] = im
+    im, d = base((150, 78, 40)); edge(d, (206, 122, 72), (92, 44, 20)); R(d, 2, 4, 13, 10, (28, 28, 30))
+    for x in range(2, 14, 4): d.polygon([(x, 4), (x + 3, 4), (x + 1, 7)], fill=(180, 186, 192, 255)); d.polygon([(x, 10), (x + 3, 10), (x + 2, 8)], fill=(180, 186, 192, 255))
+    out["jaws"] = im
     return out
 FULL = ((0, 0, 0), (16, 16, 16))
 def machine(k, on):
@@ -69,6 +103,13 @@ def machine(k, on):
     if k == "lamp": return [(*FULL, "lamp_on" if on else "lamp")]
     if k == "spotlight": return [(*FULL, "box"), ((2, 2, -1), (14, 14, 0), "dark"), ((3, 3, -1.4), (13, 13, -1), "lamp_on" if on else "lamp")]
     if k == "fence": return [((x, 0, 6), (x + 3, 16, 10), "hazard") for x in (0, 13)] + [((3, y, 7.4), (13, y + 1.2, 8.6), "live" if on else "shiny") for y in (3, 8, 13)]
+    if k == "treadmill": return [((-.1, 0, -.1), (16.1, 5, 16.1), "box"), ((2, 5, -.1), (14, 6.2, 16.1), "belt"), ((0, 5, 0), (2, 6.8, 16), "hazard"), ((14, 5, 0), (16, 6.8, 16), "hazard"), ((0, 6.8, 0), (1.5, 15, 1.5), "dark"), ((14.5, 6.8, 0), (16, 15, 1.5), "dark"), ((0, 15, 0), (16, 18, 1.5), "dial_on" if on else "dial")]
+    if k == "fusebox": return [(*FULL, "box"), ((2, 1, -1), (14, 15, 0), "fuses_on" if on else "fuses")]
+    if k == "gate": return [((0, 0, 6.4), (16, .8, 9.6), "hazard")] if on else [((0, 0, 6.4), (16, 2, 9.6), "gate"), ((0, 14, 6.4), (16, 16, 9.6), "gate"), ((0, 7, 6.2), (16, 9, 9.8), "hazard")] + [((x, 2, 7), (x + 2, 14, 9), "gate") for x in (1, 5, 9, 13)]
+    if k == "alarm": return [(*FULL, "box"), ((5, 16, 5), (11, 21, 11), "siren_on" if on else "siren"), ((4, 4, -1.5), (12, 12, 0), "dark"), ((6, 6, -2.5), (10, 10, -1.5), "red")]
+    if k == "power_bench": return [(*FULL, "tools"), ((-.2, 14.5, -.2), (16.2, 16.2, 16.2), "plate"), ((2, 16.2, 9), (7, 19, 14), "gen"), ((9, 16.2, 3), (14, 17, 8), "shiny"), ((0, 16.2, 15), (16, 24, 16), "box"), ((2, 20.5, 14.4), (14, 22.5, 15), "lamp_on" if on else "lamp")]
+    if k == "lift": return [((-.1, 0, -.1), (16.1, 5, 16.1), "box"), ((0, 5, 0), (16, 6.2, 16), "plate"), ((1, 6.2, 0), (4, 7.4, 16), "hazard"), ((12, 6.2, 0), (15, 7.4, 16), "hazard"), ((6, 6.2, 12), (10, 15, 16), "red"), ((7, 11, 11.5), (9, 13, 12), "dial_on" if on else "dial")]
+    if k == "crusher": return [(*FULL, "jaws"), ((0, 16, 0), (16, 20, 2), "box"), ((0, 16, 14), (16, 20, 16), "box"), ((0, 16, 2), (2, 20, 14), "box"), ((14, 16, 2), (16, 20, 14), "box"), ((12.5, 12, -.6), (14.5, 14, 0), "green" if on else "red")]
 SHAPES = {k: machine(k, False) for k in MACHINES}
 CABLE = [((7.4, 7.4, 0), (8.6, 8.6, 16), "rubber")]        # one block of cable, stretched to length
 PARTS = 4                                                  # straight pieces a hanging cable is made of
@@ -76,4 +117,4 @@ SAG = .05                                                  # how far the middle 
 DROP = (.375, .875, .875, .375)                            # how much of that the middle of each piece hangs, and how steep it is
 SLOPE = (-.75, -.25, .25, .75)
 def lit(k): return [b for b in machine(k, True)] != SHAPES[k]
-KIT = {**{k: 4 for k in MACHINES}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "repair_kit": 4, "turret": 2, "ammo_pistol": 64}
+KIT = {**{k: 4 for k in MACHINES}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}

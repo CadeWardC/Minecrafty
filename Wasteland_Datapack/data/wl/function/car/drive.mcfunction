@@ -9,6 +9,7 @@ scoreboard players set #turn wl.v 0
 scoreboard players set #driver wl.v 0
 scoreboard players set #climb wl.v 0
 scoreboard players set #lookp wl.v 0
+scoreboard players set #nitro wl.v 0
 execute as @e[tag=wl.me,tag=wl.seat0,distance=..12,limit=1] on passengers if entity @s[type=minecraft:player] run function wl:car/keys
 execute unless score @s wl.hp matches 1.. run scoreboard players set #gas wl.v 0
 execute unless score @s wl.fuel matches 1.. run scoreboard players set #gas wl.v 0

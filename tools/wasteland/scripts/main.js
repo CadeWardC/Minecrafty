@@ -1,6 +1,6 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { benchComponent } from "./bench.js";
-import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_POWER, SCOPES } from "./config.js";
+import { BENCH, GUNS, IDS, KIT_AIR, KIT_CARS, KIT_POWER, KIT_UP, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
 import { startFlying } from "./fly.js";
 import { startDrops } from "./drops.js";
@@ -13,7 +13,7 @@ import { startTrade } from "./trade.js";
 import { startRoster } from "./roster.js";
 import { setAll, showSkills, startSkills } from "./skills.js";
 import { SKILL_RULES } from "./config.js";
-import { startHorde, startUndead } from "./undead.js";
+import { bringHorde, startUndead } from "./undead.js";
 import { spotComponent, startWorld } from "./world.js";
 import { give } from "./util.js";
 
@@ -43,6 +43,7 @@ system.beforeEvents.startup.subscribe(e => {
   kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
   kit("wl:kit_power", "Testing: generators, cables and everything on them", KIT_POWER);
   kit("wl:kit_cars", "Testing: every car, fuel and repairs", KIT_CARS);
+  kit("wl:kit_upgrades", "Testing: car upgrades, enough for every car", KIT_UP);
   kit("wl:kit_air", "Testing: every plane and helicopter, fuel and repairs", KIT_AIR);
   const mine = (name, description, open, act) => e.customCommandRegistry.registerCommand({ name, description, permissionLevel: open ? CommandPermissionLevel.Any : CommandPermissionLevel.GameDirectors, cheatsRequired: !open }, origin => {
     const p = origin.sourceEntity;
@@ -58,7 +59,7 @@ system.beforeEvents.startup.subscribe(e => {
   e.customCommandRegistry.registerCommand({ name: "wl:horde", description: "Testing: sends a horde at you", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true }, origin => {
     const p = origin.sourceEntity;
     if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Only players can use this" };
-    system.run(() => startHorde(p));
+    system.run(() => bringHorde(p));
     return { status: CustomCommandStatus.Success };
   });
 });

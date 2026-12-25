@@ -17,6 +17,15 @@ execute if entity @s[tag=wl.t_cargo] run summon minecraft:item ~ ~.6 ~ {Tags:["w
 execute if score @s wl.hp matches ..0 run scoreboard players set @s wl.hp 0
 execute store result entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.hp int 1 run scoreboard players get @s wl.hp
 execute store result entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.fuel int 1 run scoreboard players get @s wl.fuel
+execute if entity @s[tag=wl.u_spiked_ram] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.ups.spiked_ram set value 1b
+execute if entity @s[tag=wl.u_spiked_ram] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:lore" append value {"text": "Spiked Ram", "color": "aqua", "italic": false}
+execute if entity @s[tag=wl.u_armor_plates] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.ups.armor_plates set value 1b
+execute if entity @s[tag=wl.u_armor_plates] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:lore" append value {"text": "Armor Plates", "color": "aqua", "italic": false}
+execute if entity @s[tag=wl.u_nitro] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.ups.nitro set value 1b
+execute if entity @s[tag=wl.u_nitro] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:lore" append value {"text": "Nitro", "color": "aqua", "italic": false}
+execute if entity @s[tag=wl.u_roof_gun] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.ups.roof_gun set value 1b
+execute if entity @s[tag=wl.u_roof_gun] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:lore" append value {"text": "Roof Gun", "color": "aqua", "italic": false}
+execute if entity @s[tag=wl.u_roof_gun] store result entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.rounds int 1 run scoreboard players get @s wl.rounds
 tag @e[type=minecraft:item,tag=wl.packed,distance=..2] remove wl.packed
 playsound minecraft:block.anvil.break block @a ~ ~ ~ .5 1.2
 kill @e[tag=wl.me,tag=!wl.car,distance=..12]

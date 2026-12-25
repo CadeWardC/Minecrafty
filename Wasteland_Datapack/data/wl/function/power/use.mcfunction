@@ -3,6 +3,13 @@ execute if entity @s[tag=wl.d_turret] run return 0
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"repair_kit"}] run return run function wl:power/repair
 execute if entity @s[tag=wl.d_pole] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"pole"}] run return run function wl:power/stack_pole
 execute if entity @s[tag=wl.d_fence] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"fence"}] run return run function wl:power/stack_fence
+execute if entity @s[tag=wl.d_gate] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"gate"}] run return run function wl:power/stack_gate
+execute if entity @s[tag=wl.d_gate,tag=!wl.on] run return run function wl:power/by_hand
+execute if entity @s[tag=wl.d_power_bench] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:bench/open
+execute if entity @s[tag=wl.d_crusher] run function wl:power/feed
+execute if entity @s[tag=wl.d_crusher] if score #fed wl.v matches 1 run return 0
+execute if entity @s[tag=wl.d_lift] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:music_disc_5[minecraft:custom_data~{wl:"fuel_can"}] run function wl:power/fill
+execute if entity @s[tag=wl.d_fusebox] run function wl:power/order
 execute if entity @s[tag=wl.d_generator] run function wl:power/generator
 execute if entity @s[tag=wl.d_switch] run function wl:power/toggle
 scoreboard players set #dirty wl.v 1

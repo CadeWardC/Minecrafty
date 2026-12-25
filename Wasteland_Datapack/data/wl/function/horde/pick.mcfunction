@@ -1,2 +1,2 @@
 tag @a[distance=..96] add wl.horded
-function wl:horde/start
+function wl:horde/bring

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:spiked_ram",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_spiked_ram",
+      "minecraft:display_name": {
+        "value": "item.wl:spiked_ram"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

@@ -7,4 +7,8 @@ scoreboard players set @s wl.store 0
 scoreboard players set #dirty wl.v 1
 scoreboard players add #machines wl.v 1
 summon minecraft:interaction ~ ~-.51 ~ {width:1.02f,height:0.42f,response:true,Tags:["wl.tap"]}
+scoreboard players set @s wl.mode 0
+scoreboard players set @s wl.job 0
+scoreboard players set @s wl.many 0
+scoreboard players set @s wl.busy 0
 function wl:dev/look_solar

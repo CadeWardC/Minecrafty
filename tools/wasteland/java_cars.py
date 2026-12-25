@@ -2,7 +2,7 @@
 A car is an invisible pig (the game moves it: walls, steps, falling, water) with the model, seats, trunks and a click box placed around it every tick."""
 import json, math, os
 import cars as C
-from cars import AIR, CARS, FIX, FLY as F, HITS, LAND
+from cars import AIR, CARS, FIX, FLY as F, HITS, LAND, UPGRADES as UPS, SPOTS
 from java_skills import TAIL, scale
 from skills import XP
 
@@ -15,7 +15,7 @@ def build(B):
         p = {"entity": "this", "predicate": {"minecraft:type_specific/player": {"input": {k: True}}}}
         w(DP, f"data/wl/predicate/key_{k}.json", {"condition": "minecraft:entity_properties", **p}); w(DP, f"{OV}/data/wl/predicate/key_{k}.json", {"type": "minecraft:entity_properties", **p})
     sines = ",".join(str(round(1000 * math.sin(math.radians(i / 10)))) for i in range(3600))
-    fn("car/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "spd", "yaw", "fuel", "px", "pz", "far", "snd", "trip", "vy", "hs", "pit", "rol", "hint", "acc", "rate", "str")) + f"""
+    fn("car/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "spd", "yaw", "fuel", "px", "pz", "far", "snd", "trip", "vy", "hs", "pit", "rol", "hint", "acc", "rate", "str", "rounds", "nit", "fwd", "again")) + f"""
     scoreboard objectives add wl.quit minecraft.custom:minecraft.leave_game
     team add wl.car
     team modify wl.car collisionRule never
@@ -42,6 +42,9 @@ def build(B):
     part = lambda kind, tags, extra="": f'summon minecraft:{kind} ~ ~ ~ {{Tags:["wl.carpart","wl.new",{",".join(chr(34) + t + chr(34) for t in tags)}]{extra}}}'
     def seat_make(i): return part("item_display", ["wl.seat", f"wl.seat{i}"], ",teleport_duration:2")
     own = f"scoreboard players operation @e[tag=wl.new,distance=..3] wl.id = #id {V}\nteam join wl.car @e[tag=wl.new,distance=..3]\ntag @e[tag=wl.new,distance=..3] add wl.me\ntag @e[tag=wl.new,distance=..3] remove wl.new\n"
+    roofs = [k for k in LAND if k in SPOTS]
+    def roof_part(k): return part("item_display", ["wl.roof"], f',teleport_duration:2,item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{k}_gun"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,{CARS[k]["grow"] / 2}f,0f],scale:[{CARS[k]["grow"]}f,{CARS[k]["grow"]}f,{CARS[k]["grow"]}f]}}')
+    def fitted(k): return "" if k in AIR else lines(lambda u: f"execute if data entity @s data.ups.{u} run tag @e[type=minecraft:pig,tag=wl.new,distance=..1] add wl.u_{u}", UPS) + "\nexecute store result score @e[type=minecraft:pig,tag=wl.new,distance=..1,limit=1] wl.rounds run data get entity @s data.rounds\nscoreboard players set @e[type=minecraft:pig,tag=wl.new,distance=..1] wl.nit 0\n" + (f"execute if data entity @s data.ups.roof_gun run {roof_part(k)}\n" if k in roofs else "")
     for k, d in kinds:
         att = {"max_health": 40, "movement_speed": 0, "step_height": 1.1, "knockback_resistance": 1, "jump_strength": 0, "scale": d["hull"]}
         fn(f"car/put_{k}", f"""
@@ -64,12 +67,15 @@ def build(B):
         {part("item_display", ["wl.body"], f',teleport_duration:2,item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{k}"}}}},item_display:"none"{"" if k in LAND else ",view_range:3f"},transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,{d["grow"] / 2}f,0f],scale:[{d["grow"]}f,{d["grow"]}f,{d["grow"]}f]}}')}
         {part("interaction", ["wl.carbox"], f",width:{d['box'][0]}f,height:{d['box'][1]}f,response:true")}
         """ + lines(seat_make, range(len(d["seats"]))) + "\n" + lines(lambda i: part("item_display", [f"wl.hold{i}"], ",teleport_duration:2") + "\n" + part("chest_minecart", ["wl.trunk", f"wl.trunk{i}"], ',NoGravity:1b,Invulnerable:1b,CustomName:"Trunk",DisplayState:{Name:"minecraft:barrier",id:"minecraft:barrier"},CustomDisplayTile:1b'), range(len(d["trunks"]))) + f"""
-        {own}""" + lines(lambda i: f"execute as @e[{ME},tag=wl.trunk{i},distance=..3,limit=1] run ride @s mount @e[{ME},tag=wl.hold{i},distance=..3,limit=1]", range(len(d["trunks"]))) + f"""
+        """ + fitted(k) + own + ("" if k in AIR else f"execute as @e[type=minecraft:pig,{ME},distance=..1,limit=1] at @s run function wl:car/dress\n") + lines(lambda i: f"execute as @e[{ME},tag=wl.trunk{i},distance=..3,limit=1] run ride @s mount @e[{ME},tag=wl.hold{i},distance=..3,limit=1]", range(len(d["trunks"]))) + f"""
         playsound minecraft:block.anvil.place block @a ~ ~ ~ .6 .8
         {DONE}""")
         # lines the parts up with the pig. Seats are moved through their data: a teleport would reset the camera of whoever sits in them
         sync = [f"execute as @e[{ME},tag=wl.carbox,distance=..12] run tp @s ~ ~ ~", f"$execute as @e[{ME},tag=wl.body,distance=..12] run tp @s ~ ~ ~ $(yaw) $(pit)", 'summon minecraft:marker ~ ~ ~ {Tags:["wl.mk"]}']
         for t, x, y, z in [(f"seat{i}", *q) for i, q in enumerate(d["seats"])] + [(f"hold{i}", *q) for i, q in enumerate(d["trunks"])]: sync += [f"$execute rotated $(yaw) $(pit) positioned ^{x} ^{y} ^{z} run tp @e[type=minecraft:marker,tag=wl.mk,distance=..4,limit=1] ~ ~ ~", f"execute as @e[{ME},tag=wl.{t},distance=..12] run data modify entity @s Pos set from entity @e[type=minecraft:marker,tag=wl.mk,distance=..6,limit=1] Pos"]
+        if k in roofs:
+            top, z = SPOTS[k][3]; spot = f"$execute rotated $(yaw) $(pit) positioned ^ ^{round((top + 1) / 16, 3)} ^{round(-z / 16, 3)} run tp @e[{ME},tag=wl.roof"
+            sync += [f"{spot},tag=!wl.aimed,distance=..12] ~ ~ ~ $(yaw) 0", f"{spot},tag=wl.aimed,distance=..12] ~ ~ ~"]
         sync.append("kill @e[type=minecraft:marker,tag=wl.mk,distance=..6]")
         # a trunk is a chest minecart inside the body. It rides along on a holder, so it can't fall behind
         for i in range(len(d["trunks"])): sync.append(f"$execute as @e[{ME},tag=wl.trunk{i},distance=..12] run rotate @s $(yaw) 0" + (f"\nexecute as @e[{ME},tag=wl.trunk{i},distance=..12] run rotate @s ~{d['trunk_turn']} 0" if d["trunk_turn"] else ""))
@@ -112,6 +118,7 @@ def build(B):
     scoreboard players set #driver {V} 0
     scoreboard players set #climb {V} 0
     scoreboard players set #lookp {V} 0
+    scoreboard players set #nitro {V} 0
     execute as @e[{ME},tag=wl.seat0,distance=..12,limit=1] on passengers if entity @s[type=minecraft:player] run function wl:car/keys
     execute unless score @s wl.hp matches 1.. run scoreboard players set #gas {V} 0
     execute unless score @s wl.fuel matches 1.. run scoreboard players set #gas {V} 0
@@ -133,7 +140,39 @@ def build(B):
     tag @a[tag=wl.driver] remove wl.driver
     {DONE}
     """)
+    # nitro: jump, or let go of forward and push it again right away
+    N = C.NITRO
+    fn("car/nitro", f"""
+    scoreboard players set #fw {V} 0
+    execute if score #gas {V} matches 1 run scoreboard players set #fw {V} 1
+    scoreboard players set #go {V} 0
+    execute if score #climb {V} matches 1 run scoreboard players set #go {V} 1
+    execute if score @s wl.fwd matches 0 if score @s wl.again matches 1.. run scoreboard players set #go {V} 1
+    execute if score #go {V} matches 1 if score #fw {V} matches 1 if score @s wl.nit matches 0 run function wl:car/nitro_go
+    execute if score @s wl.again matches 1.. run scoreboard players remove @s wl.again 1
+    execute if score #fw {V} matches 0 if score @s wl.fwd matches 1 run scoreboard players set @s wl.again {N['twice']}
+    scoreboard players operation @s wl.fwd = #fw {V}
+    execute if score @s wl.nit matches ..-1 run scoreboard players add @s wl.nit 1
+    execute if score @s wl.nit matches 1.. run function wl:car/nitro_on
+    """)
+    fn("car/nitro_go", f"scoreboard players set @s wl.nit {N['last']}\nscoreboard players set @s wl.again 0\nplaysound wl:crash block @a ~ ~ ~ .5 2\nplaysound minecraft:entity.blaze.shoot block @a ~ ~ ~ .7 .7")
+    fn("car/nitro_on", f"""
+    scoreboard players set #nitro {V} 1
+    scoreboard players set #k {V} {round(N['top'] * 10)}
+    scoreboard players operation #max {V} *= #k {V}
+    scoreboard players set #k {V} 10
+    scoreboard players operation #max {V} /= #k {V}
+    scoreboard players set #k {V} {N['push']}
+    scoreboard players operation #accel {V} *= #k {V}
+    scoreboard players operation #jerk {V} *= #k {V}
+    execute store result storage wl:car y.yaw float .1 run scoreboard players get @s wl.yaw
+    function wl:car/flames with storage wl:car y
+    scoreboard players remove @s wl.nit 1
+    execute if score @s wl.nit matches 0 run scoreboard players set @s wl.nit -{N['rest']}
+    """)
+    fn("car/flames", "\n".join(f"$execute if entity @s[tag=wl.t_{k}] rotated $(yaw) 0 positioned ^ ^.6 ^-{CARS[k]['nose'] + .4:g} run particle minecraft:flame ~ ~ ~ .3 .1 .3 .02 4" for k in LAND))
     fn("car/land", f"""
+    execute if entity @s[tag=wl.u_nitro] run function wl:car/nitro
     execute if block ~ ~.3 ~ minecraft:water if score #max {V} matches 151.. run scoreboard players set #max {V} 150
     execute if block ~ ~-.2 ~ minecraft:water if score #max {V} matches 151.. run scoreboard players set #max {V} 150
     execute if entity @s[tag=wl.went] run function wl:car/bump
@@ -162,7 +201,11 @@ def build(B):
     execute store result score #lookp {V} run data get entity @s Rotation[1] 10
     """)
     for k, d in kinds: fn(f"car/stats_{k}", lines(lambda n, v: f"scoreboard players set #{n} {V} {v}", dict(max=d["max"], accel=d["accel"], jerk=d["jerk"], brake=d["brake"], rate=d["turn"], swing=max(2, d["turn"] // 6), ram=d["ram"], full=d["hp"], weak=d["hp"] // 4, tank=d["can"] * d["cans"] * FUEL, can=d["can"] * FUEL, soft=C.BUMP["per"] if k in LAND else F["hurt"], hurts=C.BUMP["hurts"] if k in LAND else 300, free=C.BUMP["free"] if k in LAND else 200,
-        **({} if k in LAND else dict(up=d.get("climb", 0), lift=d.get("lift", 0), ends=d.get("lift", 0) * 4 // 3, pull=d.get("pull", 0), stall=d.get("stall", 0), bank=(200 if d["kind"] == "heli" else 350) * 100 // d["turn"]))).items()))
+        **({} if k in LAND else dict(up=d.get("climb", 0), lift=d.get("lift", 0), ends=d.get("lift", 0) * 4 // 3, pull=d.get("pull", 0), stall=d.get("stall", 0), bank=(200 if d["kind"] == "heli" else 350) * 100 // d["turn"]))).items()) + ("" if k in AIR else "\nexecute if entity @s[tag=wl.u_armor_plates] run function wl:car/plated\nexecute if entity @s[tag=wl.u_spiked_ram] run function wl:car/rammer"))
+    fn("car/stats", lines(lambda k: f"execute if entity @s[tag=wl.t_{k}] run function wl:car/stats_{k}", CARS))
+    times = lambda n, f: f"scoreboard players set #k {V} {round(f * 100)}\nscoreboard players operation {n} {V} *= #k {V}\nscoreboard players operation {n} {V} /= #100 {V}\n"
+    fn("car/plated", times("#full", 1 + C.PLATES) + times("#weak", 1 + C.PLATES))
+    fn("car/rammer", times("#ram", C.RAMMER["damage"]))
     fn("car/limp", f"scoreboard players operation #max {V} *= #60 {V}\nscoreboard players operation #max {V} /= #100 {V}\nparticle minecraft:large_smoke ~ ~1.3 ~ .3 .2 .3 .01 1")
     # the pedals: forward and back speed up gently, against the way it rolls they brake, and without them it rolls out
     fn("car/gas", f"""
@@ -265,6 +308,7 @@ def build(B):
     fn("car/burn", f"""
     # fuel and wear
     {scale("#b", "fuel", -1, "#lv " + V)}
+    execute if score #nitro {V} matches 1 run scoreboard players operation #b {V} *= #{N['burn']} {V}
     execute unless score #gas {V} matches 0 run scoreboard players operation @s wl.fuel -= #b {V}
     execute if score #driver {V} matches 1 run scoreboard players operation @s wl.trip += #a {V}
     execute if score @s wl.trip matches {XP['trip'] * 1000}.. run function wl:car/trip
@@ -604,11 +648,19 @@ def build(B):
         scoreboard players set #cost {V} 0
         scoreboard players set #slow {V} 100
         $execute rotated $(yaw) 0 positioned ^ ^.3 ^{z} as @e[type=#wl:hostile,distance=..2] at @s run function wl:car/hit with storage wl:car r
-        scoreboard players operation @s wl.hp -= #cost {V}
         execute if score #cost {V} matches 1.. as @a[tag=wl.driver,limit=1] run function wl:skill/ram
+        execute if entity @s[tag=wl.u_spiked_ram] run function wl:car/spare
+        scoreboard players operation @s wl.hp -= #cost {V}
         scoreboard players operation @s wl.spd *= #slow {V}
         scoreboard players operation @s wl.spd /= #100 {V}
         """)
+    fn("car/spare", f"""
+    scoreboard players set #k {V} {C.RAMMER['spare']}
+    scoreboard players operation #cost {V} /= #k {V}
+    scoreboard players remove #slow {V} 100
+    scoreboard players operation #slow {V} /= #k {V}
+    scoreboard players add #slow {V} 100
+    """)
     fn("car/hit", f"""
     scoreboard players set #ok {V} 0
     $execute if entity @a[tag=wl.driver] store success score #ok {V} run damage @s $(n) wl:ram by @a[tag=wl.driver,limit=1]
@@ -663,6 +715,11 @@ def build(B):
     execute if score @s wl.hp matches ..0 run return run title @a[tag=wl.driver] actionbar {T("Broken down. Fix it with a Repair Kit, steel or scrap", "red")}
     execute if score @s wl.fuel matches ..0 run return run title @a[tag=wl.driver] actionbar {T("Out of fuel. Get out and use a Fuel Can on it", "red")}
     execute as @a[tag=wl.driver,limit=1] run function wl:skill/tail
+    data modify storage wl:car h.n set value ""
+    data modify storage wl:car h.nc set value "aqua"
+    execute if entity @s[tag=wl.u_nitro] run data modify storage wl:car h.n set value "    Nitro"
+    execute unless score @s wl.nit matches 0 run data modify storage wl:car h.nc set value "dark_gray"
+    function wl:car/gun_text
     execute if entity @s[tag=!wl.air] run return run function wl:car/hud_show with storage wl:car h
     execute store result storage wl:car h.y int 1 run data get entity @s Pos[1]
     data modify storage wl:car h.sc set value "yellow"
@@ -670,8 +727,17 @@ def build(B):
     function wl:car/hud_air with storage wl:car h
     """)
     fn("car/hud_air", '$title @a[tag=wl.driver] actionbar [{text:"$(v) km/h",color:"$(sc)"},{text:"    Height ",color:"gray"},{text:"$(y)",color:"white"},{text:"    Fuel ",color:"gray"},{text:"$(f)%",color:"$(fc)"},{text:"    Body ",color:"gray"},{text:"$(h)%",color:"$(hc)"},' + TAIL + ']')
-    fn("car/hud_show", '$title @a[tag=wl.driver] actionbar [{text:"$(v) km/h",color:"yellow"},{text:"    Fuel ",color:"gray"},{text:"$(f)%",color:"$(fc)"},{text:"    Car ",color:"gray"},{text:"$(h)%",color:"$(hc)"},' + TAIL + ']')
+    fn("car/hud_show", '$title @a[tag=wl.driver] actionbar [{text:"$(v) km/h",color:"yellow"},{text:"    Fuel ",color:"gray"},{text:"$(f)%",color:"$(fc)"},{text:"    Car ",color:"gray"},{text:"$(h)%",color:"$(hc)"},{text:"$(gt)",color:"gray"},{text:"$(gn)",color:"$(gc)"},{text:"$(n)",color:"$(nc)"},' + TAIL + ']')
 
+    fn("car/gun_text", """
+    data modify storage wl:car h.gt set value ""
+    data modify storage wl:car h.gn set value ""
+    data modify storage wl:car h.gc set value "white"
+    execute if entity @s[tag=!wl.u_roof_gun] run return 0
+    data modify storage wl:car h.gt set value "    Gun "
+    execute store result storage wl:car h.gn int 1 run scoreboard players get @s wl.rounds
+    execute unless score @s wl.rounds matches 1.. run data modify storage wl:car h.gc set value "red"
+    """)
     # ------------------------------------------------------------ clicking the car
     fn("car/box", f"""
     execute if data entity @s interaction run function wl:car/clicked
@@ -683,7 +749,8 @@ def build(B):
     held = lambda k: f"items entity @a[tag=wl.who,limit=1] weapon.mainhand {pred(k)}"
     fn("car/use", lines(lambda k: f"execute if entity @s[tag=wl.t_{k}] run function wl:car/stats_{k}", CARS) + f"""
     execute if {held('fuel_can')} run return run function wl:car/fill
-    """ + lines(lambda k: f"execute if {held(k)} run return run function wl:car/fix_{k}", FIX) + f"""
+    """ + lines(lambda k: f"execute if {held(k)} run return run function wl:car/fix_{k}", FIX) + "\n" + lines(lambda u: f"execute if {held(u)} run return run function wl:car/fit_{u}", UPS) + f"""
+    execute if entity @s[tag=wl.u_roof_gun] if {held('ammo_rifle')} run return run function wl:car/load_gun
     scoreboard players set #sat {V} 0
     """ + lines(lambda i: f"execute if score #sat {V} matches 0 as @e[{ME},tag=wl.seat{i},distance=..6,limit=1] run function wl:car/sit", range(6)) + f"""
     execute if score #sat {V} matches 0 run return run title @a[tag=wl.who] actionbar {T("Every seat is taken", "yellow")}
@@ -738,6 +805,56 @@ def build(B):
         playsound minecraft:block.anvil.use block @a ~ ~ ~ .6 1.3
         function wl:car/tell
         """)
+    # ------------------------------------------------------------ upgrades
+    shout = lambda text, col="yellow": f"title @a[tag=wl.who] actionbar {T(text, col)}"
+    for u, q in UPS.items():
+        fn(f"car/fit_{u}", lines(lambda k: f"execute if entity @s[tag=wl.t_{k}] run return run {shout(q['name'] + ' does not fit the ' + CARS[k]['name'])}", [k for k in CARS if k not in q["fits"]]) + f"""
+        execute if entity @s[tag=wl.u_{u}] run return run {shout("It already has that")}
+        tag @s add wl.u_{u}
+        clear @a[tag=wl.who,gamemode=!creative] {pred(u)} 1
+        {dict(armor_plates="function wl:car/plate_up", nitro="scoreboard players set @s wl.nit 0", roof_gun="function wl:car/gun_up").get(u, "")}
+        function wl:car/dress
+        tag @s add wl.awake
+        playsound minecraft:block.anvil.use block @a ~ ~ ~ .8 .9
+        {shout(q['name'] + " fitted", "green")}
+        """)
+    fn("car/plate_up", f"{times('#full', C.PLATES)}execute if score @s wl.hp matches ..-1 run scoreboard players set @s wl.hp 0\nscoreboard players operation @s wl.hp += #full {V}")
+    fn("car/gun_up", "scoreboard players set @s wl.rounds 0\n" + lines(lambda k: f"execute if entity @s[tag=wl.t_{k}] run {roof_part(k)}", roofs) + "\n" + own)
+    # what everybody sees: the body has a switch for each upgrade
+    fn("car/dress", "data modify storage wl:car u set value [0b,0b,0b,0b]\n" + lines(lambda i, u: f"execute if entity @s[tag=wl.u_{u}] run data modify storage wl:car u[{i}] set value 1b", list(enumerate(UPS))) + f"""
+    data modify entity @e[{ME},tag=wl.body,distance=..12,limit=1] item.components."minecraft:custom_model_data" set value {{flags:[0b,0b,0b,0b]}}
+    data modify entity @e[{ME},tag=wl.body,distance=..12,limit=1] item.components."minecraft:custom_model_data".flags set from storage wl:car u
+    """)
+    fn("car/load_gun", f"""
+    scoreboard players add @s wl.rounds 0
+    execute store result score #n {V} run clear @a[tag=wl.who,limit=1] {pred('ammo_rifle')} 0
+    scoreboard players set #a {V} {C.ROOF['rounds']}
+    scoreboard players operation #a {V} -= @s wl.rounds
+    scoreboard players operation #n {V} < #a {V}
+    scoreboard players set #a {V} 64
+    scoreboard players operation #n {V} < #a {V}
+    execute if score #n {V} matches ..0 run return run {shout("The gun is full")}
+    execute store result storage wl:car g.n int 1 run scoreboard players get #n {V}
+    function wl:car/load_take with storage wl:car g
+    scoreboard players operation @s wl.rounds += #n {V}
+    playsound wl:reload_end block @a ~ ~ ~
+    function wl:car/tell
+    """)
+    fn("car/load_take", f"$clear @a[tag=wl.who,limit=1] {pred('ammo_rifle')} $(n)")
+    # the gun on the roof picks its own targets, like a turret
+    fn("car/gun", f"""
+    scoreboard players set #shot {V} 0
+    execute if score #in {V} matches 1.. if score @s wl.hp matches 1.. if score @s wl.rounds matches 1.. at @e[{ME},tag=wl.roof,distance=..12,limit=1] positioned ~ ~.35 ~ as @e[type=#wl:hostile,tag=!wl.tread,distance=..{C.ROOF['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:car/gun_aim
+    execute if score #shot {V} matches 0 run return run tag @e[{ME},tag=wl.roof,distance=..12] remove wl.aimed
+    scoreboard players remove @s wl.rounds 1
+    tag @e[{ME},tag=wl.roof,distance=..12] add wl.aimed
+    execute as @e[{ME},tag=wl.roof,distance=..12,limit=1] at @s run rotate @s facing entity @e[tag=wl.tgt,limit=1] eyes
+    playsound wl:turret block @a ~ ~ ~ 2
+    execute as @e[tag=wl.tgt,limit=1] at @s run particle minecraft:damage_indicator ~ ~1.2 ~ .1 .1 .1 .1 2
+    damage @e[tag=wl.tgt,limit=1] {C.ROOF['damage']} wl:bullet
+    tag @e[tag=wl.tgt] remove wl.tgt
+    """)
+    fn("car/gun_aim", f"execute if score #shot {V} matches 1 run return 0\nexecute unless data entity @s {{DeathTime:0s}} run return 0\nscoreboard players set #left {V} {C.ROOF['range'] * 2 + 2}\nfunction wl:dev/los")
     fn("car/tell", f"""
     scoreboard players operation #a {V} = #tank {V}
     scoreboard players operation #a {V} /= #100 {V}
@@ -748,9 +865,10 @@ def build(B):
     scoreboard players operation #h {V} *= #100 {V}
     scoreboard players operation #h {V} /= #full {V}
     execute store result storage wl:car h.h int 1 run scoreboard players get #h {V}
+    function wl:car/gun_text
     function wl:car/tell_show with storage wl:car h
     """)
-    fn("car/tell_show", '$title @a[tag=wl.who] actionbar [{text:"Fuel ",color:"gray"},{text:"$(f)%",color:"white"},{text:"    Health ",color:"gray"},{text:"$(h)%",color:"white"}]')
+    fn("car/tell_show", '$title @a[tag=wl.who] actionbar [{text:"Fuel ",color:"gray"},{text:"$(f)%",color:"white"},{text:"    Health ",color:"gray"},{text:"$(h)%",color:"white"},{text:"$(gt)",color:"gray"},{text:"$(gn)",color:"$(gc)"}]')
     # sneak and punch: back into the bag, with its fuel and damage
     fn("car/punched", who("attacker") + f"data remove entity @s attack\nexecute if entity @a[tag=wl.who,tag=!wl.ride] as {HULL},{ME},distance=..6,limit=1] at @s run function wl:car/pack" + done)
     fn("car/pack", f"""
@@ -764,6 +882,8 @@ def build(B):
     execute if score @s wl.hp matches ..0 run scoreboard players set @s wl.hp 0
     execute store result entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.hp int 1 run scoreboard players get @s wl.hp
     execute store result entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.fuel int 1 run scoreboard players get @s wl.fuel
+    """ + lines(lambda u, q: f"execute if entity @s[tag=wl.u_{u}] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components.\"minecraft:entity_data\".data.ups.{u} set value 1b\nexecute if entity @s[tag=wl.u_{u}] run data modify entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components.\"minecraft:lore\" append value {J({'text': q['name'], 'color': 'aqua', 'italic': False})}", list(UPS.items())) + f"""
+    execute if entity @s[tag=wl.u_roof_gun] store result entity @e[type=minecraft:item,tag=wl.packed,distance=..2,limit=1] Item.components."minecraft:entity_data".data.rounds int 1 run scoreboard players get @s wl.rounds
     tag @e[type=minecraft:item,tag=wl.packed,distance=..2] remove wl.packed
     playsound minecraft:block.anvil.break block @a ~ ~ ~ .5 1.2
     kill @e[{ME},tag=!wl.car,distance=..12]
@@ -806,6 +926,7 @@ def build(B):
     execute as @e[{ME},tag=wl.seat,distance=..12] on passengers run scoreboard players add #in {V} 1
     execute if score #in {V} matches 1.. run effect give @a[tag=wl.ride,distance=..4] minecraft:resistance 2 1 true
     execute if score #in {V} matches 1.. if score @s wl.spd matches -199..199 if score @s wl.hp matches 1.. run function wl:car/mobbed
+    execute if entity @s[tag=wl.u_roof_gun] run function wl:car/gun
     execute if score @s wl.hp matches ..0 unless entity @s[tag=wl.dead] run function wl:car/break
     execute if score @s wl.hp matches 1.. run tag @s remove wl.dead
     execute if score @s wl.hp matches 1.. run tag @s remove wl.boomed
@@ -823,6 +944,7 @@ def build(B):
         fn(f"car/seats_{k}", f"scoreboard players set #miss {V} 0\n" + lines(lambda i: f"execute unless entity @e[{ME},tag=wl.seat{i},distance=..12] run scoreboard players set #miss {V} 1", range(len(d["seats"]))) + f"\nexecute if score #miss {V} matches 0 run return run scoreboard players set @s wl.age 0\nscoreboard players add @s wl.age 1\nexecute if score @s wl.age matches ..3 run return 0\n"
             + lines(lambda i: f"execute unless entity @e[{ME},tag=wl.seat{i},distance=..12] run {seat_make(i)}", range(len(d["seats"]))) + "\n" + own + "tag @s add wl.awake")
     fn("kit_cars", "# testing: every car, fuel and repairs\n" + lines(lambda k, n: f"give @s {arg(k)} {n}", {**{k: 1 for k in LAND}, **C.KIT}.items()))
+    fn("kit_upgrades", "# testing: car upgrades, enough for every car\n" + lines(lambda k, n: f"give @s {arg(k)} {n}", C.KIT_UP.items()))
     fn("kit_air", "# testing: every aircraft, fuel and repairs\n" + lines(lambda k, n: f"give @s {arg(k)} {n}", {**{k: 1 for k in AIR}, **C.KIT}.items()))
     w(DP, "data/wl/damage_type/wreck.json", {"message_id": "wl.wreck", "scaling": "never", "exhaustion": 0.1})
     w(DP, "data/wl/damage_type/ram.json", {"message_id": "wl.ram", "scaling": "never", "exhaustion": 0.1})
@@ -845,6 +967,16 @@ def build(B):
         for n, e in todo.items():
             assert all(-16 <= q <= 32 for x in e for q in x["from"] + x["to"]), n
             w(RP, f"assets/wl/models/block/{n}.json", {"parent": "minecraft:block/block", "textures": {"particle": f"wl:block/{k}", "t": f"wl:block/{k}", **({"b": "wl:block/blades", "p": "wl:block/propeller"} if n != k else {})}, "display": show, "elements": e}); w(RP, f"assets/wl/items/{n}.json", {"model": {"type": "minecraft:model", "model": f"wl:block/{n}"}})
+        if k in LAND:                                        # upgrades: parts of the same model that are switched on by the item
+            im, at = C.paint(k, C.MORE[k]); w(RP, f"assets/wl/textures/block/{k}_more.png", im); at = iter(at); parts = {}
+            for part_, m, boxes in C.extras(k):
+                move = lambda p: spot([p[i] - m[i] for i in range(3)])
+                parts[part_] = [{"from": move(a), "to": move(b), "faces": {f: {"texture": "#t", "uv": [round(q * 16 / sheet, 4) for q in (u, v, u + ww, v + h)]} for f, (u, v, ww, h) in next(at).items()}} for a, b, _ in boxes]
+            for n, e in parts.items():
+                assert all(-16 <= q <= 32 for x in e for q in x["from"] + x["to"]), (k, n)
+                w(RP, f"assets/wl/models/block/{k}_{n}.json", {"textures": {"particle": f"wl:block/{k}_more", "t": f"wl:block/{k}_more"}, "elements": e})
+            if "gun" in parts: w(RP, f"assets/wl/items/{k}_gun.json", {"model": {"type": "minecraft:model", "model": f"wl:block/{k}_gun"}})
+            w(RP, f"assets/wl/items/{k}.json", {"model": {"type": "minecraft:composite", "models": [{"type": "minecraft:model", "model": f"wl:block/{k}"}] + [{"type": "minecraft:condition", "property": "minecraft:custom_model_data", "index": i, "on_true": {"type": "minecraft:model", "model": f"wl:block/{k}_{n}"}, "on_false": {"type": "minecraft:empty"}} for i, n in enumerate(("ram", "plates", "nitro", "mount")) if n in parts]}})
         w(RP, f"assets/wl/items/{k}_item.json", {"model": {"type": "minecraft:model", "model": f"wl:block/{k}"}})
     import guns
     guns.write_sounds(os.path.join(RP, "assets/wl/sounds"), C.sounds())

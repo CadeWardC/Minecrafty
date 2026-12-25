@@ -12,11 +12,19 @@ execute if entity @s[tag=wl.d_switch] unless block ~ ~ ~ minecraft:waxed_oxidize
 execute if entity @s[tag=wl.d_lamp] unless block ~ ~ ~ minecraft:waxed_copper_bulb run return run function wl:dev/mined_lamp
 execute if entity @s[tag=wl.d_spotlight] unless block ~ ~ ~ minecraft:waxed_copper_bulb run return run function wl:dev/mined_spotlight
 execute if entity @s[tag=wl.d_fence] unless block ~ ~ ~ minecraft:barrier run return run function wl:dev/mined_fence
+execute if entity @s[tag=wl.d_treadmill] unless block ~ ~ ~ minecraft:daylight_detector run return run function wl:dev/mined_treadmill
+execute if entity @s[tag=wl.d_fusebox] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_fusebox
+execute if entity @s[tag=wl.d_gate] unless block ~ ~ ~ minecraft:barrier unless block ~ ~ ~ minecraft:light run return run function wl:dev/mined_gate
+execute if entity @s[tag=wl.d_alarm] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_alarm
+execute if entity @s[tag=wl.d_power_bench] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_power_bench
+execute if entity @s[tag=wl.d_lift] unless block ~ ~ ~ minecraft:daylight_detector run return run function wl:dev/mined_lift
+execute if entity @s[tag=wl.d_crusher] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_crusher
 scoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1
 execute if score @s wl.pw matches 1.. run return 0
 execute if entity @s[tag=wl.d_spikes] run function wl:dev/spikes
 execute if entity @s[tag=wl.d_wire] run function wl:dev/wire
 execute if entity @s[tag=wl.d_mine] run function wl:dev/mine
 execute if entity @s[tag=wl.d_turret] run function wl:dev/turret
+execute if entity @s[tag=wl.d_treadmill] run function wl:dev/treadmill
 execute if entity @s[tag=wl.d_fence] run function wl:dev/fence
 execute if entity @s[tag=wl.d_spotlight] run function wl:dev/spotlight

@@ -1,7 +1,7 @@
 """Wasteland: the one place for items, prices and recipes. Both editions are built from this file."""
 from guns import GUNS, SCOPES
 from undead import DEVICES
-from cars import CARS
+from cars import CARS, UPGRADES
 NS = "wl"
 
 # ---- items: key -> (name, java base item, stack size, tooltip) ----
@@ -52,6 +52,9 @@ ITEMS = {
     "copper_wire":  ("Copper Wire", "music_disc_5", 64, "For cables and machines"),
     "circuit":      ("Circuit Board", "music_disc_5", 64, "The brain of a machine"),
     "cable":        ("Power Cable", "music_disc_5", 64, "Tap one machine, then the next. Reaches 16 blocks"),
+    "metal_dust":   ("Metal Dust", "music_disc_11", 64, "Out of a crusher. Smelt into steel"),
+    # car upgrades: use one on a car and it stays on
+    **{k: (u["name"], "music_disc_5", 16, u["tip"]) for k, u in UPGRADES.items()},
 }
 # seconds to use, and (effect, strength - 1, ticks). Instant health I is 2 hearts, regeneration II gives back half a heart every 25 ticks
 MEDS = {"bandage": dict(time=1.6, effects=[("instant_health", 0, 1), ("regeneration", 1, 100)]),
@@ -74,6 +77,11 @@ VANILLA = {
     "minecart":  ("Minecart", "minecraft:minecart", ["minecart"]),
     "iron_door": ("Iron Door", "minecraft:iron_door", ["iron_door"]),
     "rail":      ("Rail", "minecraft:rail", ["rail"]),
+    "raw_iron":  ("Raw Iron", "minecraft:raw_iron", ["raw_iron"]),
+    "raw_copper": ("Raw Copper", "minecraft:raw_copper", ["raw_copper"]),
+    "bone":      ("Bone", "minecraft:bone", ["bone"]),
+    "gravel":    ("Gravel", "minecraft:gravel", ["gravel"]),
+    "sand":      ("Sand", "minecraft:sand", ["sand"]),
 }
 def name(k): return CARS[k]["name"] if k in CARS else DEVICES[k]["name"] if k in DEVICES else GUNS[k]["name"] if k in GUNS else ITEMS[k][0] if k in ITEMS else VANILLA[k][0]
 
@@ -130,6 +138,15 @@ TABS = [
         ("spotlight", 1, {"lens": 1, "circuit": 1, "glass": 2, "steel": 3}),
         ("fence", 2, {"steel": 2, "copper_wire": 4, "rubber": 1}),
     ]),
+    ("Machines", "yellow", [
+        ("treadmill", 1, {"steel": 6, "rubber": 4, "wheel": 2, "copper_wire": 4}),
+        ("fusebox", 1, {"steel": 3, "circuit": 1, "copper_wire": 4}),
+        ("gate", 3, {"steel": 5, "circuit": 1, "copper_wire": 3}),
+        ("alarm", 1, {"steel": 2, "circuit": 1, "battery": 1, "copper_wire": 2}),
+        ("power_bench", 1, {"steel": 8, "scrap": 8, "circuit": 2, "copper_wire": 6}),
+        ("lift", 1, {"steel": 12, "engine": 1, "circuit": 1, "rubber": 2}),
+        ("crusher", 1, {"steel": 12, "engine": 1, "circuit": 1, "copper_wire": 4}),
+    ]),
     ("Vehicles", "aqua", [
         ("bike", 1, {"engine": 1, "wheel": 2, "battery": 1, "steel": 3}),
         ("buggy", 1, {"chassis": 1, "engine": 1, "wheel": 4, "battery": 1, "steel": 4}),
@@ -142,6 +159,12 @@ TABS = [
         ("battery", 1, {"steel": 1, "copper": 2, "redstone": 2}),
         ("chassis", 1, {"steel": 8, "scrap": 4}),
         ("repair_kit", 1, {"steel": 2, "scrap": 3}),
+    ]),
+    ("Car Upgrades", "red", [
+        ("spiked_ram", 1, {"steel": 10, "scrap": 6}),
+        ("armor_plates", 1, {"steel": 16, "rubber": 2}),
+        ("nitro", 1, {"steel": 4, "acid": 2, "gunpowder": 6, "copper_wire": 2}),
+        ("roof_gun", 1, {"steel": 8, "barrel": 2, "receiver": 1, "trigger": 1, "circuit": 1}),
     ]),
     ("Aircraft", "yellow", [
         ("plane", 1, {"chassis": 1, "engine": 1, "propeller": 1, "wing": 2, "wheel": 2, "battery": 1}),
@@ -179,7 +202,7 @@ CRAFT = {
     "gun_bench":           ("gun_bench", 1, ["SSS", "PCP", "P P"], {"S": "steel", "P": "planks", "C": "crafting_table"}),
 }
 # furnace and blast furnace (twice as fast): input -> (output, experience)
-SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7)}
+SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7), "metal_dust": ("steel", 0.7)}
 
 # ---- extra mob drops: mob -> (item, chance %, min, max) ----
 DROPS = {"cow": ("fat", 75, 1, 3), "pig": ("fat", 100, 1, 3), "sheep": ("fat", 60, 1, 2), "chicken": ("fat", 40, 1, 1),

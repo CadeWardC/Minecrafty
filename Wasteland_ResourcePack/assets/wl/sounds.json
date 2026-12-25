@@ -101,6 +101,12 @@
       "wl:turret"
     ]
   },
+  "alarm": {
+    "subtitle": "subtitles.wl.alarm",
+    "sounds": [
+      "wl:alarm"
+    ]
+  },
   "heli": {
     "subtitle": "subtitles.wl.heli",
     "sounds": [

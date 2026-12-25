@@ -4,6 +4,7 @@ scoreboard players operation #m wl.v *= #lv wl.v
 scoreboard players add #m wl.v 1000
 scoreboard players operation #b wl.v *= #m wl.v
 scoreboard players operation #b wl.v /= #1000 wl.v
+execute if score #nitro wl.v matches 1 run scoreboard players operation #b wl.v *= #3 wl.v
 execute unless score #gas wl.v matches 0 run scoreboard players operation @s wl.fuel -= #b wl.v
 execute if score #driver wl.v matches 1 run scoreboard players operation @s wl.trip += #a wl.v
 execute if score @s wl.trip matches 20000.. run function wl:car/trip

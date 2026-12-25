@@ -1,13 +1,15 @@
 import { ItemStack, system, world } from "@minecraft/server";
+import { openBench } from "./bench.js";
+import { fuel, full, health, state, tank } from "./cars.js";
 import { hurt } from "./guns.js";
-import { DEVICES, POWER, RULES, SKILL_RULES } from "./config.js";
+import { CARS, DEVICES, IDS, NAMES, POWER, RULES, SKILL_RULES } from "./config.js";
 import { all, playersNear } from "./roster.js";
 import { gain, lucky } from "./skills.js";
 import { hunt, unaware } from "./undead.js";
 import { count, give, take } from "./util.js";
 
 // Every machine is a point, every cable joins two of them. Once a second each network adds up what is made and what is used.
-const nodes = new Map();       // "dimension,x,y,z" -> { key, dim, at, k, on, fuel, store, dry, cables }
+const nodes = new Map();       // "dimension,x,y,z" -> { key, dim, at, k, on, fuel, store, dry, mode, item, many, cables }
 const cables = new Map();      // number -> { id, a, b, bites }
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 const hand = p => p.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.typeId;
@@ -20,10 +22,10 @@ const from = new Map();        // player id -> the machine they are running a ca
 let next = 1, ready = false;
 
 // ---- saved in the world, one entry for each machine and cable ----
-const keep = n => world.setDynamicProperty(`wl:pn:${n.key}`, JSON.stringify([n.k, +n.on, n.fuel, Math.round(n.store), +n.dry]));
+const keep = n => world.setDynamicProperty(`wl:pn:${n.key}`, JSON.stringify([n.k, +n.on, n.fuel, Math.round(n.store), +n.dry, n.mode, n.item, n.many, +n.hand]));
 export function load() {
   for (const id of world.getDynamicPropertyIds()) {
-    if (id.startsWith("wl:pn:")) attempt(() => { const [k, on, fuel, store, dry] = JSON.parse(world.getDynamicProperty(id)); add(id.slice(6), k, { on: !!on, fuel, store, dry: !!dry }); });
+    if (id.startsWith("wl:pn:")) attempt(() => { const [k, on, fuel, store, dry, mode = 0, item, many = 0, held = 0] = JSON.parse(world.getDynamicProperty(id)); add(id.slice(6), k, { on: !!on, fuel, store, dry: !!dry, mode, item, many, hand: !!held }); });
   }
   for (const id of world.getDynamicPropertyIds()) {
     if (id.startsWith("wl:pc:")) attempt(() => { const [a, b, bites] = JSON.parse(world.getDynamicProperty(id)); tie(+id.slice(6), a, b, bites); });
@@ -31,7 +33,7 @@ export function load() {
   ready = true;
 }
 function add(key, k, rest = {}) {
-  const [dim, x, y, z] = key.split(","), n = { key, dim, at: { x: +x, y: +y, z: +z }, k, on: k === "switch" || k === "pole", fuel: 0, store: 0, dry: false, cables: new Set(), ...rest };
+  const [dim, x, y, z] = key.split(","), n = { key, dim, at: { x: +x, y: +y, z: +z }, k, on: k === "switch" || k === "pole", fuel: 0, store: 0, dry: false, mode: 0, item: undefined, many: 0, hand: false, cables: new Set(), ...rest };
   nodes.set(key, n);
   return n;
 }
@@ -58,8 +60,9 @@ export function machineAt(block) {
 // ---- how it looks ----
 const blockOf = n => attempt(() => world.getDimension(n.dim).getBlock(n.at));
 function show(n, block = blockOf(n)) {
-  if (n.k === "turret" || !block || block.typeId !== `wl:${n.k}` || block.permutation.getState("wl:on") === +n.on) return;
-  block.setPermutation(block.permutation.withState("wl:on", +n.on));
+  const looks = +!!(n.k === "gate" ? n.open : n.on);
+  if (n.k === "turret" || !block || block.typeId !== `wl:${n.k}` || block.permutation.getState("wl:on") === looks) return;
+  block.setPermutation(block.permutation.withState("wl:on", looks));
 }
 function turn(n, on) { if (n.on !== on) { n.on = on; show(n); keep(n); } }
 
@@ -95,7 +98,9 @@ function cut(c) {
 function gone(n) {
   const dim = world.getDimension(n.dim), at = middle(n), drop = (k, many) => attempt(() => dim.spawnItem(new ItemStack(`wl:${k}`, many), at));
   for (const c of [...n.cables]) { cut(c); drop("cable", 1); }
-  if (n.fuel >= POWER.can) drop("fuel_can", Math.floor(n.fuel / POWER.can));
+  if (n.k === "treadmill") free(n);
+  if (n.many) attempt(() => dim.spawnItem(new ItemStack(IDS[n.item][0], n.many), at));
+  if (n.k !== "treadmill" && n.fuel >= POWER.can) drop("fuel_can", Math.floor(n.fuel / POWER.can));
   nodes.delete(n.key);
   for (const [id, key] of from) if (key === n.key) from.delete(id);
   world.setDynamicProperty(`wl:pn:${n.key}`, undefined);
@@ -128,6 +133,7 @@ function runCable(p, n) {
 
 // ---- adding it all up ----
 const here = n => n.here;
+const TOUCH = new Set(["fence", "gate"]);                                  // pieces next to each other are joined
 /** Everything joined to this machine. An open switch belongs to the first side that finds it and lets nothing through. */
 function reach(n, seen) {
   const net = [], todo = [n];
@@ -137,7 +143,7 @@ function reach(n, seen) {
     net.push(m);
     if (m.k === "switch" && !m.on) continue;
     const near = [...m.cables].map(c => nodes.get(c.a === m.key ? c.b : c.a));
-    if (m.k === "fence" || m.k === "pole") for (const [x, y, z] of m.k === "pole" ? DIRS.y : [...DIRS.x, ...DIRS.y, ...DIRS.z]) {
+    if (TOUCH.has(m.k) || m.k === "pole") for (const [x, y, z] of m.k === "pole" ? DIRS.y : [...DIRS.x, ...DIRS.y, ...DIRS.z]) {
       const o = nodes.get(`${m.dim},${m.at.x + x},${m.at.y + y},${m.at.z + z}`);
       if (o?.k === m.k) near.push(o);
     }
@@ -146,15 +152,21 @@ function reach(n, seen) {
   return net;
 }
 const sum = net => {
-  const s = { make: 0, use: 0, store: 0, banks: 0, dry: false };
+  const s = { make: 0, use: 0, store: 0, banks: 0, dry: false, need: { guard: 0, light: 0, work: 0 } };
   for (const m of net) {
     if (m.k === "bank") { s.banks++; s.store += m.store; s.dry ||= m.dry; }
     else if (spec(m.k).make) s.make += m.on ? spec(m.k).make : 0;
-    else s.use += spec(m.k).use;
+    else { s.use += spec(m.k).use; if (spec(m.k).use) s.need[spec(m.k).group] += spec(m.k).use; if (m.k === "fusebox") s.box ??= m.mode; }
   }
   return s;
 };
 
+/** Not enough for everything: which groups a fuse box still gives power to, and how much they take. */
+function ration(s) {
+  const fed = new Set(); let used = 0;
+  if (s.box !== undefined) for (const g of POWER.orders[s.box]) if (s.need[g] && used + s.need[g] <= s.make) { fed.add(g); used += s.need[g]; }
+  return { fed, used };
+}
 const open = n => attempt(() => world.getDimension(n.dim).getTopmostBlock({ x: n.at.x, z: n.at.z })?.location.y === n.at.y, false);
 function look(turrets) {
   for (const n of [...nodes.values()]) {
@@ -172,7 +184,12 @@ function second(real = true) {
   for (const n of nodes.values()) {
     if (!here(n)) continue;
     if (n.k === "solar") turn(n, n.dim === "minecraft:overworld" && day && open(n));
-    if (real && n.k === "generator" && n.on) run(n, beat);
+    if (!real || !n.on) continue;
+    if (n.k === "generator") run(n, beat);
+    if (n.k === "treadmill") wear(n, beat);
+    if (n.k === "lift") attempt(() => lift(n, beat));
+    if (n.k === "crusher") attempt(() => crush(n, beat));
+    if (n.k === "alarm" && beat % POWER.alarm.every === 0) attempt(() => { if (all("wl_undead").some(e => e.dimension.id === n.dim && !unaware(e) && !e.hasTag(TREAD) && far(e.location, middle(n)) <= POWER.alarm.near)) ring(n); });
   }
   const seen = new Set();
   for (const n of nodes.values()) {
@@ -181,13 +198,14 @@ function second(real = true) {
     let on = enough;
     if (s.banks) {
       let store = s.store + (real ? s.make : 0), dry = s.dry;
-      if (dry && !enough) { if (store >= POWER.back) dry = false; }
+      if (dry && !enough) { if (real) store -= ration(s).used; if (store >= POWER.back) dry = false; }
       else { if (real) store -= s.use; dry = store <= 0 && !enough; on = !dry; }
       const each = Math.max(0, Math.min(POWER.bank, store / s.banks));
       for (const m of net) if (m.k === "bank") { m.store = each; m.dry = dry; if (m.on !== each > 0) turn(m, each > 0); else if (real && beat % 10 === 0 && (s.make || s.use)) keep(m); }
     }
     on &&= s.make > 0 || s.banks > 0;
-    for (const m of net) if (spec(m.k).use) turn(m, on);
+    const { fed } = on ? {} : ration(s);
+    for (const m of net) if (m.k === "fusebox") turn(m, on); else if (spec(m.k).use) turn(m, on || fed.has(spec(m.k).group));
   }
 }
 function run(n, beat) {
@@ -203,10 +221,109 @@ function run(n, beat) {
   for (let i = 0; i < N.most && ears.length; i++) hunt(ears.splice(Math.floor(Math.random() * ears.length), 1)[0], RULES.chase * 3);
 }
 
+// ---- zombies on treadmills ----
+const TREAD = "wl.tread", far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const alive = e => e?.isValid && e.getComponent("minecraft:health")?.currentValue > 0;
+function free(n) {
+  const e = n.runner;
+  n.runner = undefined;
+  if (alive(e)) { e.removeTag(TREAD); e.triggerEvent("wl:leave"); }
+}
+/** Four times a second: whoever steps on one is stuck in the middle of it, running. */
+function treadmills() {
+  for (const n of nodes.values()) if (n.k === "treadmill" && n.here) attempt(() => {
+    const dim = world.getDimension(n.dim), at = middle(n, 0.4);
+    if (!alive(n.runner)) {
+      const near = dim.getEntities({ location: at, maxDistance: 1.4, families: ["wl_undead"] }).filter(e => e.typeId !== "wl:tank" && alive(e) && Math.hypot(e.location.x - at.x, e.location.z - at.z) <= POWER.tread.range && Math.abs(e.location.y - at.y) < 1);
+      n.runner = near.find(e => e.hasTag(TREAD)) ?? near[0];
+      if (!n.runner) return turn(n, false);
+      if (!n.runner.hasTag(TREAD)) { n.fuel = POWER.tread.last; n.runner.addTag(TREAD); n.runner.triggerEvent("wl:stay"); dim.playSound("random.click", at); }
+      turn(n, true);
+    }
+    const [x, z] = facing(n);
+    n.runner.teleport(at, { rotation: { x: 0, y: Math.atan2(-x, z) * 180 / Math.PI } });
+  });
+}
+const facing = n => ({ north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] })[blockOf(n)?.permutation.getState("minecraft:cardinal_direction")] ?? [0, 0];
+/** It does not last forever. */
+function wear(n, beat) {
+  if (--n.fuel <= 0) { n.fuel = 0; const e = n.runner; n.runner = undefined; if (alive(e)) e.kill(); turn(n, false); }
+  else if (beat % 10 === 0) keep(n);
+}
+
+// ---- gates ----
+const together = n => { const net = [], seen = new Set([n]), todo = [n]; while (todo.length) { const m = todo.pop(); net.push(m); for (const [x, y, z] of [...DIRS.x, ...DIRS.y, ...DIRS.z]) { const o = nodes.get(`${m.dim},${m.at.x + x},${m.at.y + y},${m.at.z + z}`); if (o?.k === "gate" && !seen.has(o)) { seen.add(o); todo.push(o); } } } return net; };
+/** Twice a second: all pieces that touch open and close as one. */
+function gates() {
+  const all_ = [...nodes.values()].filter(n => n.k === "gate" && n.here), done = new Set();
+  if (!all_.length) return;
+  const people = world.getAllPlayers().filter(p => p.getGameMode() !== "Spectator").map(p => ({ dim: p.dimension.id, at: { x: p.location.x, y: p.location.y + 0.5, z: p.location.z }, r: attempt(() => CARS[p.getComponent("minecraft:riding")?.entityRidingOn?.typeId]) ? POWER.gate.car : POWER.gate.near }));
+  for (const n of all_) {
+    if (done.has(n)) continue;
+    const net = together(n);
+    for (const m of net) { done.add(m); if (m.on && m.hand) { m.hand = false; keep(m); } }
+    let want = net.some(m => m.hand || m.on && people.some(q => q.dim === m.dim && far(q.at, middle(m)) <= q.r));
+    if (!want && net.some(m => m.open) && all("wl_car").some(c => c.dimension.id === n.dim && net.some(m => far(c.location, middle(m, 0)) < 2.5))) want = true;      // never on a car
+    if (net.some(m => m.open !== undefined && m.open !== want)) attempt(() => world.getDimension(n.dim).playSound(want ? "open.iron_door" : "close.iron_door", middle(n)));
+    for (const m of net) { m.open = want; show(m); }
+  }
+}
+
+// ---- machines that work ----
+/** Repairs and fills up the nearest vehicle that stands still. */
+function lift(n, beat) {
+  const L = POWER.lift, at = middle(n), dim = world.getDimension(n.dim);
+  const c = all("wl_car").filter(q => q.dimension.id === n.dim && far(q.location, at) <= L.range && !state.get(q.id)?.spd && (health(q) < full(q) || n.fuel > 0 && fuel(q) < tank(q))).sort((a, b) => far(a.location, at) - far(b.location, at))[0];
+  if (!c) return;
+  if (health(c) < full(c)) { c.setDynamicProperty("wl:hp", Math.min(full(c), Math.max(0, health(c)) + L.fix)); attempt(() => dim.spawnParticle("minecraft:critical_hit_emitter", { x: c.location.x, y: c.location.y + 1, z: c.location.z })); if (beat % 3 === 0) dim.playSound("random.anvil_use", c.location, { volume: 0.3, pitch: 1.6 }); }
+  if (n.fuel > 0 && fuel(c) < tank(c)) {
+    const p = Math.min(n.fuel, POWER.can / L.pump);
+    n.fuel -= p;
+    c.setDynamicProperty("wl:fuel", Math.min(tank(c), fuel(c) + CARS[c.typeId].can * p / POWER.can));
+    if (beat % 2) dim.playSound("bucket.empty_water", c.location, { volume: 0.3, pitch: 0.7 });
+    keep(n);
+  }
+}
+const job = key => POWER.crush.find(r => r[0] === key);
+function crush(n, beat) {
+  if (!n.many) return;
+  const dim = world.getDimension(n.dim), at = middle(n, 1.4), [, need, out, many] = job(n.item);
+  if (beat % 2) dim.playSound("block.grindstone.use", at, { volume: 0.5, pitch: 0.6 });
+  if ((n.busy = (n.busy ?? 0) + 1) < POWER.crushTime) return;
+  n.busy = 0;
+  n.many -= need;
+  const e = dim.spawnItem(new ItemStack(IDS[out][0], many), at);
+  e.clearVelocity();
+  if (n.many < need) n.many = 0;
+  keep(n);
+}
+function feed(p, n, r) {
+  if (n.many && n.item !== r[0]) return say(p, `§eIt is still busy with ${NAMES[n.item]}`);
+  const many = Math.floor(Math.min(count(p, r[0]), 64 - n.many) / r[1]) * r[1];
+  if (many <= 0) return say(p, n.many ? "§eIt is full" : `§eIt takes ${r[1]} at a time`);
+  take(p, r[0], many);
+  n.item = r[0];
+  n.many += many;
+  keep(n);
+  p.dimension.playSound("random.anvil_land", middle(n), { volume: 0.3, pitch: 1.6 });
+  tell(p, n);
+}
+/** Is a bench with power close enough? Then the Ammo tab makes more. */
+export const benchNear = p => [...nodes.values()].some(n => n.k === "power_bench" && n.on && n.dim === p.dimension.id && far(middle(n, 0), p.location) <= POWER.ammo.range);
+const ring = n => world.getDimension(n.dim).playSound("wl.alarm", middle(n), { volume: 3 });
+/** Rings the alarms around a player. False when there is none with power. */
+export function alarmed(p) {
+  const near = [...nodes.values()].filter(n => n.k === "alarm" && n.on && n.here && n.dim === p.dimension.id && far(middle(n), p.location) <= POWER.alarm.range);
+  for (const n of near) attempt(() => ring(n));
+  return near.length > 0;
+}
+
 // ---- tapping a machine ----
+const min = n => `${Math.ceil(n.fuel / 60)} min`;
+const extra = n => n.k === "fusebox" ? `§eFirst ${POWER.orders[n.mode].map(g => POWER.groups[g]).join(", then ")}   ` : n.k === "treadmill" ? (n.on ? `§aRunning§7, ${min(n)} left   ` : "§eNeeds a zombie   ") : n.k === "crusher" ? (n.many ? `§f${n.many} ${NAMES[n.item]}§7 left   ` : "§eHold ore, scrap or old tires   ") : n.k === "lift" ? `§f${Math.ceil(n.fuel / POWER.can)}§7 cans in it   ` : "";
 function tell(p, n) {
   if (!n.here) return;
-  const s = sum(reach(n, new Set())), own = n.k === "generator" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.k === "switch" ? (n.on ? "§aOn   " : "§cOff   ") : "";
+  const s = sum(reach(n, new Set())), own = n.k !== "generator" && n.k !== "switch" ? extra(n) : n.k === "generator" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.k === "switch" ? (n.on ? "§aOn   " : "§cOff   ") : "";
   const dark = s.make < s.use && (!s.banks || s.dry || s.store <= 0);
   say(p, `${own}§7Makes §f${s.make} W§7   needs ${dark ? "§c" : "§f"}${s.use} W${s.banks ? `§7   stored §f${Math.floor(s.store / s.banks / POWER.bank * 100)}%` : ""}${dark ? "   §cNot enough power" : ""}`);
 }
@@ -239,8 +356,18 @@ export function tapMachine(p, block) {
   n.here = true;
   if (held === "wl:cable") return runCable(p, n);
   if (held === "wl:repair_kit") return repair(p, block);
-  if (held === block.typeId && (n.k === "pole" || n.k === "fence")) return stack(p, block);
-  if (n.k === "generator") {
+  if (held === block.typeId && (n.k === "pole" || n.k === "fence" || n.k === "gate")) return stack(p, block);
+  if (n.k === "power_bench") { second(false); return void openBench(p, block).catch(e => console.error("bench: " + e)); }
+  const r = n.k === "crusher" && held && POWER.crush.find(q => IDS[q[0]].includes(held));
+  if (r) return feed(p, n, r);
+  if (n.k === "gate" && !n.on) {
+    const up = !n.open;
+    for (const m of together(n)) { m.hand = up; keep(m); }
+    gates();
+    return say(p, `§eNo power. You ${up ? "push it open" : "pull it shut"} by hand`);
+  }
+  if (n.k === "fusebox") { n.mode = (n.mode + 1) % POWER.orders.length; keep(n); p.dimension.playSound("random.click", middle(n)); }
+  if (n.k === "generator" || n.k === "lift" && held === "wl:fuel_can") {
     if (held === "wl:fuel_can") {
       if (POWER.tank - n.fuel < POWER.can / 2) return say(p, "§eThe tank is full");
       take(p, "fuel_can", 1);
@@ -279,6 +406,7 @@ function half() {
     n.beam = { x: n.at.x + 0.5 + x * L.middle, y: n.at.y + 0.5, z: n.at.z + 0.5 + z * L.middle };
   }
   for (const e of all("monster")) attempt(() => {
+    if (e.hasTag(TREAD)) return;
     const a = e.location, dim = e.dimension.id, y = a.y + 0.9;
     for (const n of live) {
       if (n.dim !== dim) continue;
@@ -295,7 +423,7 @@ function half() {
 
 // ---- every two seconds: zombies chew on what they can reach, and every cable gets a look ----
 function chew() {
-  const zombies = world.gameRules.mobGriefing ? all("wl_undead").filter(e => !unaware(e)).map(e => ({ dim: e.dimension.id, at: e.location })) : [];
+  const zombies = world.gameRules.mobGriefing ? all("wl_undead").filter(e => !unaware(e) && !e.hasTag(TREAD)).map(e => ({ dim: e.dimension.id, at: e.location })) : [];
   if (!zombies.length) return;
   for (const c of [...cables.values()]) {
     const a = nodes.get(c.a), s = shape(c), m = s.at(0.5), close = zombies.filter(z => z.dim === a.dim && Math.hypot(z.at.x - m.x, z.at.y - m.y, z.at.z - m.z) < 12);
@@ -322,6 +450,8 @@ export function startPower() {
   system.run(load);
   system.runInterval(() => { if (ready && nodes.size) second(); }, 20);
   system.runInterval(() => { if (nodes.size) half(); }, 10);
+  system.runInterval(() => { if (ready && nodes.size) attempt(gates); }, 10);
+  system.runInterval(() => { if (ready && nodes.size) treadmills(); }, 5);
   system.runInterval(() => { if (cables.size) chew(); if (ready) tidy(); }, 40);
   world.afterEvents.playerLeave.subscribe(({ playerId }) => { from.delete(playerId); used.delete(playerId); });
 }

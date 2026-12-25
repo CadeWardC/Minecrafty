@@ -8,4 +8,8 @@ scoreboard players set #dirty wl.v 1
 scoreboard players add #machines wl.v 1
 summon minecraft:interaction ~ ~-.51 ~ {width:0.7f,height:1.02f,response:true,Tags:["wl.tap"]}
 tag @s add wl.on
+scoreboard players set @s wl.mode 0
+scoreboard players set @s wl.job 0
+scoreboard players set @s wl.many 0
+scoreboard players set @s wl.busy 0
 function wl:dev/look_pole

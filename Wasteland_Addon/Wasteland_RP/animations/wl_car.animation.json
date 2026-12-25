@@ -1,6 +1,18 @@
 {
   "format_version": "1.8.0",
   "animations": {
+    "animation.wl_car.aim": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "rotation": [
+            0,
+            "query.property('wl:aim')",
+            0
+          ]
+        }
+      }
+    },
     "animation.wl_car.roll": {
       "loop": true,
       "bones": {

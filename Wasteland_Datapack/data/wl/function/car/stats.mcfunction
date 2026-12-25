@@ -1,0 +1,10 @@
+execute if entity @s[tag=wl.t_bike] run function wl:car/stats_bike
+execute if entity @s[tag=wl.t_buggy] run function wl:car/stats_buggy
+execute if entity @s[tag=wl.t_muscle] run function wl:car/stats_muscle
+execute if entity @s[tag=wl.t_truck] run function wl:car/stats_truck
+execute if entity @s[tag=wl.t_van] run function wl:car/stats_van
+execute if entity @s[tag=wl.t_armored] run function wl:car/stats_armored
+execute if entity @s[tag=wl.t_heli] run function wl:car/stats_heli
+execute if entity @s[tag=wl.t_chopper] run function wl:car/stats_chopper
+execute if entity @s[tag=wl.t_plane] run function wl:car/stats_plane
+execute if entity @s[tag=wl.t_cargo] run function wl:car/stats_cargo

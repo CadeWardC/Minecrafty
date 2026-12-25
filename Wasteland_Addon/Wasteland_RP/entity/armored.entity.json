@@ -7,21 +7,26 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/wl/armored"
+        "default": "textures/entity/wl/armored",
+        "more": "textures/entity/wl/armored_more"
       },
       "geometry": {
-        "default": "geometry.wl_armored"
+        "default": "geometry.wl_armored",
+        "more": "geometry.wl_armored_more"
       },
       "animations": {
-        "roll": "animation.wl_car.roll"
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.aim"
       },
       "scripts": {
         "animate": [
-          "roll"
+          "roll",
+          "aim"
         ]
       },
       "render_controllers": [
-        "controller.render.wl_simple"
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
       ]
     }
   }

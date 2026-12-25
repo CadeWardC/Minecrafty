@@ -8,6 +8,7 @@ give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Battery Bank"},min
 execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Battery Bank"},minecraft:item_model="wl:bank",minecraft:lore=[{"text": "Stores power for the night", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "bank"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_bank"]}] 1
 data modify storage wl:ui d.msg set value "Made Battery Bank"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Battery Bank x2, twice as much"
+
 scoreboard players set #xp wl.v 22
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

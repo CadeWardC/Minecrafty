@@ -120,6 +120,13 @@
         "sounds/wl/turret"
       ]
     },
+    "wl.alarm": {
+      "category": "hostile",
+      "max_distance": 64.0,
+      "sounds": [
+        "sounds/wl/alarm"
+      ]
+    },
     "wl.heli": {
       "category": "hostile",
       "max_distance": 64.0,

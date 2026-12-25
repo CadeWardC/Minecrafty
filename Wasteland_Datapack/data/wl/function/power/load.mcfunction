@@ -6,6 +6,11 @@ scoreboard objectives add wl.tank dummy
 scoreboard objectives add wl.store dummy
 scoreboard objectives add wl.zap dummy
 scoreboard objectives add wl.bites dummy
+scoreboard objectives add wl.mode dummy
+scoreboard objectives add wl.job dummy
+scoreboard objectives add wl.many dummy
+scoreboard objectives add wl.busy dummy
+scoreboard objectives add wl.near dummy
 scoreboard players set #dirty wl.v 1
 scoreboard players set #was wl.v -1
 scoreboard players set #20 wl.v 20

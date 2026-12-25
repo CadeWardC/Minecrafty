@@ -1,7 +1,7 @@
 execute if entity @s[tag=wl.on] run return run function wl:dev/strong
 execute unless items block ~ ~ ~ container.* minecraft:music_disc_5[minecraft:custom_data~{wl:"ammo_pistol"}] run return 0
 scoreboard players set #shot wl.v 0
-execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,distance=..16,sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_turret
+execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,tag=!wl.tread,distance=..16,sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_turret
 execute if score #shot wl.v matches 0 run return 0
 scoreboard players set @s wl.pw 2
 function wl:dev/take_round

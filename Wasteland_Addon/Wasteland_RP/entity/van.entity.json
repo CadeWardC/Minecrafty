@@ -7,21 +7,26 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/wl/van"
+        "default": "textures/entity/wl/van",
+        "more": "textures/entity/wl/van_more"
       },
       "geometry": {
-        "default": "geometry.wl_van"
+        "default": "geometry.wl_van",
+        "more": "geometry.wl_van_more"
       },
       "animations": {
-        "roll": "animation.wl_car.roll"
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.aim"
       },
       "scripts": {
         "animate": [
-          "roll"
+          "roll",
+          "aim"
         ]
       },
       "render_controllers": [
-        "controller.render.wl_simple"
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
       ]
     }
   }

@@ -20,6 +20,7 @@ scoreboard players set #in wl.v 0
 execute as @e[tag=wl.me,tag=wl.seat,distance=..12] on passengers run scoreboard players add #in wl.v 1
 execute if score #in wl.v matches 1.. run effect give @a[tag=wl.ride,distance=..4] minecraft:resistance 2 1 true
 execute if score #in wl.v matches 1.. if score @s wl.spd matches -199..199 if score @s wl.hp matches 1.. run function wl:car/mobbed
+execute if entity @s[tag=wl.u_roof_gun] run function wl:car/gun
 execute if score @s wl.hp matches ..0 unless entity @s[tag=wl.dead] run function wl:car/break
 execute if score @s wl.hp matches 1.. run tag @s remove wl.dead
 execute if score @s wl.hp matches 1.. run tag @s remove wl.boomed

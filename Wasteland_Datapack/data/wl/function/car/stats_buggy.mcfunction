@@ -12,3 +12,5 @@ scoreboard players set #can wl.v 1200000
 scoreboard players set #soft wl.v 16
 scoreboard players set #hurts wl.v 450
 scoreboard players set #free wl.v 350
+execute if entity @s[tag=wl.u_armor_plates] run function wl:car/plated
+execute if entity @s[tag=wl.u_spiked_ram] run function wl:car/rammer

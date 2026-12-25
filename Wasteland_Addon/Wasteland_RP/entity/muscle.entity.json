@@ -7,21 +7,26 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/wl/muscle"
+        "default": "textures/entity/wl/muscle",
+        "more": "textures/entity/wl/muscle_more"
       },
       "geometry": {
-        "default": "geometry.wl_muscle"
+        "default": "geometry.wl_muscle",
+        "more": "geometry.wl_muscle_more"
       },
       "animations": {
-        "roll": "animation.wl_car.roll"
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.aim"
       },
       "scripts": {
         "animate": [
-          "roll"
+          "roll",
+          "aim"
         ]
       },
       "render_controllers": [
-        "controller.render.wl_simple"
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
       ]
     }
   }

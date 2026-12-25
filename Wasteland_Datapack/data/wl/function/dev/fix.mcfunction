@@ -20,5 +20,19 @@ execute if entity @s[tag=wl.d_spotlight] if score @s wl.hp matches ..39 run scor
 execute if entity @s[tag=wl.d_spotlight] run scoreboard players set @s wl.hp 40
 execute if entity @s[tag=wl.d_fence] if score @s wl.hp matches ..79 run scoreboard players set #fixed wl.v 1
 execute if entity @s[tag=wl.d_fence] run scoreboard players set @s wl.hp 80
+execute if entity @s[tag=wl.d_treadmill] if score @s wl.hp matches ..79 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_treadmill] run scoreboard players set @s wl.hp 80
+execute if entity @s[tag=wl.d_fusebox] if score @s wl.hp matches ..59 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_fusebox] run scoreboard players set @s wl.hp 60
+execute if entity @s[tag=wl.d_gate] if score @s wl.hp matches ..119 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_gate] run scoreboard players set @s wl.hp 120
+execute if entity @s[tag=wl.d_alarm] if score @s wl.hp matches ..39 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_alarm] run scoreboard players set @s wl.hp 40
+execute if entity @s[tag=wl.d_power_bench] if score @s wl.hp matches ..79 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_power_bench] run scoreboard players set @s wl.hp 80
+execute if entity @s[tag=wl.d_lift] if score @s wl.hp matches ..79 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_lift] run scoreboard players set @s wl.hp 80
+execute if entity @s[tag=wl.d_crusher] if score @s wl.hp matches ..99 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_crusher] run scoreboard players set @s wl.hp 100
 function wl:dev/check
 execute if score #fixed wl.v matches 1 run playsound minecraft:block.anvil.use block @a ~ ~ ~ .6 1.3

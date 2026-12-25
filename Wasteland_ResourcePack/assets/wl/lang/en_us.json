@@ -20,6 +20,7 @@
   "subtitles.wl.roar": "Tank roars",
   "subtitles.wl.horde": "Horde howls",
   "subtitles.wl.turret": "Turret fires",
+  "subtitles.wl.alarm": "Alarm rings",
   "death.attack.wl.nudge": "%1$s died",
   "death.attack.wl.nudge.player": "%1$s died fighting %2$s",
   "death.attack.wl.acid": "%1$s was melted by acid",

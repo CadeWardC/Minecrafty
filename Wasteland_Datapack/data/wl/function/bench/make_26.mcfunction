@@ -8,6 +8,7 @@ give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Land Mine"},minecr
 execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Land Mine"},minecraft:item_model="wl:mine",minecraft:lore=[{"text": "Blows up once under a zombie. Leaves blocks alone", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "mine"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_mine"]}] 2
 data modify storage wl:ui d.msg set value "Made Land Mine x2"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Land Mine x4, twice as much"
+
 scoreboard players set #xp wl.v 7
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

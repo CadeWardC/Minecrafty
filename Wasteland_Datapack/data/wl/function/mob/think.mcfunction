@@ -16,7 +16,7 @@ execute store result score #z wl.v run data get entity @s Pos[2] 10
 scoreboard players operation @s wl.x -= #x wl.v
 scoreboard players operation @s wl.y -= #y wl.v
 scoreboard players operation @s wl.z -= #z wl.v
-execute if score #grief wl.v matches 1 if score @s wl.x matches -3..3 if score @s wl.y matches -3..3 if score @s wl.z matches -3..3 run function wl:mob/dig
+execute if score #grief wl.v matches 1 if entity @s[tag=!wl.tread] if score @s wl.x matches -3..3 if score @s wl.y matches -3..3 if score @s wl.z matches -3..3 run function wl:mob/dig
 scoreboard players operation @s wl.x = #x wl.v
 scoreboard players operation @s wl.y = #y wl.v
 scoreboard players operation @s wl.z = #z wl.v

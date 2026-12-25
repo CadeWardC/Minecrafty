@@ -8,6 +8,7 @@ give @s minecraft:music_disc_5[minecraft:item_name={"text": "Gun Stock"},minecra
 
 data modify storage wl:ui d.msg set value "Made Gun Stock"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Gun Stock and kept the materials"
+
 scoreboard players set #xp wl.v 2
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"

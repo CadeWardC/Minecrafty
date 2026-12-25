@@ -7,21 +7,26 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/wl/truck"
+        "default": "textures/entity/wl/truck",
+        "more": "textures/entity/wl/truck_more"
       },
       "geometry": {
-        "default": "geometry.wl_truck"
+        "default": "geometry.wl_truck",
+        "more": "geometry.wl_truck_more"
       },
       "animations": {
-        "roll": "animation.wl_car.roll"
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.aim"
       },
       "scripts": {
         "animate": [
-          "roll"
+          "roll",
+          "aim"
         ]
       },
       "render_controllers": [
-        "controller.render.wl_simple"
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
       ]
     }
   }

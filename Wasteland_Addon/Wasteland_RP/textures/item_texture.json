@@ -119,6 +119,21 @@
     "wl_cable": {
       "textures": "textures/items/wl/cable"
     },
+    "wl_metal_dust": {
+      "textures": "textures/items/wl/metal_dust"
+    },
+    "wl_spiked_ram": {
+      "textures": "textures/items/wl/spiked_ram"
+    },
+    "wl_armor_plates": {
+      "textures": "textures/items/wl/armor_plates"
+    },
+    "wl_nitro": {
+      "textures": "textures/items/wl/nitro"
+    },
+    "wl_roof_gun": {
+      "textures": "textures/items/wl/roof_gun"
+    },
     "wl_turret": {
       "textures": "textures/items/wl/turret"
     },

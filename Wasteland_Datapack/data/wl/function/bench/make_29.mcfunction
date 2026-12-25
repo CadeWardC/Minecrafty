@@ -8,6 +8,7 @@ give @s minecraft:music_disc_5[minecraft:item_name={"text": "Copper Wire"},minec
 execute if score #lucky wl.v matches 1 run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Copper Wire"},minecraft:item_model="wl:copper_wire",minecraft:lore=[{"text": "For cables and machines", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "copper_wire"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 4
 data modify storage wl:ui d.msg set value "Made Copper Wire x4"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Copper Wire x8, twice as much"
+
 scoreboard players set #xp wl.v 1
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

@@ -11,5 +11,7 @@ $execute rotated $(yaw) $(pit) positioned ^-0.4 ^0.56 ^-0.5 run tp @e[type=minec
 execute as @e[tag=wl.me,tag=wl.seat3,distance=..12] run data modify entity @s Pos set from entity @e[type=minecraft:marker,tag=wl.mk,distance=..6,limit=1] Pos
 $execute rotated $(yaw) $(pit) positioned ^0 ^0.2 ^-1.5 run tp @e[type=minecraft:marker,tag=wl.mk,distance=..4,limit=1] ~ ~ ~
 execute as @e[tag=wl.me,tag=wl.hold0,distance=..12] run data modify entity @s Pos set from entity @e[type=minecraft:marker,tag=wl.mk,distance=..6,limit=1] Pos
+$execute rotated $(yaw) $(pit) positioned ^ ^2.094 ^-0.188 run tp @e[tag=wl.me,tag=wl.roof,tag=!wl.aimed,distance=..12] ~ ~ ~ $(yaw) 0
+$execute rotated $(yaw) $(pit) positioned ^ ^2.094 ^-0.188 run tp @e[tag=wl.me,tag=wl.roof,tag=wl.aimed,distance=..12] ~ ~ ~
 kill @e[type=minecraft:marker,tag=wl.mk,distance=..6]
 $execute as @e[tag=wl.me,tag=wl.trunk0,distance=..12] run rotate @s $(yaw) 0

@@ -165,6 +165,11 @@ def icon(k):
     return im
 
 # ---------------------------------------------------------------- sounds
+def siren():
+    """Up and down, twice."""
+    from guns import SR
+    n = int(SR * 2.4); t = np.arange(n) / SR; p = np.cumsum(620 + 340 * np.sin(2 * np.pi * t / 1.2 - np.pi / 2)) / SR * 2 * np.pi
+    x = np.tanh((np.sin(p) + .5 * np.sin(2 * p) + .35 * np.sin(3 * p)) * 1.4) * np.minimum(1, t / .05) * np.minimum(1, (2.4 - t) / .2); return x / np.abs(x).max() * .7
 def sounds():
     from guns import SR, lp, shot
     def voice(seed, length, f, rough, air, wob):
@@ -172,4 +177,4 @@ def sounds():
         x = sum(np.sin(p * k + k) / k ** .7 for k in (1, 2, 3, 4, 5, 7)); x = x * (1 + rough * np.sign(np.sin(p / 2))) + air * (lambda c: c - lp(c, 900))(r.normal(size=n))
         x = np.tanh(x * 1.1) * np.minimum(1, t / .05) * np.minimum(1, (length - t) / .25); return x / np.abs(x).max() * .85
     howl = sum(np.pad(voice(30 + i, 2.2, lambda u, b=b: b * (1 + .5 * np.sin(np.pi * u)), .5, .3, .4), (int(SR * d), int(SR * 1.2) - int(SR * d))) for i, (b, d) in enumerate(((150, 0), (118, .3), (182, .6), (96, .9), (134, 1.2))))
-    howl = lp(howl, 1500); return {"scream": voice(20, 2.0, lambda u: 700 + 900 * np.minimum(1, u * 5) - 260 * u, .35, .9, .5), "roar": voice(21, 1.6, lambda u: 78 - 26 * u, .8, .5, .6), "horde": howl / np.abs(howl).max() * .85, "turret": shot(22, .3, .02, 6800, 130, .8, .06)}
+    howl = lp(howl, 1500); return {"scream": voice(20, 2.0, lambda u: 700 + 900 * np.minimum(1, u * 5) - 260 * u, .35, .9, .5), "roar": voice(21, 1.6, lambda u: 78 - 26 * u, .8, .5, .6), "horde": howl / np.abs(howl).max() * .85, "turret": shot(22, .3, .02, 6800, 130, .8, .06), "alarm": siren()}

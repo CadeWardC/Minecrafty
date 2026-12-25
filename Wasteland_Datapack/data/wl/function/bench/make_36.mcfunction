@@ -8,6 +8,7 @@ give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Lamp"},minecraft:i
 execute if score #lucky wl.v matches 1 run give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Lamp"},minecraft:item_model="wl:lamp",minecraft:lore=[{"text": "Bright light. Uses 5 W", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "lamp"},minecraft:max_stack_size=64,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_lamp"]}] 2
 data modify storage wl:ui d.msg set value "Made Lamp x2"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Lamp x4, twice as much"
+
 scoreboard players set #xp wl.v 4
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

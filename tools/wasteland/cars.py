@@ -36,6 +36,18 @@ REVERSE = 260; DRAG = 5; ROLL = 40; NEAR = 12; GRIP = 600; CORNER = 450; SOFTEN 
 KIT = dict(fuel_can=16, repair_kit=8, steel=32, scrap=32)    # goes with /wl:kit_cars and /wl:kit_air
 FIX = dict(repair_kit=100, steel=40, scrap=10)               # health given back by one of these
 HITS = dict(ram=1, ram_tank=12, blast=20)                    # health a car loses
+# Upgrades: used on a car, they stay on it, also when it is picked up. fits = what they go on
+UPGRADES = {
+    "spiked_ram":   dict(name="Spiked Ram", tip="Hits zombies far harder and spares the car", fits=[k for k in LAND if k != "bike"]),
+    "armor_plates": dict(name="Armor Plates", tip="The car takes half as much again", fits=[k for k in LAND if k != "bike"]),
+    "nitro":        dict(name="Nitro", tip="Jump or push forward twice for a boost", fits=LAND),
+    "roof_gun":     dict(name="Roof Gun", tip="Shoots by itself while someone is in the car. Load it with Rifle Ammo", fits=[k for k in LAND if k != "bike"]),
+}
+RAMMER = dict(damage=1.6, spare=3)                           # spare: speed and health lost are divided by this
+PLATES = .5                                                  # more health
+NITRO = dict(top=1.4, push=3, last=60, rest=300, burn=3, twice=8)      # ticks. push: how much faster it speeds up, burn: fuel, twice: how soon the second push has to come
+ROOF = dict(damage=8, range=24, rounds=256)                  # one shot every half second
+KIT_UP = dict(spiked_ram=5, armor_plates=5, nitro=6, roof_gun=5, ammo_rifle=128)
 # How aircraft fly. Angles in 1/10 degree, down is positive like the way you look
 FLY = dict(idle=300, taxi=120, top=300,                      # a hovering helicopter burns this much fuel a tick; top speed on its skids; highest y
            jerk=1, near=12, stop=2, settle=8, save=28, save_jerk=4, fall=25, hug=40, rise=50,          # up and down build up by jerk a tick and fade near the goal, stopping again is a little quicker (stop, settle); faster still when catching a fall; falling without an engine; 1 to 6 blocks above the ground it comes down at (blocks + 1) * hug at most, and taking off it climbs at blocks * rise + 10 at most
@@ -114,7 +126,7 @@ def shapes(k):
 BODY = {k: [(tuple(min(p, q) for p, q in zip(a, b)), tuple(max(p, q) for p, q in zip(a, b)), t) for a, b, t in BODY[k]] for k in CARS}
 ALL = {k: [b for _, _, bs in shapes(k) for b in bs] for k in CARS}
 COL = dict(frame=(52, 54, 60), steel=(136, 146, 158), rust=(176, 92, 44), olive=(104, 116, 74), tire=(34, 34, 38), hub=(150, 154, 162), seat=(92, 58, 44), grille=(40, 42, 48), light=(250, 228, 150), brake=(190, 34, 30), tarp=(120, 108, 78), crate=(138, 98, 58),
-           red=(158, 44, 38), white=(214, 210, 198), cream=(206, 192, 158), orange=(204, 112, 40), army=(84, 92, 70), alu=(166, 170, 172), glass=(196, 224, 236))
+           red=(158, 44, 38), white=(214, 210, 198), cream=(206, 192, 158), orange=(204, 112, 40), army=(84, 92, 70), alu=(166, 170, 172), glass=(196, 224, 236), blue=(46, 108, 206))
 FACES = ("north", "south", "east", "west", "up", "down"); SHEET = {k: 512 if k in AIR or k == "armored" else 256 for k in CARS}; BIG = ("rust", "olive", "steel", "red", "cream", "army", "alu")
 def size(a, b): s = [b[i] - a[i] for i in range(3)]; return dict(north=(s[0], s[1]), south=(s[0], s[1]), east=(s[2], s[1]), west=(s[2], s[1]), up=(s[0], s[2]), down=(s[0], s[2]))
 def panel(mat, w, h, face, r):
@@ -144,10 +156,27 @@ def panel(mat, w, h, face, r):
             if face in ("up", "east", "west") and w > 9 and h > 5: px[x, 1] = tuple(min(255, q + 60) for q in c) + (255,)       # rivets
     if mat == "hub" and w > 3: px[w // 2, h // 2] = (60, 62, 70, 255)
     return im
-def paint(k):
+# upgrades: front bumper (z, half width, low y, high y), sides (x, low z, high z, low y, high y), rack for the bottles at the back (z, y, half width), roof (y, z)
+SPOTS = {"buggy": ((-27, 12, 5, 10), (12, -9, 7, 6, 17), (25.6, 9, 9), (34.6, 0)), "muscle": ((-34.8, 15, 5, 12), (17, -9, 24, 6, 15), (34, 12, 11), (32.5, 3)), "truck": ((-36.4, 16, 3, 12), (17, -10, 34, 6, 17), (35.6, 8, 12), (40, 1)),
+         "van": ((-40, 15.8, 4.8, 13), (16.4, -28, 37, 7, 19), (41, 9, 11), (48, -14)), "armored": ((-52, 18, 4, 14), (19.3, -26, 36, 8, 25), (49, 8, 14), (56, 0))}
+def bottle(x0, x1, y, z, w=4.4): return [((x0, y, z), (x1, y + w, z + w), "blue"), ((x0 - 1.2, y + w / 2 - .8, z + w / 2 - .8), (x0, y + w / 2 + .8, z + w / 2 + .8), "alu"), (((x0 + x1) / 2 - 1.5, y - .15, z - .15), ((x0 + x1) / 2 + 1.5, y + w + .15, z + w + .15), "white")]
+def extras(k):
+    """The upgrades of a car: (name, where it turns, boxes). The gun points at low z."""
+    if k == "bike": return [("nitro", (0, 0, 0), [((3.2, 9, 3), (7.2, 13, 15), "blue"), ((4.4, 10.2, 1.8), (6, 11.8, 3), "alu"), ((3, 8.8, 8), (7.4, 13.2, 10), "white")])]
+    (z, w, y0, y1), (x, z0, z1, s0, s1), (rz, ry, rw), (top, gz) = SPOTS[k]; n = 5; mid = (y0 + y1) / 2; far = .69 if k == "van" else 1      # a Java model of the van has no room for longer spikes
+    ram = [((-w, y0, z - 3.1), (w, y1, z - 1), "steel"), ((-w + 3, mid - 1, z - 1), (-w + 5, mid + 1, z + 1), "frame"), ((w - 5, mid - 1, z - 1), (w - 3, mid + 1, z + 1), "frame")]
+    for i in range(n):
+        c = -w + 2 + i * (2 * w - 4) / (n - 1)
+        for a, r in ((0, 1.5), (2.4, 1), (4.6, .5)): ram.append(((c - r, mid - r, z - 3 - (2.6 + a) * far), (c + r, mid + r, z - 3 - a * far), "alu"))
+    side = [((x, s0, z0 + i * (z1 - z0) / 3 + .5), (x + 1.2, s1, z0 + (i + 1) * (z1 - z0) / 3 - .5), "steel") for i in range(3)]; plates = side + [((-b[0], a[1], a[2]), (-a[0], b[1], b[2]), m) for a, b, m in side]
+    gun = [((-2.5, 0, -2.5), (2.5, 3, 2.5), "frame"), ((-3.5, 3, -5), (3.5, 9, 6), "army"), ((-2.8, 5, -17), (-1.2, 6.6, -5), "steel"), ((1.2, 5, -17), (2.8, 6.6, -5), "steel"), ((3.5, 3, -2), (6.5, 8, 4), "crate"), ((-1, 9, -3), (1, 10.5, -1), "red")]
+    return [("ram", (0, 0, 0), ram), ("plates", (0, 0, 0), plates), ("nitro", (0, 0, 0), bottle(-rw, -1, ry, rz) + bottle(2, rw + 1, ry, rz)),
+            ("mount", (0, 0, 0), [((-4.5, top, gz - 4.5), (4.5, top + 1, gz + 4.5), "frame")]), ("gun", (0, top + 1, gz), [((a[0], a[1] + top + 1, a[2] + gz), (b[0], b[1] + top + 1, b[2] + gz), m) for a, b, m in gun])]
+MORE = {k: [b for _, _, bs in extras(k) for b in bs] for k in LAND}
+def paint(k, boxes=None):
     """Texture sheet of a car and where every side of every box sits on it: (sheet, [{face: (u, v, w, h)}])"""
-    r = random.Random(k); S = SHEET[k]; im = Image.new("RGBA", (S, S)); todo, at = [], [{} for _ in ALL[k]]
-    for i, (a, b, m) in enumerate(ALL[k]):
+    boxes = boxes or ALL[k]; r = random.Random(k); S = SHEET[k]; im = Image.new("RGBA", (S, S)); todo, at = [], [{} for _ in boxes]
+    for i, (a, b, m) in enumerate(boxes):
         for f, (w, h) in size(a, b).items(): todo.append((max(1, round(h)), max(1, round(w)), i, f, m))
     x = y = row = 0
     for h, w, i, f, m in sorted(todo, reverse=True):
@@ -196,10 +225,10 @@ def sounds():
     prop = np.tanh((sum(np.sin(2 * np.pi * f * t + f) / (i + 1) ** .5 for i, f in enumerate((75, 150, 225, 300, 450, 600))) * (1 + .35 * np.sin(2 * np.pi * 37.5 * t)) + lp(r.normal(size=n), 1800) * 1.6) * .7) * edge
     n = int(SR * 1.8); t = np.arange(n) / SR; boom = np.tanh((lp(r.normal(size=n), 500) * 14 * np.exp(-t * 3) + r.normal(size=n) * np.exp(-t * 16) * 1.4 + np.sin(2 * np.pi * (60 - 14 * t) * t) * np.exp(-t * 3.4) * 1.5))
     return {k: v / np.abs(v).max() * a for k, v, a in (("heli", heli, .75), ("prop", prop, .55), ("boom", boom, .95), ("engine", engine, .6), ("crash", crash, .85), ("ram", ram, .85))}
-def view(k, turn=35, tilt=22, s=5, spin=False):
+def view(k, turn=35, tilt=22, s=5, spin=False, more=False):
     """The vehicle as a picture, seen from the side it is turned to."""
-    im, at = paint(k); tx = np.asarray(im); W = 900; H = 640; buf = np.full((H, W), 1e9); out = np.zeros((H, W, 4), np.uint8); out[:] = (196, 184, 160, 255); c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn)); ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt)); N = max(2, int(s * 1.7))
-    for (a, b, m), uv in zip(ALL[k], at):
+    sets = [(ALL[k], *paint(k))] + ([(MORE[k], *paint(k, MORE[k]))] if more else []); W = 900; H = 640; buf = np.full((H, W), 1e9); out = np.zeros((H, W, 4), np.uint8); out[:] = (196, 184, 160, 255); c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn)); ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt)); N = max(2, int(s * 1.7))
+    for a, b, uv, tx in [(q[0], q[1], uv, np.asarray(im)) for boxes, im, at in sets for q, uv in zip(boxes, at)]:
         for f, (u, v, w, h) in uv.items():
             i, j = np.meshgrid((np.arange(w * N) + .5) / (w * N), (np.arange(h * N) + .5) / (h * N)); X, Y, Z = [np.array(0.) + a[n] for n in range(3)]; d = [b[n] - a[n] for n in range(3)]
             if f in ("north", "south"): x = b[0] - i * d[0] if f == "north" else a[0] + i * d[0]; y = b[1] - j * d[1]; z = np.full_like(i, a[2] if f == "north" else b[2])

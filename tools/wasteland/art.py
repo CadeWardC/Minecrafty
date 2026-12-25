@@ -110,7 +110,22 @@ def circuit(r, d):
     r(11, 4, 12, 5, RED[2]); r(4, 8, 4, 9, STEEL[3])
 def cable(r, d):
     d.ellipse((2, 3, 12, 13), None, DARK[1] + (255,), 3); d.arc((3, 4, 11, 12), 180, 290, DARK[3] + (255,)); r(11, 11, 13, 12, DARK[1]); r(13, 11, 14, 12, (240, 160, 100)); r(6, 2, 8, 6, BRASS[1]); r(6, 2, 6, 6, BRASS[3])
-ART = dict(old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
+def metal_dust(r, d):
+    d.polygon([(1, 13), (5, 7), (8, 5), (11, 8), (14, 13)], STEEL[1] + (255,)); d.polygon([(4, 11), (7, 6), (9, 8), (7, 12)], STEEL[2] + (255,))
+    for x, y in ((8, 6), (6, 9), (10, 10), (4, 12), (12, 12), (8, 12), (7, 7)): r(x, y, x, y, STEEL[3])
+    for x, y in ((9, 9), (5, 11), (11, 12), (3, 13)): r(x, y, x, y, RUST[2] if len(RUST) > 2 else RUST[0])
+def spiked_ram(r, d):
+    r(2, 9, 13, 12, STEEL[1]); r(2, 9, 13, 9, STEEL[3]); r(3, 13, 4, 14, DARK[2]); r(11, 13, 12, 14, DARK[2])
+    for x in (2, 6, 10): d.polygon([(x, 8), (x + 3, 8), (x + 1, 2)], STEEL[2] + (255,)); r(x + 1, 3, x + 1, 7, STEEL[3])
+def armor_plates(r, d):
+    r(3, 2, 14, 10, STEEL[0]); r(1, 5, 12, 13, STEEL[1]); r(1, 5, 12, 5, STEEL[3]); r(1, 5, 1, 13, STEEL[2])
+    for x, y in ((3, 7), (10, 7), (3, 11), (10, 11)): r(x, y, x, y, STEEL[3])
+    r(5, 9, 8, 9, DARK[2])
+def nitro(r, d):
+    r(4, 5, 10, 14, (46, 108, 206)); r(4, 5, 5, 14, (104, 164, 246)); r(10, 6, 10, 14, (28, 72, 150)); r(5, 3, 9, 4, (46, 108, 206)); r(6, 1, 8, 2, STEEL[2]); r(9, 1, 12, 1, STEEL[3]); r(4, 8, 10, 11, (232, 232, 226)); r(6, 9, 8, 10, RED[2])
+def roof_gun(r, d):
+    r(1, 4, 9, 5, STEEL[2]); r(1, 7, 9, 8, STEEL[1]); r(8, 3, 14, 9, DARK[2]); r(8, 3, 14, 3, DARK[3]); r(10, 10, 12, 12, DARK[1]); r(7, 13, 15, 14, STEEL[1]); r(1, 4, 1, 5, DARK[0]); r(1, 7, 1, 8, DARK[0])
+ART = dict(metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
     barrel=barrel, receiver=receiver, trigger=trigger, stock=stock, magazine=magazine, lens=lens, ammo_pistol=rounds((2, 7, 12), 8, 2, RUST), ammo_magnum=rounds((3, 9), 8, 4, STEEL), ammo_shell=shell,
     ammo_rifle=rounds((2, 7, 12), 5, 2, RUST), engine=engine, wheel=wheel, battery=battery, chassis=chassis, wing=wing, propeller=propeller, rotor=rotor, repair_kit=repair_kit, bandage=bandage, medkit=medkit)
 assert {*ART, *guns.SCOPES} == set(ITEMS)

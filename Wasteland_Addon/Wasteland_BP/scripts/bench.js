@@ -1,7 +1,8 @@
 import { ActionFormData } from "@minecraft/server-ui";
-import { BENCH, NAMES, SCOPES, TABS } from "./config.js";
+import { BENCH, NAMES, POWER, SCOPES, TABS } from "./config.js";
 import { fitScope, heldGun } from "./guns.js";
 import { gain, lucky } from "./skills.js";
+import { benchNear } from "./power.js";
 import { count, give, take } from "./util.js";
 
 const made = r => NAMES[r.item] + (r.n > 1 ? ` x${r.n}` : "");
@@ -12,7 +13,7 @@ const canMake = (p, r) => Object.entries(r.cost).every(([k, n]) => count(p, k) >
 function inReach(player, block) {
   try {
     const a = player.location, b = block.location;
-    return player.dimension.id === block.dimension.id && block.typeId === "wl:gun_bench" && Math.hypot(a.x - b.x - 0.5, a.y - b.y, a.z - b.z - 0.5) <= 8;
+    return player.dimension.id === block.dimension.id && ["wl:gun_bench", "wl:power_bench"].includes(block.typeId) && Math.hypot(a.x - b.x - 0.5, a.y - b.y, a.z - b.z - 0.5) <= 8;
   } catch { return false; }
 }
 
@@ -42,7 +43,7 @@ async function openFit(player, block, message) {
 async function openTab(player, block, tab, message) {
   const mats = [...new Set(tab.recipes.flatMap(r => Object.keys(r.cost)))];
   const have = "§7You have: " + mats.map(k => `${NAMES[k]} §f${count(player, k)}§7`).join(", ");
-  const form = new ActionFormData().title(tab.name).body(have + (message ? "\n\n" + message : ""));
+  const form = new ActionFormData().title(tab.name).body(have + (tab.recipes[0].ammo && benchNear(player) ? "\n§bPowered bench: twice as much" : "") + (message ? "\n\n" + message : ""));
   for (const r of tab.recipes) form.button(`${canMake(player, r) ? "" : "§8"}${r.label}\n§8${cost(r)}`, r.icon);
   form.button("Back");
   const res = await form.show(player);
@@ -55,12 +56,12 @@ async function openTab(player, block, tab, message) {
 /** Makes one batch and returns the line to show. */
 export function craft(player, r) {
   if (!canMake(player, r)) { player.playSound("random.click", { pitch: 0.6 }); return `§cNot enough. ${made(r)} needs ${cost(r)}`; }
-  const good = lucky(player, { building: "double", scavenging: "salvage", mechanics: "save" }[r.skill]), twice = good && r.skill !== "mechanics";
+  const good = lucky(player, { building: "double", scavenging: "salvage", mechanics: "save" }[r.skill]), twice = good && r.skill !== "mechanics", times = (twice ? 2 : 1) * (r.ammo && benchNear(player) ? POWER.ammo.times : 1);
   if (!good || twice) for (const [k, n] of Object.entries(r.cost)) take(player, k, n);
-  give(player, r.item, r.n * (twice ? 2 : 1));
+  give(player, r.item, r.n * times);
   gain(player, r.skill, r.xp);
   player.playSound("smithing_table.use");
-  return twice ? `§aMade ${made({ item: r.item, n: r.n * 2 })}, twice as much` : `§aMade ${made(r)}${good ? " and kept the materials" : ""}`;
+  return twice ? `§aMade ${made({ item: r.item, n: r.n * 2 })}, twice as much` : `§aMade ${made({ item: r.item, n: r.n * times })}${good ? " and kept the materials" : ""}`;
 }
 
 export const benchComponent = {

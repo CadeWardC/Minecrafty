@@ -8,6 +8,7 @@ give @s minecraft:music_disc_5[minecraft:item_name={"text": "Power Cable"},minec
 execute if score #lucky wl.v matches 1 run give @s minecraft:music_disc_5[minecraft:item_name={"text": "Power Cable"},minecraft:item_model="wl:cable",minecraft:lore=[{"text": "Tap one machine, then the next. Reaches 16 blocks", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "cable"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 2
 data modify storage wl:ui d.msg set value "Made Power Cable x2"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Power Cable x4, twice as much"
+
 scoreboard players set #xp wl.v 2
 function wl:skill/gain_building
 data modify storage wl:ui d.col set value "green"

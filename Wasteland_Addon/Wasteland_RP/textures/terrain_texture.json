@@ -255,6 +255,114 @@
     },
     "wl_post_3": {
       "textures": "textures/blocks/wl/post_3"
+    },
+    "wl_belt": {
+      "textures": "textures/blocks/wl/belt"
+    },
+    "wl_belt_1": {
+      "textures": "textures/blocks/wl/belt_1"
+    },
+    "wl_belt_2": {
+      "textures": "textures/blocks/wl/belt_2"
+    },
+    "wl_belt_3": {
+      "textures": "textures/blocks/wl/belt_3"
+    },
+    "wl_fuses": {
+      "textures": "textures/blocks/wl/fuses"
+    },
+    "wl_fuses_1": {
+      "textures": "textures/blocks/wl/fuses_1"
+    },
+    "wl_fuses_2": {
+      "textures": "textures/blocks/wl/fuses_2"
+    },
+    "wl_fuses_3": {
+      "textures": "textures/blocks/wl/fuses_3"
+    },
+    "wl_fuses_on": {
+      "textures": "textures/blocks/wl/fuses_on"
+    },
+    "wl_fuses_on_1": {
+      "textures": "textures/blocks/wl/fuses_on_1"
+    },
+    "wl_fuses_on_2": {
+      "textures": "textures/blocks/wl/fuses_on_2"
+    },
+    "wl_fuses_on_3": {
+      "textures": "textures/blocks/wl/fuses_on_3"
+    },
+    "wl_gate": {
+      "textures": "textures/blocks/wl/gate"
+    },
+    "wl_gate_1": {
+      "textures": "textures/blocks/wl/gate_1"
+    },
+    "wl_gate_2": {
+      "textures": "textures/blocks/wl/gate_2"
+    },
+    "wl_gate_3": {
+      "textures": "textures/blocks/wl/gate_3"
+    },
+    "wl_siren": {
+      "textures": "textures/blocks/wl/siren"
+    },
+    "wl_siren_1": {
+      "textures": "textures/blocks/wl/siren_1"
+    },
+    "wl_siren_2": {
+      "textures": "textures/blocks/wl/siren_2"
+    },
+    "wl_siren_3": {
+      "textures": "textures/blocks/wl/siren_3"
+    },
+    "wl_siren_on": {
+      "textures": "textures/blocks/wl/siren_on"
+    },
+    "wl_siren_on_1": {
+      "textures": "textures/blocks/wl/siren_on_1"
+    },
+    "wl_siren_on_2": {
+      "textures": "textures/blocks/wl/siren_on_2"
+    },
+    "wl_siren_on_3": {
+      "textures": "textures/blocks/wl/siren_on_3"
+    },
+    "wl_tools": {
+      "textures": "textures/blocks/wl/tools"
+    },
+    "wl_tools_1": {
+      "textures": "textures/blocks/wl/tools_1"
+    },
+    "wl_tools_2": {
+      "textures": "textures/blocks/wl/tools_2"
+    },
+    "wl_tools_3": {
+      "textures": "textures/blocks/wl/tools_3"
+    },
+    "wl_plate": {
+      "textures": "textures/blocks/wl/plate"
+    },
+    "wl_plate_1": {
+      "textures": "textures/blocks/wl/plate_1"
+    },
+    "wl_plate_2": {
+      "textures": "textures/blocks/wl/plate_2"
+    },
+    "wl_plate_3": {
+      "textures": "textures/blocks/wl/plate_3"
+    },
+    "wl_jaws": {
+      "textures": "textures/blocks/wl/jaws"
+    },
+    "wl_jaws_1": {
+      "textures": "textures/blocks/wl/jaws_1"
+    },
+    "wl_jaws_2": {
+      "textures": "textures/blocks/wl/jaws_2"
+    },
+    "wl_jaws_3": {
+      "textures": "textures/blocks/wl/jaws_3"
     }
   }
 }

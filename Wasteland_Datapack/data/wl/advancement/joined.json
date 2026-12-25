@@ -24,7 +24,9 @@
       "wl:rubber_smelting_old_tire",
       "wl:rubber_blasting_old_tire",
       "wl:silicon_smelting_silicon_mix",
-      "wl:silicon_blasting_silicon_mix"
+      "wl:silicon_blasting_silicon_mix",
+      "wl:steel_smelting_metal_dust",
+      "wl:steel_blasting_metal_dust"
     ]
   }
 }

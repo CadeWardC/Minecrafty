@@ -31,6 +31,8 @@ def build(B):
     execute if score #tick {V} matches 6 run function wl:undead/devices
     execute if score #tick {V} matches 11 run function wl:undead/devices
     execute if score #tick {V} matches 16 run function wl:undead/devices
+    execute if score #tick {V} matches 4 run function wl:power/gates
+    execute if score #tick {V} matches 14 run function wl:power/gates
     """)
     fn("undead/half", f"""
     execute store result score #grief {V} run gamerule mob_griefing
@@ -143,7 +145,7 @@ def build(B):
     scoreboard players operation @s wl.x -= #x {V}
     scoreboard players operation @s wl.y -= #y {V}
     scoreboard players operation @s wl.z -= #z {V}
-    execute if score #grief {V} matches 1 if score @s wl.x matches -3..3 if score @s wl.y matches -3..3 if score @s wl.z matches -3..3 run function wl:mob/dig
+    execute if score #grief {V} matches 1 if entity @s[tag=!wl.tread] if score @s wl.x matches -3..3 if score @s wl.y matches -3..3 if score @s wl.z matches -3..3 run function wl:mob/dig
     scoreboard players operation @s wl.x = #x {V}
     scoreboard players operation @s wl.y = #y {V}
     scoreboard players operation @s wl.z = #z {V}
@@ -189,7 +191,7 @@ def build(B):
     fn("mob/try", f"""
     execute if score #dug {V} matches 1 run return 0
     execute if block ~ ~ ~ #wl:walk_through run return 0
-    execute if block ~ ~ ~ #wl:unbreakable align xyz positioned ~.5 ~.5 ~.5 unless entity @e[type=minecraft:item_display,tag=wl.d_fence,distance=..0.4] run return 0
+    execute if block ~ ~ ~ #wl:unbreakable align xyz positioned ~.5 ~.5 ~.5 unless entity @e[type=minecraft:item_display,tag=wl.d_fence,distance=..0.4] unless entity @e[type=minecraft:item_display,tag=wl.d_gate,distance=..0.4] run return 0
     execute if entity @s[tag=wl.bomber,tag=!wl.boomed] run return run function wl:mob/bomber_stuck
     scoreboard players set #dug {V} 1
     execute align xyz positioned ~.5 ~.5 ~.5 run function wl:mob/hit_block
@@ -331,6 +333,7 @@ def build(B):
     # ------------------------------------------------------------ hordes
     fn("undead/second", f"""
     function wl:night/clock
+    execute as @a[scores={{wl.near=1..}}] at @s run function wl:horde/wait
     execute store result score #diff {V} run difficulty
     execute if score #diff {V} matches 0 run return 0
     execute unless entity @a[{ALIVE},predicate=wl:overworld] run return 0
@@ -350,7 +353,7 @@ def build(B):
     execute as @r[{ALIVE},predicate=wl:overworld,tag=!wl.horded] at @s run function wl:horde/pick
     execute if score #packs {V} matches 1.. if entity @a[{ALIVE},predicate=wl:overworld,tag=!wl.horded] run function wl:horde/next
     """)
-    fn("horde/pick", f"tag @a[distance=..{HORDE['near']}] add wl.horded\nfunction wl:horde/start")
+    fn("horde/pick", f"tag @a[distance=..{HORDE['near']}] add wl.horded\nfunction wl:horde/bring")
     for root, key in (("", "condition"), (OV + "/", "type")): w(DP, f"{root}data/wl/predicate/overworld.json", {key: "minecraft:location_check", "predicate": {"dimension": "minecraft:overworld"}})
     fn("horde/start", f"""
     # run as a player: a pack gathers {HORDE['distance']} blocks away and comes for them
@@ -418,7 +421,7 @@ def build(B):
         if k == "turret": model = model.replace("wl:turret", "wl:empty")          # light can't reach inside a barrel, so its casing is a model of its own, hung from above
         fn(f"dev/put_{k}", f"execute unless block ~ ~ ~ #minecraft:replaceable run return run {fall(k)}\n{ground}setblock ~ ~ ~ minecraft:{d['java']}" + ('{CustomName:"Auto Turret: put in Pistol Ammo"}' if k == "turret" else "") + f"\n{model}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.hp {d['hp']}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.pw 0\n" + (f"execute as @e[type=minecraft:item_display,tag=wl.new,distance=..1] at @s run function wl:power/new_{k}\n" if "power" in d else "") + "tag @e[type=minecraft:item_display,tag=wl.new,distance=..1] remove wl.new\n"
             + ('summon minecraft:item_display ~ ~1.5 ~ {Tags:["wl.head"],teleport_duration:3,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret_head"}},item_display:"none"}\nsummon minecraft:item_display ~ ~1.05 ~ {Tags:["wl.head","wl.shell"],item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.55f,0f],scale:[1.004f,1.004f,1.004f]}}\n' if k == "turret" else "") + "playsound minecraft:block.anvil.place block @a ~ ~ ~ .4 1.6")
-    fn("dev/tick", "\n".join(f"execute if entity @s[tag=wl.d_{k}] unless block ~ ~ ~ minecraft:{d['java']} run return run function wl:dev/mined_{k}" for k, d in DEVICES.items()) + "\nscoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1\nexecute if score @s wl.pw matches 1.. run return 0\n" + "\n".join(f"execute if entity @s[tag=wl.d_{k}] run function wl:dev/{k}" for k in ("spikes", "wire", "mine", "turret", "fence", "spotlight")))
+    fn("dev/tick", "\n".join(f"execute if entity @s[tag=wl.d_{k}] unless block ~ ~ ~ minecraft:{d['java']} {'unless block ~ ~ ~ minecraft:light ' if k == 'gate' else ''}run return run function wl:dev/mined_{k}" for k, d in DEVICES.items()) + "\nscoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1\nexecute if score @s wl.pw matches 1.. run return 0\n" + "\n".join(f"execute if entity @s[tag=wl.d_{k}] run function wl:dev/{k}" for k in ("spikes", "wire", "mine", "turret", "treadmill", "fence", "spotlight")))
     clean = lambda k, d: f'kill @e[type=minecraft:item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:{d["java"]}"}}}}]\n' + ("kill @e[type=minecraft:item_display,tag=wl.head,distance=..1.1]\n" if k == "turret" else "")
     for k, d in DEVICES.items():
         bye = "function wl:power/gone\n" if "power" in d or k == "turret" else ""
@@ -426,7 +429,7 @@ def build(B):
         fn(f"dev/gone_{k}", "setblock ~ ~ ~ minecraft:air destroy\n" + clean(k, d) + bye + "playsound minecraft:entity.zombie.break_wooden_door hostile @a ~ ~ ~ 1 .8\nkill @s")
         if not d["floor"]:
             me = "@e[type=minecraft:item_display,tag=wl.shell,distance=..1.1,limit=1,sort=nearest]" if k == "turret" else "@s"
-            both_looks = lambda on: "\n".join(f'execute if entity @s[tag={"" if on else "!"}wl.on] if score #s {V} matches {i} run data modify entity @s item.components."minecraft:item_model" set value "wl:{k}{"_on" if on else ""}{f"_{i}" if i else ""}"' for i in range(4))
+            tagged = "wl.open" if k == "gate" else "wl.on"; both_looks = lambda on: "\n".join(f'execute if entity @s[tag={"" if on else "!"}{tagged}] if score #s {V} matches {i} run data modify entity @s item.components."minecraft:item_model" set value "wl:{k}{"_on" if on else ""}{f"_{i}" if i else ""}"' for i in range(4))
             if "power" in d: fn(f"dev/look_{k}", f"scoreboard players set #s {V} 0\n" + "\n".join(f"execute if score @s wl.hp matches ..{d['hp'] * f // 100} run scoreboard players set #s {V} {i}" for i, f in ((1, 75), (2, 50), (3, 25))) + "\n" + both_looks(True) + "\n" + both_looks(False)); continue
             fn(f"dev/look_{k}", f"scoreboard players set #s {V} 0\n" + "\n".join(f"execute if score @s wl.hp matches ..{d['hp'] * f // 100} run scoreboard players set #s {V} {i}" for i, f in ((1, 75), (2, 50), (3, 25))) + f'\ndata modify entity {me} item.components."minecraft:item_model" set value "wl:{k}"\n' + "\n".join(f'execute if score #s {V} matches {i} run data modify entity {me} item.components."minecraft:item_model" set value "wl:{k}_{i}"' for i in (1, 2, 3)))
     fn("dev/hurt", f"scoreboard players operation @s wl.hp -= #pow {V}\nfunction wl:dev/check")
@@ -454,7 +457,7 @@ def build(B):
     {"execute if entity @s[tag=wl.on] run return run function wl:dev/strong" if name == "turret" else ""}
     execute unless items block ~ ~ ~ container.* {ammo} run return 0
     scoreboard players set #shot {V} 0
-    execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,distance=..{X['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_{name}
+    execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,tag=!wl.tread,distance=..{X['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_{name}
     execute if score #shot {V} matches 0 run return 0
     scoreboard players set @s wl.pw {rest}
     function wl:dev/take_round
@@ -547,7 +550,7 @@ def build(B):
     for i in range(10): put(f"crack_{i}", {"parent": "minecraft:block/block", "textures": {"particle": f"wl:block/crack_{i}", "c": f"wl:block/crack_{i}"}, "elements": [{"from": [-.06] * 3, "to": [16.06] * 3, "faces": {f: {"texture": "#c", "uv": [0, 0, 16, 16]} for f in ("north", "south", "east", "west", "up", "down")}}]})
     import guns
     guns.write_sounds(os.path.join(RP, "assets/wl/sounds"), U.sounds())
-    label = dict(scream="Screamer screams", roar="Tank roars", horde="Horde howls", turret="Turret fires")
+    label = dict(scream="Screamer screams", roar="Tank roars", horde="Horde howls", turret="Turret fires", alarm="Alarm rings")
     p = os.path.join(RP, "assets/wl/sounds.json"); s = json.load(open(p)); s.update({k: {"subtitle": f"subtitles.wl.{k}", "sounds": [f"wl:{k}"]} for k in label}); w(RP, "assets/wl/sounds.json", s)
     p = os.path.join(RP, "assets/wl/lang/en_us.json"); s = json.load(open(p)); s.update({f"subtitles.wl.{k}": v for k, v in label.items()})
     for t, v in dict(nudge="died", acid="was melted by acid", rock="was hit by a rock", blast="was blown up", trap="died in a trap").items(): s[f"death.attack.wl.{t}"] = f"%1$s {v}"; s[f"death.attack.wl.{t}.player"] = f"%1$s {v} fighting %2$s"

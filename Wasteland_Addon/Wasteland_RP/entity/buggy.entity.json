@@ -7,21 +7,26 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/wl/buggy"
+        "default": "textures/entity/wl/buggy",
+        "more": "textures/entity/wl/buggy_more"
       },
       "geometry": {
-        "default": "geometry.wl_buggy"
+        "default": "geometry.wl_buggy",
+        "more": "geometry.wl_buggy_more"
       },
       "animations": {
-        "roll": "animation.wl_car.roll"
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.aim"
       },
       "scripts": {
         "animate": [
-          "roll"
+          "roll",
+          "aim"
         ]
       },
       "render_controllers": [
-        "controller.render.wl_simple"
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
       ]
     }
   }

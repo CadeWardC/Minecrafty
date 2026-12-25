@@ -8,6 +8,7 @@ give @s minecraft:music_disc_5[minecraft:item_name={"text": "Gun Barrel"},minecr
 
 data modify storage wl:ui d.msg set value "Made Gun Barrel"
 execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Gun Barrel and kept the materials"
+
 scoreboard players set #xp wl.v 6
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"

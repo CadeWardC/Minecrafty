@@ -1,7 +1,7 @@
 scoreboard players operation #use wl.v = @s wl.use
 scoreboard players set @s wl.use 0
-execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] run dialog clear @s
-execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] run return run title @s actionbar {"text": "You need to be next to a gunsmithing bench", "color": "red"}
+execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run dialog clear @s
+execute unless entity @e[type=interaction,tag=wl.bench,distance=..8] unless entity @e[type=item_display,tag=wl.d_power_bench,distance=..8] run return run title @s actionbar {"text": "You need to be next to a gunsmithing bench", "color": "red"}
 data modify storage wl:ui d.msg set value " "
 data modify storage wl:ui d.col set value "gray"
 execute if score #use wl.v matches 1 run function wl:bench/main
@@ -58,11 +58,11 @@ execute if score #use wl.v matches 142 run function wl:bench/craft_42
 execute if score #use wl.v matches 143 run function wl:bench/craft_43
 execute if score #use wl.v matches 144 run function wl:bench/craft_44
 execute if score #use wl.v matches 145 run function wl:bench/craft_45
+execute if score #use wl.v matches 9 run function wl:bench/tab_7
 execute if score #use wl.v matches 146 run function wl:bench/craft_46
 execute if score #use wl.v matches 147 run function wl:bench/craft_47
 execute if score #use wl.v matches 148 run function wl:bench/craft_48
 execute if score #use wl.v matches 149 run function wl:bench/craft_49
-execute if score #use wl.v matches 9 run function wl:bench/tab_7
 execute if score #use wl.v matches 150 run function wl:bench/craft_50
 execute if score #use wl.v matches 151 run function wl:bench/craft_51
 execute if score #use wl.v matches 152 run function wl:bench/craft_52
@@ -75,6 +75,19 @@ execute if score #use wl.v matches 157 run function wl:bench/craft_57
 execute if score #use wl.v matches 158 run function wl:bench/craft_58
 execute if score #use wl.v matches 159 run function wl:bench/craft_59
 execute if score #use wl.v matches 160 run function wl:bench/craft_60
+execute if score #use wl.v matches 11 run function wl:bench/tab_9
+execute if score #use wl.v matches 161 run function wl:bench/craft_61
+execute if score #use wl.v matches 162 run function wl:bench/craft_62
+execute if score #use wl.v matches 163 run function wl:bench/craft_63
+execute if score #use wl.v matches 164 run function wl:bench/craft_64
+execute if score #use wl.v matches 165 run function wl:bench/craft_65
+execute if score #use wl.v matches 166 run function wl:bench/craft_66
+execute if score #use wl.v matches 167 run function wl:bench/craft_67
+execute if score #use wl.v matches 12 run function wl:bench/tab_10
+execute if score #use wl.v matches 168 run function wl:bench/craft_68
+execute if score #use wl.v matches 169 run function wl:bench/craft_69
+execute if score #use wl.v matches 170 run function wl:bench/craft_70
+execute if score #use wl.v matches 171 run function wl:bench/craft_71
 execute if score #use wl.v matches 50 run function wl:bench/fit
 execute if score #use wl.v matches 51 run function wl:bench/fit_red_dot
 execute if score #use wl.v matches 52 run function wl:bench/fit_scope

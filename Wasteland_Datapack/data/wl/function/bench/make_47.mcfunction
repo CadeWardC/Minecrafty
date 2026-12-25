@@ -4,12 +4,13 @@ execute store result score #r wl.v run random value 1..1000
 scoreboard players set #lucky wl.v 0
 execute if score #r wl.v <= #m wl.v run scoreboard players set #lucky wl.v 1
 execute if score #lucky wl.v matches 0 run function wl:bench/pay_47
-give @s minecraft:music_disc_5[minecraft:item_name={"text": "Car Battery"},minecraft:item_model="wl:battery",minecraft:lore=[{"text": "Vehicle part", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "battery"},minecraft:max_stack_size=16,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+give @s minecraft:bat_spawn_egg[minecraft:item_name={"text": "Scrap Buggy"},minecraft:item_model="wl:buggy_item",minecraft:lore=[{"text": "2 seats, fast and light", "color": "gray", "italic": false}, {"text": "Place it, fill it with a Fuel Can, right-click to get in", "color": "gray", "italic": false}],minecraft:rarity="common",minecraft:custom_data={"wl": "buggy"},minecraft:max_stack_size=1,minecraft:entity_data={"id": "minecraft:marker", "Tags": ["wl.put_car", "wl.k_buggy"], "data": {"hp": 150, "fuel": 0}}] 1
 
-data modify storage wl:ui d.msg set value "Made Car Battery"
-execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Car Battery and kept the materials"
-scoreboard players set #xp wl.v 6
+data modify storage wl:ui d.msg set value "Made Scrap Buggy"
+execute if score #lucky wl.v matches 1 run data modify storage wl:ui d.msg set value "Made Scrap Buggy and kept the materials"
+
+scoreboard players set #xp wl.v 43
 function wl:skill/gain_mechanics
 data modify storage wl:ui d.col set value "green"
 playsound minecraft:block.smithing_table.use block @a ~ ~ ~ .8 1
-function wl:bench/tab_6
+function wl:bench/tab_7
