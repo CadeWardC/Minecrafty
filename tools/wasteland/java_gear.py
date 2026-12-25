@@ -26,11 +26,37 @@ def build(B):
         tag {NEW} remove wl.new
         """)
         steps = [round(.4 * i, 2) for i in range(1, int(d["speed"] / .4) + 1)] + [d["speed"]]
-        fn(f"bomb/fly_{k}", lines(lambda s: f"execute unless block ^ ^ ^{s} #wl:bullet_pass positioned ^ ^ ^{round(s - .4, 2)} run return run function wl:bomb/land_{k}", steps) + "\n" + lines(lambda s: f"execute positioned ^ ^ ^{s} positioned ~ ~-.9 ~ if entity @e[type=#wl:hostile,distance=..1.2] positioned ~ ~.9 ~ run return run function wl:bomb/land_{k}", [round(d["speed"] / 2, 2), d["speed"]] if d["speed"] > 1 else [d["speed"]]) + f"""
+        fn(f"bomb/fly_{k}", lines(lambda s: f"execute unless block ^ ^ ^{s} #wl:bullet_pass positioned ^ ^ ^{round(s - .4, 2)} run return run function wl:bomb/{'arm' if 'fuse' in d else 'land'}_{k}", steps) + "\n" + lines(lambda s: f"execute positioned ^ ^ ^{s} positioned ~ ~-.9 ~ if entity @e[type=#wl:hostile,distance=..1.2] positioned ~ ~.9 ~ run return run function wl:bomb/{'arm' if 'fuse' in d else 'land'}_{k}", [round(d["speed"] / 2, 2), d["speed"]] if d["speed"] > 1 else [d["speed"]]) + f"""
         execute store result score #p {V} run data get entity @s Rotation[1]
         execute if score #p {V} matches ..{int(88 - d['drop'])} run return run tp @s ^ ^ ^{d['speed']} ~ ~{d['drop']}
         tp @s ^ ^ ^{d['speed']}
         """)
+        # it lies there, beeps quicker and quicker, zombies run to it, then it goes off. A bat nobody can see is what they are after: they need something alive
+        if "fuse" in d:
+            fn(f"bomb/arm_{k}", f"""
+            tag @s add wl.armed
+            scoreboard players set @s wl.age {d['fuse']}
+            tp @s ~ ~ ~ ~ 0
+            summon minecraft:bat ~ ~ ~ {{Tags:["wl.lure"],NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:20f,DeathLootTable:"minecraft:empty",active_effects:[{{id:"minecraft:invisibility",amplifier:0b,duration:-1,show_particles:0b}},{{id:"minecraft:resistance",amplifier:127b,duration:-1,show_particles:0b}}]}}
+            """)
+            fn(f"bomb/fuse_{k}", f"""
+            execute if score @s wl.age matches ..0 run kill @e[type=minecraft:bat,tag=wl.lure,distance=..2]
+            execute if score @s wl.age matches ..0 run return run function wl:bomb/land_{k}
+            execute if block ~ ~-.4 ~ #wl:bullet_pass run tp @s ~ ~-.4 ~
+            execute unless block ~ ~-.4 ~ #wl:bullet_pass if block ~ ~-.15 ~ #wl:bullet_pass run tp @s ~ ~-.1 ~
+            execute at @s run tp @e[type=minecraft:bat,tag=wl.lure,distance=..2,limit=1,sort=nearest] ~ ~ ~
+            scoreboard players set #12 {V} 12
+            scoreboard players operation #r {V} = @s wl.age
+            execute if score @s wl.age matches 51.. run scoreboard players operation #r {V} %= #12 {V}
+            execute if score @s wl.age matches 21..50 run scoreboard players operation #r {V} %= #6 {V}
+            execute if score @s wl.age matches ..20 run scoreboard players operation #r {V} %= #3 {V}
+            execute if score #r {V} matches 0 run playsound minecraft:block.note_block.bit player @a ~ ~ ~ 2 2
+            execute if score #r {V} matches 0 run particle minecraft:dust{{color:[1f,.1f,.1f],scale:1.2f}} ~ ~.4 ~ .05 .05 .05 0 3
+            scoreboard players operation #r {V} = @s wl.age
+            scoreboard players operation #r {V} %= #10 {V}
+            execute if score #r {V} matches 0 as @e[type=#wl:diggers,tag=wl.z,tag=!wl.asleep,distance=..{d['lure']},limit={d['crowd']},sort=nearest] run function wl:bomb/lure
+            execute if score #r {V} matches 5 as @e[type=#wl:diggers,tag=wl.lured,distance=..{d['lure'] + 6}] run function wl:bomb/lured
+            """)
         burns = "last" in d
         fn(f"bomb/land_{k}", f"""
         scoreboard players operation #pid {V} = @s wl.pid
@@ -71,8 +97,23 @@ def build(B):
     $damage @s $(n) wl:blast
     """)
     F = BOMBS["molotov"]
+    # a zombie hears the beeping. mob/think leaves it alone while it has the tag
+    # whoever it is after has to go out of its mind first: for a moment it sees nothing, then the bat is what hurt it
+    fn("bomb/lure", f"""
+    effect give @s minecraft:speed 1 1 true
+    execute if entity @s[tag=!wl.lured] run attribute @s minecraft:follow_range base set 0
+    tag @s add wl.lured
+    """)
+    fn("bomb/lured", f"""
+    scoreboard players set #seen {V} 0
+    execute on target if entity @s[type=minecraft:bat,tag=wl.lure] run scoreboard players set #seen {V} 1
+    execute if score #seen {V} matches 1 run return 0
+    attribute @s minecraft:follow_range base set 64
+    damage @s 0.01 wl:nudge by @e[type=minecraft:bat,tag=wl.lure,limit=1,sort=nearest]
+    """)
     fn("bomb/tick", f"""
     scoreboard players remove @s wl.age 1
+    """ + lines(lambda k: f"execute if entity @s[tag=wl.armed,tag=wl.b_{k}] run return run function wl:bomb/fuse_{k}", [k for k, d in BOMBS.items() if "fuse" in d]) + f"""
     execute if score @s wl.age matches ..0 run return run kill @s
     particle minecraft:smoke ~ ~ ~ 0 0 0 .01 1
     """ + lines(lambda k: f"execute if entity @s[tag=wl.b_{k}] run return run function wl:bomb/fly_{k}", BOMBS))

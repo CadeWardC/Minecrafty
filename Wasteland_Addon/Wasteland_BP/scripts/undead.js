@@ -201,8 +201,17 @@ export function hunt(e, time) {
   if (asleep(e)) return;
   const m = mind.get(e.id) ?? { chase: 0, wait: 0, at: e.location };
   mind.set(e.id, m);
-  if (!m.hunting) { m.hunting = true; attempt(() => e.triggerEvent("wl:hunt")); }
+  if (!m.hunting) { m.hunting = true; if (!m.lured) attempt(() => e.triggerEvent("wl:hunt")); }
   m.chase = Math.max(m.chase, time);
+}
+/** Something that beeps is more interesting than anybody around, for so many ticks. */
+export function lure(e, time) {
+  if (asleep(e) || !MOBS[e.typeId]) return;
+  const m = mind.get(e.id) ?? { chase: 0, wait: 0, at: e.location };
+  mind.set(e.id, m);
+  if (!m.lured) attempt(() => e.triggerEvent("wl:lure"));
+  attempt(() => e.addEffect("speed", 20, { amplifier: 1, showParticles: false }));
+  m.lured = system.currentTick + time + 5;
 }
 
 function think(e) {
@@ -210,6 +219,11 @@ function think(e) {
   if (!m) mind.set(e.id, m = { chase: 0, wait: 0, at: e.location });
   m.seen = system.currentTick;
   if (asleep(e)) return;
+  if (m.lured) {
+    if (m.lured > m.seen) return;
+    m.lured = 0;
+    if (m.hunting) attempt(() => e.triggerEvent("wl:hunt")); else calm(e);
+  }
   if (m.wait > 0) m.wait--;
   if (m.chase > 0 && --m.chase === 0) { m.hunting = false; calm(e); return; }
   const reach = RULES.night.sight[+dark], target = playersNear(e.dimension, e.location, m.hunting ? 64 : reach).find(p => m.hunting || dist(e.location, p.location) <= reach * (1 - quiet(p)));

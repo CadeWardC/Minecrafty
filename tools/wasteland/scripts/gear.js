@@ -5,7 +5,7 @@ import { BOMBS, CAR_RULES, GUNS, HEARD, MOBS, PARTS, RULES } from "./config.js";
 import { heldGun, hurt } from "./guns.js";
 import { all, playersNear } from "./roster.js";
 import { gain } from "./skills.js";
-import { asleep, hunt, shock, unaware, wake } from "./undead.js";
+import { asleep, hunt, lure, passable, shock, unaware, wake } from "./undead.js";
 import { count, take, wall } from "./util.js";
 import { safe } from "./havens.js";
 
@@ -41,6 +41,7 @@ function toss(p, kind) {
 }
 function fly() {
   for (let i = flying.length - 1; i >= 0; i--) {
+    if (flying[i].fuse !== undefined) { if (tick(flying[i])) flying.splice(i, 1); continue; }
     const b = flying[i], d = BOMBS.kinds[b.kind], p = b.pitch * Math.PI / 180, y = b.yaw * Math.PI / 180, dir = { x: -Math.sin(y) * Math.cos(p), y: -Math.sin(p), z: Math.cos(y) * Math.cos(p) };
     const go = t => ({ x: b.at.x + dir.x * t, y: b.at.y + dir.y * t, z: b.at.z + dir.z * t });
     const stop = wall(b.dim, b.at, dir, d.speed), end = stop ? Math.max(0, stop.far - 0.2) : d.speed;
@@ -54,10 +55,27 @@ function fly() {
     if (stop && hit && dist(b.at, go(end)) > 0) b.at = go(Math.min(end, d.speed));
     b.pitch = Math.min(88, b.pitch + d.drop);
     if (!hit && --b.left > 0) { attempt(() => b.it.teleport(b.at)); if (system.currentTick % 2) attempt(() => b.dim.spawnParticle("minecraft:basic_smoke_particle", b.at)); continue; }
+    if (hit && d.fuse) { b.fuse = d.fuse; continue; }
     flying.splice(i, 1);
     attempt(() => b.it.remove());
     if (hit) attempt(() => land(b, d));
   }
+}
+/** It lies on the ground and beeps, quicker and quicker, and zombies run to it. True when it is over. */
+function tick(b) {
+  const d = BOMBS.kinds[b.kind], under = attempt(() => b.dim.getBlock({ x: b.at.x, y: b.at.y - 0.45, z: b.at.z })), n = b.fuse--;
+  if (under) b.at = { ...b.at, y: passable(under) ? b.at.y - 0.45 : under.location.y + 1.02 };
+  if (!b.it.isValid) { b.it = attempt(() => b.dim.spawnEntity("wl:" + b.kind + "_flying", b.at), b.it); }
+  attempt(() => b.it.teleport(b.at));
+  if (n % (n > 50 ? 12 : n > 20 ? 6 : 3) === 0) attempt(() => {
+    b.dim.playSound("note.bit", b.at, { volume: 2, pitch: 2 });
+    b.dim.spawnParticle("minecraft:redstone_wire_dust_particle", { x: b.at.x, y: b.at.y + 0.4, z: b.at.z });
+  });
+  if (n % 10 === 0) attempt(() => b.dim.getEntities({ location: b.at, maxDistance: d.lure, closest: d.crowd, families: ["wl_undead"] }).forEach(e => attempt(() => lure(e, n))));
+  if (n > 0) return false;
+  attempt(() => b.it.remove());
+  attempt(() => land(b, d));
+  return true;
 }
 function land(b, d) {
   const { dim, at } = b, by = b.by?.isValid ? b.by : undefined;

@@ -6,6 +6,7 @@ scoreboard players operation #r wl.v = @s wl.str
 scoreboard players operation #by wl.v = #rate wl.v
 scoreboard players operation #j wl.v = #swing wl.v
 scoreboard players set #k wl.v 6
+execute if entity @s[tag=wl.plane] run scoreboard players set #k wl.v 12
 function wl:car/ease
 scoreboard players operation @s wl.str = #r wl.v
 scoreboard players operation #by wl.v = #v wl.v

@@ -24,8 +24,9 @@ let drop, squad = new Set();
 export const theDrop = () => drop;
 const where = p => `§f${Math.round(flat(p.location, drop) / 10) * 10} blocks ${way(p.location, drop)}§7 of you (x ${drop.x}, z ${drop.z})`;
 
-export function callDrop(p, near = DROP.near, far = DROP.far) {
-  if (drop && !drop.done) return false;
+/** Sends one. `now` is for the test command: it doesn't wait for somebody to come close, and one that is still on its way makes room. */
+export function callDrop(p, near = DROP.near, far = DROP.far, now = false) {
+  if (drop && !drop.done && !(now && drop.stage === "far")) return false;
   for (let i = 0; i < 20; i++) {
     const a = Math.random() * Math.PI * 2, r = roll(near, far), at = { x: Math.floor(p.location.x + Math.cos(a) * r), z: Math.floor(p.location.z + Math.sin(a) * r), y: p.location.y };
     if (safe(ow(), at, 40)) continue;
@@ -33,6 +34,7 @@ export function callDrop(p, near = DROP.near, far = DROP.far) {
     drop = { ...at, stage: "far", until: system.currentTick + DROP.stay * 20 };
     tell(at, 400, q => `§6§lAir drop!§r§7 Supplies are coming down ${where(q)}. Raiders are after them too.`);
     for (const q of ow().getPlayers()) if (flat(q.location, at) < 400) q.playSound("wl.prop", { volume: 0.8 });
+    if (now) arrive();
     return true;
   }
   return false;
@@ -87,16 +89,19 @@ function looted(p, l) {
 // ---- the hunter ----
 let hunter, wreck;
 export const theHunter = () => hunter;
-export function callHunter(p) {
+/** `test` is for the command: it comes for somebody in Creative too. */
+export function callHunter(p, test = false) {
   if (hunter) return false;
-  const a = Math.random() * Math.PI * 2, x = p.location.x + Math.cos(a) * 38, z = p.location.z + Math.sin(a) * 38, g = ground(x, z);
+  // with a short simulation distance the land that far out isn't there: then it comes in closer
+  let x, z, g;
+  for (let i = 0; i < 12 && !g; i++) { const a = Math.random() * Math.PI * 2, r = [38, 30, 22][i >> 2]; x = p.location.x + Math.cos(a) * r; z = p.location.z + Math.sin(a) * r; g = ground(x, z); }
   if (!g) return false;
   const y = Math.min(300, Math.max(p.location.y + H.height, g.y) + 10), e = ow().spawnEntity("wl:hunter", { x, y, z }), now = system.currentTick;
-  hunter = { e, prey: p, side: Math.random() < 0.5 ? 1 : -1, seen: now, until: now + H.stay, next: now + 60, left: 0, sound: 0, was: e.location, up: 0 };
+  hunter = { e, test, prey: p, side: Math.random() < 0.5 ? 1 : -1, seen: now, until: now + H.stay, next: now + 60, left: 0, sound: 0, was: e.location, up: 0 };
   tell(p.location, 100, `§4A helicopter is hunting §f${p.name}§4. Shoot it down or hide inside!`);
   return true;
 }
-const fits = (p, at) => attempt(() => p.isValid && p.dimension.id === "minecraft:overworld" && fair(p) && !safe(p.dimension, p.location) && p.getComponent("minecraft:health").currentValue > 0 && flat(p.location, at) < 90, false);
+const fits = (p, at) => attempt(() => p.isValid && p.dimension.id === "minecraft:overworld" && (fair(p) || hunter?.test && hunter.prey === p) && !safe(p.dimension, p.location) && p.getComponent("minecraft:health").currentValue > 0 && flat(p.location, at) < 90, false);
 
 function seesPrey(from, p) {
   const to = p.getHeadLocation();

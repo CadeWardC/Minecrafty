@@ -17,7 +17,7 @@ MOBS = {
     "tank":     Z("Tank", 15, 200, .25, 12, 1.6, 8, [("scrap", 100, 8, 12), ("steel", 100, 4, 8)]),
 }
 assert sum(m["weight"] for m in MOBS.values()) == 1000
-SHIELD = dict(front=70, stun=5)                          # a riot shield stops bullets that come from this many degrees around the front, unless something stuns it (slowness, strength - 1)
+SHIELD = dict(front=85, stun=5)                          # a riot shield stops bullets that come from this many degrees around the front, unless something stuns it (slowness, strength - 1)
 AWAKE = dict(speed=.33, near=16)                          # a sleepwalker that a light hits, or that gets hurt
 SPIT = dict(low=4, high=22, wait=9, damage=2)            # distances in blocks, waits in half seconds
 ROCK = dict(low=7, high=24, wait=14, damage=8, dig=16)

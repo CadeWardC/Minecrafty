@@ -159,7 +159,16 @@ def build(B):
     scoreboard players set #drop_left {V} {D['stay']}
     execute as @a[{HOME}] at @s run function wl:drop/tell
     """)
-    call("drop/call", D["near"], 145, 65); call("airdrop", 45, 55, 10)       # the second one is for testing: function wl:airdrop
+    call("drop/call", D["near"], 145, 65); call("drop/close_by", 12, 18, 8)
+    # for testing: it comes at once and close by, in Creative too, and one that is still on its way makes room
+    peace = f"execute store result score #diff {V} run difficulty\nexecute if score #diff {V} matches 0 run return run tellraw @s {T('Not on Peaceful', 'red')}\nexecute if entity @s[tag=wl.safe] run return run tellraw @s {T('Not in a safe zone', 'red')}\nexecute unless dimension minecraft:overworld run return run tellraw @s {T('Only in the Overworld', 'red')}\n"
+    fn("airdrop", peace + f"""execute if score #drop {V} matches 1 run function wl:drop/clear
+    execute if score #drop {V} matches 2..3 run return run tellraw @s {T("There already is an air drop", "red")}
+    function wl:drop/close_by
+    execute store result storage wl:raid d.x int 1 run scoreboard players get #drop_x {V}
+    execute store result storage wl:raid d.z int 1 run scoreboard players get #drop_z {V}
+    function wl:drop/arrive with storage wl:raid d
+    """)
     fn("drop/find", f"""
     # how far and which way it is from here
     execute store result score #dx {V} run data get entity @s Pos[0]
@@ -297,8 +306,9 @@ def build(B):
     execute store result storage wl:raid h.yaw int 1 run random value 0..359
     function wl:hunter/spot with storage wl:raid h
     """)
-    fn("hunter", "# testing: sends the helicopter after you\nfunction wl:hunter/call")
-    fn("hunter/spot", "$execute rotated $(yaw) 0 positioned ^ ^ ^38 positioned ~ ~23 ~ if loaded ~ ~ ~ run function wl:hunter/start")
+    fn("hunter", "# testing: sends the helicopter after you, in Creative too\n" + peace + "tag @a remove wl.htest\ntag @s add wl.htest\nfunction wl:hunter/call")
+    # land that far out may not be loaded: then it comes in closer
+    fn("hunter/spot", "\n".join(f"$execute rotated $(yaw) 0 positioned ^ ^ ^{r} positioned ~ ~23 ~ if loaded ~ ~ ~ run return run function wl:hunter/start" for r in (38, 30, 22)))
     look = f'item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:hunter"}}}},item_display:"none",view_range:3f,transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,{C.CARS["heli"]["grow"] / 2}f,0f],scale:[{C.CARS["heli"]["grow"]}f,{C.CARS["heli"]["grow"]}f,{C.CARS["heli"]["grow"]}f]}}'
     fn("hunter/start", f"""
     execute unless block ~ ~ ~ #wl:bullet_pass positioned over motion_blocking positioned ~ ~8 ~ run return run function wl:hunter/make
@@ -337,7 +347,7 @@ def build(B):
     """)
     fn("hunter/bored", f"tellraw @a[{HOME}] {T('The helicopter gives up.', 'gray')}\nfunction wl:hunter/leave")
     fn("hunter/leave", f"scoreboard players set #hunter {V} 2\nscoreboard players set #h_left {V} 7")
-    fn("hunter/gone", f"execute as {HULL} at @s run function wl:hunter/away\nkill @s\nscoreboard players set #hunter {V} 0")
+    fn("hunter/gone", f"execute as {HULL} at @s run function wl:hunter/away\nkill @s\ntag @a remove wl.htest\nscoreboard players set #hunter {V} 0")
     fn("hunter/away", "tp @s ~ -600 ~\nkill @s")
     fn("hunter/tick", f"""
     execute if score #hunter {V} matches 3 run return run function wl:hunter/fall
@@ -347,7 +357,7 @@ def build(B):
     execute if score #h_sound {V} matches ..0 run scoreboard players set #h_sound {V} 14
     execute if score #h_smoke {V} matches 1 run particle minecraft:campfire_cosy_smoke ~ ~1.6 ~ .3 .1 .3 .01 1 force
     execute if score #hunter {V} matches 2 run return run function wl:hunter/climb
-    execute unless entity @e[type=minecraft:player,tag=wl.hprey,{ALIVE},distance=..90] run function wl:hunter/switch
+    execute unless entity @e[type=minecraft:player,tag=wl.hprey,{ALIVE},distance=..90] unless entity @e[type=minecraft:player,tag=wl.hprey,tag=wl.htest,tag=!wl.safe,gamemode=creative,distance=..90] run function wl:hunter/switch
     execute if score #hunter {V} matches 2 run return 0
     execute facing entity {prey} feet rotated ~ 0 run function wl:hunter/move
     scoreboard players remove #h_wait {V} 1

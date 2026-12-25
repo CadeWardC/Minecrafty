@@ -23,7 +23,7 @@ def build(B):
     team modify wl.car collisionRule never
     data modify storage wl:car sin set value [I;{sines}]
     scoreboard players add #cars {V} 0
-    """ + f"scoreboard players set #tilt {V} {F['tilt']}\nscoreboard players set #slope {V} {F['slope']}\nscoreboard players set #dive {V} {F['dive']}\nscoreboard players set #hug {V} {F['hug']}\nscoreboard players set #rise {V} {F['rise']}\nscoreboard players set #flare {V} {F['flare']}\n" + lines(lambda n: f"scoreboard players set #{n} {V} {n}", sorted({-1, 2, 3, 4, 5, 6, 8, 20, 60, 72, 93, 100, 400, 573, 900, 1000, 3600, C.ROLL, C.GRIP, 55})))
+    """ + f"scoreboard players set #{F['mild']} {V} {F['mild']}\nscoreboard players set #tilt {V} {F['tilt']}\nscoreboard players set #slope {V} {F['slope']}\nscoreboard players set #dive {V} {F['dive']}\nscoreboard players set #hug {V} {F['hug']}\nscoreboard players set #rise {V} {F['rise']}\nscoreboard players set #flare {V} {F['flare']}\n" + lines(lambda n: f"scoreboard players set #{n} {V} {n}", sorted({-1, 2, 3, 4, 5, 6, 8, 20, 60, 72, 93, 100, 400, 573, 900, 1000, 3600, C.ROLL, C.GRIP, 55})))
     fn("car/tick", f"""
     execute as @e[type=minecraft:marker,tag=wl.put_car] at @s run function wl:car/place
     execute as @e[type=minecraft:interaction,tag=wl.carbox] at @s run function wl:car/box
@@ -210,7 +210,7 @@ def build(B):
     execute store result score #look {V} run data get entity @s Rotation[0] 10
     execute store result score #lookp {V} run data get entity @s Rotation[1] 10
     """)
-    for k, d in kinds: fn(f"car/stats_{k}", lines(lambda n, v: f"scoreboard players set #{n} {V} {v}", dict(max=d["max"], accel=d["accel"], jerk=d["jerk"], brake=d["brake"], rate=d["turn"], swing=max(2, d["turn"] // 6), ram=d["ram"], full=d["hp"], weak=d["hp"] // 4, tank=d["can"] * d["cans"] * FUEL, can=d["can"] * FUEL, soft=C.BUMP["per"] if k in LAND else F["hurt"], hurts=C.BUMP["hurts"] if k in LAND else 300, free=C.BUMP["free"] if k in LAND else 200,
+    for k, d in kinds: fn(f"car/stats_{k}", lines(lambda n, v: f"scoreboard players set #{n} {V} {v}", dict(max=d["max"], accel=d["accel"], jerk=d["jerk"], brake=d["brake"], rate=int(d["turn"] * (F["bend"] if d["kind"] == "plane" else 1)), swing=max(1, d["turn"] // 15) if d["kind"] == "plane" else max(2, d["turn"] // 6), ram=d["ram"], full=d["hp"], weak=d["hp"] // 4, tank=d["can"] * d["cans"] * FUEL, can=d["can"] * FUEL, soft=C.BUMP["per"] if k in LAND else F["hurt"], hurts=C.BUMP["hurts"] if k in LAND else 300, free=C.BUMP["free"] if k in LAND else 200,
         **({} if k in LAND else dict(up=d.get("climb", 0), lift=d.get("lift", 0), ends=d.get("lift", 0) * 4 // 3, pull=d.get("pull", 0), stall=d.get("stall", 0), bank=(200 if d["kind"] == "heli" else 350) * 100 // d["turn"]))).items()) + ("" if k in AIR else "\nexecute if entity @s[tag=wl.u_armor_plates] run function wl:car/plated\nexecute if entity @s[tag=wl.u_spiked_ram] run function wl:car/rammer"))
     fn("car/stats", lines(lambda k: f"execute if entity @s[tag=wl.t_{k}] run function wl:car/stats_{k}", CARS))
     times = lambda n, f: f"scoreboard players set #k {V} {round(f * 100)}\nscoreboard players operation {n} {V} *= #k {V}\nscoreboard players operation {n} {V} /= #100 {V}\n"
@@ -259,6 +259,7 @@ def build(B):
     scoreboard players operation #max {V} < #a {V}
     """)
     # hardly turns when it crawls, and wider when it is fast
+    soften = lambda n, gap: f"scoreboard players set #t {V} 0\nexecute if score {n} {V} matches {gap + 1}.. run scoreboard players set #t {V} -{gap}\nexecute if score {n} {V} matches ..-{gap + 1} run scoreboard players set #t {V} {gap}\nexecute if score #t {V} matches 0 run scoreboard players set {n} {V} 0\nscoreboard players operation {n} {V} += #t {V}"
     fn("car/steer", f"""
     scoreboard players operation #a {V} = @s wl.spd
     execute if score #a {V} matches ..-1 run scoreboard players operation #a {V} *= #-1 {V}
@@ -277,7 +278,10 @@ def build(B):
     scoreboard players operation #to {V} %= #3600 {V}
     execute if score #to {V} matches 1800.. run scoreboard players operation #to {V} -= #3600 {V}
     execute unless score #to {V} matches -1000..1000 run scoreboard players set #to {V} 0
+    execute if entity @s[tag=wl.plane] run function wl:car/calm
     """)
+    # a plane flies straight on while its pilot looks a little to the side
+    fn("car/calm", soften("#to", F["calm"]))
     # turns by #to at most, or to the side of #turn. The turn builds up and fades out like everything else
     fn("car/wheel", f"""
     execute unless score #turn {V} matches 0 run scoreboard players operation #to {V} = #turn {V}
@@ -288,6 +292,7 @@ def build(B):
     scoreboard players operation #by {V} = #rate {V}
     scoreboard players operation #j {V} = #swing {V}
     scoreboard players set #k {V} 6
+    execute if entity @s[tag=wl.plane] run scoreboard players set #k {V} {F['ease_in']}
     function wl:car/ease
     scoreboard players operation @s wl.str = #r {V}
     scoreboard players operation #by {V} = #v {V}
@@ -597,7 +602,9 @@ def build(B):
     execute if score #gas {V} matches 0 run scoreboard players remove @s wl.spd {F['glide']}
     execute if score @s wl.spd > #max {V} run scoreboard players remove @s wl.spd 4
     scoreboard players operation #to {V} = #lookp {V}
-    execute if score #to {V} matches -40..40 run scoreboard players set #to {V} 0
+    {soften('#to', F['level'])}
+    scoreboard players operation #to {V} *= #{F['mild']} {V}
+    scoreboard players operation #to {V} /= #100 {V}
     execute if score #climb {V} matches 1 run scoreboard players set #to {V} -{F['jump']}
     execute if score #climb {V} matches -1 run scoreboard players set #to {V} {F['ease']}
     execute if score #to {V} matches ..-{F['up']} run scoreboard players set #to {V} -{F['up']}
@@ -610,7 +617,7 @@ def build(B):
     function wl:car/agility
     scoreboard players set #m {V} 1
     execute if score @s wl.pit matches 1.. if score #to {V} < @s wl.pit run function wl:car/save
-    {ease('wl.pit', 'wl.rate', '#n', '#m', F['settle'])}
+    {ease('wl.pit', 'wl.rate', '#n', '#m', F['ease_in'])}
     # downhill it gains speed, uphill it loses some
     scoreboard players operation #a {V} = @s wl.pit
     scoreboard players operation #a {V} *= #slope {V}

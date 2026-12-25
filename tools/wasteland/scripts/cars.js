@@ -76,9 +76,9 @@ export const angle = a => ((a + 1800) % 3600 + 3600) % 3600 - 1800;
 /** How far it can turn in a tick: hardly when it crawls, and wider when it is fast. */
 export const grip = (v, turn) => Math.floor(Math.abs(v) > R.grip ? turn * R.grip / Math.abs(v) : Math.min(turn, Math.abs(v) / 6));
 /** Turns towards an angle that is `a` away. The turn builds up and fades out like everything else. Gives back how far it turned. */
-export function steer(s, a, rate, turn) {
+export function steer(s, a, rate, turn, swing = Math.max(2, Math.floor(turn / 6)), near = 6) {
   const o = { y: 0, r: s.str ?? 0 };
-  ease(o, "y", "r", a, rate, Math.max(2, Math.floor(turn / 6)), 6);
+  ease(o, "y", "r", a, rate, swing, near);
   s.str = o.r;
   s.yaw = angle(s.yaw + o.y);
   return o.y;

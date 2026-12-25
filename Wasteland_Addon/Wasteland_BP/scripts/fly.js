@@ -96,7 +96,7 @@ function fly(c) {
     if (ground) {
       pedals(s, "spd", push, max, d);
       if (s.spd > max) s.spd = Math.max(max, s.spd - R.soften);
-      if (s.spd !== 0 && driver) { const a = input.x ? -Math.sign(input.x) * 1000 : push ? angle(look.y * 10 - s.yaw) : 0; by = steer(s, Math.abs(a) > 1000 ? 0 : a, grip(s.spd, d.turn), d.turn); }
+      if (s.spd !== 0 && driver) by = bend(s, d, input, look, push !== 0, Math.floor(d.turn * F.bend));
       // fast enough and still holding forward: it lifts off by itself
       const self = push > 0 && !sink && down < 200 && s.wait === 0 && s.spd >= Math.min(d.stall + 150, max - 10);
       const pull = ok && s.spd >= d.stall && !sink && (climb || (down <= -50 && s.wait === 0) || self);
@@ -109,7 +109,7 @@ function fly(c) {
       else if (push < 0) s.spd -= F.airbrake;
       else if (push === 0) s.spd -= F.glide;
       if (s.spd > max) s.spd -= 4;
-      let to = Math.abs(down) <= 40 ? 0 : clamp(down, -F.up, F.down);
+      let to = clamp(Math.floor(soft(down, F.level) * F.mild / 100), -F.up, F.down);
       if (climb) to = -F.jump;
       if (sink) { to = F.ease; s.hop = 0; }
       if (s.hop > 0) { s.hop--; if (push > 0) to = Math.min(to, -100); }
@@ -118,9 +118,9 @@ function fly(c) {
       if (hp <= 0) to = F.down;
       if (ok && to > 0 && to <= F.ease) to = Math.min(to, 40 + F.flare * above(c));               // close to the ground it levels out by itself
       const save = s.pit > 0 && to < s.pit, by = agility(d, s);                                   // out of a dive is quicker
-      ease(s, "pit", "rate", to, save ? Math.floor(by * 1.5) : by, save ? 2 : 1, F.settle);
+      ease(s, "pit", "rate", to, save ? Math.floor(by * 1.5) : by, save ? 2 : 1, F.ease_in);
       s.spd = clamp(s.spd + s.pit * F.slope / 573, 0, (hp <= 0 ? 1000 : max) * F.dive / 100);
-      turn(input.x && ok ? -Math.sign(input.x) : 0);
+      by = bend(s, d, ok ? input : { x: 0, y: 0 }, look, !!driver, Math.floor(d.turn * F.bend));
     }
     s.hs = s.spd * Math.cos(rad(s.pit));
     if (ground && !s.off) s.vy = -80;
@@ -157,6 +157,18 @@ function fly(c) {
   if (driver && system.currentTick > (s.quiet ?? 0) && system.currentTick % 4 === 0 && !GUNS[hand(driver)?.typeId]) say(driver, hp <= 0 ? "§cBroken down. Fix it with a Repair Kit, steel or scrap" : gas <= 0 ? "§cOut of fuel. Get out and use a Fuel Can on it" : `${!heli && s.up && s.spd < d.stall ? "§c" : "§e"}${Math.round(v * 0.072)} km/h    §7Height §f${Math.floor(here.y)}    ${status(c)}${tail(driver)}`);
 }
 
+const soft = (v, gap) => Math.abs(v) <= gap ? 0 : v - Math.sign(v) * gap;
+/** Turns a plane. A thumb that pushes forward a little askew still flies straight, and how far it goes to the side counts. After a turn with the
+ *  stick it keeps going where it points until the pilot looks somewhere else: the view doesn't turn along. */
+function bend(s, d, input, look, looks, rate) {
+  const x = Math.abs(input.x), side = x < F.stick || x < Math.abs(input.y) * 0.6 ? 0 : Math.min(1, (x - F.stick) / F.stick) * Math.sign(input.x);
+  if (side) s.kept = look.y * 10;
+  else if (s.kept !== undefined && Math.abs(angle(look.y * 10 - s.kept)) > F.level) s.kept = undefined;
+  let a = side ? -side * 1000 : looks && s.kept === undefined ? angle(look.y * 10 - s.yaw) : 0;
+  if (!side) a = Math.abs(a) > 1000 ? 0 : soft(a, F.calm);
+  const most = Math.ceil(rate * (Math.abs(side) || 1));
+  return steer(s, a, s.up ? most : grip(s.spd, most), d.turn, Math.max(1, Math.floor(d.turn / 15)), F.ease_in);
+}
 /** How fast a plane's nose can turn: the faster it flies, the better it answers. */
 const agility = (d, s) => Math.max(F.slowest, Math.floor(d.pull * s.spd / 1000));
 /** Blocks to the ground, 7 when it is farther than that. */

@@ -6,5 +6,5 @@ scoreboard players add #yaw wl.v 900
 scoreboard players set #w wl.v 360
 scoreboard players operation #yaw wl.v %= #w wl.v
 # 0 = shot in the face, 180 = in the back
-execute if score #yaw wl.v matches ..70 run scoreboard players set #blocked wl.v 1
-execute if score #yaw wl.v matches 290.. run scoreboard players set #blocked wl.v 1
+execute if score #yaw wl.v matches ..85 run scoreboard players set #blocked wl.v 1
+execute if score #yaw wl.v matches 275.. run scoreboard players set #blocked wl.v 1

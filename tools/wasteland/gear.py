@@ -5,7 +5,7 @@ from PIL import Image
 # ---- things that are thrown or launched. speed in blocks a tick, drop = degrees the nose comes down every tick ----
 # near = damage within half the radius, far = the rest of it, self = what people take at most. Blocks and barricades are safe
 BOMBS = {
-    "pipe_bomb": dict(name="Pipe Bomb", tip="Throw it at a crowd. Blocks are safe", speed=.95, drop=2.6, radius=4.5, near=40, far=26, self=10, heard=48),
+    "pipe_bomb": dict(name="Pipe Bomb", tip="It lands, beeps, zombies run to it, then it blows up", fuse=120, lure=28, crowd=24, speed=.95, drop=2.6, radius=4.5, near=40, far=26, self=10, heard=48),
     "molotov":   dict(name="Firebomb", tip="Throw it. The ground burns for 8 seconds", speed=.95, drop=2.6, radius=2.8, last=16, hurt=2, burn=5, self=2, heard=16),
     "grenade":   dict(name="Grenade", tip="For the Grenade Launcher", speed=1.7, drop=1, radius=5, near=60, far=30, self=12, heard=48),
 }

@@ -29,9 +29,9 @@ CARS = {
                  seats=[(.38, .85, .75), (-.38, .85, .75)], trunks=[(0, .65, -1.2)], trunk_turn=0),
     "chopper": dict(zoom=7, kind="heli", name="Transport Helicopter", tip="6 seats, tough, carries a lot", hp=380, max=780, accel=9, brake=24, turn=40, ram=16, can=650, cans=5, climb=300, lift=8, hull=2.3, box=(2.8, 3), nose=3.0, grow=3.8,
                     seats=[(.48, .95, 1.75), (-.48, .95, 1.75), (.55, .95, .55), (-.55, .95, .55), (.55, .95, -.35), (-.55, .95, -.35)], trunks=[(.45, .6, -1.35), (-.45, .6, -1.35)], trunk_turn=0),
-    "plane": dict(zoom=4, kind="plane", name="Scrap Plane", tip="2 seats, the fastest way to travel", hp=160, max=1400, accel=10, brake=26, turn=30, ram=16, can=2200, cans=2, stall=520, pull=8, hull=2.0, box=(2.2, 2.3), nose=3.0, grow=3,
+    "plane": dict(zoom=4, kind="plane", name="Scrap Plane", tip="2 seats, the fastest way to travel", hp=160, max=1400, accel=10, brake=26, turn=30, ram=16, can=2200, cans=2, stall=520, pull=6, hull=2.0, box=(2.2, 2.3), nose=3.0, grow=3,
                   seats=[(0, .8, .25), (0, .8, -.85)], trunks=[(0, .5, -1.75)], trunk_turn=0),
-    "cargo": dict(zoom=10, kind="plane", name="Cargo Plane", tip="6 seats, carries a whole base", hp=420, max=1200, accel=7, brake=20, turn=19, ram=30, can=1200, cans=5, stall=560, pull=6, hull=2.4, box=(3, 3.2), nose=4.8, grow=4.6,
+    "cargo": dict(zoom=10, kind="plane", name="Cargo Plane", tip="6 seats, carries a whole base", hp=420, max=1200, accel=7, brake=20, turn=19, ram=30, can=1200, cans=5, stall=560, pull=5, hull=2.4, box=(3, 3.2), nose=4.8, grow=4.6,
                   seats=[(.5, 1.0, 3.2), (-.5, 1.0, 3.2), (.6, 1.0, 1.8), (-.6, 1.0, 1.8), (.6, 1.0, .7), (-.6, 1.0, .7)], trunks=[(.48, .7, -.7), (-.48, .7, -.7), (.48, .7, -1.6), (-.48, .7, -1.6)], trunk_turn=0),
 }
 for d in CARS.values(): d["jerk"] = math.ceil(d["accel"] / 12)      # how fast the acceleration itself builds up
@@ -62,6 +62,7 @@ FLY = dict(idle=300, taxi=120, top=300,                      # a hovering helico
            sink=250, soft_down=280, dead=450, wreck=900,                    # how fast it comes down with nobody in it, with a pilot at most, without fuel, broken
            flat=100, steep=450, tilt=120,                    # looking up or down less than this flies level; S while looking down more than this lands
            heave=70, up=350, down=550, jump=250, ease=110, drop=250, slope=16, airbrake=14, glide=4, dive=130,       # planes: how fast its way follows the nose, steepest climb and dive, climb with jump, come down with the down key (gentle enough to land with), nose when too slow, speed gained at 90 degrees down, S, drag, top speed in a dive in %
+           calm=50, bend=.7, level=80, mild=80, ease_in=12, stick=.35,       # planes answer gently: looking this far to the side or up and down still flies straight, share of the turn rate, how much of the rest of the look counts in %, how softly turns and the nose come to rest, how far a stick has to be pushed to the side
            hard=300, soft=200, hurt=5, land=5, boom=14, chute=2400)    # landing faster than hard costs (speed - soft) / land. Crashing costs (speed - 200) / hurt. boom = damage to everyone inside, chute = ticks of slow falling after jumping out
 
 # ---------------------------------------------------------------- shapes in pixels: x to the right, y up, the nose points at low z. (from, to, paint)

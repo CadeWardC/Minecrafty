@@ -3,7 +3,13 @@ execute if score #gas wl.v matches -1 run scoreboard players remove @s wl.spd 14
 execute if score #gas wl.v matches 0 run scoreboard players remove @s wl.spd 4
 execute if score @s wl.spd > #max wl.v run scoreboard players remove @s wl.spd 4
 scoreboard players operation #to wl.v = #lookp wl.v
-execute if score #to wl.v matches -40..40 run scoreboard players set #to wl.v 0
+scoreboard players set #t wl.v 0
+execute if score #to wl.v matches 81.. run scoreboard players set #t wl.v -80
+execute if score #to wl.v matches ..-81 run scoreboard players set #t wl.v 80
+execute if score #t wl.v matches 0 run scoreboard players set #to wl.v 0
+scoreboard players operation #to wl.v += #t wl.v
+scoreboard players operation #to wl.v *= #80 wl.v
+scoreboard players operation #to wl.v /= #100 wl.v
 execute if score #climb wl.v matches 1 run scoreboard players set #to wl.v -250
 execute if score #climb wl.v matches -1 run scoreboard players set #to wl.v 110
 execute if score #to wl.v matches ..-350 run scoreboard players set #to wl.v -350
@@ -20,7 +26,7 @@ scoreboard players operation #v wl.v = @s wl.pit
 scoreboard players operation #r wl.v = @s wl.rate
 scoreboard players operation #by wl.v = #n wl.v
 scoreboard players operation #j wl.v = #m wl.v
-scoreboard players set #k wl.v 8
+scoreboard players set #k wl.v 12
 function wl:car/ease
 scoreboard players operation @s wl.pit = #v wl.v
 scoreboard players operation @s wl.rate = #r wl.v

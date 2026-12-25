@@ -43,6 +43,8 @@ def build(B):
     execute as @e[type=#wl:diggers,tag=wl.z] at @s run function wl:mob/think
     execute as @e[type=minecraft:marker,tag=wl.pool] at @s run function wl:mob/pool
     execute as @e[type=minecraft:marker,tag=wl.fire] at @s run function wl:bomb/burn
+    execute as @e[type=minecraft:bat,tag=wl.lure] at @s unless entity @e[type=minecraft:item_display,tag=wl.bomb,distance=..3] run tp @s ~ -600 ~
+    execute as @e[type=minecraft:bat,tag=wl.lure,y=-700,dy=200] run kill @s
     execute as @e[type=minecraft:item_display,tag=wl.crack] at @s run function wl:mob/crack_age
     """)
     fn("undead/devices", "execute as @e[type=minecraft:item_display,tag=wl.dev] at @s run function wl:dev/tick")
@@ -185,6 +187,11 @@ def build(B):
     """)
     fn("mob/think", f"""
     execute if entity @s[tag=wl.asleep] run return run function wl:mob/doze
+    # it runs to a pipe bomb that beeps
+    execute if entity @s[tag=wl.lured] at @s if entity @e[type=minecraft:bat,tag=wl.lure,distance=..40] run return 0
+    execute if entity @s[tag=wl.lured] run attribute @s minecraft:follow_range base set 64
+    execute if entity @s[tag=wl.lured,tag=!wl.horde] unless score @s wl.chase matches 1.. run attribute @s minecraft:follow_range base set {NIGHT['sight'][0]}
+    execute if entity @s[tag=wl.lured] run tag @s remove wl.lured
     scoreboard players set #seen {V} 0
     execute on target if entity @s[type=minecraft:player,{ALIVE}] run function wl:mob/prey
     # seeing its player keeps it going. That is checked every 5 seconds, so hiding long enough works

@@ -467,6 +467,28 @@
           "max": 64
         }
       },
+      "wl:lured": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 0,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 32.0,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_lure"
+              },
+              "max_dist": 32.0
+            }
+          ]
+        },
+        "minecraft:follow_range": {
+          "value": 32.0,
+          "max": 32.0
+        }
+      },
       "wl:asleep": {
         "minecraft:variant": {
           "value": 1
@@ -587,7 +609,8 @@
         "remove": {
           "component_groups": [
             "wl:calm",
-            "wl:calm_night"
+            "wl:calm_night",
+            "wl:lured"
           ]
         },
         "add": {
@@ -596,11 +619,26 @@
           ]
         }
       },
+      "wl:lure": {
+        "remove": {
+          "component_groups": [
+            "wl:calm",
+            "wl:calm_night",
+            "wl:hunting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wl:lured"
+          ]
+        }
+      },
       "wl:calm_down": {
         "remove": {
           "component_groups": [
+            "wl:calm_night",
             "wl:hunting",
-            "wl:calm_night"
+            "wl:lured"
           ]
         },
         "add": {
@@ -612,8 +650,9 @@
       "wl:calm_down_night": {
         "remove": {
           "component_groups": [
+            "wl:calm",
             "wl:hunting",
-            "wl:calm"
+            "wl:lured"
           ]
         },
         "add": {

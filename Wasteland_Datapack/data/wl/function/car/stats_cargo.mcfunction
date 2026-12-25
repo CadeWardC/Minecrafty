@@ -2,8 +2,8 @@ scoreboard players set #max wl.v 1200
 scoreboard players set #accel wl.v 7
 scoreboard players set #jerk wl.v 1
 scoreboard players set #brake wl.v 20
-scoreboard players set #rate wl.v 19
-scoreboard players set #swing wl.v 3
+scoreboard players set #rate wl.v 13
+scoreboard players set #swing wl.v 1
 scoreboard players set #ram wl.v 30
 scoreboard players set #full wl.v 420
 scoreboard players set #weak wl.v 105
@@ -15,6 +15,6 @@ scoreboard players set #free wl.v 200
 scoreboard players set #up wl.v 0
 scoreboard players set #lift wl.v 0
 scoreboard players set #ends wl.v 0
-scoreboard players set #pull wl.v 6
+scoreboard players set #pull wl.v 5
 scoreboard players set #stall wl.v 560
 scoreboard players set #bank wl.v 1842

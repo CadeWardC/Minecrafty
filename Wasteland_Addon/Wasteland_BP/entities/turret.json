@@ -30,20 +30,10 @@
         "value": 1.0
       },
       "minecraft:persistent": {},
-      "minecraft:interact": {
-        "interactions": [
-          {
-            "on_interact": {
-              "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
-              }
-            },
-            "interact_text": "action.interact.wl_turret",
-            "swing": true
-          }
-        ]
+      "minecraft:inventory": {
+        "inventory_size": 27,
+        "container_type": "minecart_chest",
+        "private": false
       },
       "minecraft:nameable": {},
       "minecraft:loot": {

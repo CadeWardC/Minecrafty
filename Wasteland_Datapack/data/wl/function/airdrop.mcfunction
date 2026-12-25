@@ -1,15 +1,10 @@
-execute if score #drop wl.v matches 1..3 run return run title @s actionbar {"text": "There already is an air drop", "color": "yellow"}
-execute if score #drop wl.v matches 4 run function wl:drop/clear
-execute store result score #drop_x wl.v run data get entity @s Pos[0]
-execute store result score #drop_z wl.v run data get entity @s Pos[2]
-execute store result score #a wl.v run random value 45..55
-execute store result score #b wl.v run random value -10..10
-execute store result score #r wl.v run random value 0..3
-execute if score #r wl.v matches 1 run scoreboard players operation #a wl.v *= #-1 wl.v
-execute if score #r wl.v matches 3 run scoreboard players operation #a wl.v *= #-1 wl.v
-execute if score #r wl.v matches ..1 run scoreboard players operation #a wl.v >< #b wl.v
-scoreboard players operation #drop_x wl.v += #a wl.v
-scoreboard players operation #drop_z wl.v += #b wl.v
-scoreboard players set #drop wl.v 1
-scoreboard players set #drop_left wl.v 1200
-execute as @a[predicate=wl:overworld] at @s run function wl:drop/tell
+execute store result score #diff wl.v run difficulty
+execute if score #diff wl.v matches 0 run return run tellraw @s {"text": "Not on Peaceful", "color": "red"}
+execute if entity @s[tag=wl.safe] run return run tellraw @s {"text": "Not in a safe zone", "color": "red"}
+execute unless dimension minecraft:overworld run return run tellraw @s {"text": "Only in the Overworld", "color": "red"}
+execute if score #drop wl.v matches 1 run function wl:drop/clear
+execute if score #drop wl.v matches 2..3 run return run tellraw @s {"text": "There already is an air drop", "color": "red"}
+function wl:drop/close_by
+execute store result storage wl:raid d.x int 1 run scoreboard players get #drop_x wl.v
+execute store result storage wl:raid d.z int 1 run scoreboard players get #drop_z wl.v
+function wl:drop/arrive with storage wl:raid d
