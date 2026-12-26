@@ -88,6 +88,8 @@ function useGun(p, st) {
   if (again) return;
   if (p.isSneaking && !st.aiming && st.gun.rail === "launcher") return launch(p, st);
   if (p.isSneaking && !st.aiming && st.gun.rail === "flashlight") { st.hudAt = now + 30; return switchLight(p); }
+  // empty: this button loads it too. Not every phone tells when somebody hits nothing but air
+  if (st.ammo <= 0 && !st.reloadAt && count(p, rounds(st, choose(p, st)))) return startReload(p);
   setAim(p, st, !st.aiming);
 }
 /** Hit: one shot. Guns that keep firing start with one hit and stop with the next, or fire a burst. */
@@ -128,7 +130,7 @@ function hud(p, st) {
   st.hudAt = system.currentTick + 20;
   const left = count(p, rounds(st, st.ammo > 0 ? st.kind : choose(p, st))), nm = `§7${st.gun.name}   `;
   const low = st.ammo > 0 ? "§f" : "§c";
-  const note = st.reloadAt ? "   §eReloading" : st.ammo > 0 ? "" : left ? "   §eShoot to reload" : "";
+  const note = st.reloadAt ? "   §eReloading" : st.ammo > 0 ? "" : left ? "   §eHit to reload" : "";
   const what = SPECIAL[st.kind] && st.ammo > 0 ? `  §6${SPECIAL[st.kind].short}` : "";
   p.onScreenDisplay.setActionBar(st.ammo <= 0 && !left ? `${nm}§cOut of ammo${tail(p)}` : `${nm}${low}${st.ammo} §8/ §7${left}${what}${note}${tail(p)}`);
 }
@@ -170,17 +172,22 @@ function finishReload(p, st) {
 }
 
 // ---- firing ----
+/** Something living right in front, close enough for a bayonet. */
+const inReach = p => (attempt(() => p.getEntitiesFromViewDirection({ maxDistance: 3.2 })) ?? []).some(({ entity: e }) => e.typeId !== "wl:turret" && (attempt(() => e.getComponent("minecraft:health").currentValue) ?? 0) > 0);
+/** Empty: whatever was hit, the gun reloads, also right after its last shot. Only a bayonet stabs instead when it reaches something. */
+function hitEmpty(p, st) {
+  const now = system.currentTick;
+  if (st.reloadAt || now - (st.stabbed ?? -99) < 3 || (st.gun.stab && inReach(p))) return;
+  p.dimension.playSound("wl.dry", p.location, { volume: 0.6 });
+  startReload(p);
+  st.loadedBy = now;
+}
 function pullTrigger(p, st) {
   const now = system.currentTick;
   if (st.gun.own === "spin" && st.ammo > 0 && !st.reloadAt && now < (st.spunAt ?? 0)) return;
-  if (now < st.next || (st.reloadAt && !(st.gun.shells && st.ammo > 0))) return;
+  if (st.ammo <= 0) { st.using = false; return hitEmpty(p, st); }
+  if (now < st.next || (st.reloadAt && !st.gun.shells)) return;
   st.reloadAt = 0;
-  if (st.ammo <= 0) {
-    st.using = false;
-    st.next = now + 8;
-    p.dimension.playSound("wl.dry", p.location, { volume: 0.6 });
-    return startReload(p);
-  }
   st.next = now + Math.max(st.gun.delay, 1);
   st.ammo--;
   counted(st);
@@ -309,15 +316,22 @@ export function startGuns() {
   // hitting is shooting, so a gun digs nothing
   world.beforeEvents.playerBreakBlock.subscribe(e => { if (GUNS[e.itemStack?.typeId]) e.cancel = true; });
   world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => {
-    if (swingSource !== "Attack" && swingSource !== "Mine") return;
-    const st = states.get(player.id);
-    if (st && GUNS[hand(player)?.typeId]) hit(player, st, swingSource === "Mine");
+    const st = states.get(player.id), sure = swingSource === "Attack" || swingSource === "Mine";
+    if (!st || !GUNS[hand(player)?.typeId] || (!sure && swingSource !== "None" && swingSource !== "Event")) return;
+    if (sure) return hit(player, st, swingSource === "Mine");
+    // a swing nobody explains: into the air, most likely. Unless it came with a use or with a hit that counted already
+    system.run(() => attempt(() => { const now = system.currentTick; if (states.get(player.id) === st && now - (st.usedAt ?? -99) > 3 && now - (st.hitAt ?? -99) > 3) hit(player, st, false); }));
   });
+  // an empty gun loads whatever it hits, even when the swing itself went unnoticed
+  const touched = ({ damagingEntity: p }) => attempt(() => { const st = p.typeId === "minecraft:player" && states.get(p.id); if (st && !st.gun.stab && st.ammo <= 0 && GUNS[hand(p)?.typeId]) hitEmpty(p, st); });
+  world.afterEvents.entityHitEntity.subscribe(touched);
+  world.afterEvents.entityHitBlock.subscribe(touched);
   // a bayonet stabs whatever is hit
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => attempt(() => {
     const st = p.typeId === "minecraft:player" && states.get(p.id);
     if (!st?.gun.stab || !e.isValid || e.typeId === "wl:turret") return;
-    st.reloadAt = 0;
+    st.stabbed = system.currentTick;
+    if (st.stabbed - (st.loadedBy ?? -99) < 3) st.reloadAt = 0;         // this hit was a stab, not a reload
     if (system.currentTick < (st.stabAt ?? 0)) return;
     st.stabAt = system.currentTick + 10;
     const monster = e.matches({ families: ["monster"] }), damage = st.gun.stab * (1 + perk(p, "strength")) * (monster ? ambush(p, e) : 1), left = e.getComponent("minecraft:health")?.currentValue ?? 0;

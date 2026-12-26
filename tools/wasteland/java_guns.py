@@ -19,7 +19,7 @@ def build(B):
             slow=0.0 if s in guns.GLASS else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
     NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay", "own"]
     OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst"]
-    fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
+    fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard objectives add wl.knifed minecraft.custom:minecraft.damage_dealt\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
 
     # ---- every tick, every player ----
     fn("gun/tick", "\n".join(f"scoreboard players add @a wl.{o} 0" for o in ("hold", "aim", "on", "up", "eye", "auto")) + f"""
@@ -38,6 +38,7 @@ def build(B):
     """)
     fn("gun/held", f"""
     scoreboard players set @s wl.on 1
+    scoreboard players set @s wl.knifed 0
     # a gun from before 0.10 knows nothing about hitting
     execute unless items entity @s weapon.mainhand *[minecraft:piercing_weapon] run function wl:gun/renew
     execute if score @s wl.aim matches 1 run function wl:gun/check_slot
@@ -182,8 +183,10 @@ def build(B):
     execute unless items entity @s weapon.mainhand {ISGUN} run return 0
     function wl:gun/read
     execute if score #sniper {V} matches 1 run return run function wl:gun/scoping
-    # a new press: up to the eyes, or down again
+    # a new press: up to the eyes, or down again. An empty gun loads first
     execute if score #was {V} matches 1.. run return 0
+    execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. at @s run function wl:gun/hud
+    execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. if score #left_ammo {V} matches 1.. at @s run return run function wl:gun/reload_start
     function wl:gun/save_slot
     execute if score @s wl.eye matches 1 run return run scoreboard players set @s wl.eye 0
     scoreboard players set @s wl.eye 1
@@ -193,6 +196,8 @@ def build(B):
     fn("gun/hit", f"""
     execute unless items entity @s weapon.mainhand {ISGUN} run return 0
     function wl:gun/read
+    # empty with a bayonet: a stab that hit something is only a stab
+    execute if score #ammo {V} matches ..0 if data storage wl:gun h{{mz:"bayonet"}} if score @s wl.knifed matches 1.. run return run scoreboard players set @s wl.knifed 0
     execute if score #auto {V} matches 0 at @s run return run function wl:gun/try_fire
     # guns that keep firing: one hit starts them, the next one stops them
     execute if score @s wl.auto matches 1 run return run scoreboard players set @s wl.auto 0
@@ -230,11 +235,12 @@ def build(B):
     scoreboard players set @s wl.aimt 0
     """)
     fn("gun/try_fire", f"""
+    # empty: whatever was hit, the gun reloads, also right after its last shot
+    execute if score #ammo {V} matches ..0 if score @s wl.rl matches 1.. run return 0
+    execute if score #ammo {V} matches ..0 run return run function wl:gun/dry
     execute if score @s wl.cd matches 1.. run return 0
     execute if score @s wl.rl matches 1.. if score #shells {V} matches 0 run return 0
-    execute if score @s wl.rl matches 1.. if score #ammo {V} matches ..0 run return 0
     scoreboard players set @s wl.rl 0
-    execute if score #ammo {V} matches ..0 run return run function wl:gun/dry
     execute if score #own {V} matches 1 run return run function wl:gun/rocket
     function wl:gun/fire with storage wl:gun s
     """)
@@ -513,7 +519,7 @@ def build(B):
     function wl:gun/count_ammo
     execute if score @s wl.rl matches 1.. run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "gray")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{T("   Reloading", "yellow")},{TAIL}]
     execute if score #ammo {V} matches ..0 if score #left_ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   Out of ammo", "red")},{TAIL}]
-    execute if score #ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "red")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{T("   Press F to reload", "yellow")},{TAIL}]
+    execute if score #ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "red")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{T("   Left-click to reload", "yellow")},{TAIL}]
     title @s actionbar [{nm},{T("   ")},{sc("ammo", "white")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{TAIL}]
     """)
 

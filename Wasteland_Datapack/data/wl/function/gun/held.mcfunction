@@ -1,4 +1,5 @@
 scoreboard players set @s wl.on 1
+scoreboard players set @s wl.knifed 0
 # a gun from before 0.10 knows nothing about hitting
 execute unless items entity @s weapon.mainhand *[minecraft:piercing_weapon] run function wl:gun/renew
 execute if score @s wl.aim matches 1 run function wl:gun/check_slot
