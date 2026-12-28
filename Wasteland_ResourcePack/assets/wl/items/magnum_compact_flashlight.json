@@ -1,43 +1,790 @@
 {
   "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:range_dispatch",
-    "property": "minecraft:custom_model_data",
-    "index": 0,
-    "entries": [
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
       {
-        "threshold": 0,
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/magnum_compact_flashlight"
-        }
-      },
-      {
-        "threshold": 1,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/magnum_compact_flashlight_aim1"
-        }
-      },
-      {
-        "threshold": 2,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/magnum_compact_flashlight_aim2"
-        }
-      },
-      {
-        "threshold": 3,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/magnum_compact_flashlight_aim"
-        }
-      },
-      {
-        "threshold": 4,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/magnum_compact_flashlight_gone"
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/magnum_compact_flashlight"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/magnum_compact_flashlight_aim1"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/magnum_compact_flashlight_aim2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/magnum_compact_flashlight_aim"
+              }
+            },
+            {
+              "threshold": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/magnum_compact_flashlight_gone"
+              }
+            },
+            {
+              "threshold": 11,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.04419,
+                        0.12052,
+                        -0.071,
+                        0.98918
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.29826,
+                        0.2685,
+                        -0.09027
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.04419,
+                        0.12052,
+                        -0.071,
+                        0.98918
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.27302,
+                        0.23964,
+                        -0.05148
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 12,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07298,
+                        0.26383,
+                        -0.16417,
+                        0.94769
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.5928,
+                        0.59606,
+                        -0.10775
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07298,
+                        0.26383,
+                        -0.16417,
+                        0.94769
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.53751,
+                        0.53306,
+                        -0.02398
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 13,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07725,
+                        0.36392,
+                        -0.23388,
+                        0.89827
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.74482,
+                        0.83542,
+                        -0.07874
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07725,
+                        0.36392,
+                        -0.23388,
+                        0.89827
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.66783,
+                        0.74777,
+                        0.03682
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 14,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.78891,
+                        0.93165,
+                        -0.06187
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.70324,
+                        0.83407,
+                        0.06633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 15,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.78891,
+                        0.93165,
+                        -0.06187
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.70324,
+                        0.83407,
+                        0.06633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.1625,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 16,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.78891,
+                        0.93165,
+                        -0.06187
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.70324,
+                        0.83407,
+                        0.06633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.325,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 17,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.78891,
+                        0.93165,
+                        -0.06187
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.70324,
+                        0.83407,
+                        0.06633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.4875,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 18,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.78891,
+                        0.93165,
+                        -0.06187
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.70324,
+                        0.83407,
+                        0.06633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_magnum",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.65,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 19,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.78891,
+                        0.93165,
+                        -0.06187
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/magnum_compact_flashlight_open"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wl:item/magnum_compact_flashlight"
+          }
         }
       }
     ],

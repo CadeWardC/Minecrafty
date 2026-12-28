@@ -5,6 +5,7 @@ from math import radians as r, degrees, sin, cos, asin, atan2
 import numpy as np
 from PIL import Image, ImageDraw
 import guns
+from guns import GUNS
 
 # ---- where a held model ends up. Files count x the other way round, so everything is mirrored first. The numbers are the game's own animations ----
 def T(v): m = np.eye(4); m[:3, 3] = v; return m
@@ -31,8 +32,22 @@ def poses(g, s="none"):
     hip = pose(FIRST, pivot, see(5.4, -(16.2 - e) * ZOOM - 1.2, 11.5 if small else 9.5), R(0, 180 - 2, 0), ZOOM); aim = pose(FIRST, pivot, see(0, 0, 9.5 if small else FAR), front, ZOOM)
     k = .62; grip = np.array((0, 5.6 - e, 11 - 12)) * k; third = pose(THIRD, pivot, P(np.array((-6, 12.4, -1.5)) - grip), np.eye(4), k)
     return pivot, hip, aim, third
+TILT = R(0, 45, 0) @ R(-20, 0, 0) @ R(0, 0, 25)                       # reloading: the gun turns its side to the eyes, muzzle up, so what goes in shows
+def reloading(g, s="none"):
+    pivot = poses(g, s)[0]; e = pivot[1]; small = guns.ends(g)[1] - guns.ends(g)[0] < 20
+    k = .62; grip = np.array((0, 5.6 - e, 11 - 12)) * k
+    return pose(FIRST, pivot, EYE + np.array((-3.6, -1.6 if small else -3.4, 14 if small else 17)), TILT @ R(0, 180, 0), ZOOM), pose(THIRD, pivot, P(np.array((-6, 12.4, -1.5)) - grip), R(16, 0, 0), k)
+# how long the reload still takes is a cooldown the script starts: the game tells every phone about it
+LEFT = "query.cooldown_time_remaining('wl:reload')"; RL = f"({LEFT} > 0.0)"
+def moving(g):
+    """What comes out of the gun, by how much time is left: out, away, and back in. A shell goes in every time the wait starts again."""
+    y, z = guns.clip_way(g); gone = f"(variable.wl_all - {LEFT})"
+    if GUNS[g]["shells"]: out = f"math.clamp(1.0 - {gone} / 0.35, 0.0, 1.0)"; hide = f"({gone} < 0.03 ? 0.0 : 1.0)"
+    else: out = f"math.min(math.clamp(({gone} - 0.18) / 0.2, 0.0, 1.0), math.clamp(({LEFT} - 0.12) / 0.2, 0.0, 1.0))"; hide = f"({out} > 0.98 ? 0.0 : 1.0)"
+    return {"position": [0, f"{y} * {out}" if y else 0, f"{z} * {out}" if z else 0], "scale": hide}
 
 SCREENS = {"scope": "§s§c§1", "sniper": "§s§c§2", "compact": "§s§c§3", "sniper4": "§s§c§4", "sniper12": "§s§c§5"}                   # titles nobody can read. The screen in the pack looks for them
+AMMO = "§0§1§2§r"                                                    # what an ammo line starts with
 def lens(k):
     """Black all around, a round hole and a crosshair."""
     n = 512; im = Image.new("RGBA", (n, n), (0, 0, 0, 255)); d = ImageDraw.Draw(im); a, b = 26, n - 27; m = n // 2; ink = (0, 0, 0, 235)
@@ -76,7 +91,13 @@ def screen():
         return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [{"glass": {"type": "image", "texture": f"textures/ui/wl/lens_{k}", "size": ["100%y", "100%"], "controls": [{"left": side("left_middle", "right_middle")}, {"right": side("right_middle", "left_middle")}]}}],
             "bindings": [{"binding_name": "#hud_title_text_string", "binding_name_override": "#wl_title", "binding_type": "global"}, {"binding_type": "view", "source_property_name": f"(#wl_title = '{code}')", "target_property_name": "#visible"}]}
     hide = "(not (" + " or ".join(f"(#wl_title = '{c}')" for c in SCREENS.values()) + "))"
-    return {"namespace": "hud", **{f"wl_lens_{k}": view(k, c) for k, c in SCREENS.items()},
+    # the line above the hotbar: the ammo has its own place next to the hotbar, everything else stays where the game puts it
+    ammo = f"(not (($actionbar_text - '{AMMO}') = $actionbar_text))"; fade = "@hud.anim_actionbar_text_alpha_out"
+    label = {"type": "label", "color": "$tool_tip_text", "layer": 31, "text": "$actionbar_text", "shadow": True, "localize": False, "alpha": fade}
+    bars = {"wl_bar_plain": {"type": "image", "size": ["100%c + 12px", "100%c + 5px"], "offset": [0, "50%-68px"], "texture": "textures/ui/hud_tip_text_background", "alpha": "@hud.anim_actionbar_text_background_alpha_out", "controls": [{"actionbar_message": {**label, "anchor_from": "center", "anchor_to": "center", "enable_profanity_filter": True}}]},
+        "wl_bar_ammo": {**label, "anchor_from": "bottom_middle", "anchor_to": "bottom_left", "offset": [106, -5], "font_scale_factor": 1.2},
+        "hud_actionbar_text": {"type": "panel", "size": ["100%", "100%"], "offset": [0, 0], "controls": [{"wl_plain@hud.wl_bar_plain": {"visible": f"(not {ammo})"}}, {"wl_ammo@hud.wl_bar_ammo": {"visible": ammo}}]}}
+    return {"namespace": "hud", **bars, **{f"wl_lens_{k}": view(k, c) for k, c in SCREENS.items()},
         "hud_title_text": {"bindings": [{"binding_name": "#hud_title_text_string", "binding_name_override": "#wl_title", "binding_type": "global"}, {"binding_type": "view", "source_property_name": hide, "target_property_name": "#visible"}]},
         "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{f"wl_lens_{k}@hud.wl_lens_{k}": {}} for k in SCREENS]}]}}
 
@@ -86,35 +107,41 @@ def build(B):
         v = guns.vid(g, s); piv, hip, aim, third = poses(g, s); loop = lambda p: {"loop": True, "bones": {"gun": p}}
         if s in guns.LENS: moves |= {f"animation.wl.{v}.raise": {"loop": "hold_on_last_frame", "animation_length": .12, "bones": {"gun": aim}}, f"animation.wl.{v}.gone": loop({**aim, "scale": 0})}
         moves |= {f"animation.wl.{v}.hip": loop(hip), f"animation.wl.{v}.aim": loop(aim), f"animation.wl.{v}.third": loop(third)}
+        r1, r3 = reloading(g, s); moves |= {f"animation.wl.{v}.reload": {"loop": True, "bones": {"gun": r1, "clip": moving(g)}}, f"animation.wl.{v}.reload3": {"loop": True, "bones": {"gun": r3, "clip": moving(g)}}}
+    # third person: others only see the arms, because nobody is told how long somebody else takes
+    fp = lambda t: f"variable.is_first_person ? 0.0 : ({t})"; wave = "math.sin(query.anim_time * 400.0)"; ease = "math.min(query.anim_time * 6.0, 1.0)"
+    moves["animation.wl.arms.reload"] = {"loop": True, "bones": {"rightArm": {"rotation": [fp(f"-14.0 * {ease}"), fp(f"-16.0 * {ease}"), 0]}, "leftArm": {"rotation": [fp(f"(-52.0 - 16.0 * {wave}) * {ease}"), fp(f"(34.0 + 6.0 * {wave}) * {ease}"), 0]}, "head": {"rotation": [fp(f"10.0 * {ease}"), 0, 0]}}}
+    moves["animation.wl.arms.still"] = {"animation_length": .05, "bones": {"leftArm": {"rotation": [0, 0, 0]}}}
     w(RP, "animations/guns.json", {"format_version": "1.10.0", "animations": moves})
-    first = lambda k, other, when: {"animations": [k], "transitions": [{other: when}, {"third": "!c.is_first_person"}], "blend_transition": .14}
     # a gun that is aimed carries an enchantment, because that is something the game tells everybody about an item in the hand. It does not shine
+    def st(anim, *to, blend=.14): return {"animations": [anim], "transitions": [{k: q} for k, q in to], **({"blend_transition": blend} if blend else {})}
+    out = ("third", "!c.is_first_person"); down = f"!{UP}"; note = {"on_entry": [f"variable.wl_all = {LEFT};"]}
+    load = {"reload": {**note, **st("reload", out, ("hip", f"!{RL}"))}, "third": st("third", ("hip", "c.is_first_person"), ("reload3", RL)), "reload3": {**note, **st("reload3", ("hip", "c.is_first_person"), ("third", f"!{RL}"))}}
     w(RP, "animation_controllers/guns.json", {"format_version": "1.10.0", "animation_controllers": {"controller.animation.wl.gun": {"initial_state": "hip", "states": {
-        "hip": first("hip", "aim", UP), "aim": first("aim", "hip", f"!{UP}"), "third": {"animations": ["third"], "transitions": [{"hip": "c.is_first_person"}]}}},
+        "hip": st("hip", ("reload", RL), ("aim", UP), out), "aim": st("aim", ("reload", RL), ("hip", down), out), **load}},
         # with a scope: up to the eye, out of sight while the scope screen is on, and back down
         "controller.animation.wl.gun_lens": {"initial_state": "hip", "states": {
-        "hip": first("hip", "raise", UP), "raise": {**first("raise", "hip", f"!{UP}"), "transitions": [{"hip": f"!{UP}"}, {"third": "!c.is_first_person"}, {"gone": "query.all_animations_finished"}], "blend_transition": .14},
-        "gone": {"animations": ["gone"], "transitions": [{"back": f"!{UP}"}, {"third": "!c.is_first_person"}]}, "back": {"animations": ["aim"], "transitions": [{"hip": "1.0"}], "blend_transition": .14},
-        "third": {"animations": ["third"], "transitions": [{"hip": "c.is_first_person"}]}}}}})
+        "hip": st("hip", ("reload", RL), ("raise", UP), out), "raise": st("raise", ("hip", down), out, ("gone", "query.all_animations_finished")),
+        "gone": st("gone", ("back", down), out, blend=0), "back": st("aim", ("hip", "1.0")), **load}}}})
     for g, s, m, u in guns.looks():
-        v, a = guns.vid(g, s, m, u), guns.vid(g, s); cubes = []
-        for x0, y0, z0, x1, y1, z1, c in guns.cubes(guns.shape(g, s, m, u)):
+        v, a = guns.vid(g, s, m, u), guns.vid(g, s); body, loose = [], []
+        for cubes, x0, y0, z0, x1, y1, z1, c in [(o, *q) for o, bs in ((body, guns.shape(g, s, m, u, clip=False)), (loose, guns.clip(g))) for q in guns.cubes(bs)]:
             size = [round(q, 3) for q in (x1 - x0, y1 - y0, z1 - z0)]; uv = guns.swatch(c); f = lambda n: {"uv": list(uv), "uv_size": [round(min(8, max(1, n)), 2), 8]}
             cubes.append({"origin": [round(q, 3) for q in (x0, y0, z0)], "size": size, "uv": {k: f(size[2] if k in ("east", "west") else size[0]) for k in ("north", "south", "east", "west", "up", "down")}})
         w(RP, f"models/entity/guns/{v}.geo.json", tight({"format_version": "1.16.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.wl_gun_{v}", "texture_width": 32, "texture_height": 32, "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1, 0]},
-            "bones": [{"name": "gun", "binding": "q.item_slot_to_bone_name(c.item_slot)", "pivot": list(poses(g, s)[0]), "cubes": cubes}]}]}) + "\n")
+            "bones": [{"name": "gun", "binding": "q.item_slot_to_bone_name(c.item_slot)", "pivot": list(poses(g, s)[0]), "cubes": body}, {"name": "clip", "parent": "gun", "pivot": [0, guns.clip(g)[0][1], guns.clip(g)[0][0]], "cubes": loose}]}]}) + "\n")
         w(RP, f"attachables/guns/{v}.json", tight({"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": f"wl:{v}", "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest"},
             "textures": {"default": "textures/entity/wl_guns", "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": f"geometry.wl_gun_{v}"},
-            "animations": {"hold": "controller.animation.wl.gun" + "_lens" * (s in guns.LENS), **{k: f"animation.wl.{a}.{k}" for k in ("hip", "aim", "third", *(("raise", "gone") if s in guns.LENS else ()))}}, "scripts": {"animate": ["hold"]}, "render_controllers": ["controller.render.item_default"]}}}) + "\n")
+            "animations": {"hold": "controller.animation.wl.gun" + "_lens" * (s in guns.LENS), **{k: f"animation.wl.{a}.{k}" for k in ("hip", "aim", "third", "reload", "reload3", *(("raise", "gone") if s in guns.LENS else ()))}}, "scripts": {"animate": ["hold"]}, "render_controllers": ["controller.render.item_default"]}}}) + "\n")
     for k in SCREENS: w(RP, f"textures/ui/wl/lens_{k}.png", lens(k))
     w(RP, "textures/ui/wl/lens_black.png", Image.new("RGBA", (4, 4), (0, 0, 0, 255))); w(RP, "ui/hud_screen.json", screen())
 def _mk(B, path): p = B["os"].path.join(B["RP"], path); B["os"].makedirs(p, exist_ok=True); return p
 
 # ---- a picture of what somebody sees, through the same chain of bones as in the game ----
-def draw(q, how, W=480, H=270, half=.7):
+def draw(q, how, W=480, H=270, half=.7, out=0):
     im = Image.new("RGB", (W, H), (126, 164, 214)); d = ImageDraw.Draw(im); d.rectangle((0, H // 2, W, H), fill=(150, 128, 88)); z = np.full((H, W), 1e9); px = np.array(im).astype(float)
-    piv, *ps = poses(*q[:2]); p = ps[how]; M = FIRST @ bone(piv, p["position"], p["rotation"], max(p["scale"], 1e-6))
-    for x0, y0, z0, x1, y1, z1, c in guns.cubes(guns.shape(*q)):
+    piv, *ps = poses(*q[:2]); p = ps[how] if how < 3 else reloading(*q[:2])[0]; wy, wz = guns.clip_way(q[0]); M = FIRST @ bone(piv, p["position"], p["rotation"], max(p["scale"], 1e-6))
+    for x0, y0, z0, x1, y1, z1, c in guns.cubes(guns.shape(*q, clip=False)) + [(a, b + wy * out, c + wz * out, d, e + wy * out, f + wz * out, k) for a, b, c, d, e, f, k in guns.cubes(guns.clip(q[0]))]:
         V = np.array([[*P((x, y, zz)), 1] for x in (x0, x1) for y in (y0, y1) for zz in (z0, z1)]).T; V = (M @ V)[:3].T - EYE; V[:, 0] *= -1
         for f, sh in (((0, 1, 3, 2), .8), ((4, 5, 7, 6), .8), ((0, 1, 5, 4), .55), ((2, 3, 7, 6), 1.1), ((0, 2, 6, 4), .7), ((1, 3, 7, 5), .9)):
             pts = _clip([V[i] for i in f])

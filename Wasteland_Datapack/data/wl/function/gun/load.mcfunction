@@ -18,6 +18,10 @@ scoreboard objectives add wl.up dummy
 scoreboard objectives add wl.eye dummy
 scoreboard objectives add wl.auto dummy
 scoreboard objectives add wl.burst dummy
+scoreboard objectives add wl.rf dummy
+scoreboard objectives add wl.rk dummy
+scoreboard objectives add wl.back dummy
+scoreboard objectives add wl.q dummy
 scoreboard objectives add wl.knifed minecraft.custom:minecraft.damage_dealt
 scoreboard players set #2 wl.v 2
 scoreboard players set #4 wl.v 4

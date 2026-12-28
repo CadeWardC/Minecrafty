@@ -94,9 +94,9 @@ Mine a bench to pick it up. What was in it drops too. Benches from before 0.9 ch
 
 | | Java | Bedrock |
 |---|---|---|
-| Fire | Right-click | Use (right-click) |
-| Aim | Sneak | Sneak |
-| Reload | F (swap hands), or fire an empty gun | Punch the air, or fire an empty gun |
+| Fire | Left-click | Hit |
+| Aim | Right-click, once more to stop | Use, once more to stop |
+| Reload | F (swap hands), or fire an empty gun | Sneak twice quickly, or fire an empty gun |
 
 Make gun parts, ammo, scopes and accessories at the Workbench, and put guns together at the Gunsmithing Bench. Guns come empty. To put a scope or accessory on, open the Attachment Bench, put the gun in the middle and the part next to it. Take the part out to get it off.
 
@@ -143,7 +143,7 @@ Bullets don't hurt other players.
 | Rapid Trigger | 2 Trigger Group, 1 Steel Ingot | Shoots faster, kicks harder |
 | Lucky Charm | 3 Copper Ingot, 2 Copper Wire | Now and then a kill leaves a bit more scrap |
 
-To switch the flashlight or fire the launcher, aim and reload: sneak + F on Java, sneak + punch on Bedrock.
+To switch the flashlight or fire the launcher, sneak + F on Java, sneak + Use on Bedrock.
 **Noise:** a shot brings up to 3 zombies that hear it, from 24 blocks for a pistol up to 44 for the Hunting Rifle.
 **Special ammo** fits every gun. Put it in your hotbar and reload: it goes in first, and your old rounds come back. Fire burns for 5 seconds, shock stuns for 4, piercing goes through 2 more bodies and riot shields and does 50% more to Tanks and Riot Zombies.
 
@@ -357,7 +357,7 @@ Everyone can do everything, and you get better at what you do. There are nine sk
 | See your skills | `/trigger wl.skills`, or click **[Skills]** in chat | `/wl:skills` |
 | Test with every skill at level 50 | `/function wl:kit_skills` | `/wl:kit_skills` |
 
-- **What you see:** the skill you are using shows its level, progress and new XP above the hotbar, behind the ammo or the dashboard if you have one. Level-ups show in chat.
+- **What you see:** the skill you are using shows its level, progress and new XP above the hotbar, or behind the dashboard. With a gun in your hand, only the new XP shows, above the ammo next to the hotbar. Level-ups show in chat.
 - **XP needed:** 50 for the first level, then 10 more for each level after that. Level 50 takes 14,750 XP.
 - **XP earned:** 1 per point of health your bullets or hits take off a monster, 3 per point you heal, 5 for surprising a zombie, 4 for every 2 seconds you sneak past one (keep moving), 1 per block dug and 6 per ore, 8 per zombie killed (16 at night), 15 per container searched, 2 per 20 blocks driven, 10 per repaired barricade or turret, and 1 per 5 car health repaired. Bench work pays by what the materials are worth.
 - **Death:** your gear drops where you died, as usual. 3 to 5 skills, picked at random, lose 40 to 60% of their levels and the XP on the way to the next one. Chat tells you which. Skills at level 0 are not picked. The other skills, the world, your base and your partner's skills stay as they are.

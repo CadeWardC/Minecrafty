@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.100",
+  "format_version": "1.26.30",
   "minecraft:item": {
     "description": {
       "identifier": "wl:hunting_compact_bayonet_laser",
@@ -22,6 +22,20 @@
       "minecraft:use_modifiers": {
         "use_duration": 3600,
         "movement_modifier": 1.0
+      },
+      "minecraft:piercing_weapon": {
+        "reach": {
+          "min": 0.0,
+          "max": 3.0
+        }
+      },
+      "minecraft:cooldown": {
+        "category": "wl_trigger",
+        "duration": 0.1,
+        "type": "attack"
+      },
+      "minecraft:swing_duration": {
+        "value": 0.05
       }
     }
   }

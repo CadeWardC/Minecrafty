@@ -1,4 +1,6 @@
 """Java guns: right-click aims, left-click fires, F reloads. Called by build_java.py, which passes its helpers."""
+import json
+import numpy as np
 import guns
 import gear
 from guns import GUNS, SCOPES, PARTS, SPECIAL, SLOTS, UNSEEN, NOISE, HEARD, RAILS, looks, variants, vid, stats, effects, fit_code
@@ -18,11 +20,11 @@ def build(B):
             hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), noise=NOISE[g], sniper=int(s in guns.GLASS), overlay={"scope": 1, "compact": 2, "sniper4": 3}.get(s, 0), own=OWN.index(d["own"]),
             slow=0.0 if s in guns.GLASS else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
     NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay", "own"]
-    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst"]
+    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst", "rf", "rk", "back", "q"]
     fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard objectives add wl.knifed minecraft.custom:minecraft.damage_dealt\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
 
     # ---- every tick, every player ----
-    fn("gun/tick", "\n".join(f"scoreboard players add @a wl.{o} 0" for o in ("hold", "aim", "on", "up", "eye", "auto")) + f"""
+    fn("gun/tick", "\n".join(f"scoreboard players add @a wl.{o} 0" for o in ("hold", "aim", "on", "up", "eye", "auto", "rf", "back", "q")) + f"""
     scoreboard players remove @a[scores={{wl.cd=1..}}] wl.cd 1
     scoreboard players remove @a[scores={{wl.hold=1..}}] wl.hold 1
     scoreboard players remove @a[scores={{wl.loud=1..}}] wl.loud 1
@@ -48,10 +50,13 @@ def build(B):
     execute if score @s wl.aim matches 1 run scoreboard players add @s wl.steady 1
     scoreboard players operation #aiming {V} = @s wl.eye
     execute unless score @s wl.aim = #aiming {V} run function wl:gun/aim_change
-    execute if score @s wl.aim matches 1 if score @s wl.up matches ..{guns.RAISE - 1} run function wl:gun/raise
+    execute if score @s wl.aim matches 1 if score @s wl.up matches ..{guns.RAISE - 1} if score @s wl.rf matches 0 run function wl:gun/raise
     execute if score @s wl.aim matches 0 if score @s wl.up matches 1.. run function wl:gun/lower
-    execute if score @s wl.up matches 0 if items entity @s weapon.mainhand *[minecraft:custom_model_data] run function wl:gun/down
+    execute if score @s wl.up matches 0 if score @s wl.rf matches 0 if items entity @s weapon.mainhand *[minecraft:custom_model_data] run function wl:gun/down
     execute if score @s wl.rl matches 1.. run function wl:gun/reload_tick
+    execute if score @s wl.up matches 0 if score @s wl.rl matches 1.. run function wl:gun/frame
+    execute if score @s wl.rf matches 1.. unless score @s wl.rl matches 1.. run function wl:gun/frame_back
+    execute if score @s wl.q matches 1 unless score @s wl.cd matches 1.. at @s run function wl:gun/queued
     execute if score @s wl.auto matches 1 run function wl:gun/auto
     execute if score @s wl.aimt matches 1.. if score @s wl.hold matches 0 run function wl:gun/release
     execute if score #even {V} matches 0 if items entity @s weapon.mainhand *[minecraft:custom_data~{{gun:{{rail:"flashlight"}}}}] unless score @s wl.nolamp matches 1 run function wl:gun/torch
@@ -72,8 +77,43 @@ def build(B):
     scoreboard players set @s wl.up 0
     scoreboard players set @s wl.eye 0
     scoreboard players set @s wl.auto 0
+    scoreboard players set @s wl.rf 0
+    scoreboard players set @s wl.back 0
+    scoreboard players set @s wl.q 0
     execute if score @s wl.aim matches 1 run function wl:gun/aim_off
     """)
+    # reloading, step by step: 1 to 4 turns the gun, 5 to 9 takes out what is in it, and the same back. See look()
+    fn("gun/frame", f"""
+    scoreboard players operation #was {V} = @s wl.rf
+    execute unless score @s wl.rk matches 1 run scoreboard players add @s wl.rf 1
+    execute unless score @s wl.rk matches 1 if score @s wl.rf matches 10.. run scoreboard players set @s wl.rf 9
+    execute unless score @s wl.rk matches 1 if score @s wl.rf > @s wl.rl run scoreboard players operation @s wl.rf = @s wl.rl
+    # a shell comes up from below, again for every round
+    execute if score @s wl.rk matches 1 if score #was {V} matches ..3 run scoreboard players add @s wl.rf 1
+    execute if score @s wl.rk matches 1 if score #was {V} matches 4.. run scoreboard players operation @s wl.rf = @s wl.rl
+    execute if score @s wl.rk matches 1 if score #was {V} matches 4.. run scoreboard players operation @s wl.rf /= #2 {V}
+    execute if score @s wl.rk matches 1 if score #was {V} matches 4.. run scoreboard players add @s wl.rf 4
+    execute if score @s wl.rk matches 1 if score @s wl.rf matches 10.. run scoreboard players set @s wl.rf 9
+    execute if score @s wl.rf = #was {V} run return 0
+    function wl:gun/frame_show
+    """)
+    fn("gun/frame_show", f"""
+    scoreboard players set #n {V} {FRAMES}
+    scoreboard players operation #n {V} += @s wl.rf
+    execute store result storage wl:gun u.n int 1 run scoreboard players get #n {V}
+    function wl:gun/show_up with storage wl:gun u
+    """)
+    fn("gun/frame_back", """
+    execute if score @s wl.rf matches 5.. run scoreboard players set @s wl.rf 5
+    scoreboard players remove @s wl.rf 1
+    execute if score @s wl.rf matches 0 run return run function wl:gun/down
+    function wl:gun/frame_show
+    """)
+    # a press that came a moment too early
+    fn("gun/queued", "scoreboard players set @s wl.q 0\nfunction wl:gun/read\nfunction wl:gun/try_fire")
+    # no longer reloading: back up to the eyes if it was there
+    fn("gun/reload_end", "scoreboard players set @s wl.rl 0\nexecute if score @s wl.back matches 1 run scoreboard players set @s wl.eye 1\nscoreboard players set @s wl.back 0")
+    fn("gun/reload_use", f"scoreboard players operation #was {V} = @s wl.back\nscoreboard players set @s wl.back 1\nexecute if score #was {V} matches 1 run scoreboard players set @s wl.back 0")
     fn("gun/put_away", """
     scoreboard players set @s wl.on 0
     function wl:gun/stop
@@ -185,6 +225,7 @@ def build(B):
     execute if score #sniper {V} matches 1 run return run function wl:gun/scoping
     # a new press: up to the eyes, or down again. An empty gun loads first
     execute if score #was {V} matches 1.. run return 0
+    execute if score @s wl.rl matches 1.. run return run function wl:gun/reload_use
     execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. at @s run function wl:gun/hud
     execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. if score #left_ammo {V} matches 1.. at @s run return run function wl:gun/reload_start
     function wl:gun/save_slot
@@ -238,9 +279,11 @@ def build(B):
     # empty: whatever was hit, the gun reloads, also right after its last shot
     execute if score #ammo {V} matches ..0 if score @s wl.rl matches 1.. run return 0
     execute if score #ammo {V} matches ..0 run return run function wl:gun/dry
+    execute if score @s wl.cd matches 1..8 if score #auto {V} matches 0 run scoreboard players set @s wl.q 1
     execute if score @s wl.cd matches 1.. run return 0
-    execute if score @s wl.rl matches 1.. if score #shells {V} matches 0 run return 0
-    scoreboard players set @s wl.rl 0
+    scoreboard players set @s wl.q 0
+    # there is something in it, so it fires, also in the middle of a reload
+    execute if score @s wl.rl matches 1.. run function wl:gun/reload_end
     execute if score #own {V} matches 1 run return run function wl:gun/rocket
     function wl:gun/fire with storage wl:gun s
     """)
@@ -477,6 +520,11 @@ def build(B):
     scoreboard players operation @s wl.rl = #reload {V}
     scoreboard players set @s wl.aimt 0
     scoreboard players set @s wl.auto 0
+    scoreboard players set @s wl.q 0
+    scoreboard players operation @s wl.rk = #shells {V}
+    # down from the eyes for as long as it takes
+    execute if score @s wl.eye matches 1 run scoreboard players set @s wl.back 1
+    scoreboard players set @s wl.eye 0
     function wl:gun/save_slot
     playsound wl:reload_start player @a ~ ~ ~ .8
     function wl:gun/hud
@@ -495,6 +543,7 @@ def build(B):
     scoreboard players operation #n {V} -= #ammo {V}
     execute if score #shells {V} matches 1 if score #n {V} matches 2.. run scoreboard players set #n {V} 1
     execute if score #n {V} > #left_ammo {V} run scoreboard players operation #n {V} = #left_ammo {V}
+    execute if score #n {V} matches ..0 run function wl:gun/reload_end
     execute if score #n {V} matches ..0 run return run function wl:gun/hud
     execute store result storage wl:gun t.n int 1 run scoreboard players get #n {V}
     function wl:gun/take_ammo with storage wl:gun t
@@ -505,23 +554,28 @@ def build(B):
     execute if score #shells {V} matches 1 if score #ammo {V} < #mag {V} if score #left_ammo {V} matches 1.. run scoreboard players operation @s wl.rl = #reload {V}
     execute if score @s wl.rl matches 1.. run playsound wl:shell player @a ~ ~ ~ .8
     execute unless score @s wl.rl matches 1.. run playsound wl:reload_end player @a ~ ~ ~ .8
+    execute unless score @s wl.rl matches 1.. run function wl:gun/reload_end
     function wl:gun/hud
     """)
 
-    # ---- ammo line above the hotbar ----
-    sc = lambda n, c: f'{{"score":{{"name":"#{n}","objective":"{V}"}},"color":"{c}"}}'
-    nm = '{"storage":"wl:gun","nbt":"s.name","interpret":true,"color":"gray"}'; kd = '{"storage":"wl:gun","nbt":"s.tag","interpret":true,"color":"gold"}'
+    # ---- the ammo stands next to the hotbar: a line of no width at all, so it always starts in the middle, and letters that sit lower. See hud_fonts() ----
+    def low(font, *parts): return ",".join(json.dumps({**p, "font": f"wl:{font}"}) for p in parts) + "," + ",".join(json.dumps({**p, "font": f"wl:{font}_back"}) for p in parts)
+    num = lambda n, c: {"score": {"name": f"#{n}", "objective": V}, "color": c}; txt = lambda t, c: {"text": t, "color": c}
+    def line(*parts): return "[" + ",".join(['""', json.dumps({"text": "\ue010", "font": "wl:hud"}), low("hud", *parts), low("hud_up", {"storage": "wl:gun", "nbt": "s.xp", "interpret": True}), json.dumps({"text": "\ue011", "font": "wl:hud"})]) + "]"
+    kd = {"storage": "wl:gun", "nbt": "s.tag", "interpret": True, "color": "gold"}
     fn("gun/hud_refresh", "function wl:gun/read\nfunction wl:gun/hud")
     fn("gun/hud", f"""
     scoreboard players set @s wl.hud 20
-    function wl:skill/tail
+    data modify storage wl:gun s.xp set value ""
+    execute if score @s wl.show matches 1.. run function wl:gun/hud_xp
     execute if score #ammo {V} matches ..0 run function wl:gun/choose
     function wl:gun/count_ammo
-    execute if score @s wl.rl matches 1.. run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "gray")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{T("   Reloading", "yellow")},{TAIL}]
-    execute if score #ammo {V} matches ..0 if score #left_ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   Out of ammo", "red")},{TAIL}]
-    execute if score #ammo {V} matches ..0 run return run title @s actionbar [{nm},{T("   ")},{sc("ammo", "red")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{T("   Left-click to reload", "yellow")},{TAIL}]
-    title @s actionbar [{nm},{T("   ")},{sc("ammo", "white")},{T(" / ", "dark_gray")},{sc("left_ammo", "gray")},{kd},{TAIL}]
+    execute if score @s wl.rl matches 1.. run return run title @s actionbar {line(txt("Reloading", "yellow"))}
+    execute if score #ammo {V} matches ..0 run return run title @s actionbar {line(num("ammo", "red"), txt("/", "gray"), num("left_ammo", "gray"))}
+    title @s actionbar {line(num("ammo", "white"), txt("/", "gray"), num("left_ammo", "gray"), kd)}
     """)
+    fn("gun/hud_xp", "function wl:skill/tail\nexecute store result storage wl:skill t.got int 1 run scoreboard players get @s wl.got\nfunction wl:gun/hud_xp_show with storage wl:skill t")
+    fn("gun/hud_xp_show", '$data modify storage wl:gun s.xp set value {text:"+$(got) XP",color:"$(col)"}')
 
     # ---- fitting scopes and accessories at the bench ----
     # what doesn't show is filled in: $(magn) = how much it holds, $(more) = names behind the others, $(line) = a line of its own when nothing else is fitted
@@ -579,9 +633,19 @@ def build(B):
             show = {c: {**show.get(c, {}), "scale": [round(q / by, 4) for q in show.get(c, {}).get("scale", [1, 1, 1])]} for c in dict.fromkeys([*show, "gui", "ground", "fixed", "head", *(f"{a}person_{h}hand" for a in ("first", "third") for h in ("left", "right"))])}
             assert all(q <= 4 for c in show.values() for q in c["scale"]), (g, s, m_, u_)
         w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "gui_light": "front", "elements": els, "display": show})
-        w(RP, f"assets/wl/items/{vid(g, s, m_, u_)}.json", {"hand_animation_on_swap": False, "model": look(vid(g, s, m_, u_), s)})
+        w(RP, f"assets/wl/items/{vid(g, s, m_, u_)}.json", {"hand_animation_on_swap": False, "model": look(vid(g, s, m_, u_), g, s, by)})
+        # the same gun without what comes out while reloading: the pieces that stay are the first ones
+        stay = len(guns.shape(g, s, m_, u_, clip=False)); w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}_open.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "gui_light": "front", "elements": [e for e, b in zip(els, guns.shape(g, s, m_, u_)) if b not in guns.CLIPS[g]["own"]], "display": show}); assert stay == sum(b not in guns.CLIPS[g]["own"] for b in guns.shape(g, s, m_, u_))
         if s not in guns.GLASS:
             for end, how in (("_aim1", .35), ("_aim2", .75), ("_aim", 1), *([("_gone", None)] if s in guns.LENS else [])): w(RP, f"assets/wl/models/item/{vid(g, s, m_, u_)}{end}.json", {"parent": f"wl:item/{vid(g, s, m_, u_)}", "display": AIM(g, s, small, by, show, how)})
+    for g in GUNS:
+        els = []
+        for x0, y0, z0, x1, y1, z1, c in guns.cubes(guns.clip(g)):
+            u, v = guns.swatch(c); u, v = u / 2, v / 2; q = lambda a: {"texture": "#0", "uv": [u, v, u + min(4, max(.5, a / 4)), v + 4]}; k = CLIP_BY
+            els.append({"from": [round(8 + n * k, 3) for n in (x0, y0 - 8, z0 - 8)], "to": [round(8 + n * k, 3) for n in (x1, y1 - 8, z1 - 8)], "faces": {**{d: q(z1 - z0) for d in ("east", "west")}, **{d: q(x1 - x0) for d in ("north", "south", "up", "down")}}})
+        z0, z1 = guns.ends(g); show = DISPLAY(1, 8, z1 - z0 < 20); show = {c: {**d, "scale": [round(n / CLIP_BY, 4) for n in d["scale"]]} for c, d in show.items() if "person" in c}
+        w(RP, f"assets/wl/models/item/clip_{g}.json", {"textures": {"0": "wl:item/gun_palette", "particle": "wl:item/gun_palette"}, "elements": els, "display": show})
+    hud_fonts(B, RP)
     # a rocket on its way: nose to high z, the way it flies
     els = []
     for x0, y0, z0, x1, y1, z1, c in guns.cubes([(-6, 6.4, 5, 9.6, 1.6, "olive"), (5, 6.9, 7.4, 9.1, 1.1, "red"), (7.4, 7.5, 8.6, 8.5, .5, "red"), (-7, 7.6, -3, 8.4, 3, "black"), (-7, 5, -3, 11, .4, "black"), (-3, 6.2, -2, 9.8, 1.8, "steel")]):
@@ -670,11 +734,34 @@ def rails(B, V):
 
 def _mk(root, path):
     import os; p = os.path.join(root, path); os.makedirs(os.path.dirname(p), exist_ok=True); return p
-def look(v, s):
-    """The number on the item says how far up at the eyes the gun is, step by step. The strongest scopes work like a spyglass instead."""
-    m = lambda n: {"type": "minecraft:model", "model": f"wl:item/{v}{n}"}
-    if s in guns.GLASS: return m("")
-    return {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": [{"threshold": i, "model": m(n)} for i, n in enumerate(("", "_aim1", "_aim2", "_aim", *(["_gone"] if s in guns.LENS else [])))], "fallback": m("")}
+FRAMES = 10; CLIP_BY = .8                                # the number on the item while reloading is 10 + the step
+def turn(k, by, small):
+    """How far the gun turns its side to the eyes: around its middle, the muzzle up. k = how far, by = how much smaller it is drawn."""
+    y, x, z = np.radians(np.array((45, 20, -25)) * k / 2); q = lambda a, i: np.array([np.cos(a), *(np.sin(a) * (n == i) for n in range(3))])
+    def mul(a, b): return np.array([a[0] * b[0] - a[1:] @ b[1:], *(a[0] * b[1:] + b[0] * a[1:] + np.cross(a[1:], b[1:]))])
+    Q = mul(mul(q(y, 1), q(x, 0)), q(z, 2)); rot = lambda v: mul(mul(Q, np.array([0, *v])), Q * [1, -1, -1, -1])[1:]
+    P = 8 + (np.array((8, 9, 7)) - 8) * by; t = P + np.array((-7, 8, -10) if small else (-6, 4, -8)) * k * by - rot(P)
+    return {"left_rotation": [round(float(n), 5) for n in (*Q[1:], Q[0])], "right_rotation": [0, 0, 0, 1], "scale": [1, 1, 1], "translation": [round(float(n) / 16, 5) for n in t]}
+def look(v, g, s, by):
+    """The number on the item says how far up at the eyes the gun is, step by step, or how far the reload is. The strongest scopes work like a spyglass instead."""
+    m = lambda n: {"type": "minecraft:model", "model": f"wl:item/{v}{n}"}; hand = [f"{a}person_{h}hand" for a in ("first", "third") for h in ("right", "left")]
+    ups = [] if s in guns.GLASS else ["_aim1", "_aim2", "_aim", *(["_gone"] if s in guns.LENS else [])]; y, z = guns.clip_way(g); small = guns.ends(g)[1] - guns.ends(g)[0] < 20
+    def step(f):
+        out = max(0, f - 4) / 4; c = {"type": "minecraft:model", "model": f"wl:item/clip_{g}"}
+        if out: c["transformation"] = {"left_rotation": [0, 0, 0, 1], "right_rotation": [0, 0, 0, 1], "scale": [1, 1, 1], "translation": [0, round(y * out * CLIP_BY / 16, 4), round(z * out * CLIP_BY / 16, 4)]}
+        k = [.3, .65, .9, 1][min(f, 4) - 1]
+        # each is drawn at its own size, so each turns by itself
+        o = [{"type": "minecraft:composite", "transformation": turn(k, by, small), "models": [m("_open")]}, *([{"type": "minecraft:composite", "transformation": turn(k, CLIP_BY, small), "models": [c]}] if out <= 1 else [])]
+        return {"type": "minecraft:composite", "models": o}
+    steps = [{"threshold": i, "model": m(n)} for i, n in enumerate(["", *ups])] + [{"threshold": FRAMES + f, "model": step(f)} for f in range(1, 10)]
+    return {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": hand, "model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": steps, "fallback": m("")}}], "fallback": m("")}
+WIDE = {**{c: 6 for c in "ABCDEFGHJKLMNOPQRSTUVWXYZabcdeghjmnopqrsuvwxyz0123456789/+-%"}, "I": 4, "f": 5, "i": 2, "k": 5, "l": 3, "t": 4, " ": 4}      # how wide the game's own letters are, with the gap
+def hud_fonts(B, RP):
+    """The game's own letters, lower down, and letters that only go back: together a text takes no room, and what comes next starts at the same place."""
+    rows = ["\0" * 16] * 2 + ["".join(chr(i) for i in range(n, n + 16)) for n in range(32, 128, 16)] + ["\0" * 16] * 8; rows[7] = rows[7][:15] + "\0"; rows[2] = "\0" + rows[2][1:]
+    for n, down in (("hud", 57), ("hud_up", 46)):
+        B["w"](RP, f"assets/wl/font/{n}.json", {"providers": [{"type": "space", "advances": {" ": 4, "\ue010": 98, "\ue011": -98}}, {"type": "bitmap", "file": "minecraft:font/ascii.png", "ascent": 7 - down, "chars": rows}]})
+        B["w"](RP, f"assets/wl/font/{n}_back.json", {"providers": [{"type": "space", "advances": {c: -k for c, k in WIDE.items()}}]})
 def AIM(g, s, small, by, hip, how):
     """The line of sight runs through the middle of the screen. The game holds an item .56 to the right, .52 down and .72 away. how = how far up the gun is, None = out of sight."""
     k, far = .8, 9.5 if small else 7.4; at = [-8.96, round(8.32 - k * (guns.eye(g, s) - 8), 3), round(11.52 - 4 * k - far, 3)]; out = {}

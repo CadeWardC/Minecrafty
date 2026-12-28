@@ -4,6 +4,9 @@ scoreboard players add @a wl.on 0
 scoreboard players add @a wl.up 0
 scoreboard players add @a wl.eye 0
 scoreboard players add @a wl.auto 0
+scoreboard players add @a wl.rf 0
+scoreboard players add @a wl.back 0
+scoreboard players add @a wl.q 0
 scoreboard players remove @a[scores={wl.cd=1..}] wl.cd 1
 scoreboard players remove @a[scores={wl.hold=1..}] wl.hold 1
 scoreboard players remove @a[scores={wl.loud=1..}] wl.loud 1

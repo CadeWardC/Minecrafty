@@ -151,8 +151,23 @@ def scope_shape(s, z, y):
          "sniper12": [(-3.6, 0, -2.6, 1, .7, "dark"), (2.4, 0, 3.4, 1, .7, "dark"), (-5.4, 1, 5.2, 2.5, .8, "black"), (-9.4, .3, -5.4, 3.2, 1.45, "black"), (-10.4, .2, -9.4, 3.3, 1.55, "dark"), (5.2, .6, 7.6, 2.9, 1.15, "black"), (-1, 2.5, 1, 3.8, .85, "metal"), (-.9, 1.1, .9, 2.3, 1.7, "metal"), (-10.45, .5, -10.3, 3, 1.2, "glass"), (7.5, .9, 7.65, 2.6, .85, "glass"), (-5, 1.1, -4.6, 2.4, .85, "red"), (3.6, 1.1, 4, 2.4, .85, "red")],
          "sniper": [(-3, 0, -2.2, .9, .6, "dark"), (2.2, 0, 3, .9, .6, "dark"), (-4.6, .9, 4.6, 2.4, .75, "black"), (-7.6, .4, -4.6, 2.9, 1.25, "black"), (4.6, .6, 6.6, 2.7, 1.05, "black"), (-.8, 2.4, .8, 3.4, .7, "metal"), (-.8, 1.1, .8, 2.2, 1.5, "metal"), (-7.65, .7, -7.5, 2.6, .95, "glass"), (6.5, .9, 6.65, 2.4, .75, "glass"), (-4.2, 1, -3.8, 2.3, .8, "brass")]}[s]
     return [(z + a, y + b, z + c, y + d, *q) for a, b, c, d, *q in P]
-def shape(g, s, m="none", u="none"):
+# what comes out while reloading: boxes of the gun that move, and `more` = parts of them that sit inside where nobody sees them until they move.
+# `way` = where it goes (y, z). Shotguns take a shell from below
+CLIPS = dict(
+    pistol=dict(own=[(9.1, 2, 12.7, 2.6, 1, "dark")], more=[(9.8, 2.4, 12, 7.2, .7, "metal"), (10, 7.2, 11.8, 7.6, .35, "brass")]), magnum=dict(own=[(9.3, 1.5, 13.6, 2, 1.1, "metal")], more=[(10, 1.8, 12.9, 7.4, .8, "metal"), (10.2, 7.4, 12.6, 7.9, .4, "brass")]),
+    smg=dict(own=[(9.8, -3.4, 12, 2.6, .8, "metal")], more=[(9.8, 2.6, 12, 7.2, .8, "metal")], down=17), rifle=dict(own=[(3.4, 4.4, 6.2, 7.6, .75, "metal"), (2.8, 1.6, 5.6, 4.4, .75, "metal"), (2, -.6, 4.8, 1.6, .75, "metal")]),
+    hunting=dict(own=[(5, 5.8, 8, 7.4, .7, "dark")], more=[(5.2, 7.4, 7.8, 9, .6, "metal"), (5.4, 9, 7.6, 9.4, .3, "brass")], down=11), lmg=dict(own=[(1.6, 1.4, 7.4, 7.4, 2.1, "olive"), (1.4, 5.4, 7.6, 6, 2.2, "dark")], more=[(4, 7.4, 6, 9, .9, "brass")]),
+    pump=dict(own=[], more=[(5.2, 8.2, 7.8, 9.7, .72, "red"), (7.8, 8.1, 8.8, 9.8, .78, "brass")], down=6), auto_shotgun=dict(own=[], more=[(3.6, 8.2, 6.2, 9.7, .72, "red"), (6.2, 8.1, 7.2, 9.8, .78, "brass")], down=6),
+    rocket=dict(own=[(-17.4, 9.6, -15.4, 11.6, 1, "red"), (-19, 10.1, -17.4, 11.1, .5, "red")], more=[(-15.4, 9.6, -9, 11.6, 1, "steel")], way=(0, -1), down=11), minigun=dict(own=[(5, 2, 11, 7, 2.6, "olive"), (4.8, 5.4, 11.2, 6, 2.7, "dark")], more=[(7, 7, 9, 8.4, .9, "brass")]),
+    flamer=dict(own=[(3, 2.2, 8.4, 7.6, 2.1, "red"), (2.8, 5, 8.6, 5.7, 2.2, "steel")], more=[(5, 7.6, 6.4, 8.6, .5, "brass")]), railgun=dict(own=[(4, 4, 8.4, 7.4, 1.2, "metal"), (4.4, 4.6, 8, 6.6, 1.28, "glass")], more=[(5, 7.4, 7.4, 8.2, .8, "brass")]))
+for _g, _c in CLIPS.items(): assert all(b in BODY[_g] for b in _c["own"]), _g
+def clip(g): return CLIPS[g]["own"] + CLIPS[g].get("more", [])
+def clip_way(g):
+    """How far what comes out goes: (y, z)."""
+    c = CLIPS[g]; y, z = c.get("way", (-1, 0)); d = c.get("down", 13); return y * d, z * d
+def shape(g, s, m="none", u="none", clip=True):
     b = SHAPES[g] if s == "none" else [p for p in BODY[g] if p[1] < MOUNT[g][1] - .11 or p[3] < MOUNT[g][1] + .3] + scope_shape(s, *MOUNT[g])     # a scope replaces the sights
+    if not clip: b = [p for p in b if p not in CLIPS[g]["own"]]
     return b + (part_shape(m, *MUZZLE[g]) if m != "none" else []) + (part_shape(u, *RAIL[g]) if u != "none" else [])
 def eye(g, s="none"):
     """How high the line of sight is: along the iron sights, or through the middle of what sits on top."""

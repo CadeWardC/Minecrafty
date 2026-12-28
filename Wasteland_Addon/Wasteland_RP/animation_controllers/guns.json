@@ -10,6 +10,9 @@
           ],
           "transitions": [
             {
+              "reload": "(query.cooldown_time_remaining('wl:reload') > 0.0)"
+            },
+            {
               "aim": "(variable.is_enchanted || query.is_enchanted)"
             },
             {
@@ -24,10 +27,30 @@
           ],
           "transitions": [
             {
+              "reload": "(query.cooldown_time_remaining('wl:reload') > 0.0)"
+            },
+            {
               "hip": "!(variable.is_enchanted || query.is_enchanted)"
             },
             {
               "third": "!c.is_first_person"
+            }
+          ],
+          "blend_transition": 0.14
+        },
+        "reload": {
+          "on_entry": [
+            "variable.wl_all = query.cooldown_time_remaining('wl:reload');"
+          ],
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "third": "!c.is_first_person"
+            },
+            {
+              "hip": "!(query.cooldown_time_remaining('wl:reload') > 0.0)"
             }
           ],
           "blend_transition": 0.14
@@ -39,8 +62,29 @@
           "transitions": [
             {
               "hip": "c.is_first_person"
+            },
+            {
+              "reload3": "(query.cooldown_time_remaining('wl:reload') > 0.0)"
             }
-          ]
+          ],
+          "blend_transition": 0.14
+        },
+        "reload3": {
+          "on_entry": [
+            "variable.wl_all = query.cooldown_time_remaining('wl:reload');"
+          ],
+          "animations": [
+            "reload3"
+          ],
+          "transitions": [
+            {
+              "hip": "c.is_first_person"
+            },
+            {
+              "third": "!(query.cooldown_time_remaining('wl:reload') > 0.0)"
+            }
+          ],
+          "blend_transition": 0.14
         }
       }
     },
@@ -52,6 +96,9 @@
             "hip"
           ],
           "transitions": [
+            {
+              "reload": "(query.cooldown_time_remaining('wl:reload') > 0.0)"
+            },
             {
               "raise": "(variable.is_enchanted || query.is_enchanted)"
             },
@@ -102,6 +149,23 @@
           ],
           "blend_transition": 0.14
         },
+        "reload": {
+          "on_entry": [
+            "variable.wl_all = query.cooldown_time_remaining('wl:reload');"
+          ],
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "third": "!c.is_first_person"
+            },
+            {
+              "hip": "!(query.cooldown_time_remaining('wl:reload') > 0.0)"
+            }
+          ],
+          "blend_transition": 0.14
+        },
         "third": {
           "animations": [
             "third"
@@ -109,8 +173,29 @@
           "transitions": [
             {
               "hip": "c.is_first_person"
+            },
+            {
+              "reload3": "(query.cooldown_time_remaining('wl:reload') > 0.0)"
             }
-          ]
+          ],
+          "blend_transition": 0.14
+        },
+        "reload3": {
+          "on_entry": [
+            "variable.wl_all = query.cooldown_time_remaining('wl:reload');"
+          ],
+          "animations": [
+            "reload3"
+          ],
+          "transitions": [
+            {
+              "hip": "c.is_first_person"
+            },
+            {
+              "third": "!(query.cooldown_time_remaining('wl:reload') > 0.0)"
+            }
+          ],
+          "blend_transition": 0.14
         }
       }
     }

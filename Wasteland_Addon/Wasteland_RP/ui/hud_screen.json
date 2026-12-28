@@ -1,5 +1,73 @@
 {
   "namespace": "hud",
+  "wl_bar_plain": {
+    "type": "image",
+    "size": [
+      "100%c + 12px",
+      "100%c + 5px"
+    ],
+    "offset": [
+      0,
+      "50%-68px"
+    ],
+    "texture": "textures/ui/hud_tip_text_background",
+    "alpha": "@hud.anim_actionbar_text_background_alpha_out",
+    "controls": [
+      {
+        "actionbar_message": {
+          "type": "label",
+          "color": "$tool_tip_text",
+          "layer": 31,
+          "text": "$actionbar_text",
+          "shadow": true,
+          "localize": false,
+          "alpha": "@hud.anim_actionbar_text_alpha_out",
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "enable_profanity_filter": true
+        }
+      }
+    ]
+  },
+  "wl_bar_ammo": {
+    "type": "label",
+    "color": "$tool_tip_text",
+    "layer": 31,
+    "text": "$actionbar_text",
+    "shadow": true,
+    "localize": false,
+    "alpha": "@hud.anim_actionbar_text_alpha_out",
+    "anchor_from": "bottom_middle",
+    "anchor_to": "bottom_left",
+    "offset": [
+      106,
+      -5
+    ],
+    "font_scale_factor": 1.2
+  },
+  "hud_actionbar_text": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "controls": [
+      {
+        "wl_plain@hud.wl_bar_plain": {
+          "visible": "(not (not (($actionbar_text - '\u00a70\u00a71\u00a72\u00a7r') = $actionbar_text)))"
+        }
+      },
+      {
+        "wl_ammo@hud.wl_bar_ammo": {
+          "visible": "(not (($actionbar_text - '\u00a70\u00a71\u00a72\u00a7r') = $actionbar_text))"
+        }
+      }
+    ]
+  },
   "wl_lens_scope": {
     "type": "panel",
     "size": [

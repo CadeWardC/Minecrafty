@@ -46,6 +46,12 @@ export function tail(p) {
   return `    ${SKILLS[r.k].color}${SKILLS[r.k].name} ${lv}  ${Math.floor(xpOf(p, r.k) * 100 / need(lv))}%  +${Math.floor(r.got)} XP`;
 }
 
+/** The same in short, for the ammo next to the hotbar. */
+export function got(p) {
+  const r = recent.get(p.id);
+  return r && system.currentTick < r.until ? `${SKILLS[r.k].color}+${Math.floor(r.got)} XP` : "";
+}
+
 export async function showSkills(p) {
   const text = Object.entries(SKILLS).map(([k, s]) => {
     const lv = level(p, k), more = lv < R.max ? `   §8${Math.floor(xpOf(p, k))} of ${need(lv)} XP` : "   §8highest level";

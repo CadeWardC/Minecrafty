@@ -1,36 +1,783 @@
 {
   "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:range_dispatch",
-    "property": "minecraft:custom_model_data",
-    "index": 0,
-    "entries": [
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
       {
-        "threshold": 0,
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/smg_red_dot_flashlight"
-        }
-      },
-      {
-        "threshold": 1,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/smg_red_dot_flashlight_aim1"
-        }
-      },
-      {
-        "threshold": 2,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/smg_red_dot_flashlight_aim2"
-        }
-      },
-      {
-        "threshold": 3,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/smg_red_dot_flashlight_aim"
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/smg_red_dot_flashlight"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/smg_red_dot_flashlight_aim1"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/smg_red_dot_flashlight_aim2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/smg_red_dot_flashlight_aim"
+              }
+            },
+            {
+              "threshold": 11,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.04419,
+                        0.12052,
+                        -0.071,
+                        0.98918
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.27951,
+                        0.1935,
+                        -0.05277
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.04419,
+                        0.12052,
+                        -0.071,
+                        0.98918
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.25802,
+                        0.17964,
+                        -0.02148
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 12,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07298,
+                        0.26383,
+                        -0.16417,
+                        0.94769
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.55218,
+                        0.43356,
+                        -0.0265
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07298,
+                        0.26383,
+                        -0.16417,
+                        0.94769
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.50501,
+                        0.40306,
+                        0.04102
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 13,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07725,
+                        0.36392,
+                        -0.23388,
+                        0.89827
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.68857,
+                        0.61042,
+                        0.03376
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07725,
+                        0.36392,
+                        -0.23388,
+                        0.89827
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.62283,
+                        0.56777,
+                        0.12682
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 14,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.72641,
+                        0.68165,
+                        0.06313
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 15,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.72641,
+                        0.68165,
+                        0.06313
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.2125,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 16,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.72641,
+                        0.68165,
+                        0.06313
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.425,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 17,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.72641,
+                        0.68165,
+                        0.06313
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.6375,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 18,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.72641,
+                        0.68165,
+                        0.06313
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_smg",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.85,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 19,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.72641,
+                        0.68165,
+                        0.06313
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/smg_red_dot_flashlight_open"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wl:item/smg_red_dot_flashlight"
+          }
         }
       }
     ],

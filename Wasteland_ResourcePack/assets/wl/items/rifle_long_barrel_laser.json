@@ -1,36 +1,783 @@
 {
   "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:range_dispatch",
-    "property": "minecraft:custom_model_data",
-    "index": 0,
-    "entries": [
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
       {
-        "threshold": 0,
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand",
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/rifle_long_barrel_laser"
-        }
-      },
-      {
-        "threshold": 1,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/rifle_long_barrel_laser_aim1"
-        }
-      },
-      {
-        "threshold": 2,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/rifle_long_barrel_laser_aim2"
-        }
-      },
-      {
-        "threshold": 3,
-        "model": {
-          "type": "minecraft:model",
-          "model": "wl:item/rifle_long_barrel_laser_aim"
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/rifle_long_barrel_laser"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/rifle_long_barrel_laser_aim1"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/rifle_long_barrel_laser_aim2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "wl:item/rifle_long_barrel_laser_aim"
+              }
+            },
+            {
+              "threshold": 11,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.04419,
+                        0.12052,
+                        -0.071,
+                        0.98918
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.2549,
+                        0.17762,
+                        -0.01693
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.04419,
+                        0.12052,
+                        -0.071,
+                        0.98918
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.25802,
+                        0.17964,
+                        -0.02148
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 12,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07298,
+                        0.26383,
+                        -0.16417,
+                        0.94769
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.49816,
+                        0.39864,
+                        0.05082
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07298,
+                        0.26383,
+                        -0.16417,
+                        0.94769
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.50501,
+                        0.40306,
+                        0.04102
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 13,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07725,
+                        0.36392,
+                        -0.23388,
+                        0.89827
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.61329,
+                        0.56158,
+                        0.14033
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07725,
+                        0.36392,
+                        -0.23388,
+                        0.89827
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.62283,
+                        0.56777,
+                        0.12682
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 14,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.64262,
+                        0.62716,
+                        0.18131
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 15,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.64262,
+                        0.62716,
+                        0.18131
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.1625,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 16,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.64262,
+                        0.62716,
+                        0.18131
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.325,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 17,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.64262,
+                        0.62716,
+                        0.18131
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.4875,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 18,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.64262,
+                        0.62716,
+                        0.18131
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.65324,
+                        0.63407,
+                        0.16633
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/clip_rifle",
+                        "transformation": {
+                          "left_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "right_rotation": [
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "translation": [
+                            0,
+                            -0.65,
+                            0.0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 19,
+              "model": {
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:composite",
+                    "transformation": {
+                      "left_rotation": [
+                        0.07506,
+                        0.40266,
+                        -0.2618,
+                        0.87389
+                      ],
+                      "right_rotation": [
+                        0,
+                        0,
+                        0,
+                        1
+                      ],
+                      "scale": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "translation": [
+                        -0.64262,
+                        0.62716,
+                        0.18131
+                      ]
+                    },
+                    "models": [
+                      {
+                        "type": "minecraft:model",
+                        "model": "wl:item/rifle_long_barrel_laser_open"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wl:item/rifle_long_barrel_laser"
+          }
         }
       }
     ],

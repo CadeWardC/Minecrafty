@@ -55,6 +55,58 @@
         }
       }
     },
+    "animation.wl.pistol.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -2.786,
+            13.08,
+            -21.379
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.pistol.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.331,
+            -12.116
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.pistol_red_dot.hip": {
       "loop": true,
       "bones": {
@@ -106,6 +158,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.pistol_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -2.786,
+            12.18,
+            -21.379
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.pistol_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -163,6 +267,58 @@
         }
       }
     },
+    "animation.wl.magnum.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -2.786,
+            12.38,
+            -21.379
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.magnum.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.043,
+            -12.25
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.magnum_red_dot.hip": {
       "loop": true,
       "bones": {
@@ -214,6 +370,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.magnum_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -2.786,
+            11.58,
+            -21.379
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.magnum_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.715,
+            -12.403
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -308,6 +516,58 @@
         }
       }
     },
+    "animation.wl.magnum_compact.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -2.786,
+            11.98,
+            -21.379
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.magnum_compact.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.879,
+            -12.326
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.magnum_scope.raise": {
       "loop": "hold_on_last_frame",
       "animation_length": 0.12,
@@ -399,6 +659,58 @@
         }
       }
     },
+    "animation.wl.magnum_scope.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -2.786,
+            12.08,
+            -21.379
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.magnum_scope.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.92,
+            -12.307
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.smg.hip": {
       "loop": true,
       "bones": {
@@ -453,6 +765,58 @@
         }
       }
     },
+    "animation.wl.smg.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.35,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-17 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.smg.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.043,
+            -12.25
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-17 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.smg_red_dot.hip": {
       "loop": true,
       "bones": {
@@ -504,6 +868,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.smg_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.75,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-17 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.smg_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.797,
+            -12.365
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-17 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -598,6 +1014,58 @@
         }
       }
     },
+    "animation.wl.smg_compact.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.15,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-17 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.smg_compact.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-17 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.pump.hip": {
       "loop": true,
       "bones": {
@@ -649,6 +1117,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.pump.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.45,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.pump.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.084,
+            -12.231
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
         }
       }
     },
@@ -706,6 +1226,58 @@
         }
       }
     },
+    "animation.wl.pump_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.65,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.pump_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.756,
+            -12.384
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.auto_shotgun.hip": {
       "loop": true,
       "bones": {
@@ -757,6 +1329,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.auto_shotgun.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.15,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.auto_shotgun.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
         }
       }
     },
@@ -814,6 +1438,58 @@
         }
       }
     },
+    "animation.wl.auto_shotgun_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.35,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.auto_shotgun_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.633,
+            -12.441
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-6 * math.clamp(1.0 - (variable.wl_all - query.cooldown_time_remaining('wl:reload')) / 0.35, 0.0, 1.0)",
+            0
+          ],
+          "scale": "((variable.wl_all - query.cooldown_time_remaining('wl:reload')) < 0.03 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.rifle.hip": {
       "loop": true,
       "bones": {
@@ -868,6 +1544,58 @@
         }
       }
     },
+    "animation.wl.rifle.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.05,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.rifle.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.92,
+            -12.307
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.rifle_red_dot.hip": {
       "loop": true,
       "bones": {
@@ -919,6 +1647,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.rifle_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.55,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.rifle_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.715,
+            -12.403
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -1013,6 +1793,58 @@
         }
       }
     },
+    "animation.wl.rifle_compact.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.95,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.rifle_compact.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.879,
+            -12.326
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.rifle_scope.raise": {
       "loop": "hold_on_last_frame",
       "animation_length": 0.12,
@@ -1104,6 +1936,58 @@
         }
       }
     },
+    "animation.wl.rifle_scope.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.05,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.rifle_scope.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.92,
+            -12.307
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.hunting.hip": {
       "loop": true,
       "bones": {
@@ -1158,6 +2042,58 @@
         }
       }
     },
+    "animation.wl.hunting.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.45,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.hunting.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.084,
+            -12.231
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.hunting_red_dot.hip": {
       "loop": true,
       "bones": {
@@ -1209,6 +2145,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.75,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.hunting_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.797,
+            -12.365
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -1303,6 +2291,58 @@
         }
       }
     },
+    "animation.wl.hunting_compact.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.15,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.hunting_compact.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.961,
+            -12.288
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.hunting_scope.raise": {
       "loop": "hold_on_last_frame",
       "animation_length": 0.12,
@@ -1391,6 +2431,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_scope.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.25,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.hunting_scope.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            13.002,
+            -12.269
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -1485,6 +2577,58 @@
         }
       }
     },
+    "animation.wl.hunting_sniper4.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.2,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.hunting_sniper4.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.982,
+            -12.279
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.hunting_sniper.raise": {
       "loop": "hold_on_last_frame",
       "animation_length": 0.12,
@@ -1573,6 +2717,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.hunting_sniper.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.1,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.hunting_sniper.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.941,
+            -12.298
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -1667,6 +2863,58 @@
         }
       }
     },
+    "animation.wl.hunting_sniper12.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            11.0,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.hunting_sniper12.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.9,
+            -12.317
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.lmg.hip": {
       "loop": true,
       "bones": {
@@ -1721,6 +2969,58 @@
         }
       }
     },
+    "animation.wl.lmg.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.65,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.lmg.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.756,
+            -12.384
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.lmg_red_dot.hip": {
       "loop": true,
       "bones": {
@@ -1772,6 +3072,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.lmg_red_dot.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            9.65,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.lmg_red_dot.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.346,
+            -12.576
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -1866,6 +3218,58 @@
         }
       }
     },
+    "animation.wl.lmg_compact.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.05,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.lmg_compact.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.51,
+            -12.499
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.lmg_scope.raise": {
       "loop": "hold_on_last_frame",
       "animation_length": 0.12,
@@ -1957,6 +3361,58 @@
         }
       }
     },
+    "animation.wl.lmg_scope.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.15,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.lmg_scope.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.551,
+            -12.48
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.rocket.hip": {
       "loop": true,
       "bones": {
@@ -2008,6 +3464,58 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.rocket.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            9.55,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))"
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.rocket.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.305,
+            -12.595
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            0,
+            "-11 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))"
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
         }
       }
     },
@@ -2065,6 +3573,58 @@
         }
       }
     },
+    "animation.wl.minigun.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            6.55,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.minigun.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            11.074,
+            -13.169
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.flamer.hip": {
       "loop": true,
       "bones": {
@@ -2119,6 +3679,58 @@
         }
       }
     },
+    "animation.wl.flamer.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.95,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.flamer.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.879,
+            -12.326
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
     "animation.wl.railgun.hip": {
       "loop": true,
       "bones": {
@@ -2170,6 +3782,96 @@
             0.0
           ],
           "scale": 0.62
+        }
+      }
+    },
+    "animation.wl.railgun.reload": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            0.488,
+            10.55,
+            -20.706
+          ],
+          "rotation": [
+            -3.142,
+            38.016,
+            -141.78
+          ],
+          "scale": 0.8
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.railgun.reload3": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "position": [
+            -0.0,
+            12.715,
+            -12.403
+          ],
+          "rotation": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.62
+        },
+        "clip": {
+          "position": [
+            0,
+            "-13 * math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0))",
+            0
+          ],
+          "scale": "(math.min(math.clamp(((variable.wl_all - query.cooldown_time_remaining('wl:reload')) - 0.18) / 0.2, 0.0, 1.0), math.clamp((query.cooldown_time_remaining('wl:reload') - 0.12) / 0.2, 0.0, 1.0)) > 0.98 ? 0.0 : 1.0)"
+        }
+      }
+    },
+    "animation.wl.arms.reload": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "variable.is_first_person ? 0.0 : (-14.0 * math.min(query.anim_time * 6.0, 1.0))",
+            "variable.is_first_person ? 0.0 : (-16.0 * math.min(query.anim_time * 6.0, 1.0))",
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "variable.is_first_person ? 0.0 : ((-52.0 - 16.0 * math.sin(query.anim_time * 400.0)) * math.min(query.anim_time * 6.0, 1.0))",
+            "variable.is_first_person ? 0.0 : ((34.0 + 6.0 * math.sin(query.anim_time * 400.0)) * math.min(query.anim_time * 6.0, 1.0))",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "variable.is_first_person ? 0.0 : (10.0 * math.min(query.anim_time * 6.0, 1.0))",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.wl.arms.still": {
+      "animation_length": 0.05,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
         }
       }
     }
