@@ -9,7 +9,7 @@ for s in ${@:-base guns}; do D=run_bedrock_$s; i=$((i+1))
 if [ ! -d $D ] && [ -z "$NEW" ] && [ "$(uname)" != Linux ]; then echo "no folder $D. Use an existing one, or NEW=1 (brings up a firewall question)"; exit 3; fi
 if [ ! -d $D ]; then cp -r ../bedrock $D; rm -rf $D/behavior_packs/BedWars_BP $D/resource_packs/BedWars_RP; fi
 rm -rf $D/worlds $D/behavior_packs/Wasteland_BP $D/resource_packs/Wasteland_RP $D/out.txt; cp -r ../bedrock/worlds $D/worlds; rm -rf "$D/worlds/Bedrock level/db"; cp -r $R/Wasteland_BP $D/behavior_packs/; cp -r $R/Wasteland_RP $D/resource_packs/
-[ $s = oil ] && cp old/old_rig.mcstructure $D/behavior_packs/Wasteland_BP/structures/wl/      # a rig from before there were pumps
+[ $s = oil ] && { mkdir -p old; [ -s old/old_rig.mcstructure ] || git show a192a13:Wasteland_Addon/Wasteland_BP/structures/wl/oil_rig.mcstructure > old/old_rig.mcstructure; cp old/old_rig.mcstructure $D/behavior_packs/Wasteland_BP/structures/wl/; }      # a rig from before there were pumps
 [ ${s%2} = world ] || rm -rf $D/behavior_packs/Wasteland_BP/{biomes,feature_rules,worldgen}
 sed -i "s/^server-port=.*/server-port=$((${PORT:-19588}+i*2))/;s/^server-portv6=.*/server-portv6=$((${PORT:-19588}+1+i*2))/" $D/server.properties
 python - $D $s <<'P'
