@@ -22,7 +22,7 @@
                 "minecraft:item_model": "wl:crude_oil",
                 "minecraft:lore": [
                   {
-                    "text": "Smelt into fuel",
+                    "text": "Smelt it, or refine it into fuel and plastic",
                     "color": "gray",
                     "italic": false
                   }
@@ -59,7 +59,7 @@
                 "minecraft:item_model": "wl:empty_can",
                 "minecraft:lore": [
                   {
-                    "text": "Fill it with biodiesel or crude oil",
+                    "text": "Fill it at an oil pump or a gas pump",
                     "color": "gray",
                     "italic": false
                   }

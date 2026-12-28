@@ -34,4 +34,5 @@ execute if entity @s[tag=wl.k_grid] run function wl:dev/put_grid
 execute if entity @s[tag=wl.k_radio] run function wl:dev/put_radio
 execute if entity @s[tag=wl.k_camera] run function wl:dev/put_camera
 execute if entity @s[tag=wl.k_monitor] run function wl:dev/put_monitor
+execute if entity @s[tag=wl.k_oil_pump] run function wl:dev/put_oil_pump
 execute if entity @s[tag=wl.k_keypad] run function wl:dev/put_keypad

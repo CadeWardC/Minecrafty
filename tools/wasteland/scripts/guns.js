@@ -262,7 +262,7 @@ function fire(p, st) {
     const stop = wall(dim, from, dir, range * 2);
     let end = stop ? stop.far : range * 2;
     let bodies = g.pierce + (kind?.pierce ?? 0);
-    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:wreck", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying", "wl:missile_flying"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
+    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:oil_jack", "wl:wreck", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying", "wl:missile_flying"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
     for (const { entity: e, distance } of seen) {
       if (bodies <= 0) break;
       if (e.id === mine) continue;                             // out of the window, not through the door

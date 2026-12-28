@@ -133,7 +133,7 @@
                 "minecraft:item_model": "wl:empty_can",
                 "minecraft:lore": [
                   {
-                    "text": "Fill it with biodiesel or crude oil",
+                    "text": "Fill it at an oil pump or a gas pump",
                     "color": "gray",
                     "italic": false
                   }

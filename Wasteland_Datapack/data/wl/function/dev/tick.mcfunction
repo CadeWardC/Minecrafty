@@ -32,6 +32,7 @@ execute if entity @s[tag=wl.d_grid] unless block ~ ~ ~ minecraft:bedrock run ret
 execute if entity @s[tag=wl.d_radio] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_radio
 execute if entity @s[tag=wl.d_camera] unless block ~ ~ ~ minecraft:waxed_lightning_rod run return run function wl:dev/mined_camera
 execute if entity @s[tag=wl.d_monitor] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_monitor
+execute if entity @s[tag=wl.d_oil_pump] unless block ~ ~ ~ minecraft:bedrock run return run function wl:dev/mined_oil_pump
 execute if entity @s[tag=wl.d_keypad] unless block ~ ~ ~ minecraft:bedrock run return run function wl:dev/mined_keypad
 scoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1
 execute if score @s wl.pw matches 1.. run return 0

@@ -123,6 +123,9 @@
   "wl:monitor": {
     "sound": "metal"
   },
+  "wl:oil_pump": {
+    "sound": "metal"
+  },
   "wl:keypad": {
     "sound": "metal"
   },

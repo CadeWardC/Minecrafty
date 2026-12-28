@@ -16,9 +16,9 @@ ITEMS = {
     "scrap_bundle": ("Scrap Bundle", "music_disc_creator", 64, "Smelt into steel"),
     "steel_blend":  ("Steel Blend", "music_disc_pigstep", 64, "Iron and coal. Smelt into steel"),
     "steel":        ("Steel Ingot", "music_disc_otherside", 64, "Guns, cars and walls start here"),
-    "fat":          ("Animal Fat", "music_disc_precipice", 64, "Makes biodiesel"),
-    "empty_can":    ("Empty Fuel Can", "music_disc_creator_music_box", 16, "Fill it with biodiesel or crude oil"),
-    "crude_oil":    ("Can of Crude Oil", "music_disc_tears", 16, "Smelt into fuel"),
+    "fat":          ("Animal Fat", "music_disc_precipice", 64, "Makes molotovs and fire ammo"),
+    "empty_can":    ("Empty Fuel Can", "music_disc_creator_music_box", 16, "Fill it at an oil pump or a gas pump"),
+    "crude_oil":    ("Can of Crude Oil", "music_disc_tears", 16, "Smelt it, or refine it into fuel and plastic"),
     "fuel_can":     ("Fuel Can", "music_disc_5", 16, "Fuel for vehicles"),
     # gun parts
     "barrel":       ("Gun Barrel", "music_disc_13", 64, "Gun part"),
@@ -335,7 +335,6 @@ CRAFT = {
     "steel_blend_ingot":   ("steel_blend", 1, None, ["iron_ingot", "coal"]),
     "empty_can":           ("empty_can", 2, [" S ", "S S", "SSS"], {"S": "steel"}),
     "silicon_mix":         ("silicon_mix", 1, None, ["sand", "sand", "coal"]),
-    "biodiesel":           ("fuel_can", 1, None, ["fat"] * 4 + ["coal", "empty_can"]),
     "bandage":             ("bandage", 2, None, ["string", "string", "paper", "paper"]),
     "workbench":           ("workbench", 1, ["SSS", "PCP", "P P"], {"S": "scrap", "P": "planks", "C": "crafting_table"}),
 }

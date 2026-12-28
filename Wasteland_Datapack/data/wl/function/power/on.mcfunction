@@ -1,4 +1,5 @@
 execute unless entity @s[tag=!wl.on] run return 0
+execute if entity @s[tag=wl.d_oil_pump] unless score @s wl.mode matches 1 run return 0
 tag @s add wl.on
 execute if entity @s[tag=wl.d_lamp] at @s run setblock ~ ~ ~ minecraft:waxed_copper_bulb[lit=true]
 execute if entity @s[tag=wl.d_lamp] run data modify entity @s brightness set value {sky:15,block:15}
@@ -32,4 +33,5 @@ execute if entity @s[tag=wl.d_grid] run function wl:dev/look_grid
 execute if entity @s[tag=wl.d_radio] run function wl:dev/look_radio
 execute if entity @s[tag=wl.d_camera] run function wl:dev/look_camera
 execute if entity @s[tag=wl.d_monitor] run function wl:dev/look_monitor
+execute if entity @s[tag=wl.d_oil_pump] run function wl:dev/look_oil_pump
 execute if entity @s[tag=wl.d_keypad] run function wl:dev/look_keypad

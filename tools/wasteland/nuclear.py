@@ -8,9 +8,9 @@ REACTOR = dict(rod=3600, most=4)                                # a Fuel Rod las
 GRID = dict(needs={"transformer": 2, "motor": 1, "copper_wire": 16}, range=100, view=110)      # what fixes a city power station, and how far its gas pumps and street lights are
 RADIO = dict(near=180, far=420, wait=24000, old=72000)          # blocks to the bunker it tells you about. A new one every day, or three days later if nobody opened the last one
 BUNKER = dict(ground=14, half=6, seen=40)                       # the piece: height of the ground in it, half its width, and how close somebody has to be for it to be there
-FIXED = ("gas_pump", "vault_lock", "grid", "keypad")            # these belong to a place: nobody takes them home
-SOLID = ("vault_lock", "grid", "keypad")                        # and these don't break
-BACK = {"gas_pump": "polished_andesite", "vault_lock": "obsidian", "grid": "yellow_concrete", "keypad": "obsidian"}      # they turn their back to this block
+FIXED = ("gas_pump", "vault_lock", "grid", "keypad", "oil_pump")            # these belong to a place: nobody takes them home
+SOLID = ("vault_lock", "grid", "keypad", "oil_pump")                        # and these don't break
+BACK = {"gas_pump": "polished_andesite", "vault_lock": "obsidian", "grid": "yellow_concrete", "keypad": "obsidian", "oil_pump": "polished_blackstone"}      # they turn their back to this block
 ORE = {"titanium_ore": dict(name="Titanium Ore", java="deepslate_emerald_ore", drop="raw_titanium", many=(1, 1), base=(78, 78, 84), dots=((214, 224, 236), (150, 170, 196), (244, 248, 252))),
        "uranium_ore": dict(name="Uranium Ore", java="emerald_ore", drop="uranium", many=(1, 2), base=(118, 118, 112), dots=((120, 236, 70), (70, 170, 44), (206, 255, 150)))}      # Java has no blocks of its own: these two look after nothing in this world
 VEIN = dict(size=4, count=3, low=-60, high=0)

@@ -1,0 +1,2 @@
+$summon minecraft:item ~ ~ ~ {PickupDelay:5,Item:{"id": "minecraft:coal", "count": $(n)}}
+$summon minecraft:item ~ ~ ~ {PickupDelay:5,Item:{"id": "minecraft:music_disc_creator_music_box", "count": $(m), "components": {"minecraft:item_name": {"text": "Empty Fuel Can"}, "minecraft:item_model": "wl:empty_can", "minecraft:lore": [{"text": "Fill it at an oil pump or a gas pump", "color": "gray", "italic": false}], "minecraft:custom_data": {"wl": "empty_can"}, "minecraft:max_stack_size": 16, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {}}}}

@@ -67,8 +67,8 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 **Scrap** drops from zombies and husks you kill, or put a bucket, minecart, iron door or rails in the Workbench.
 
 **Fuel**, either way:
-- 4 Animal Fat + coal + Empty Fuel Can = Fuel Can. Cows, pigs, sheep and chickens drop fat.
-- Smelt a Can of Crude Oil. It comes from the barrels at oil rigs, which refill every 20 minutes.
+- Smelt a Can of Crude Oil, or put it in a Refinery for plastic too. Rebuild the Oil Pump at an oil rig to get it.
+- 8 coal + Empty Fuel Can in a Refinery.
 
 **Empty Fuel Can**: 6 steel makes 2 (`_S_` / `S_S` / `SSS`).
 
@@ -215,7 +215,7 @@ Build it at the Electrical Bench. It works in a world you already have: nothing 
 | Tripwire x4 | 1 Steel Ingot, 3 Copper Wire | Lets power through when a zombie walks over it. Pieces that touch work as one. You can walk through it |
 | Motion Sensor x1 | 2 Steel Ingot, 1 Circuit Board, 1 Optic Lens, 2 Copper Wire, 1 Redstone | Lets power through when a zombie is within 12 blocks |
 | Charging Station x1 | 5 Steel Ingot, 1 Circuit Board, 1 Transformer, 2 Rubber | Charges electric cars and bikes within 5 blocks, full in 3 minutes. Uses 30 W |
-| Refinery | 12 Steel Ingot, 1 Electric Motor, 1 Transformer, 1 Circuit Board, 2 Glass | Turns crude oil into fuel and plastic. Uses 40 W |
+| Refinery | 12 Steel Ingot, 1 Electric Motor, 1 Transformer, 1 Circuit Board, 2 Glass | Makes fuel out of crude oil or coal. Uses 40 W |
 | Chemistry Station | 6 Steel Ingot, 6 Glass, 1 Circuit Board, 1 Transformer | Makes special ammo, bombs and medicine. Uses 25 W |
 | Medical Station | 5 Steel Ingot, 1 First Aid Kit, 1 Circuit Board, 1 Transformer | Heals everybody within 4 blocks, half a heart a second. Uses 15 W |
 | Electric Motor | 6 Copper Wire, 2 Steel Ingot, 1 Redstone | For everything that moves |
@@ -229,7 +229,8 @@ Build it at the Electrical Bench. It works in a world you already have: nothing 
 - **Zombies chew cables** they can reach while they are after somebody. A cable between poles 3 high is safe.
 - **Sensors** go between the power and what they switch on: generator, cable, sensor, cable, lamps or fences. Power gets through when a zombie comes, and for 10 seconds after the last one.
 - **Crusher:** 1 Raw Iron → 2 Metal Dust, 3 Scrap Metal → 1 Metal Dust, 1 Raw Copper → 8 Copper Wire, 1 Old Tire → 2 Rubber, 1 Bone → 6 Bone Meal, 1 Gravel → 1 Sand. Metal Dust smelts into steel.
-- **Refinery:** 1 Can of Crude Oil → 1 Fuel Can and 4 Plastic, 8 seconds each.
+- **Refinery:** 1 Can of Crude Oil → 1 Fuel Can and 4 Plastic. 8 coal + 1 Empty Can → 1 Fuel Can. 8 seconds each.
+- **Oil Pumps** stand broken at every oil rig and can’t be moved. Tap one with 12 Steel Ingots and an Engine to rebuild it, bring it 40 W, then tap it with an Empty Can. A new can of crude oil comes up every 2 minutes, up to 8. It is loud, so zombies come.
 - **Chemistry Station:** tap it for its own menu. It makes everything in the table below, and only while it has power.
 - **Gas Pumps** stand at gas stations and can’t be moved. Bring 10 W to one, then tap it with an Empty Can or park within 4 blocks. A new can comes up every 3 minutes, up to 8.
 - **Not enough power?** Without a Fuse Box, everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
@@ -380,7 +381,7 @@ About every 250 blocks there is one of these:
 | **Farm** | Seeds, potatoes, carrots, animal fat, and a well with water |
 | **Gas station** | Car parts, food, and two pumps that work with power |
 | **Bunker** | A small concrete hut with stairs down. The best guns and ammo, medicine, food |
-| **Oil rig** | Crude oil. Its barrels fill up again every 20 minutes |
+| **Oil rig** | A broken pump. Rebuild it for oil that never runs out |
 | **Radio tower** | Military loot at the top. Climb the ladder |
 | **Camp** | Mostly military and medical loot |
 | **Plane crash** | A torn airliner. The quickest way to titanium |
@@ -390,7 +391,7 @@ About every 250 blocks there is one of these:
 
 Car wrecks and broken walls with a barrel or two lie in between.
 
-- **Loot is in barrels.** A barrel fills up again about an hour (of play) after somebody opened it, and what you left inside stays. On Java it waits until nobody is within 24 blocks. If you break the barrel, it is gone for good. Barrels you place yourself never fill.
+- **Loot is in barrels.** Each one is looted once, then it stays empty. Barrels you place yourself never fill.
 - **Guns, ammo and car parts** can be found, so you can start before you have a bench.
 - **Ground:** streets follow the land, and every building stands on its own foundation, so nothing hangs in the air.
 - **Vehicles:** garages, warehouses, driveways, parking decks and farms can have a damaged car with a little fuel, and hospital roofs and airfields an aircraft. Repair it, fill it up and take it.

@@ -11,3 +11,5 @@ execute if score #pw wl.v matches 2 run function wl:power/hands
 execute if score #pw wl.v matches 7 run function wl:power/hands
 execute if score #pw wl.v matches 12 run function wl:power/hands
 execute if score #pw wl.v matches 17 run function wl:power/hands
+execute if score #pw wl.v matches 3 run function wl:oil/rock
+execute if score #pw wl.v matches 13 run function wl:oil/rock

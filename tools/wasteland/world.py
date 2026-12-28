@@ -32,7 +32,6 @@ full = lambda k: k is not None and k not in NOTFULL and "stairs" not in k and no
 SIDES = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
 # ---------------------------------------------------------------- containers
-RESTOCK = 24000          # ticks: barrels at oil pumps fill again after 20 minutes. All the others are looted once
 ROLLS = dict(ashes=(3, 5), kitchen=(2, 4), home=(2, 4), office=(2, 3), shop=(3, 5), medical=(2, 4), police=(3, 5), military=(3, 6), garage=(2, 4), oil=(1, 2), farm=(3, 5), hangar=(3, 5), hardware=(3, 6), vault=(4, 6), crash=(3, 5), reactor=(2, 4), bunker=(4, 6))
 # kind -> [(item, weight, min, max)]. Ours by their key, the game's own with "minecraft:" in front
 M = "minecraft:"
@@ -61,7 +60,7 @@ POSTS = ["haven", "guns", "garage", "doctor", "guard"]       # in a safe zone: i
 LUCKY = {"lucky_garage": ("ebike", 15, "buggy"), "lucky_gas": ("ebike", 12, None), "lucky_deck": ("ecar", 25, "muscle"), "lucky_mall": ("ecar", 15, None)}
 ALL_SPOTS = [*SPOTS, *POSTS, *LUCKY, "gas_pump"]
 LUCKY |= {"lucky_dealer": ("ecar", 35, "muscle"), "lucky_base": ("armored", 30, None)}; FIXED = [*nuclear.FIXED]      # FIXED: machines that belong to a place
-ALL_SPOTS += ["lucky_dealer", "lucky_base", "vault_lock", "sleeper", "rad", "grid", "keypad"]
+ALL_SPOTS += ["lucky_dealer", "lucky_base", "vault_lock", "sleeper", "rad", "grid", "keypad", "oil_pump"]
 WRECK_HP = (20, 70); WRECK_FUEL = (0, 250)      # cars found in garages: a little health and a few blocks of fuel
 
 # ---------------------------------------------------------------- drawing
@@ -603,6 +602,8 @@ def rig(seed):
                 if abs(x - cx) + abs(z - cz) < 4: p.fill((x, 1, z), (x, 4, z), "white_terracotta" if p.r.random() < .8 else "brown_terracotta")
         p.set(cx, 5, cz, "slab")
     p.loot(9, 1, 6, "oil"); p.loot(6, 1, 8, "oil"); p.loot(13, 1, 7, "oil")
+    # the pump: a machine, the post its beam rocks on, and the well. power.RIG knows where it is
+    p.fill((12, 1, 13), (20, 6, 19), "air"); p.fill((12, 0, 15), (20, 0, 17), "light_gray_concrete"); p.spot(19, 1, 16, "oil_pump"); p.set(18, 1, 16, "polished_blackstone"); p.fill((16, 1, 16), (16, 3, 16), "iron_bars"); p.set(13, 1, 16, "polished_blackstone"); city.sign(p, 18, 1, 15, "north", "", "OIL PUMP", "needs repair")
     a = (3, 14, 10, 19); building(p, *a, 1, "metal", "oak_planks", "glass_pane", ("north",), stairs=False); decay(p, *a, 5, 1, 2); furnish(p, *a, 1, ["garage", "oil"], per=2, n=2); p.spot(12, 1, 15, "zombie"); p.spot(10, 1, 10, "zombie"); return done(p, 21, 21)
 def tower(seed):
     p = Piece(seed)

@@ -6,6 +6,7 @@ execute if entity @s[tag=wl.d_treadmill,tag=wl.on] run return run scoreboard pla
 execute if entity @s[tag=wl.d_reactor,tag=wl.on] run return run scoreboard players add #make wl.v 500
 execute if entity @s[tag=wl.d_grid,tag=wl.on] run return run scoreboard players add #make wl.v 300
 execute if entity @s[tag=wl.d_fusebox] run return run function wl:power/add_box
+execute if entity @s[tag=wl.d_oil_pump] unless score @s wl.mode matches 1 run return 0
 execute if entity @s[tag=wl.d_lamp] run scoreboard players add #use wl.v 5
 execute if entity @s[tag=wl.d_spotlight] run scoreboard players add #use wl.v 15
 execute if entity @s[tag=wl.d_fence] run scoreboard players add #use wl.v 2
@@ -23,6 +24,7 @@ execute if entity @s[tag=wl.d_vault_lock] run scoreboard players add #use wl.v 4
 execute if entity @s[tag=wl.d_radio] run scoreboard players add #use wl.v 10
 execute if entity @s[tag=wl.d_camera] run scoreboard players add #use wl.v 2
 execute if entity @s[tag=wl.d_monitor] run scoreboard players add #use wl.v 5
+execute if entity @s[tag=wl.d_oil_pump] run scoreboard players add #use wl.v 40
 execute if entity @s[tag=wl.d_turret] run scoreboard players add #use wl.v 20
 execute if entity @s[tag=wl.d_lamp] run return run scoreboard players add #light wl.v 5
 execute if entity @s[tag=wl.d_spotlight] run return run scoreboard players add #guard wl.v 15
@@ -41,4 +43,5 @@ execute if entity @s[tag=wl.d_vault_lock] run return run scoreboard players add 
 execute if entity @s[tag=wl.d_radio] run return run scoreboard players add #work wl.v 10
 execute if entity @s[tag=wl.d_camera] run return run scoreboard players add #work wl.v 2
 execute if entity @s[tag=wl.d_monitor] run return run scoreboard players add #work wl.v 5
+execute if entity @s[tag=wl.d_oil_pump] run return run scoreboard players add #work wl.v 40
 execute if entity @s[tag=wl.d_turret] run return run scoreboard players add #guard wl.v 20

@@ -28,8 +28,10 @@ LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicl
 CHARGER = dict(range=5, time=180)                 # fills an empty battery in this many seconds, whatever is parked this close
 PUMP = dict(range=4, most=8, start=(2, 5), every=180)      # a ruined gas station: cans in it at most and when it is found. With power another one comes up every so many seconds
 MEDIC = dict(range=4, effect=("regeneration", 1, 60))        # a medical station: everybody this close gets half a heart back about once a second
-REFINE_TIME = 8; REFINE = (("crude_oil", 1, "fuel_can", 1),)       # a refinery makes plastic too
-PLASTIC = 4
+REFINE_TIME = 8; REFINE = (("crude_oil", 1, "fuel_can", 1), ("coal", 8, "fuel_can", 1))
+PLASTIC = 4; PLASTIC_FROM = "crude_oil"           # a refinery makes plastic too, but only from oil
+CANNED = ("coal",)                                # these come without a can, so every batch needs an Empty Can as well
+OIL = dict(needs={"steel": 12, "engine": 1}, most=8, every=120)      # what rebuilds the pump at an oil rig, cans of oil it holds, and seconds for each while it has power
 CRUSH_TIME = 3                                    # seconds for each
 CRUSH = (("raw_iron", 1, "metal_dust", 2), ("scrap", 3, "metal_dust", 1), ("raw_copper", 1, "copper_wire", 8), ("old_tire", 1, "rubber", 2), ("bone", 1, "bone_meal", 6), ("gravel", 1, "sand", 1))      # what goes in, what comes out
 
@@ -52,7 +54,7 @@ MACHINES = {
     "crusher":   M("Crusher", "Turns ore and junk into more. Uses 30 W", 100, "waxed_copper_grate", use=30, turn=2, hook=1.3),
     "charger":   M("Charging Station", "Charges the electric car or bike parked next to it. Uses 30 W", 80, "waxed_copper_grate", use=30, turn=2, hook=1.6, box=(1.02, 1.6)),
     "gas_pump": M("Gas Pump", "Give it power, then tap it with an Empty Can or park next to it. Uses 10 W", 200, "red_concrete", use=10, turn=2, hook=1.75, box=(1.02, 1.75)),
-    "refinery":  M("Refinery", "Turns Cans of Crude Oil into fuel and plastic. Uses 40 W", 100, "waxed_copper_grate", use=40, turn=2, hook=1.7, box=(1.02, 1.7)),
+    "refinery":  M("Refinery", "Makes fuel and plastic from crude oil, or fuel from coal. Uses 40 W", 100, "waxed_copper_grate", use=40, turn=2, hook=1.7, box=(1.02, 1.7)),
     "chem":      M("Chemistry Station", "Makes special ammo, bombs, medicine and acid. Uses 25 W", 80, "waxed_copper_grate", use=25, turn=2, hook=1.35),
     "medstation": M("Medical Station", "Heals everybody within 4 blocks. Uses 15 W", 80, "waxed_copper_grate", use=15, turn=2, hook=1.5, box=(1.02, 1.5)),
     "tripwire":  M("Tripwire", "Lets power through when a zombie walks over it. Pieces that touch work as one", 20, "light[level=0]", box=(1.02, .3), hook=.2, turn=2),
@@ -63,6 +65,7 @@ MACHINES = {
     "radio":     M("Radio", "Tap it once a day. It may tell you where a locked bunker is. Uses 10 W", 60, "waxed_copper_grate", use=10, turn=2, hook=1.4),
     "camera":    M("Security Camera", "Looks where you look when you place it. See it on a Security Monitor. Uses 2 W", 30, "waxed_lightning_rod", use=2, box=(.7, .9), hook=.85, turn=4),
     "monitor":   M("Security Monitor", "Shows every camera on the same cables, up to 64 blocks away. Uses 5 W", 60, "waxed_copper_grate", use=5, turn=2),
+    "oil_pump":  M("Oil Pump", "Rebuild it, give it power, then fill Empty Cans with crude oil. Loud. Uses 40 W", 200, "bedrock", use=40, turn=2, hook=1.6),
     "keypad":    M("Keypad", "Opens a locked bunker for whoever knows the code", 200, "bedrock", turn=2),
 }
 TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
@@ -179,8 +182,28 @@ def machine(k, on):
     if k == "radio": return [((0, 0, 1), (16, 12, 15), "tuner_on" if on else "tuner"), ((-.1, 12, .9), (16.1, 13, 15.1), "dark"), ((13, 13, 12), (14, 26, 13), "shiny"), ((3, 13, 5), (11, 15, 7), "dark")]
     if k == "camera": return [((5, 0, 5), (11, 1.5, 11), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((5, 8, 3), (11, 13, 13), "white"), ((6, 9, 1.6), (10, 12, 3), "dark"), ((7, 9.7, 1.2), (9, 11.3, 1.6), "panel"), ((9.4, 13, 10), (10.6, 14, 11.2), "live" if on else "red")]
     if k == "monitor": return [(*FULL, "box"), ((.6, 2, -.6), (15.4, 14.6, 0), "screen_on" if on else "screen"), ((3, 16, 6), (13, 17, 10), "dark")]
+    if k == "oil_pump": return [(*FULL, "vat"), ((1, 2, -1), (15, 5, 0), "hazard"), ((4, 7, -.8), (12, 14, 0), "gauge_on" if on else "gauge"), ((12, 16, 2), (14.4, 25, 4.4), "dark"), ((-.8, 3, 4), (0, 13, 12), "plate"), ((16, 3, 4), (16.8, 13, 12), "plate")]
     if k == "keypad": return [(*FULL, "box"), ((3, 2, -1), (13, 14, 0), "keys_on" if on else "keys")]
 SHAPES = {k: machine(k, False) for k in MACHINES}
+# The moving part of the oil pump, in pixels around the point it rocks on: UP blocks above the floor of the machine and AWAY blocks behind it. The well is at low z
+JACK = dict(away=3, up=3.25, tilt=14, time=80, head=-48, tail=47.7)      # degrees it tips either way, and ticks for up and down again
+JACKS = {
+    "beam": [((-2, -2, -44), (2, 3, 50), "hazard"), ((-4.5, -4, -3.5), (4.5, 1, 3.5), "dark"), ((-3, -6, -49), (3, 7, -44), "red"), ((-3, -12, -47.6), (3, -6, -43), "red"), ((-3, 7, -47.6), (3, 12, -43), "red"), ((-7, -8, 22), (7, 6, 36), "gate"), ((-5.5, -1, 46.5), (5.5, 1.4, 49), "dark")],
+    "frame": [((x, -52, z), (x + 3, -4, z + 3), "box") for x in (-8, 5) for z in (-5, 2)] + [((-8, y, -5.6), (8, y + 2.4, -4.4), "dark") for y in (-44, -30, -16)] + [((-8, y, 4.4), (8, y + 2.4, 5.6), "dark") for y in (-44, -30, -16)] + [((-8.4, -6, -5.4), (8.4, -3, 5.4), "gate")],      # stands still
+    "rod": [((-.8, -49, -50.6), (.8, 1, -49), "shiny"), ((-2, -26, -51), (2, -23, -48.6), "dark")],
+    "arm": [((-5.4, -48, 46.6), (-3.6, 0, 48.8), "dark"), ((3.6, -48, 46.6), (5.4, 0, 48.8), "dark")]}
+# An oil rig from its middle, blocks east and south: its barrels, one of its tanks and the machine of the pump. Rigs from before 0.12 get their pump this way
+RIG = dict(barrels=((1, -2), (-2, 0), (5, -1)), tank=(8, -4), pump=(11, 8), lamp=16)
+def turned(r, x, z):
+    for _ in range(r): x, z = -z, x
+    return x, z
+def old_rigs():
+    """Where a rig and its pump are, seen from any of its barrels: (middle, tank, machine, step towards the well)."""
+    out = []
+    for r in range(4):
+        t, p, way = turned(r, *RIG["tank"]), turned(r, *RIG["pump"]), turned(r, -1, 0)
+        for b in RIG["barrels"]: x, z = turned(r, *b); out.append(((-x, -z), (t[0] - x, t[1] - z), (p[0] - x, p[1] - z), way))
+    return out
 CABLE = [((7.4, 7.4, 0), (8.6, 8.6, 16), "rubber")]        # one block of cable, stretched to length
 PARTS = 4                                                  # straight pieces a hanging cable is made of
 SAG = .05                                                  # how far the middle hangs down, for every block sideways
@@ -189,4 +212,4 @@ SLOPE = (-.75, -.25, .25, .75)
 def lit(k): return [b for b in machine(k, True)] != SHAPES[k]
 NUKE = ("reactor", "grid", "radio", "vault_lock", "keypad")
 KIT_NUKE = {**{k: 2 for k in NUKE}, "uranium_rod": 4, "transformer": 4, "motor": 2, "copper_wire": 32, "uranium": 4, "raw_titanium": 16, "titanium": 16, "hazard_helmet": 1, "hazard_chestplate": 1, "hazard_leggings": 1, "hazard_boots": 1, "cable": 16, "lamp": 8}
-KIT = {**{k: 4 for k in MACHINES if k not in (*NUKE, "camera", "monitor")}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64}
+KIT = {**{k: 4 for k in MACHINES if k not in (*NUKE, "camera", "monitor")}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64, "oil_pump": 1, "coal": 16, "empty_can": 4}

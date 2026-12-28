@@ -10,6 +10,8 @@ execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_medstation,tag=wl.on
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_charger,tag=wl.on] at @s run function wl:power/charge
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_gas_pump,tag=wl.on] at @s run function wl:power/serve
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_reactor,tag=wl.on] at @s run function wl:reactor/run
+tag @e[type=minecraft:item_display,tag=wl.jack,tag=wl.going] remove wl.going
+execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_oil_pump,tag=wl.on] at @s run function wl:oil/run
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_vault_lock,tag=wl.on] unless score @s wl.mode matches 1 at @s run function wl:bunker/vault
 execute as @e[type=minecraft:item_display,tag=wl.m,tag=wl.d_grid,tag=wl.on] at @s run function wl:grid/lights
 execute if score #beat wl.v matches 0 run function wl:power/alarms

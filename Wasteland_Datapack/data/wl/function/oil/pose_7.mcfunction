@@ -1,0 +1,3 @@
+execute as @e[type=minecraft:item_display,tag=wl.j_beam,tag=wl.going] run data merge entity @s {start_interpolation:0,transformation:{translation:[0f,0.0000f,0f],left_rotation:[-0.0863f,0f,0f,0.9963f],right_rotation:[0f,0f,0f,1f],scale:[2.2f,2.2f,2.2f]}}
+execute as @e[type=minecraft:item_display,tag=wl.j_rod,tag=wl.going] run data merge entity @s {start_interpolation:0,transformation:{translation:[0f,0.5158f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[2.2f,2.2f,2.2f]}}
+execute as @e[type=minecraft:item_display,tag=wl.j_arm,tag=wl.going] run data merge entity @s {start_interpolation:0,transformation:{translation:[0f,-0.5125f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[2.2f,2.2f,2.2f]}}

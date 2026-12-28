@@ -5,3 +5,4 @@ execute if score @s wl.job matches 3 run title @a[tag=wl.who] actionbar {"text":
 execute if score @s wl.job matches 4 run title @a[tag=wl.who] actionbar {"text": "It is still busy with Bone", "color": "yellow"}
 execute if score @s wl.job matches 5 run title @a[tag=wl.who] actionbar {"text": "It is still busy with Gravel", "color": "yellow"}
 execute if score @s wl.job matches 6 run title @a[tag=wl.who] actionbar {"text": "It is still busy with Can of Crude Oil", "color": "yellow"}
+execute if score @s wl.job matches 7 run title @a[tag=wl.who] actionbar {"text": "It is still busy with Coal", "color": "yellow"}

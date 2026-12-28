@@ -81,7 +81,7 @@
                 "minecraft:item_model": "wl:fat",
                 "minecraft:lore": [
                   {
-                    "text": "Makes biodiesel",
+                    "text": "Makes molotovs and fire ammo",
                     "color": "gray",
                     "italic": false
                   }

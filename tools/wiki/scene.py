@@ -65,7 +65,15 @@ def base():
     s.turret(10, 0, 5, 2); s.device("lamp", 10, 0, 2); s.device("spotlight", 4, 3.5, 4, 2); s.lamps.append((4.5, 1, 8.5, 4.5))
     for q in (("solar", (3, 3.5, 2), "bank", (6, 0, 3)), ("generator", (8, 0, 4), "pole", (8, 2, 6)), ("bank", (6, 0, 3), "pole", (8, 2, 1)), ("pole", (8, 2, 1), "pole", (8, 2, 6)), ("pole", (8, 2, 6), "switch", (6, 0, 5)), ("switch", (6, 0, 5), "fence", (5, 0, 8)), ("pole", (8, 2, 6), "turret", (10, 0, 5)), ("pole", (8, 2, 1), "lamp", (10, 0, 2)), ("bank", (6, 0, 3), "spotlight", (4, 3.5, 4)), ("spotlight", (4, 3.5, 4), "lamp", (2, 2, 5))): s.cable(*q)
     im = s.picture(None, .5, .34); return im.crop(im.getbbox()).resize([q // 2 for q in im.crop(im.getbbox()).size], Image.LANCZOS)
+def pump():
+    s = Scene(1500, 1200, 170, 35, 18, (.5, 2, 2.6)); s.device("oil_pump", 0, 0, 0, 2); J = P.JACK; a = math.radians(8); c, q = math.cos(a), math.sin(a); mid = (.5, J["up"], J["away"] + .5)
+    for k, l in P.JACKS.items():
+        for lo, hi, t in l:
+            if k == "beam": s.box(tuple(8 + v for v in lo), tuple(8 + v for v in hi), t, matrix=[[-1, 0, 0], [0, c, q], [0, q, -c]], at=mid)
+            else: up = {"rod": J["head"], "arm": J["tail"]}.get(k, 0) / 16 * q; s.box((lo[0] + 8, lo[1], lo[2] + 8), (hi[0] + 8, hi[1], hi[2] + 8), t, 2, (0, J["up"] + up, J["away"]))
+    s.box((-2, 0, -2), (18, 12, 18), "plate", 0, (0, 0, 2 * J["away"])); im = s.picture(None, .62, .55); return im.crop(im.getbbox())
 def one(k):
+    if k == "oil_pump": return pump()
     s = Scene(640, 960, 330, 35, 28, (.5, .45, .5)); s.device(k, 0, 0, 0, 2, k != "gate"); s.lamps = []; im = s.picture(None, .62, .55); return im.crop(im.getbbox())
 if __name__ == "__main__":
     OUT = os.path.join(R, "docs/wiki/img"); base().save(f"{OUT}/power.webp", quality=88, method=6)

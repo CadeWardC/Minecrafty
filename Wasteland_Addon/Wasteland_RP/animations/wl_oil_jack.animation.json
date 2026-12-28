@@ -1,0 +1,31 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wl_oil_jack.rock": {
+      "loop": true,
+      "bones": {
+        "beam": {
+          "rotation": [
+            "(query.property('wl:run') == 0 ? 14 : 14 * math.sin(variable.rock))",
+            0,
+            0
+          ]
+        },
+        "rod": {
+          "position": [
+            0,
+            "-48 * math.sin((query.property('wl:run') == 0 ? 14 : 14 * math.sin(variable.rock)))",
+            0
+          ]
+        },
+        "arm": {
+          "position": [
+            0,
+            "47.7 * math.sin((query.property('wl:run') == 0 ? 14 : 14 * math.sin(variable.rock)))",
+            0
+          ]
+        }
+      }
+    }
+  }
+}
