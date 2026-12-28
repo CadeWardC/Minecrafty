@@ -105,7 +105,7 @@ def build(B):
         w(DP, f"data/wl/worldgen/structure/{k}.json", {"type": "minecraft:jigsaw", "biomes": "#wl:wasteland", "step": "raw_generation" if k == "scraps" else "surface_structures", "spawn_overrides": {}, "terrain_adaptation": land, "start_pool": f"wl:{pool}", "size": depth, "start_height": {"absolute": height}, "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": reach, "use_expansion_hack": False, "liquid_settings": "ignore_waterlogging"})
     for k, (spacing, gap, salt, names) in W.SETS.items(): w(DP, f"data/wl/worldgen/structure_set/{k}.json", {"placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": gap, "salt": salt}, "structures": [{"structure": f"wl:{n}", "weight": W.STRUCTURES[n][5]} for n in names]})
 
-    # ------------------------------------------------------------ containers fill up again, an hour after they were opened and with nobody around
+    # ------------------------------------------------------------ containers are looted once. Only at oil pumps they fill up again, 20 minutes after they were opened and with nobody around
     fn("world/load", f"scoreboard players add #world {V} 0\nscoreboard players set #14 {V} 14")
     fn("world/tick", f"scoreboard players add #world {V} 1\nexecute if score #world {V} matches 100.. run function wl:world/look")
     fn("world/look", f"scoreboard players set #world {V} 0\nexecute store result score #now {V} run time query gametime\nexecute as @e[type=minecraft:marker,tag=wl.cache] at @s run function wl:world/cache")
@@ -113,12 +113,12 @@ def build(B):
     execute unless block ~ ~ ~ minecraft:barrel run return run kill @s
     # nobody has looked inside yet
     execute if data block ~ ~ ~ LootTable run return 0
+    execute unless entity @s[tag=wl.oil] run return run kill @s
     execute unless data entity @s data.at run return run execute store result entity @s data.at int 1 run scoreboard players get #now {V}
     execute store result score #at {V} run data get entity @s data.at
     scoreboard players operation #age {V} = #now {V}
     scoreboard players operation #age {V} -= #at {V}
-    execute if entity @s[tag=wl.normal] if score #age {V} matches ..{W.RESTOCK['normal'] - 1} run return 0
-    execute if entity @s[tag=wl.oil] if score #age {V} matches ..{W.RESTOCK['oil'] - 1} run return 0
+    execute if score #age {V} matches ..{W.RESTOCK - 1} run return 0
     execute if entity @a[distance=..24] run return 0
     data remove entity @s data.at
     execute store result score #n {V} run data get block ~ ~ ~ Items

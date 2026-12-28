@@ -1,12 +1,12 @@
 execute unless block ~ ~ ~ minecraft:barrel run return run kill @s
 # nobody has looked inside yet
 execute if data block ~ ~ ~ LootTable run return 0
+execute unless entity @s[tag=wl.oil] run return run kill @s
 execute unless data entity @s data.at run return run execute store result entity @s data.at int 1 run scoreboard players get #now wl.v
 execute store result score #at wl.v run data get entity @s data.at
 scoreboard players operation #age wl.v = #now wl.v
 scoreboard players operation #age wl.v -= #at wl.v
-execute if entity @s[tag=wl.normal] if score #age wl.v matches ..71999 run return 0
-execute if entity @s[tag=wl.oil] if score #age wl.v matches ..23999 run return 0
+execute if score #age wl.v matches ..23999 run return 0
 execute if entity @a[distance=..24] run return 0
 data remove entity @s data.at
 execute store result score #n wl.v run data get block ~ ~ ~ Items

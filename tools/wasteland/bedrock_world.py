@@ -1,4 +1,4 @@
-"""Bedrock world: the game's own Overworld biomes turned into wasteland, roads, ruins and containers that fill up again. Called by build_bedrock.py, which passes its helpers.
+"""Bedrock world: the game's own Overworld biomes turned into wasteland, roads, ruins and containers to loot. Called by build_bedrock.py, which passes its helpers.
 bedrock_biomes.json holds the parts of the game's biome files that stay as they are."""
 import json, os
 from PIL import Image

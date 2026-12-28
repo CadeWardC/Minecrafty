@@ -1,4 +1,4 @@
-// The wasteland: containers fill when somebody opens them and again an hour later, zombies and cars wait in the ruins, bandages heal
+// The wasteland: containers fill when somebody comes near, at oil pumps again 20 minutes later, zombies and cars wait in the ruins, bandages heal
 import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { CAR_RULES, GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
 import { makeGun } from "./guns.js";
@@ -13,12 +13,15 @@ const roll = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const NEAR = 38;                                  // monsters further away than 44 blocks can be removed by the game at once
 let clock = 0;                                    // ticks this world has been played, kept over restarts
 
-const key = l => `wl:c${l.x},${l.y},${l.z}`;
+const key = l => `wl:o${l.x},${l.y},${l.z}`;      // when a barrel at an oil pump was filled
+const old = l => `wl:c${l.x},${l.y},${l.z}`;      // up to 0.11.0 every barrel had one
 /** What belongs in a barrel: "kitchen", "police" and so on, or nothing for a barrel that players put down. */
 /** The number of a kind is in two parts, a block state holds 16 at most. */
 export const cacheKind = f => WORLD.kinds[f.permutation.getState("wl:kind") + 16 * (f.permutation.getState("wl:more") ?? 0)];
 const kindOf = b => { const f = b?.typeId === "minecraft:barrel" ? attempt(() => b.below()) : undefined; return f?.typeId === "wl:cache" ? cacheKind(f) : undefined; };
-const due = (b, k) => { const t = world.getDynamicProperty(key(b.location)); return t === undefined || clock - t >= WORLD.restock[k === "oil" ? "oil" : "normal"]; };
+const due = (b, k) => { const t = world.getDynamicProperty((k === "oil" ? key : old)(b.location)); return t === undefined || (k === "oil" && clock - t >= WORLD.restock); };
+/** Looted once: with a plain floor under it a barrel is like any other. */
+const plain = b => { world.setDynamicProperty(old(b.location)); b.below().setType("minecraft:smooth_stone"); };
 
 /** Rolls the contents of a container. */
 export function contents(kind) {
@@ -37,7 +40,7 @@ export function fill(block, kind) {
     const free = []; for (let i = 0; i < c.size; i++) if (!c.getItem(i)) free.push(i);
     if (free.length) c.setItem(free[roll(0, free.length - 1)], it);
   }
-  world.setDynamicProperty(key(block.location), clock);
+  if (kind === "oil") world.setDynamicProperty(key(block.location), clock); else plain(block);
 }
 
 /** Loot goes in while somebody walks up. Done only when they tap it, the screen could open before anything was in there. */
@@ -49,7 +52,7 @@ function stock() {
     const at = (x, y, z) => ({ x: Math.floor(a.x) + x, y: Math.max(-64, Math.min(319, Math.floor(a.y) + y)), z: Math.floor(a.z) + z });
     for (const l of dim.getBlocks(new BlockVolume(at(-r, -5, -r), at(r, 7, r)), { includeTypes: ["minecraft:barrel"] }, true).getBlockLocationIterator()) attempt(() => {
       const b = dim.getBlock(l), kind = kindOf(b);
-      if (kind && due(b, kind)) { fill(b, kind); fresh.add(key(l)); }
+      if (kind && due(b, kind)) { fill(b, kind); fresh.add(key(l)); } else if (kind && kind !== "oil") plain(b);
     });
   });
 }
@@ -81,9 +84,8 @@ export const spotComponent = {
 
 /** Forgets barrels that are due again anyway, so the save file doesn't grow for ever. */
 export function* tidy() {
-  const old = Math.max(...Object.values(WORLD.restock));
   for (const id of world.getDynamicPropertyIds()) {
-    if (/^wl:c-?\d/.test(id) && clock - world.getDynamicProperty(id) >= old) world.setDynamicProperty(id);
+    if (/^wl:o-?\d/.test(id) && clock - world.getDynamicProperty(id) >= WORLD.restock) world.setDynamicProperty(id);
     yield;
   }
 }
@@ -94,21 +96,20 @@ export function startWorld() {
   system.runInterval(stock, 10);
   system.runInterval(() => { clock += 100; world.setDynamicProperty("wl:clock", clock); }, 100);
   world.beforeEvents.playerInteractWithBlock.subscribe(({ block, player, isFirstEvent, itemStack }) => {
-    const kind = kindOf(block);
-    if (!kind || isFirstEvent === false || (player.isSneaking && itemStack)) return;
-    const l = block.location;
-    if (!due(block, kind)) { if (fresh.has(key(l))) system.run(() => attempt(() => paid(player, l))); return; }
+    if (block.typeId !== "minecraft:barrel" || isFirstEvent === false || (player.isSneaking && itemStack)) return;
+    const l = block.location, kind = kindOf(block);
+    if (!kind || !due(block, kind)) { if (fresh.has(key(l))) system.run(() => attempt(() => paid(player, l))); return; }
     system.run(() => attempt(() => { if (!due(block, kind)) return; fill(block, kind); fresh.add(key(l)); paid(player, l); }));
   });
   world.beforeEvents.playerBreakBlock.subscribe(({ block, player }) => {
     const kind = kindOf(block);
-    if (!kind) return;
+    if (!kind) { const l = block.location, dim = block.dimension; if (fresh.has(key(l))) system.run(() => attempt(() => { if (dim.getBlock(l)?.typeId !== "minecraft:barrel") paid(player, l); })); return; }
     const { dimension: dim, location: l } = block, at = block.center(), full = due(block, kind);
     system.run(() => attempt(() => {
       if (dim.getBlock(l)?.typeId === "minecraft:barrel") return;
       if (full) { for (const it of contents(kind)) dim.spawnItem(it, at); fresh.add(key(l)); }
       paid(player, l);
-      world.setDynamicProperty(key(l)); dim.getBlock(l).below().setType("minecraft:smooth_stone");
+      world.setDynamicProperty(key(l)); world.setDynamicProperty(old(l)); dim.getBlock(l).below().setType("minecraft:smooth_stone");
     }));
   });
   world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => {

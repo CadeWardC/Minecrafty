@@ -17,7 +17,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **3. Special infected, base damage, hordes, barricades, traps, turrets**
 - [x] **4. Cars with seats, trunks, fuel and ramming**
 - [x] **5. Skills, and what dying costs**
-- [x] **6. Wasteland world, ruins, oil rigs, restocking loot**
+- [x] **6. Wasteland world, ruins, oil rigs, loot in barrels**
 - [x] **7. More cars, planes and helicopters, bigger and more varied cities**
 - [x] **8. Enemy helicopters that hunt you and can be shot down, air drops guarded by hostile survivors, rare safe zones with traders**
 - [x] **9. Electricity: cables, generators, solar panels, lamps, electric fences**

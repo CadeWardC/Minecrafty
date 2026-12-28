@@ -32,7 +32,7 @@ full = lambda k: k is not None and k not in NOTFULL and "stairs" not in k and no
 SIDES = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
 # ---------------------------------------------------------------- containers
-RESTOCK = dict(normal=72000, oil=24000)          # ticks: an hour, and 20 minutes at oil pumps
+RESTOCK = 24000          # ticks: barrels at oil pumps fill again after 20 minutes. All the others are looted once
 ROLLS = dict(ashes=(3, 5), kitchen=(2, 4), home=(2, 4), office=(2, 3), shop=(3, 5), medical=(2, 4), police=(3, 5), military=(3, 6), garage=(2, 4), oil=(1, 2), farm=(3, 5), hangar=(3, 5), hardware=(3, 6), vault=(4, 6), crash=(3, 5), reactor=(2, 4), bunker=(4, 6))
 # kind -> [(item, weight, min, max)]. Ours by their key, the game's own with "minecraft:" in front
 M = "minecraft:"
