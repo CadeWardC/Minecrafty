@@ -3,7 +3,7 @@ import { BlockPermutation, EnchantmentType, InputPermissionCategory, ItemStack, 
 import { ActionFormData } from "@minecraft/server-ui";
 import * as GT from "@minecraft/server-gametest";
 import { GRID, TABS, IDS, DROPS, GUNS, NAMES, UI } from "./config.js";
-import { aiming, firing, heldGun, launch, loadedIn, makeGun, partsOf, refit, startReload, viewOf } from "./guns.js";
+import { aiming, firing, heldGun, launch, loadedIn, makeGun, partsOf, refit, startReload, tapped, viewOf } from "./guns.js";
 import { lamps } from "./gear.js";
 import { count, give, inventory, take } from "./util.js";
 import { MOBS, DEVICES } from "./config.js";
@@ -124,7 +124,7 @@ async function runFov() {
 // (a simulated player swings only once in 10 ticks, so wait until it did)
 let swung = 0; world.afterEvents.playerSwingStart.subscribe(() => { swung = system.currentTick; });
 const trig = async (p, f) => { const t = system.currentTick; for (let i = 0; i < 14 && swung < t; i++) { f?.(); p.attack(); await W(1); } }, halt = async (p, f) => { if (firing(p)) await trig(p, f); }, tap = async p => { p.useItemInSlot(p.selectedSlotIndex); await W(1); p.stopUsingItem(); };
-const aimTo = async (p, on) => { if (heldGun(p) && !!aiming(p) !== on) { await W(6); await tap(p); } };
+const aimTo = async (p, on) => { if (heldGun(p) && !!aiming(p) !== on) { await W(on ? 6 : OWN.twice + 2); await tap(p); } };
 const sneaky = async (p, f) => { p.isSneaking = true; await W(2); await f(); await W(1); p.isSneaking = false; }, rel = async p => { startReload(p); await W(2); }, under = async p => { await W(6); await sneaky(p, () => tap(p)); };
 async function runFound() {
   const { d, p, clean, tough, inv } = await yard(); d.runCommand("tickingarea add -16 0 -16 15 0 63 g true"); await there(-16, -16, 15, 63); d.runCommand("fill -4 149 -4 5 149 45 stone"); d.runCommand("fill -4 150 -4 5 156 45 air"); tough(); d.runCommand("effect @e[type=player] resistance 9999 4 true");
@@ -171,6 +171,21 @@ async function runGuns() {
       await aimTo(p, true); await W(6); await rel(p); const low = !aiming(p); await W(GUNS["wl:pistol"].reload + 3); ok(low && aiming(p) && line === "15/32", `down from the eyes to reload, and back up: ${low} ${aiming(p)} ${line}`); await aimTo(p, false);
       await gun("pump", 8); await look(3, 158, 20); await trig(p); const a = loadedIn(p); await W(9); await trig(p); const b = loadedIn(p); await W(12); ok(a === 7 && b === 7 && loadedIn(p) === 6, `a hit that comes a moment too early still counts: ${a} ${b} ${loadedIn(p)}`);
       await gun("magnum", 0); await W(3); ok(line === "0/0", "nothing left: " + line); await gun("rifle", 9); inv.setItem(0, makeGun("wl:rifle", 9, [], "fire")); await W(5); ok(line === "9/0 Fire", "special rounds: " + line);
+    } finally { scr.setActionBar = was; } }
+  // a hit on a block, on a far one, on nothing, and a phone's tap on a block
+  { const got = {}; for (const [k, z, how] of [["near", 2, trig], ["far", 14, trig], ["air", 0, trig], ["tap", 2, async () => tapped(p, "minecraft:stone")]]) for (const g of ["pistol", "rifle"]) { if (z) d.runCommand(`setblock 0 151 ${z} stone`); await gun(g, 9); await look(...(z ? [.5, 151.5, z + .5] : [3, 158, 20])); await W(8); await how(p); await W(5); await halt(p); got[k + " " + g] = 9 - loadedIn(p); if (z) d.runCommand(`setblock 0 151 ${z} air`); }
+    ok(Object.values(got).every(n => n > 0), "a hit on a block or on nothing fires: " + JSON.stringify(got)); await gun("pistol", 9); await W(8); for (const b of ["wl:generator", "wl:workbench", "minecraft:chest", "minecraft:barrel", "minecraft:lever", "minecraft:iron_door", "minecraft:oak_fence_gate", "minecraft:stone_button", "minecraft:white_bed", "minecraft:bed"]) { tapped(p, b); await W(5); } ok(loadedIn(p) === 9, "tapping a machine, a chest or a door only works that"); tapped(p, "minecraft:stone"); await tap(p); await W(6); ok(loadedIn(p) === 9 && aiming(p), "Aim with a block in front only aims"); await aimTo(p, false); }
+  // three ways to fire
+  { const scr = Object.getPrototypeOf(p.onScreenDisplay), was = scr.setActionBar; let raw = ""; scr.setActionBar = function (t) { if (t.startsWith?.(OWN.ammo)) raw = t; return was.call(this, t); }; const mode = () => OWN.modes.findIndex(m => raw.includes(m)), twice = async (n = 10) => { await tap(p); await W(n); await tap(p); await W(2); };
+    try {
+      for (const k of ["smg", "rifle", "lmg"]) p.setDynamicProperty("wl:mode_" + k, undefined);
+      await gun("rifle", 40); await look(3, 158, 20); await W(22); ok(mode() === 0, "a rifle starts on full auto: " + mode()); await twice(); ok(mode() === 1 && !aiming(p) && loadedIn(p) === 40, `use twice: burst, and down again: ${mode()} ${aiming(p)}`);
+      await W(8); await trig(p); await W(30); const b1 = loadedIn(p); await trig(p); await W(4); await trig(p); await W(26); ok(b1 === 37 && loadedIn(p) === 34, `three shots for every hit: ${b1} ${loadedIn(p)}`); await gun("rifle", 2); await look(3, 158, 20); await trig(p); await W(20); ok(loadedIn(p) === 0 && !firing(p), "a burst with only two left: " + loadedIn(p));
+      await gun("rifle", 40); await look(3, 158, 20); await W(20); await twice(); ok(mode() === 2, "twice again: single " + mode()); await W(8); await trig(p); await W(12); const s1 = loadedIn(p); await trig(p); await W(12); ok(s1 === 39 && loadedIn(p) === 38, `one shot for every hit: ${s1} ${loadedIn(p)}`);
+      await gun("smg", 30); await W(22); ok(mode() === 0, "the SMG has its own"); await gun("rifle_scope", 30); await W(22); ok(mode() === 2, "a rifle with a scope is still a rifle"); await twice(); ok(mode() === 0, "and round to full auto"); await look(3, 158, 20); await W(8); await trig(p); await W(14); await trig(p); ok(30 - loadedIn(p) > 3, "which keeps firing");
+      await gun("rifle", 40); await W(22); await twice(OWN.twice + 4); ok(mode() === 0 && !aiming(p), "slowly up and down changes nothing"); await W(20); await tap(p); await W(4); await trig(p); await W(3); await trig(p); await W(5); await tap(p); await W(10); ok(mode() === 0 && !aiming(p), "neither does up, shoot, down");
+      for (const k of ["pistol", "pump", "hunting", "minigun", "flamer"]) { await gun(k, 5); await W(22); const a = mode(); await twice(); ok(a === -1 && mode() === -1, k + " has nothing to switch"); }
+      await aimTo(p, false);
     } finally { scr.setActionBar = was; } }
   { const got = []; for (const z of [.7, 1.2, 3, 9]) { const t = await target(z, big); await gun("hunting", 5); await W(2); p.lookAtLocation({ x: .5, y: 151.4, z: Math.max(z, 1.2) }); await W(3); const h = t.hp; await trig(p); await W(3); got.push(h - t.hp); t.away(); await W(2); } ok(got.every(n => n >= 24), "it hits at any distance, also right in front of you: " + got); }
   { const t = await target(5.5, big); await gun("smg", 50); await look(.5, 151.4, 5.5); const h = t.hp; const t0 = system.currentTick; await trig(p); await W(20); await halt(p); const dt = system.currentTick - t0; await W(12); const fired = 50 - ammo(); ok(Math.abs(fired - dt / 2) <= 2, `SMG held ${dt} ticks fires ${fired}`); ok(h - t.hp >= fired * 4 * .85, `every bullet counts, also right after another: ${h - t.hp} damage from ${fired} bullets of 4`); t.away(); }

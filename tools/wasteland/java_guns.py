@@ -20,7 +20,7 @@ def build(B):
             hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), noise=NOISE[g], sniper=int(s in guns.GLASS), overlay={"scope": 1, "compact": 2, "sniper4": 3}.get(s, 0), own=OWN.index(d["own"]),
             slow=0.0 if s in guns.GLASS else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
     NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay", "own"]
-    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst", "rf", "rk", "back", "q"]
+    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst", "rf", "rk", "back", "q", "tap", *(f"m_{g}" for g in guns.SWITCH)]
     fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard objectives add wl.knifed minecraft.custom:minecraft.damage_dealt\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
 
     # ---- every tick, every player ----
@@ -29,6 +29,7 @@ def build(B):
     scoreboard players remove @a[scores={{wl.hold=1..}}] wl.hold 1
     scoreboard players remove @a[scores={{wl.loud=1..}}] wl.loud 1
     scoreboard players remove @a[scores={{wl.th=1..}}] wl.th 1
+    scoreboard players remove @a[scores={{wl.tap=1..}}] wl.tap 1
     execute as @a[scores={{wl.gl=1..}}] at @s run function wl:gun/next_grenade
     execute as @a unless score @s wl.pid matches 1.. run function wl:gun/number
     scoreboard players add #even {V} 1
@@ -229,8 +230,24 @@ def build(B):
     execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. at @s run function wl:gun/hud
     execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. if score #left_ammo {V} matches 1.. at @s run return run function wl:gun/reload_start
     function wl:gun/save_slot
+    execute if score @s wl.eye matches 1 if score @s wl.tap matches 1.. if score #auto {V} matches 1 if score #own {V} matches 0 run return run function wl:gun/mode_next
     execute if score @s wl.eye matches 1 run return run scoreboard players set @s wl.eye 0
     scoreboard players set @s wl.eye 1
+    scoreboard players set @s wl.tap {guns.TWICE}
+    """)
+    # ---- guns that keep firing do it in three ways, see guns.MODES. Everybody has their own choice for each kind of gun ----
+    fn("gun/mode_get", f"scoreboard players set #mode {V} 0\n" + "\n".join(f'execute if data storage wl:gun h{{id:"{g}"}} if score @s wl.m_{g} matches 1.. run scoreboard players operation #mode {V} = @s wl.m_{g}' for g in guns.SWITCH))
+    fn("gun/mode_next", f"""
+    # use twice in a row: down from the eyes again, and the gun fires another way
+    scoreboard players set @s wl.eye 0
+    scoreboard players set @s wl.tap 0
+    scoreboard players set @s wl.auto 0
+    function wl:gun/mode_get
+    scoreboard players add #mode {V} 1
+    execute if score #mode {V} matches {len(guns.MODES)}.. run scoreboard players set #mode {V} 0
+    """ + "\n".join(f'execute if data storage wl:gun h{{id:"{g}"}} run scoreboard players operation @s wl.m_{g} = #mode {V}' for g in guns.SWITCH) + """
+    execute at @s run playsound wl:dry player @s ~ ~ ~ .7 1.3
+    function wl:gun/hud
     """)
     # ---- left-click fires: the game calls this once for every hit, see guns.trigger() ----
     w(DP, "data/wl/enchantment/trigger.json", {"anvil_cost": 1, "description": "Trigger", "effects": {"minecraft:post_piercing_attack": [{"effect": {"type": "minecraft:run_function", "function": "wl:gun/hit"}}]}, "max_cost": {"base": 99, "per_level_above_first": 0}, "max_level": 1, "min_cost": {"base": 99, "per_level_above_first": 0}, "slots": ["mainhand"], "supported_items": [], "weight": 1})
@@ -239,13 +256,20 @@ def build(B):
     function wl:gun/read
     # empty with a bayonet: a stab that hit something is only a stab
     execute if score #ammo {V} matches ..0 if data storage wl:gun h{{mz:"bayonet"}} if score @s wl.knifed matches 1.. run return run scoreboard players set @s wl.knifed 0
+    # this was for shooting, not for another mode
+    scoreboard players set @s wl.tap 0
     execute if score #auto {V} matches 0 at @s run return run function wl:gun/try_fire
-    # guns that keep firing: one hit starts them, the next one stops them
+    function wl:gun/mode_get
+    execute if score #mode {V} matches 2 at @s run return run function wl:gun/try_single
+    # a burst ends by itself. Guns that keep firing: one hit starts them, the next one stops them
+    execute if score #mode {V} matches 1 if score @s wl.auto matches 1 run return 0
+    execute if score #mode {V} matches 1 if score @s wl.cd matches 1.. run return 0
     execute if score @s wl.auto matches 1 run return run scoreboard players set @s wl.auto 0
     execute if score #ammo {V} matches ..0 at @s run return run function wl:gun/try_fire
     function wl:gun/save_slot
     scoreboard players set @s wl.auto 1
-    scoreboard players set @s wl.burst {guns.BURST}
+    scoreboard players set @s wl.burst 0
+    execute if score #mode {V} matches 1 run scoreboard players set @s wl.burst {guns.BURST["shots"]}
     scoreboard players set @s wl.spin 0
     execute if score #own {V} matches 2 unless score @s wl.rl matches 1.. at @s run playsound wl:spin player @a ~ ~ ~ 1.5
     execute unless score #own {V} matches 2 at @s run function wl:gun/auto
@@ -257,7 +281,16 @@ def build(B):
     execute if score #auto {V} matches 0 run return run scoreboard players set @s wl.auto 0
     execute if score #own {V} matches 2 unless score @s wl.spin matches {guns.SPIN}.. run return 0
     function wl:gun/try_fire
-    """ + (f"scoreboard players remove @s wl.burst 1\nexecute if score @s wl.burst matches ..0 run scoreboard players set @s wl.auto 0" if guns.BURST else ""))
+    execute if score @s wl.auto matches 1 if score @s wl.burst matches 1.. run function wl:gun/burst
+    """)
+    fn("gun/burst", f"""
+    scoreboard players remove @s wl.burst 1
+    execute if score @s wl.burst matches 1.. run return 0
+    scoreboard players set @s wl.auto 0
+    scoreboard players add @s wl.cd {guns.BURST["rest"]}
+    """)
+    # one shot, and a press that comes a moment too early still counts
+    fn("gun/try_single", f"scoreboard players set #auto {V} 0\nfunction wl:gun/try_fire")
     for root, key in (("", "function"), (OV + "/", "type")):
         for m in ("none", "bayonet"): w(DP, f"{root}data/wl/function/gun/renew_{m}.mcfunction", f'item modify entity @s weapon.mainhand {{"{key}":"minecraft:set_components","components":{J(guns.trigger(m))}}}\n')
     fn("gun/renew", """
@@ -561,12 +594,14 @@ def build(B):
     # ---- the ammo stands next to the hotbar: a line of no width at all, so it always starts in the middle, and letters that sit lower. See hud_fonts() ----
     def low(font, *parts): return ",".join(json.dumps({**p, "font": f"wl:{font}"}) for p in parts) + "," + ",".join(json.dumps({**p, "font": f"wl:{font}_back"}) for p in parts)
     num = lambda n, c: {"score": {"name": f"#{n}", "objective": V}, "color": c}; txt = lambda t, c: {"text": t, "color": c}
-    def line(*parts): return "[" + ",".join(['""', json.dumps({"text": "\ue010", "font": "wl:hud"}), low("hud", *parts), low("hud_up", {"storage": "wl:gun", "nbt": "s.xp", "interpret": True}), json.dumps({"text": "\ue011", "font": "wl:hud"})]) + "]"
+    def line(*parts): return "[" + ",".join(['""', json.dumps({"storage": "wl:gun", "nbt": "s.mode", "interpret": True}), json.dumps({"text": "\ue010", "font": "wl:hud"}), low("hud", *parts), low("hud_up", {"storage": "wl:gun", "nbt": "s.xp", "interpret": True}), json.dumps({"text": "\ue011", "font": "wl:hud"})]) + "]"
     kd = {"storage": "wl:gun", "nbt": "s.tag", "interpret": True, "color": "gold"}
     fn("gun/hud_refresh", "function wl:gun/read\nfunction wl:gun/hud")
     fn("gun/hud", f"""
     scoreboard players set @s wl.hud 20
     data modify storage wl:gun s.xp set value ""
+    data modify storage wl:gun s.mode set value ""
+    """ + "\n".join(f'    execute if data storage wl:gun h{{id:"{g}"}} run function wl:gun/hud_mode' for g in guns.SWITCH) + f"""
     execute if score @s wl.show matches 1.. run function wl:gun/hud_xp
     execute if score #ammo {V} matches ..0 run function wl:gun/choose
     function wl:gun/count_ammo
@@ -574,6 +609,8 @@ def build(B):
     execute if score #ammo {V} matches ..0 run return run title @s actionbar {line(num("ammo", "red"), txt("/", "gray"), num("left_ammo", "gray"))}
     title @s actionbar {line(num("ammo", "white"), txt("/", "gray"), num("left_ammo", "gray"), kd)}
     """)
+    # left of the hotbar: back to where the word starts, the word, and on to the middle. Something in the other hand has its slot there
+    fn("gun/hud_mode", f"function wl:gun/mode_get\nscoreboard players set #far {V} 0\nexecute if items entity @s weapon.offhand * run scoreboard players set #far {V} 1\n" + "\n".join(f'execute if score #mode {V} matches {i} if score #far {V} matches {far} run data modify storage wl:gun s.mode set value {{text:"{MODE_AT[i, far]}{n}{MODE_BACK[far]}",font:"wl:hud",color:"white"}}' for i, n in enumerate(guns.MODES) for far in (0, 1)))
     fn("gun/hud_xp", "function wl:skill/tail\nexecute store result storage wl:skill t.got int 1 run scoreboard players get @s wl.got\nfunction wl:gun/hud_xp_show with storage wl:skill t")
     fn("gun/hud_xp_show", '$data modify storage wl:gun s.xp set value {text:"+$(got) XP",color:"$(col)"}')
 
@@ -756,11 +793,12 @@ def look(v, g, s, by):
     steps = [{"threshold": i, "model": m(n)} for i, n in enumerate(["", *ups])] + [{"threshold": FRAMES + f, "model": step(f)} for f in range(1, 10)]
     return {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": hand, "model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": steps, "fallback": m("")}}], "fallback": m("")}
 WIDE = {**{c: 6 for c in "ABCDEFGHJKLMNOPQRSTUVWXYZabcdeghjmnopqrsuvwxyz0123456789/+-%"}, "I": 4, "f": 5, "i": 2, "k": 5, "l": 3, "t": 4, " ": 4}      # how wide the game's own letters are, with the gap
+MODE_AT = {(i, far): chr(0xe012 + 2 * i + far) for i in range(len(guns.MODES)) for far in (0, 1)}; MODE_BACK = "\ue020\ue021"; ASIDE = (98, 127)      # letters without a shape: how far left of the middle a mode ends
 def hud_fonts(B, RP):
     """The game's own letters, lower down, and letters that only go back: together a text takes no room, and what comes next starts at the same place."""
     rows = ["\0" * 16] * 2 + ["".join(chr(i) for i in range(n, n + 16)) for n in range(32, 128, 16)] + ["\0" * 16] * 8; rows[7] = rows[7][:15] + "\0"; rows[2] = "\0" + rows[2][1:]
     for n, down in (("hud", 57), ("hud_up", 46)):
-        B["w"](RP, f"assets/wl/font/{n}.json", {"providers": [{"type": "space", "advances": {" ": 4, "\ue010": 98, "\ue011": -98}}, {"type": "bitmap", "file": "minecraft:font/ascii.png", "ascent": 7 - down, "chars": rows}]})
+        B["w"](RP, f"assets/wl/font/{n}.json", {"providers": [{"type": "space", "advances": {" ": 4, "\ue010": 98, "\ue011": -98, **{c: -ASIDE[far] - sum(WIDE[q] for q in guns.MODES[i]) for (i, far), c in MODE_AT.items()}, **dict(zip(MODE_BACK, ASIDE))}}, {"type": "bitmap", "file": "minecraft:font/ascii.png", "ascent": 7 - down, "chars": rows}]})
         B["w"](RP, f"assets/wl/font/{n}_back.json", {"providers": [{"type": "space", "advances": {c: -k for c, k in WIDE.items()}}]})
 def AIM(g, s, small, by, hip, how):
     """The line of sight runs through the middle of the screen. The game holds an item .56 to the right, .52 down and .72 away. how = how far up the gun is, None = out of sight."""

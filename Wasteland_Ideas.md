@@ -15,6 +15,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Benches with real slots, and a Workbench you lay recipes out on (0.9.0)
 - [x] Guns in 3D on Bedrock too, iron sights, scope screens, four guns you can only find, zombie dogs and birds (0.10.0)
 - [x] Real oil pumps to rebuild, fuel from coal in the refinery, barrels are looted once (0.12.0)
+- [x] Full auto, burst or single for the SMG, Assault Rifle and LMG (0.12.1)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.

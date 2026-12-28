@@ -97,6 +97,7 @@ Mine a bench to pick it up. What was in it drops too. Benches from before 0.9 ch
 | Fire | Left-click | Hit |
 | Aim | Right-click, once more to stop | Use, once more to stop |
 | Reload | F (swap hands), or fire an empty gun | Sneak twice quickly, or fire an empty gun |
+| Auto, burst or single (SMG, Assault Rifle, LMG) | Right-click twice in a row | Use (the Aim button) twice in a row |
 
 Make gun parts, ammo, scopes and accessories at the Workbench, and put guns together at the Gunsmithing Bench. Guns come empty. To put a scope or accessory on, open the Attachment Bench, put the gun in the middle and the part next to it. Take the part out to get it off.
 

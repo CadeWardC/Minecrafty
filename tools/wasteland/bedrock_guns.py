@@ -48,6 +48,7 @@ def moving(g):
 
 SCREENS = {"scope": "§s§c§1", "sniper": "§s§c§2", "compact": "§s§c§3", "sniper4": "§s§c§4", "sniper12": "§s§c§5"}                   # titles nobody can read. The screen in the pack looks for them
 AMMO = "§0§1§2§r"                                                    # what an ammo line starts with
+MODES = ["§0§1§3§r", "§0§1§4§r", "§0§1§5§r"]                         # and then what the gun does, see guns.MODES. Nobody sees these, only the screen below reads them
 def lens(k):
     """Black all around, a round hole and a crosshair."""
     n = 512; im = Image.new("RGBA", (n, n), (0, 0, 0, 255)); d = ImageDraw.Draw(im); a, b = 26, n - 27; m = n // 2; ink = (0, 0, 0, 235)
@@ -92,11 +93,13 @@ def screen():
             "bindings": [{"binding_name": "#hud_title_text_string", "binding_name_override": "#wl_title", "binding_type": "global"}, {"binding_type": "view", "source_property_name": f"(#wl_title = '{code}')", "target_property_name": "#visible"}]}
     hide = "(not (" + " or ".join(f"(#wl_title = '{c}')" for c in SCREENS.values()) + "))"
     # the line above the hotbar: the ammo has its own place next to the hotbar, everything else stays where the game puts it
-    ammo = f"(not (($actionbar_text - '{AMMO}') = $actionbar_text))"; fade = "@hud.anim_actionbar_text_alpha_out"
+    # the game's own $actionbar_text can only be shown. To look for something in it, it has to be copied first
+    copy = {"$atext": "$actionbar_text"}; none = lambda k: f"(($atext - '{k}') = $atext)"; has = lambda k: {**copy, "visible": f"(not {none(k)})"}; fade = "@hud.anim_actionbar_text_alpha_out"
     label = {"type": "label", "color": "$tool_tip_text", "layer": 31, "text": "$actionbar_text", "shadow": True, "localize": False, "alpha": fade}
-    bars = {"wl_bar_plain": {"type": "image", "size": ["100%c + 12px", "100%c + 5px"], "offset": [0, "50%-68px"], "texture": "textures/ui/hud_tip_text_background", "alpha": "@hud.anim_actionbar_text_background_alpha_out", "controls": [{"actionbar_message": {**label, "anchor_from": "center", "anchor_to": "center", "enable_profanity_filter": True}}]},
+    bars = {"wl_bar_plain": {"type": "image", "size": ["100%c + 12px", "100%c + 5px"], "offset": [0, "50%-76px"], "texture": "textures/ui/hud_tip_text_background", "alpha": "@hud.anim_actionbar_text_background_alpha_out", "controls": [{"actionbar_message": {**label, "anchor_from": "center", "anchor_to": "center", "enable_profanity_filter": True}}]},
         "wl_bar_ammo": {**label, "anchor_from": "bottom_middle", "anchor_to": "bottom_left", "offset": [106, -5], "font_scale_factor": 1.2},
-        "hud_actionbar_text": {"type": "panel", "size": ["100%", "100%"], "offset": [0, 0], "controls": [{"wl_plain@hud.wl_bar_plain": {"visible": f"(not {ammo})"}}, {"wl_ammo@hud.wl_bar_ammo": {"visible": ammo}}]}}
+        "wl_bar_mode": {**label, "text": "$mode", "anchor_from": "bottom_middle", "anchor_to": "bottom_right", "offset": [-106, -5], "font_scale_factor": 1.2},
+        "hud_actionbar_text": {"type": "panel", "size": ["100%", "100%"], "offset": [0, 0], "controls": [{"wl_plain@hud.wl_bar_plain": {**copy, "visible": none(AMMO)}}, {"wl_ammo@hud.wl_bar_ammo": has(AMMO)}, *({f"wl_mode_{n.lower()}@hud.wl_bar_mode": {"$mode": n, **has(k)}} for n, k in zip(guns.MODES, MODES))]}}
     return {"namespace": "hud", **bars, **{f"wl_lens_{k}": view(k, c) for k, c in SCREENS.items()},
         "hud_title_text": {"bindings": [{"binding_name": "#hud_title_text_string", "binding_name_override": "#wl_title", "binding_type": "global"}, {"binding_type": "view", "source_property_name": hide, "target_property_name": "#visible"}]},
         "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{f"wl_lens_{k}@hud.wl_lens_{k}": {}} for k in SCREENS]}]}}
@@ -134,7 +137,7 @@ def build(B):
             "textures": {"default": "textures/entity/wl_guns", "enchanted": "textures/misc/enchanted_item_glint"}, "geometry": {"default": f"geometry.wl_gun_{v}"},
             "animations": {"hold": "controller.animation.wl.gun" + "_lens" * (s in guns.LENS), **{k: f"animation.wl.{a}.{k}" for k in ("hip", "aim", "third", "reload", "reload3", *(("raise", "gone") if s in guns.LENS else ()))}}, "scripts": {"animate": ["hold"]}, "render_controllers": ["controller.render.item_default"]}}}) + "\n")
     for k in SCREENS: w(RP, f"textures/ui/wl/lens_{k}.png", lens(k))
-    w(RP, "textures/ui/wl/lens_black.png", Image.new("RGBA", (4, 4), (0, 0, 0, 255))); w(RP, "ui/hud_screen.json", screen())
+    w(RP, "textures/ui/wl/lens_black.png", Image.new("RGBA", (4, 4), (0, 0, 0, 255))); w(RP, "ui/hud_screen.json", json.dumps(screen(), indent=2, ensure_ascii=False) + "\n")
 def _mk(B, path): p = B["os"].path.join(B["RP"], path); B["os"].makedirs(p, exist_ok=True); return p
 
 # ---- a picture of what somebody sees, through the same chain of bones as in the game ----

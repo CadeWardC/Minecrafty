@@ -1,5 +1,5 @@
 import { ButtonState, EnchantmentType, EntityDamageCause, EquipmentSlot, InputButton, ItemStack, system, world } from "@minecraft/server";
-import { GUNS, HEADS, OWN, PARTS, SCOPES, SPECIAL } from "./config.js";
+import { BENCHES, GUNS, HEADS, OWN, PARTS, POWER, SCOPES, SPECIAL } from "./config.js";
 import { noise, send, switchLight } from "./gear.js";
 import { safe } from "./havens.js";
 import { ambush, gain, got, perk } from "./skills.js";
@@ -39,7 +39,7 @@ function newState(p, item) {
   if (up(item)) { raise(item, false); inventory(p).setItem(p.selectedSlotIndex, item); }        // it was dropped or put away while aiming
   // every gun has a number of its own, so two of the same kind are never mixed up
   if (!no) { no = Math.random().toString(36).slice(2); item.setDynamicProperty(GUN, no); inventory(p).setItem(p.selectedSlotIndex, item); }
-  return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0 };
+  return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0, upAt: -99, modeAt: 0, repeats: 0 };
 }
 
 /** Rounds are counted here while shooting and written to the item afterwards, because changing the item stops the trigger. */
@@ -83,28 +83,51 @@ function setAim(p, st, on) {
 }
 /** Use: up to the eyes, or down again. While sneaking it works what is under the barrel. */
 function useGun(p, st) {
-  const now = system.currentTick, again = now - (st.usedAt ?? -99) < 6;            // the game says so twice, or again when the item changed
+  const now = system.currentTick, since = now - (st.usedAt ?? -99);
   st.usedAt = now;
-  if (again) return;
+  if (since < 6) {                                           // the game says so twice, again and again while the button is held, or somebody was quick: then nothing more comes
+    if (since > 1) st.modeAt = ++st.repeats === 1 && st.aiming && switches(st) && now - st.upAt <= OWN.twice ? now + 8 : 0;
+    return;
+  }
+  st.repeats = st.modeAt = 0;
   if (p.isSneaking && !st.aiming && st.gun.rail === "launcher") return launch(p, st);
   if (p.isSneaking && !st.aiming && st.gun.rail === "flashlight") { st.hudAt = now + 30; return switchLight(p); }
   // empty: this button loads it too. Not every phone tells when somebody hits nothing but air
   if (st.ammo <= 0 && !st.reloadAt && count(p, rounds(st, choose(p, st)))) return startReload(p);
   if (st.reloadAt) { st.back = !st.back; return; }          // up again once it is loaded, or not
+  if (st.aiming && switches(st) && now - (st.upAt ?? -99) <= OWN.twice) return nextMode(p, st);
   setAim(p, st, !st.aiming);
+  st.upAt = st.aiming ? now : -99;
 }
-/** Hit: one shot, wherever it goes. Guns that keep firing start with one hit and stop with the next, or fire a burst. */
+/** Guns that keep firing do it in three ways: 0 = until the next hit, 1 = a few shots for every hit, 2 = one shot for every hit. Everybody has their own choice for each kind of gun. */
+const switches = st => st.gun.auto && !st.gun.own;
+const modeOf = (p, st) => switches(st) ? p.getDynamicProperty(`wl:mode_${st.gun.base}`) ?? 0 : 0;
+/** Use twice in a row: down from the eyes again, and the gun fires another way. */
+function nextMode(p, st) {
+  p.setDynamicProperty(`wl:mode_${st.gun.base}`, (modeOf(p, st) + 1) % OWN.modes.length);
+  st.upAt = -99;
+  st.modeAt = 0;
+  st.using = false;
+  setAim(p, st, false);
+  p.playSound("wl.dry", { volume: 0.7, pitch: 1.3 });
+  hud(p, st);
+}
+/** Hit: one shot, wherever it goes. Guns that keep firing start with one hit and stop with the next, or fire a burst, see modeOf(). */
 function hit(p, st, digging) {
   const now = system.currentTick, since = now - (st.hitAt ?? -99);
   if (since <= 1) return;                                                    // the game tells about one hit in two ways
   st.hitAt = now;
   const near = st.gun.stab && inReach(p);
   if (near) attempt(() => stab(p, st, near));
-  if (!st.gun.auto) return pullTrigger(p, st, true);
+  st.upAt = -99;                                                             // this was for shooting, not for another mode
+  st.modeAt = 0;
+  const mode = modeOf(p, st);
+  if (!st.gun.auto || mode === 2) return pullTrigger(p, st, true);
   if (since < (digging ? 9 : 4)) return;                                     // whoever holds the button keeps hitting
-  if (st.using && !OWN.burst) { st.using = false; return; }
+  if (st.using) { if (!mode) st.using = false; return; }                     // a burst always ends by itself
+  if (mode && now < st.next) return;
   st.using = true;
-  st.left = OWN.burst || Infinity;
+  st.left = mode ? OWN.burst.shots : Infinity;
   if (st.gun.own === "spin" && st.ammo > 0) { st.spunAt = now + OWN.spin; p.dimension.playSound("wl.spin", p.location, { volume: 1.5 }); }
   pullTrigger(p, st);
 }
@@ -137,7 +160,7 @@ export const firing = p => !!states.get(p.id)?.using;
 function hud(p, st) {
   st.hudAt = system.currentTick + 20;
   const left = count(p, rounds(st, st.ammo > 0 ? st.kind : choose(p, st))), what = SPECIAL[st.kind] && st.ammo > 0 ? ` §6${SPECIAL[st.kind].short}` : "", xp = got(p);
-  p.onScreenDisplay.setActionBar(`${OWN.ammo}${xp ? xp + "\n" : ""}${st.reloadAt ? "§eReloading" : `${st.ammo > 0 ? "§f" : "§c"}${st.ammo}§7/${left}${what}`}`);
+  p.onScreenDisplay.setActionBar(`${OWN.ammo}${switches(st) ? OWN.modes[modeOf(p, st)] : ""}${xp ? xp + "\n" : ""}${st.reloadAt ? "§eReloading" : `${st.ammo > 0 ? "§f" : "§c"}${st.ammo}§7/${left}${what}`}`);
 }
 
 // ---- reloading ----
@@ -228,7 +251,7 @@ function pullTrigger(p, st, once) {
   st.next = now + Math.max(st.gun.delay, 1);
   st.ammo--;
   counted(st);
-  if (st.using && --st.left <= 0) st.using = false;
+  if (st.using && --st.left <= 0) { st.using = false; st.next += OWN.burst.rest; }
   fire(p, st);
   hud(p, st);
 }
@@ -344,7 +367,17 @@ function tickPlayer(p) {
   else if (st.queued && now >= st.next) pullTrigger(p, st, true);
   if (!st.using && !st.reloadAt && !st.saved && now > st.next + 4) save(p, st);
   if (st.aiming && now >= st.lensAt) { st.lensAt = Infinity; if (OWN.screens[st.gun.scope]) lens(p, OWN.screens[st.gun.scope], 72000); }
+  if (st.modeAt && now >= st.modeAt) nextMode(p, st);
   if (now >= st.hudAt) hud(p, st);
+}
+
+/** A short tap on a block is no hit for a phone, it is a use of that block. When the block does nothing with it, and no use of the gun comes along, it was meant for the gun. */
+const BUSY = new Set([...Object.keys(POWER.machines), ...Object.keys(BENCHES)].map(k => "wl:" + k));
+const OPENS = /chest|barrel|shulker|furnace|smoker|hopper|dispenser|dropper|crafter|_table|workbench|anvil|door|fence_gate|button|lever|bell$|(^|[:_])bed$|sign$|stand$|loom|grindstone|stonecutter|lectern|jukebox|noteblock|repeater|comparator|daylight|beacon|cake|composter|cauldron|flower_pot|shelf|respawn_anchor|dragon_egg|command_block|structure_block|jigsaw|campfire|candle/;
+export function tapped(p, id) {
+  const st = states.get(p.id), at = system.currentTick;
+  if (!st || BUSY.has(id) || OPENS.test(id)) return;
+  system.runTimeout(() => attempt(() => { if (states.get(p.id) === st && Math.max(st.usedAt ?? -99, st.hitAt ?? -99, st.openAt ?? -99) < at - 1) hit(p, st, false); }), 3);
 }
 
 export function startGuns() {
@@ -364,6 +397,10 @@ export function startGuns() {
     // a swing nobody explains: into the air, most likely. Unless it came with a use or with a hit that counted already
     system.run(() => attempt(() => { const now = system.currentTick; if (states.get(player.id) === st && now - (st.usedAt ?? -99) > 3) hit(player, st, false); }));
   });
+  world.beforeEvents.playerInteractWithBlock.subscribe(({ player: p, block, itemStack, isFirstEvent }) => {
+    if (GUNS[itemStack?.typeId] && isFirstEvent && p.inputInfo.lastInputModeUsed === "Touch") tapped(p, block.typeId);
+  });
+  world.afterEvents.playerInteractWithBlock.subscribe(({ player }) => { const st = states.get(player.id); if (st) st.openAt = system.currentTick; });
   // sneak twice quickly: reload early
   world.afterEvents.playerButtonInput.subscribe(({ player: p, button, newButtonState }) => attempt(() => {
     const st = states.get(p.id), now = system.currentTick;

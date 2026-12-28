@@ -8,7 +8,7 @@
     ],
     "offset": [
       0,
-      "50%-68px"
+      "50%-76px"
     ],
     "texture": "textures/ui/hud_tip_text_background",
     "alpha": "@hud.anim_actionbar_text_background_alpha_out",
@@ -45,6 +45,22 @@
     ],
     "font_scale_factor": 1.2
   },
+  "wl_bar_mode": {
+    "type": "label",
+    "color": "$tool_tip_text",
+    "layer": 31,
+    "text": "$mode",
+    "shadow": true,
+    "localize": false,
+    "alpha": "@hud.anim_actionbar_text_alpha_out",
+    "anchor_from": "bottom_middle",
+    "anchor_to": "bottom_right",
+    "offset": [
+      -106,
+      -5
+    ],
+    "font_scale_factor": 1.2
+  },
   "hud_actionbar_text": {
     "type": "panel",
     "size": [
@@ -58,12 +74,35 @@
     "controls": [
       {
         "wl_plain@hud.wl_bar_plain": {
-          "visible": "(not (not (($actionbar_text - '\u00a70\u00a71\u00a72\u00a7r') = $actionbar_text)))"
+          "$atext": "$actionbar_text",
+          "visible": "(($atext - '§0§1§2§r') = $atext)"
         }
       },
       {
         "wl_ammo@hud.wl_bar_ammo": {
-          "visible": "(not (($actionbar_text - '\u00a70\u00a71\u00a72\u00a7r') = $actionbar_text))"
+          "$atext": "$actionbar_text",
+          "visible": "(not (($atext - '§0§1§2§r') = $atext))"
+        }
+      },
+      {
+        "wl_mode_auto@hud.wl_bar_mode": {
+          "$mode": "AUTO",
+          "$atext": "$actionbar_text",
+          "visible": "(not (($atext - '§0§1§3§r') = $atext))"
+        }
+      },
+      {
+        "wl_mode_burst@hud.wl_bar_mode": {
+          "$mode": "BURST",
+          "$atext": "$actionbar_text",
+          "visible": "(not (($atext - '§0§1§4§r') = $atext))"
+        }
+      },
+      {
+        "wl_mode_single@hud.wl_bar_mode": {
+          "$mode": "SINGLE",
+          "$atext": "$actionbar_text",
+          "visible": "(not (($atext - '§0§1§5§r') = $atext))"
         }
       }
     ]
@@ -121,7 +160,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a71')",
+        "source_property_name": "(#wl_title = '§s§c§1')",
         "target_property_name": "#visible"
       }
     ]
@@ -179,7 +218,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a72')",
+        "source_property_name": "(#wl_title = '§s§c§2')",
         "target_property_name": "#visible"
       }
     ]
@@ -237,7 +276,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a73')",
+        "source_property_name": "(#wl_title = '§s§c§3')",
         "target_property_name": "#visible"
       }
     ]
@@ -295,7 +334,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a74')",
+        "source_property_name": "(#wl_title = '§s§c§4')",
         "target_property_name": "#visible"
       }
     ]
@@ -353,7 +392,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(#wl_title = '\u00a7s\u00a7c\u00a75')",
+        "source_property_name": "(#wl_title = '§s§c§5')",
         "target_property_name": "#visible"
       }
     ]
@@ -367,7 +406,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(not ((#wl_title = '\u00a7s\u00a7c\u00a71') or (#wl_title = '\u00a7s\u00a7c\u00a72') or (#wl_title = '\u00a7s\u00a7c\u00a73') or (#wl_title = '\u00a7s\u00a7c\u00a74') or (#wl_title = '\u00a7s\u00a7c\u00a75')))",
+        "source_property_name": "(not ((#wl_title = '§s§c§1') or (#wl_title = '§s§c§2') or (#wl_title = '§s§c§3') or (#wl_title = '§s§c§4') or (#wl_title = '§s§c§5')))",
         "target_property_name": "#visible"
       }
     ]
