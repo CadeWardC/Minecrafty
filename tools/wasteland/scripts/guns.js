@@ -6,7 +6,7 @@ import { ambush, gain, got, perk } from "./skills.js";
 import { shielded, shock } from "./undead.js";
 import { count, give, inventory, take, wall } from "./util.js";
 
-// Use aims, and once more stops that. A hit (left click) fires, always. Sneak twice quickly reloads, and use while sneaking works what is under the barrel.
+// Use aims, and once more stops that. Aim and fire at once while sneaking picks another way to fire. A hit (left click) fires, always. Sneak twice quickly reloads, and use while sneaking works what is under the barrel.
 const AMMO = "wl:ammo", BIG = "wl:big", MORE = "wl:more", KIND = "wl:kind", GUN = "wl:gun";
 const HARD = ["wl:tank", "wl:riot"];
 const states = new Map();
@@ -39,7 +39,7 @@ function newState(p, item) {
   if (up(item)) { raise(item, false); inventory(p).setItem(p.selectedSlotIndex, item); }        // it was dropped or put away while aiming
   // every gun has a number of its own, so two of the same kind are never mixed up
   if (!no) { no = Math.random().toString(36).slice(2); item.setDynamicProperty(GUN, no); inventory(p).setItem(p.selectedSlotIndex, item); }
-  return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0, upAt: -99, modeAt: 0, repeats: 0 };
+  return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0, pressAt: -99, chordAt: -99, was: false };
 }
 
 /** Rounds are counted here while shooting and written to the item afterwards, because changing the item stops the trigger. */
@@ -85,30 +85,38 @@ function setAim(p, st, on) {
 function useGun(p, st) {
   const now = system.currentTick, since = now - (st.usedAt ?? -99);
   st.usedAt = now;
-  if (since < 7) {                                           // the game says so twice, every 4 ticks or so while the button is held, or somebody was quick: then nothing more comes
-    if (since > 1) st.modeAt = ++st.repeats === 1 && since < 4 && st.aiming && switches(st) && now - st.upAt <= OWN.twice ? now + 8 : 0;
-    return;
+  if (since < 7) return;       // the game says so twice, and every 4 ticks or so while the button is held
+  if (p.isSneaking && switches(st)) {
+    st.was = st.aiming;
+    if (now - (st.hitAt ?? -99) <= OWN.chord[1]) return nextMode(p, st);
+    st.pressAt = now;
+    if (!st.aiming && (st.gun.rail === "launcher" || st.gun.rail === "flashlight")) { st.railAt = now + OWN.chord[0]; return; }      // unless this is about to be both buttons
   }
-  st.repeats = st.modeAt = 0;
-  if (p.isSneaking && !st.aiming && st.gun.rail === "launcher") return launch(p, st);
-  if (p.isSneaking && !st.aiming && st.gun.rail === "flashlight") { st.hudAt = now + 30; return switchLight(p); }
+  underneath(p, st) || aimOrLoad(p, st);
+}
+function underneath(p, st, late) {
+  if (!(late || p.isSneaking) || st.aiming) return false;
+  if (st.gun.rail === "launcher") { launch(p, st); return true; }
+  if (st.gun.rail === "flashlight") { st.hudAt = system.currentTick + 30; switchLight(p); return true; }
+  return false;
+}
+function aimOrLoad(p, st) {
   // empty: this button loads it too. Not every phone tells when somebody hits nothing but air
   if (st.ammo <= 0 && !st.reloadAt && count(p, rounds(st, choose(p, st)))) return startReload(p);
   if (st.reloadAt) { st.back = !st.back; return; }          // up again once it is loaded, or not
-  if (st.aiming && switches(st) && now - (st.upAt ?? -99) <= OWN.twice) return nextMode(p, st);
   setAim(p, st, !st.aiming);
-  st.upAt = st.aiming ? now : -99;
 }
 /** Guns that keep firing do it in three ways: 0 = until the next hit, 1 = a few shots for every hit, 2 = one shot for every hit. Everybody has their own choice for each kind of gun. */
 const switches = st => st.gun.auto && !st.gun.own;
 const modeOf = (p, st) => switches(st) ? p.getDynamicProperty(`wl:mode_${st.gun.base}`) ?? 0 : 0;
-/** Use twice in a row: down from the eyes again, and the gun fires another way. */
+/** Aim and fire at once while sneaking: the gun fires another way, and is where it was before. */
 function nextMode(p, st) {
   p.setDynamicProperty(`wl:mode_${st.gun.base}`, (modeOf(p, st) + 1) % OWN.modes.length);
-  st.upAt = -99;
-  st.modeAt = 0;
-  st.using = false;
-  setAim(p, st, false);
+  st.pressAt = st.hitAt = -99;
+  st.chordAt = system.currentTick;
+  st.railAt = 0;
+  st.using = st.queued = false;
+  if (st.aiming !== st.was) setAim(p, st, st.was);
   p.playSound("wl.dry", { volume: 0.7, pitch: 1.3 });
   hud(p, st);
 }
@@ -116,11 +124,11 @@ function nextMode(p, st) {
 function hit(p, st, digging) {
   const now = system.currentTick, since = now - (st.hitAt ?? -99);
   if (since <= 1) return;                                                    // the game tells about one hit in two ways
+  if (now - st.chordAt < 8) { st.chordAt = now; return; }                    // still the hit that picked another way to fire
+  if (p.isSneaking && switches(st) && now - st.pressAt <= OWN.chord[0]) return nextMode(p, st);
   st.hitAt = now;
   const near = st.gun.stab && inReach(p);
   if (near) attempt(() => stab(p, st, near));
-  st.upAt = -99;                                                             // this was for shooting, not for another mode
-  st.modeAt = 0;
   const mode = modeOf(p, st);
   if (!st.gun.auto || mode === 2) return pullTrigger(p, st, true);
   if (since < (digging ? 9 : 4)) return;                                     // whoever holds the button keeps hitting
@@ -370,7 +378,7 @@ function tickPlayer(p) {
   else if (st.queued && now >= st.next) pullTrigger(p, st, true);
   if (!st.using && !st.reloadAt && !st.saved && now > st.next + 4) save(p, st);
   if (st.aiming && now >= st.lensAt) { st.lensAt = Infinity; if (OWN.screens[st.gun.scope]) lens(p, OWN.screens[st.gun.scope], 72000); }
-  if (st.modeAt && now >= st.modeAt) nextMode(p, st);
+  if (st.railAt && now >= st.railAt) { st.railAt = 0; underneath(p, st, true); }
   if (now >= st.hudAt) hud(p, st);
 }
 

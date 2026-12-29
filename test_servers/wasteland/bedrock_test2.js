@@ -74,6 +74,13 @@ const NEW = {
     }
     const R = G + 7 * 6 + 1; tough(); p.teleport({ x: 11.5, y: R, z: 6.5 }); const top = () => d.getEntities({ tags: ["wl.ontop"] }), b = await until(100, () => top().length); ok(b, "something waits on the roof: " + top()[0]?.nameTag); await W(60); tough(); p.teleport({ x: 11.5, y: R, z: 6.5 }); if (b) shot(top()[0], 9000); await W(60); ok(at(9, R + 1, 18) === "barrel" && at(13, R + 1, 18) === "barrel" && q.stage === 2, "dead: two barrels at the throne " + at(9, R + 1, 18)); q.back = 0; p.teleport({ x: 11.5, y: 151, z: -45 }); await W(60); ok(q.floors[0] === 0 && at(3, G + 1, 7) === "reinforced_deepslate", "later it is full again"); d.runCommand("tickingarea remove tower");
   },
+  async chord() {
+    const { p, tough } = await yard(); tough(); p.selectedSlotIndex = 0; inventory(p).setItem(0, makeGun("wl:rifle", 40)); await W(30); const t0 = system.currentTick, log = [], at = n => log.push(n + "@" + (system.currentTick - t0) + (p.isSneaking ? "s" : ""));
+    world.afterEvents.playerSwingStart.subscribe(e => at("swing " + e.swingSource)); world.afterEvents.itemStartUse.subscribe(() => at("start")); world.afterEvents.itemUse.subscribe(() => at("use")); world.afterEvents.playerButtonInput.subscribe(e => at("button " + e.button + e.newButtonState));
+    const show = n => { ok(true, n + ": " + log.join(", ") + ` mode ${p.getDynamicProperty("wl:mode_rifle")} aim ${aiming(p)} ammo ${loadedIn(p)}`); log.length = 0; };
+    // it can't hit within half a second of a use, so the hit comes in the way a phone's tap does
+    p.isSneaking = true; await W(2); at("go"); await tap(p); await W(1); tapped(p, "minecraft:stone"); await W(20); show("aim, fire"); const one = p.getDynamicProperty("wl:mode_rifle"); at("go"); tapped(p, "minecraft:stone"); await W(4); await tap(p); await W(20); show("fire, aim"); ok(one === 1 && p.getDynamicProperty("wl:mode_rifle") === 2, "both ways switch"); p.isSneaking = false;
+  },
   async belt() {
     const { d, p, clean, tough, until } = await yard(); await clean(); clearItems(); tough(); const B = (x, y, z) => d.getBlock({ x, y, z }), tap = async (x, y, z, k) => { p.getComponent("minecraft:equippable").setEquipment("Mainhand", k ? new ItemStack("wl:" + k, 16) : undefined); await W(10); tapMachine(p, B(x, y, z)); await W(2); };
     const set = (x, y, z, k, face) => B(x, y, z).setPermutation(BlockPermutation.resolve("wl:" + k, { "minecraft:cardinal_direction": face })), item = (x, y, z) => { clearItems(); const e = d.spawnItem(new ItemStack("minecraft:diamond", 3), { x, y, z }); e.clearVelocity(); return e; };

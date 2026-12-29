@@ -21,7 +21,7 @@ def build(B):
             hip=round(d["hip"] * 100), aim=round(d["aim"] * 100), rng=d["range"], rng_aim=d["range_aim"], rec=round(d["recoil"] * 100), rec_aim=round(d["recoil_aim"] * 100), noise=NOISE[g], sniper=int(s in guns.GLASS), overlay={"scope": 1, "compact": 2, "sniper4": 3}.get(s, 0), own=OWN.index(d["own"]),
             slow=0.0 if s in guns.GLASS else round(max(m, 0.02) - 1, 2), type="pellet" if d["pellets"] > 1 else "bullet")
     NUM = ["mag", "dmg", "delay", "auto", "reload", "shells", "pellets", "pierce", "hip", "aim", "rng", "rng_aim", "rec", "rec_aim", "noise", "sniper", "overlay", "own"]
-    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst", "rf", "rk", "back", "q", "tap", "held", "rmbt", *(f"m_{g}" for g in guns.SWITCH)]
+    OBJ = ["hold", "cd", "rl", "aim", "aimt", "slot", "on", "hud", "over", "gl", "loud", "th", "pid", "nolamp", "steady", "spin", "up", "eye", "auto", "burst", "rf", "rk", "back", "q", "tap", "shot", "was", "held", "rmbt", *(f"m_{g}" for g in guns.SWITCH)]
     fn("gun/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in OBJ) + f"\nscoreboard objectives add wl.knifed minecraft.custom:minecraft.damage_dealt\nscoreboard objectives add wl.rmb minecraft.used:minecraft.warped_fungus_on_a_stick\nscoreboard players set #2 {V} 2\nscoreboard players set #4 {V} 4\nscoreboard players set #100 {V} 100\ndata modify storage wl:guns all set value {J(table)}\ndata modify storage wl:guns fit set value {J({g: {k: 1 for k, p in {**{s: dict(fits=[q for q in GUNS if s in GUNS[q][chr(115) + "copes"]]) for s in SCOPES}, **PARTS}.items() if g in p["fits"]} for g in GUNS})}")
 
     # ---- every tick, every player ----
@@ -31,6 +31,7 @@ def build(B):
     scoreboard players remove @a[scores={{wl.loud=1..}}] wl.loud 1
     scoreboard players remove @a[scores={{wl.th=1..}}] wl.th 1
     scoreboard players remove @a[scores={{wl.tap=1..}}] wl.tap 1
+    scoreboard players remove @a[scores={{wl.shot=1..}}] wl.shot 1
     execute as @a[scores={{wl.gl=1..}}] at @s run function wl:gun/next_grenade
     execute as @a unless score @s wl.pid matches 1.. run function wl:gun/number
     scoreboard players add #even {V} 1
@@ -232,16 +233,20 @@ def build(B):
     scoreboard players set @s wl.held 0
     function wl:gun/press
     """)
+    both = lambda s: f"execute if score @s wl.{s} matches 1.. if score #auto {V} matches 1 if score #own {V} matches 0 if predicate wl:sneaking run return run function wl:gun/mode_next"
     fn("gun/press", f"""
+    scoreboard players operation @s wl.was = @s wl.eye
+    {both("shot")}
+    execute if score #auto {V} matches 1 if score #own {V} matches 0 if predicate wl:sneaking run function wl:gun/ready
     execute if score @s wl.rl matches 1.. run return run function wl:gun/reload_use
     execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. at @s run function wl:gun/hud
     execute if score #ammo {V} matches ..0 unless score @s wl.rl matches 1.. if score #left_ammo {V} matches 1.. at @s run return run function wl:gun/reload_start
     function wl:gun/save_slot
-    execute if score @s wl.eye matches 1 if score @s wl.tap matches 1.. if score #auto {V} matches 1 if score #own {V} matches 0 run return run function wl:gun/mode_next
     execute if score @s wl.eye matches 1 run return run scoreboard players set @s wl.eye 0
     scoreboard players set @s wl.eye 1
-    scoreboard players set @s wl.tap {guns.TWICE}
     """)
+    # left-click has to get through right away, see below
+    fn("gun/ready", f"scoreboard players set @s wl.tap {guns.CHORD[0]}\nexecute if items entity @s weapon.mainhand minecraft:music_disc_5 run function wl:gun/to_stick")
     # Whoever holds right-click is busy using the gun, and the game throws away every left-click until they let go. So after a moment
     # the gun turns into something that can't be held in use, a fungus on a stick: it looks and works the same, and left-click gets through.
     # The game counts how often that is used, every 4 ticks while the button is down. When the counting stops it is a normal gun again
@@ -260,9 +265,10 @@ def build(B):
     # ---- guns that keep firing do it in three ways, see guns.MODES. Everybody has their own choice for each kind of gun ----
     fn("gun/mode_get", f"scoreboard players set #mode {V} 0\n" + "\n".join(f'execute if data storage wl:gun h{{id:"{g}"}} if score @s wl.m_{g} matches 1.. run scoreboard players operation #mode {V} = @s wl.m_{g}' for g in guns.SWITCH))
     fn("gun/mode_next", f"""
-    # use twice in a row: down from the eyes again, and the gun fires another way
-    scoreboard players set @s wl.eye 0
+    # aim and fire at once while sneaking: the gun fires another way, and is where it was before
+    scoreboard players operation @s wl.eye = @s wl.was
     scoreboard players set @s wl.tap 0
+    scoreboard players set @s wl.shot 0
     scoreboard players set @s wl.auto 0
     function wl:gun/mode_get
     scoreboard players add #mode {V} 1
@@ -278,8 +284,8 @@ def build(B):
     function wl:gun/read
     # empty with a bayonet: a stab that hit something is only a stab
     execute if score #ammo {V} matches ..0 if data storage wl:gun h{{mz:"bayonet"}} if score @s wl.knifed matches 1.. run return run scoreboard players set @s wl.knifed 0
-    # this was for shooting, not for another mode
-    scoreboard players set @s wl.tap 0
+    {both("tap")}
+    execute if predicate wl:sneaking run scoreboard players set @s wl.shot {guns.CHORD[1]}
     execute if score #auto {V} matches 0 at @s run return run function wl:gun/try_fire
     function wl:gun/mode_get
     execute if score #mode {V} matches 2 at @s run return run function wl:gun/try_single

@@ -172,11 +172,11 @@ def shape(g, s, m="none", u="none", clip=True):
 def eye(g, s="none"):
     """How high the line of sight is: along the iron sights, or through the middle of what sits on top."""
     return SIGHTS[g][4] if s == "none" else MOUNT[g][1] + dict(red_dot=2, compact=1.6, scope=1.5, sniper4=1.55, sniper=1.65, sniper12=1.75)[s]
-# Guns that keep firing can do it three ways. It stands left of the hotbar, and aiming twice in a row picks the next one
+# Guns that keep firing can do it three ways. It stands left of the hotbar, and aim and fire at the same time while sneaking picks the next one
 MODES = ("AUTO", "BURST", "SINGLE")                      # one hit starts it and the next one stops it, three shots for every hit, one shot for every hit
 BURST = dict(shots=3, rest=4)                            # rest = ticks before the next burst
 EARLY = 20                                               # ticks: a press that comes at most this much too soon still fires, as soon as the gun is ready
-TWICE = 16                                               # ticks: the second press has to come this soon
+CHORD = (8, 4)                                           # ticks: how soon fire has to come after aim, and aim after fire, to count as both at once
 SWITCH = [g for g, d in GUNS.items() if d["auto"] and not d["own"]]
 GLASS = ("sniper", "sniper12")                            # on Java these are a spyglass: hold use to look, let go to fire. Nothing else zooms that far there
 RARE = ("sniper", "sniper12")                             # scopes nobody can build
