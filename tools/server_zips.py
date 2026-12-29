@@ -55,6 +55,9 @@ def java(game, title, versions, rp, lines, play):
 To update: stop the server and unzip the new version over the old one. Keep your world this time.
 """.replace("require-resource-pack=true\n\n", "require-resource-pack=true\n"))
 
+# for a single player: the packs by themselves, and the add-on as build_bedrock.py made it. Java servers send Wasteland_ResourcePack.zip to everybody who joins
+for n in ("Wasteland_Datapack", "Wasteland_ResourcePack"): open(os.path.join(OUT, n + ".zip"), "wb").write(pack(folder(n)))
+open(os.path.join(OUT, "Wasteland.mcaddon"), "wb").write(open(os.path.join(ROOT, "Wasteland_Addon", "Wasteland.mcaddon"), "rb").read())
 bedrock("Wasteland", "Wasteland", "1.26.70 or newer", "Everyone starts right away.")
 bedrock("BedWars", "Bed Wars", "1.26.70 or newer", "Players type /bw:menu to join. An operator can use /bw:lobby to bring everyone in.")
 java("Wasteland", "Wasteland", "26.2 to 26.4.1", "docs/download/Wasteland_ResourcePack.zip", ["# or the server may kick people out of aircraft", "allow-flight=true", "# or only operators can build near the spawn", "spawn-protection=0"], "A gold \"Wasteland\" message in chat means it works.")
