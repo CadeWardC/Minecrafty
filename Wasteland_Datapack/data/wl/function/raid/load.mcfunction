@@ -2,6 +2,7 @@ scoreboard objectives add wl.calm dummy
 scoreboard objectives add wl.drop trigger
 scoreboard players add #raid wl.v 0
 scoreboard players add #drop wl.v 0
+scoreboard players add #dkind wl.v 0
 scoreboard players add #hunter wl.v 0
 scoreboard players set #-1 wl.v -1
 scoreboard players set #8 wl.v 8

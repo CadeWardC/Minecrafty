@@ -12,9 +12,7 @@
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 0.3
       },
-      "minecraft:destructible_by_explosion": {
-        "explosion_resistance": 6
-      },
+      "minecraft:destructible_by_explosion": false,
       "minecraft:map_color": "#6e6a62",
       "minecraft:geometry": "geometry.wl_wire",
       "minecraft:material_instances": {

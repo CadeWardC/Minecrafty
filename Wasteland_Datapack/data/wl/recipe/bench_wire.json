@@ -18,7 +18,7 @@
       "minecraft:item_model": "wl:wire",
       "minecraft:lore": [
         {
-          "text": "Slows and cuts zombies",
+          "text": "Slows and cuts zombies. Nothing they do can break it",
           "color": "gray",
           "italic": false
         }

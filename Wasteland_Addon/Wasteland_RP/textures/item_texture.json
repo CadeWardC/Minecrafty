@@ -17,6 +17,9 @@
     "wl_fat": {
       "textures": "textures/items/wl/fat"
     },
+    "wl_meat_scraps": {
+      "textures": "textures/items/wl/meat_scraps"
+    },
     "wl_empty_can": {
       "textures": "textures/items/wl/empty_can"
     },

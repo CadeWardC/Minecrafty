@@ -120,6 +120,14 @@
               "value": "wl_undead"
             },
             "max_dist": 12
+          },
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "wl_survivor"
+            },
+            "max_dist": 16
           }
         ]
       },

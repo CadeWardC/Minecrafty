@@ -11,6 +11,7 @@
       "wl:steel_blend_raw",
       "wl:steel_blend_ingot",
       "wl:empty_can",
+      "wl:porkchop",
       "wl:silicon_mix",
       "wl:bandage",
       "wl:workbench",
@@ -27,7 +28,9 @@
       "wl:steel_smelting_metal_dust",
       "wl:steel_blasting_metal_dust",
       "wl:titanium_smelting_raw_titanium",
-      "wl:titanium_blasting_raw_titanium"
+      "wl:titanium_blasting_raw_titanium",
+      "wl:meat_scraps_smelting_rotten_flesh",
+      "wl:meat_scraps_smoking_rotten_flesh"
     ]
   }
 }

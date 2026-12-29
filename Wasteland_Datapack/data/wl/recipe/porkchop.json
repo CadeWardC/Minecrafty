@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": "minecraft:brewer_pottery_sherd"
+  },
+  "result": {
+    "id": "minecraft:porkchop",
+    "count": 1
+  }
+}

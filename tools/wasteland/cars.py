@@ -237,9 +237,9 @@ def sounds():
     crash = noise * np.exp(-t * 9) + sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, d in ((410, 7), (733, 9), (1190, 12), (2210, 16))) * .5 + np.sin(2 * np.pi * 70 * t) * np.exp(-t * 14) * 1.6
     n = int(SR * .35); t = np.arange(n) / SR; ram = np.sin(2 * np.pi * (95 - 90 * t) * t) * np.exp(-t * 15) * 1.5 + lp(r.normal(size=n), 900) * np.exp(-t * 20) * 4
     n = int(SR * LOOP); t = np.arange(n) / SR; edge = np.minimum(1, t / .05) * np.minimum(1, (LOOP - t) / .05)
-    beat = np.exp(-((t * 12.5) % 1) * 5.5); heli = np.tanh((lp(r.normal(size=n), 420) * 9 * beat + np.sin(2 * np.pi * 50 * t) * beat * 1.1 + np.sin(2 * np.pi * 610 * t) * .05 + lp(r.normal(size=n), 2500) * .25) * .9) * edge
+    beat = np.exp(-((t * 12.5) % 1) * 5.5); heli = np.tanh((lp(r.normal(size=n), 420) * 9 * beat + np.sin(2 * np.pi * 50 * t) * beat * 1.1 + lp(r.normal(size=n), 2500) * .25) * .9) * edge
     prop = np.tanh((sum(np.sin(2 * np.pi * f * t + f) / (i + 1) ** .5 for i, f in enumerate((75, 150, 225, 300, 450, 600))) * (1 + .35 * np.sin(2 * np.pi * 37.5 * t)) + lp(r.normal(size=n), 1800) * 1.6) * .7) * edge
-    n = int(SR * LOOP); t = np.arange(n) / SR; whine = (np.sin(2 * np.pi * 330 * t) * .5 + np.sin(2 * np.pi * 662 * t) * .3 + np.sin(2 * np.pi * 1320 * t + np.sin(2 * np.pi * 5 * t)) * .12 + lp(np.random.default_rng(7).normal(size=n), 900) * .5) * edge
+    n = int(SR * LOOP); t = np.arange(n) / SR; whine = (np.sin(2 * np.pi * 95 * t) * .5 + np.sin(2 * np.pi * 191 * t) * .3 + np.sin(2 * np.pi * 285 * t + np.sin(2 * np.pi * 5 * t)) * .15 + lp(np.random.default_rng(7).normal(size=n), 900) * .5) * edge
     n = int(SR * 1.8); t = np.arange(n) / SR; boom = np.tanh((lp(r.normal(size=n), 500) * 14 * np.exp(-t * 3) + r.normal(size=n) * np.exp(-t * 16) * 1.4 + np.sin(2 * np.pi * (60 - 14 * t) * t) * np.exp(-t * 3.4) * 1.5))
     return {k: v / np.abs(v).max() * a for k, v, a in (("heli", heli, .75), ("prop", prop, .55), ("boom", boom, .95), ("engine", engine, .6), ("whine", whine, .4), ("crash", crash, .85), ("ram", ram, .85))}
 def view(k, turn=35, tilt=22, s=5, spin=False, more=False):

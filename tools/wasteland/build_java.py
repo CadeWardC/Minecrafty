@@ -85,8 +85,9 @@ for id, (res, n, shape, i) in CRAFT.items():
 for src, (res, xp) in SMELT.items():
     r = {"category": "misc", "group": f"{NS}_{res}", "ingredient": ing(src), "result": stack(res), "experience": xp}
     recipe(f"{res}_smelting_{src}", {"type": "minecraft:smelting", "cookingtime": 200, **r})
-    recipe(f"{res}_blasting_{src}", {"type": "minecraft:blasting", "cookingtime": 100, **r})
-    recipe(f"{res}_blasting_{src}", {"type": "minecraft:blasting", "cookingtime": 200, **r}, OV + "/")   # 26.3+: time before the 2x speed
+    fast = "smoking" if src in FOOD else "blasting"
+    recipe(f"{res}_{fast}_{src}", {"type": f"minecraft:{fast}", "cookingtime": 100, **r})
+    recipe(f"{res}_{fast}_{src}", {"type": f"minecraft:{fast}", "cookingtime": 200, **r}, OV + "/")   # 26.3+: time before the 2x speed
 w(DP, f"data/{NS}/advancement/joined.json", {"criteria": {"tick": {"trigger": "minecraft:tick"}}, "rewards": {"function": f"{NS}:joined", "recipes": ALL}})
 
 # ---------------------------------------------------------------- mob drops, added to the game's own loot tables

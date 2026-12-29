@@ -406,7 +406,7 @@ function charge(n, beat) {
   if (!c) return;
   c.setDynamicProperty("wl:fuel", Math.min(tank(c), fuel(c) + tank(c) / C.time));
   attempt(() => c.dimension.spawnParticle("minecraft:critical_hit_emitter", { x: c.location.x, y: c.location.y + 1, z: c.location.z }));
-  if (beat % 10 === 0) c.dimension.playSound("beacon.ambient", c.location, { volume: 0.5, pitch: 1.8 });
+  if (beat % 10 === 0) c.dimension.playSound("beacon.ambient", c.location, { volume: 0.5, pitch: 0.9 });
 }
 /** Fuel comes up from below while the pump has power, and goes into whatever is parked next to it. */
 function serve(n, beat) {
@@ -596,7 +596,7 @@ function half() {
       if (Math.hypot(a.x - n.at.x - 0.5, a.z - n.at.z - 0.5) > F.range || Math.abs(y - n.at.y - 0.5) > F.range || (shocked.get(e.id) ?? 0) > now) continue;
       shocked.set(e.id, now + 20);
       e.addEffect("slowness", F.stun, { amplifier: 5, showParticles: false });
-      e.dimension.playSound("random.fizz", a, { volume: 0.6, pitch: 1.8 });
+      e.dimension.playSound("random.fizz", a, { volume: 0.6, pitch: 1.1 });
       attempt(() => e.dimension.spawnParticle("minecraft:critical_hit_emitter", { x: a.x, y, z: a.z }));
       hurt(e, F.damage);
     }

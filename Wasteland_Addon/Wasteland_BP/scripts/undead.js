@@ -3,7 +3,7 @@ import { CAR_RULES, DEVICES, MOBS, POWER, RULES } from "./config.js";
 import { damageCar } from "./cars.js";
 import { hurt } from "./guns.js";
 import { withHorde } from "./beasts.js";
-import { hitBarricade, stepOnTraps } from "./defense.js";
+import { hitBarricade, stepOnTraps, wired } from "./defense.js";
 import { expel, safe } from "./havens.js";
 import { alarmed } from "./power.js";
 import { all, due, fair, playersNear } from "./roster.js";
@@ -31,7 +31,7 @@ const toughness = b => RULES.tough[HARD.test(b.typeId) || b.hasTag("minecraft:ir
 /** Hits the block at a place. Returns true if there was something to hit. */
 function dig(dim, at, power) {
   const b = attempt(() => dim.getBlock(at));
-  if (!b || passable(b) || HOLDS.test(b.typeId) || safe(dim, at)) return false;
+  if (!b || passable(b) || HOLDS.test(b.typeId) || wired(b) || safe(dim, at)) return false;
   const c = b.center(), l = b.location, wood = DEVICES[b.typeId];
   dim.playSound("mob.zombie.wood", c, { volume: 0.5, pitch: 0.8 });
   if (wood) { hitBarricade(b, power); return true; }
@@ -56,7 +56,7 @@ function digWay(e, prey, power) {
   if (b.y - a.y >= 1.5) spots.push(at(0, 2, 0), at(0, 2), at(0, 1));
   if (b.y - a.y <= -1.5 && Math.hypot(b.x - a.x, b.z - a.z) < 1.6) spots.push(add(a, 0, -0.5, 0));
   for (const turn of [0, 0.87, -0.87]) for (const up of tank ? [3, 2, 1, 0] : [1, 0]) spots.push(at(turn, up));
-  if (e.typeId === "wl:bomber") return spots.some(s => { const k = attempt(() => dim.getBlock(s)); return k && !passable(k) && !HOLDS.test(k.typeId); }) && light(e);
+  if (e.typeId === "wl:bomber") return spots.some(s => { const k = attempt(() => dim.getBlock(s)); return k && !passable(k) && !HOLDS.test(k.typeId) && !wired(k); }) && light(e);
   return spots.some(s => dig(dim, s, power));
 }
 
@@ -184,7 +184,7 @@ export function clockwork() {
     // nothing is said when the world starts, or in peaceful
     if (said && world.getDifficulty() !== "Peaceful") for (const p of world.getDimension("overworld").getPlayers()) {
       if (part === "dusk") p.sendMessage("§6The sun is going down. Get inside.");
-      if (part === "night") { p.sendMessage("§4Night. They are faster now, and they see farther."); p.playSound("wl.scream", { volume: 0.4, pitch: 0.6 }); }
+      if (part === "night") { p.sendMessage("§4Night. They are faster now, and they see farther."); p.playSound("wl.horde", { volume: 0.4, pitch: 0.8 }); }
       if (part === "day" && said === "night") p.sendMessage("§eMorning. They slow down.");
     }
     said = part;

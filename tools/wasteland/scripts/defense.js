@@ -51,7 +51,9 @@ export const trapComponent = {
   },
 };
 
-// ---- traps. Each use has a small chance to be the last, so on average they last as long as their health says ----
+// ---- traps. Each use has a small chance to be the last, so on average they last as long as their health says. Barbed wire never wears out ----
+/** Wire stays whatever happens, and so does the block it lies on. */
+export const wired = b => b.typeId === "wl:wire" || attempt(() => b.above()?.typeId === "wl:wire", false);
 export function stepOnTraps(e) {
   const dim = e.dimension, b = dim.getBlock(e.location), d = b && DEVICES[b.typeId];
   if (!d?.floor || !(e.getComponent("minecraft:health")?.currentValue > 0)) return;
@@ -69,7 +71,7 @@ export function stepOnTraps(e) {
     if (system.currentTick % 20 >= 10) return;
   }
   hurt(e, b.typeId === "wl:wire" ? RULES.trap.wire : RULES.trap.spikes);
-  if (Math.random() < 1 / d.hp) { dim.playSound("random.break", b.center()); b.setType("minecraft:air"); }
+  if (b.typeId !== "wl:wire" && Math.random() < 1 / d.hp) { dim.playSound("random.break", b.center()); b.setType("minecraft:air"); }
 }
 
 // ---- turrets ----

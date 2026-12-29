@@ -17,6 +17,7 @@ import sys,struct,json; sys.path.insert(0,'../../tools/wasteland'); from data im
 d=sys.argv[1]; f=d+'/worlds/Bedrock level/level.dat'; b=bytearray(open(f,'rb').read())
 for k in (b'experiments_ever_used',b'saved_with_toggled_experiments'): b[b.find(k)+len(k)]=1
 if sys.argv[2]=='world2': q=b.find(b'RandomSeed')+10; b[q:q+8]=struct.pack('<q',4242)
+if not sys.argv[2].startswith('world'): q=b.find(b'Generator')+9; b[q:q+4]=struct.pack('<i',2)      # flat land, so no mountain stands where something is tested
 i=b.find(b'\n\x0b\x00experiments')+14; b[i:i]=b'\x01\x08\x00gametest\x01'; b[4:8]=struct.pack('<i',len(b)-8); open(f,'wb').write(b)
 B=d+'/behavior_packs/Wasteland_BP/'; j=json.load(open(B+'manifest.json')); j['dependencies'].append(dict(module_name='@minecraft/server-gametest',version='1.0.0-beta')); json.dump(j,open(B+'manifest.json','w'))
 for n,p in (('behavior',B),('resource',d+'/resource_packs/Wasteland_RP/')): h=json.load(open(p+'manifest.json'))['header']; json.dump([dict(pack_id=h['uuid'],version=h['version'])],open(d+f'/worlds/Bedrock level/world_{n}_packs.json','w'))
@@ -25,7 +26,7 @@ for r,n,s,i in CRAFT.values():
     if s: g=[sub(i[c]) if c!=' ' else '-' for row in s for c in row]; w,h=len(s[0]),len(s)
     else: g=[sub(x) for x in i]; w,h=3,(len(g)+2)//3
     T.append([r,n,w,h,g])
-c=dict(table=T,smelt=[[a,b[0]] for a,b in SMELT.items()],names={k:name(k) for k in [*ITEMS,*VANILLA,*GUNS,*DEVICES,*CARS,*BENCHES]},letters={**LETTERS},shapes=[[r.replace(' ','-') for r in q.shape] for t,_,_,q in RECIPES if TABS[t][0] in GRIDS])
+c=dict(table=T,smelt=[[a,b[0],"smoker" if a in FOOD else "blast_furnace"] for a,b in SMELT.items()],names={k:name(k) for k in [*ITEMS,*VANILLA,*GUNS,*DEVICES,*CARS,*BENCHES]},letters={**LETTERS},shapes=[[r.replace(' ','-') for r in q.shape] for t,_,_,q in RECIPES if TABS[t][0] in GRIDS])
 if sys.argv[2]=='bench':
     import glob
     for f in glob.glob(B+'recipes/bench_*.json'): t=open(f).read(); open(f,'w').write(t.replace('"wl_workbench"','"wl_workbench", "crafting_table"'))      # crafters only know this one

@@ -66,6 +66,8 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 
 **Scrap** drops from zombies and husks you kill, or put a bucket, minecart, iron door or rails in the Workbench.
 
+**Meat:** smelt Rotten Flesh into Meat Scraps, in a furnace or twice as fast in a smoker. 9 Meat Scraps make a Raw Porkchop.
+
 **Fuel**, either way:
 - Smelt a Can of Crude Oil, or put it in a Refinery for plastic too. Rebuild the Oil Pump at an oil rig to get it.
 - 8 coal + Empty Fuel Can in a Refinery.
@@ -180,7 +182,7 @@ Build defenses at the Workbench:
 | Wooden Barricade x2 | 7 Stick, 2 Scrap Metal | 60 zombie hits |
 | Steel Barricade x2 | 3 Steel Ingot, 2 Scrap Metal | 240 zombie hits |
 | Spike Trap x2 | 1 Steel Ingot, 4 Scrap Metal | 4 damage every half second, about 120 uses |
-| Barbed Wire x3 | 1 Steel Ingot, 2 Scrap Metal | Slows zombies a lot and does 1 damage a second |
+| Barbed Wire x3 | 1 Steel Ingot, 2 Scrap Metal | Slows zombies a lot and does 1 damage a second. Zombies, their blasts included, can't break it or the block it lies on |
 | Land Mine x2 | 1 Steel Ingot, 4 Gunpowder, 1 Redstone | 30 damage to everything within 3.5 blocks, once. Blocks are safe |
 | Auto Turret x1 | 1 Gun Barrel, 1 Gun Receiver, 4 Steel Ingot, 2 Redstone, 1 Trigger Group | 4 damage, 2 shots a second, 16 blocks. Uses Pistol Ammo |
 
@@ -460,17 +462,27 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 
 All of them buy: 8 Rotten Flesh **1**, 4 Steel Ingot **10**, Can of Crude Oil **3**, Engine **14**, Car Battery **5**, Gun Receiver **8**, Optic Lens **2**, Pistol **16**, Pump Shotgun **24**, SMG **20**, Assault Rifle **40**, 4 Iron Ingot **5**, 2 Gold Ingot **6**, Diamond **12**, Emerald **8**.
 
-**Air drops** come every 25 to 45 minutes, 90 to 160 blocks from a random player. Chat tells you how far and which way. `/trigger wl.drop` (Bedrock: `/wl:drop`) tells you again.
-- The crate lands when somebody is within 40 blocks, and a tall column of smoke marks the spot.
-- 4 raiders guard it, up to 8 if more players are there. They have 24 health, shoot from 20 blocks away.
-- Inside: guns, a lot of ammo, scopes, medicine, turrets, steel. After 20 minutes it is gone.
+**Supply drops** come every 25 to 45 minutes, 90 to 160 blocks from a random player. There are four kinds. Chat tells you which one, how dangerous it is, how far and which way. `/trigger wl.drop` (Bedrock: `/wl:drop`) tells you again.
+
+| Drop | Danger | How often | Guards, for one player | Inside |
+|---|---|---|---|---|
+| **Air Drop** | Low | 40% | 5 raiders | 8–11 things |
+| **Crashed Helicopter** | Medium | 28% | 6 raiders, 1 heavy raider | 9–12 things |
+| **Crashed Cargo Plane** | High | 20% | 5 walkers, 4 runners, 2 riots, 2 spitters, 1 tank | 12–16 things |
+| **Downed Gunship** | Extreme | 12% | 8 raiders, 3 heavy raiders | 11–14 things |
+
+- More guards come if more players are there. Raiders have 24 health and shoot from 20 blocks away. Heavy raiders have 60 health, hit harder and shoot from 24.
+- The crate lands under a parachute when somebody is within 40 blocks. The other three lie there as a smoking wreck. A tall column of smoke marks all of them.
+- Helicopters have aircraft parts and guns, the cargo plane has materials and defenses, the gunship has the heavy weapons. After 20 minutes it is all gone.
+
+**Survivors** hold out in about one in eight buildings of a city, where a zombie would wait otherwise. They have 40 health and shoot zombies and raiders from 16 blocks. You can't hurt them and they can't hurt you. Tap one: the first time you get two things, ammo, medicine or food. They only appear in cities nobody has been near yet.
 
 **The hunter** is a black and red helicopter. It comes every 30 to 60 minutes, but only for somebody who has been alive for a whole Minecraft day (20 minutes).
 - It circles you and fires bursts of 6 shots with 3 seconds in between. Get under a roof: it can't hit what it can't see and gives up after a minute, or after 4 minutes in any case.
 - It has 240 health. A rifle is the best answer, it flies too far out for most turrets. Stay away from where it comes down.
 - It leaves engines, rotor blades, steel and ammo.
 
-Not on Peaceful. To try them: `/function wl:airdrop`, `/function wl:hunter`, `/function wl:spawn/raider` (Bedrock: `/wl:airdrop`, `/wl:hunter`, `/summon wl:raider`), and `/place template wl:haven ~ ~-8 ~` (Bedrock: `/structure load wl:haven ~ ~-8 ~`).
+Not on Peaceful. To try them: `/function wl:airdrop`, `wl:crash_heli`, `wl:crash_cargo`, `wl:crash_gunship`, `wl:hunter`, `wl:spawn/raider`, `wl:spawn/heavy`, `wl:spawn/survivor` (Bedrock: `/wl:airdrop`, `/wl:crash_heli`, `/wl:crash_cargo`, `/wl:crash_gunship`, `/wl:hunter`, `/summon wl:raider`, `wl:heavy`, `wl:survivor`), and `/place template wl:haven ~ ~-8 ~` (Bedrock: `/structure load wl:haven ~ ~-8 ~`).
 
 ## Good to know
 
@@ -483,7 +495,8 @@ Not on Peaceful. To try them: `/function wl:airdrop`, `/function wl:hunter`, `/f
 ## Testing
 
 `bash test_servers/wasteland/java.sh` and `bash test_servers/wasteland/bedrock.sh` (Git Bash) play the packs with a fake player on Mojang's servers.
-They lay out every recipe, build everything at every bench, check every drop, shoot every gun, let every zombie attack every kind of wall, drive, crash and repair every car, take off, fly, land and crash every aircraft, earn, use and lose every skill, build new worlds, visit every kind of ruin and search it, buy and sell every offer in a safe zone, fetch an air drop and shoot down the hunter.
+They lay out every recipe, build everything at every bench, check every drop, shoot every gun, let every zombie attack every kind of wall, drive, crash and repair every car, take off, fly, land and crash every aircraft, earn, use and lose every skill, build new worlds, visit every kind of ruin and search it, buy and sell every offer in a safe zone, fetch all four supply drops, talk to a survivor and shoot down the hunter.
+`python test_servers/wasteland/sounds.py` measures every sound and complains about high whistling ones.
 `java.sh lag` measures how long a tick takes with 200 zombies after one player.
 On Linux, `bedrock.sh` needs the Bedrock server unpacked in `test_servers/bedrock`, and `java.sh` needs Java 25 and a `server.jar` in `test_servers/java_26.2` and `test_servers/java_26.4.1`, each started once.
 Bedrock's fake player can't steer a car, so there the test supplies the keys and the movement. For aircraft it supplies only the keys.

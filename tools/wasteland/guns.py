@@ -175,6 +175,7 @@ def eye(g, s="none"):
 # Guns that keep firing can do it three ways. It stands left of the hotbar, and aiming twice in a row picks the next one
 MODES = ("AUTO", "BURST", "SINGLE")                      # one hit starts it and the next one stops it, three shots for every hit, one shot for every hit
 BURST = dict(shots=3, rest=4)                            # rest = ticks before the next burst
+EARLY = 20                                               # ticks: a press that comes at most this much too soon still fires, as soon as the gun is ready
 TWICE = 16                                               # ticks: the second press has to come this soon
 SWITCH = [g for g, d in GUNS.items() if d["auto"] and not d["own"]]
 GLASS = ("sniper", "sniper12")                            # on Java these are a spyglass: hold use to look, let go to fire. Nothing else zooms that far there
@@ -207,7 +208,7 @@ def side(boxes, size=32, up=8):
     a = np.array(o); a[..., 3] = np.where(a[..., 3] > 95, 255, 0); s = a[..., 3] > 0; e = np.zeros_like(s); e[1:] |= s[:-1]; e[:-1] |= s[1:]; e[:, 1:] |= s[:, :-1]; e[:, :-1] |= s[:, 1:]; a[e & ~s] = [14, 15, 18, 255]
     return Image.fromarray(a)
 
-# ---- sounds, made from filtered noise ----
+# ---- sounds, made from filtered noise. Nothing here may whistle: test_servers/wasteland/sounds.py measures it ----
 SR = 44100
 def lp(x, f):                                         # one-pole low pass with a moving cutoff
     from scipy.signal import lfilter
@@ -229,12 +230,13 @@ def clicks(seed, items, length):
         k = int(at * SR); m = min(n - k, int(SR * .16)); t = np.arange(m) / SR
         x[k:k+m] += (np.sin(2*np.pi*f*t) * .5 + np.sin(2*np.pi*f*2.73*t) * .35 + np.sin(2*np.pi*f*5.1*t) * .2 + r.normal(size=m) * .8 * np.exp(-t / .004)) * np.exp(-t / d) * g
     return x / np.abs(x).max() * .7
+def soft(x, f): x = lp(lp(x, f), f); return x / np.abs(x).max() * .7
 def sounds():
     return {"pistol": shot(1, .55, .035, 6500, 95, .9, .13), "magnum": shot(2, .95, .07, 5200, 62, 1.0, .26), "smg": shot(3, .38, .024, 7200, 118, .9, .08), "pump": shot(4, 1.0, .085, 4200, 52, .7, .27), "auto_shotgun": shot(5, .8, .068, 4800, 60, .8, .2),
         "rifle": shot(6, .6, .042, 7800, 78, 1.2, .16), "hunting": shot(7, 1.3, .075, 7000, 55, 1.5, .4), "lmg": shot(8, .55, .046, 5600, 68, 1.0, .14),
         "rocket": shot(18, 1.1, .16, 1600, 48, .5, .4), "minigun": shot(19, .3, .02, 8200, 104, 1.1, .06), "flamer": shot(20, .45, .2, 1500, 40, .05, .2) * .6, "railgun": shot(21, 1.2, .05, 9000, 150, 1.6, .35), "spin": clicks(22, [(i * .045, 300 + i * 40, .03, .5 + i * .04) for i in range(12)], .7),
-        "dry": clicks(9, [(0, 2100, .012, 1)], .12), "reload_start": clicks(10, [(0, 900, .02, .8), (.12, 1500, .014, .6), (.17, 520, .03, .9)], .36), "reload_end": clicks(11, [(0, 700, .02, .9), (.16, 1300, .016, .8), (.24, 950, .022, 1)], .42),
-        "silenced": shot(14, .22, .012, 2400, 140, .25, .02) * .5, "launch": shot(15, .5, .05, 900, 70, 1.4, .1), "blocked": clicks(16, [(0, 420, .05, 1), (.02, 980, .03, .5)], .2), "zap": clicks(17, [(0, 2600, .02, 1), (.03, 3300, .015, .8), (.07, 2100, .02, .6)], .16), "shell": clicks(12, [(0, 1100, .014, .7), (.05, 640, .022, .9)], .2), "hit": clicks(13, [(0, 1750, .018, 1)], .1)}
+        "dry": soft(clicks(9, [(0, 700, .016, 1)], .12), 1000), "reload_start": clicks(10, [(0, 900, .02, .8), (.12, 1500, .014, .6), (.17, 520, .03, .9)], .36), "reload_end": clicks(11, [(0, 700, .02, .9), (.16, 1300, .016, .8), (.24, 950, .022, 1)], .42),
+        "silenced": shot(14, .22, .012, 2400, 140, .25, .02) * .5, "launch": shot(15, .5, .05, 900, 70, 1.4, .1), "blocked": clicks(16, [(0, 420, .05, 1), (.02, 980, .03, .5)], .2), "zap": soft(clicks(17, [(0, 640, .02, 1), (.03, 860, .015, .8), (.07, 520, .02, .6)], .16), 900), "shell": clicks(12, [(0, 1100, .014, .7), (.05, 640, .022, .9)], .2), "hit": soft(clicks(13, [(0, 430, .02, 1)], .1), 700)}
 def write_sounds(folder, made=None):
     import io, os, soundfile as sf; os.makedirs(folder, exist_ok=True)
     for k, x in (made or sounds()).items():

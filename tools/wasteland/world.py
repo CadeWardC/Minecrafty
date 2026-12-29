@@ -1,7 +1,7 @@
 """The wasteland world, shared by both editions: every ruin block by block, what is in the containers, and where things stand.
 Run `python world.py out.png` for a picture of all ruins."""
 import json, random, sys
-import nbt, nuclear
+import nbt, nuclear, people
 sys.modules["world"] = sys.modules[__name__]
 
 # ---------------------------------------------------------------- blocks: our name -> (java, bedrock). A string means both use minecraft:<string>
@@ -60,7 +60,8 @@ POSTS = ["haven", "guns", "garage", "doctor", "guard"]       # in a safe zone: i
 LUCKY = {"lucky_garage": ("ebike", 15, "buggy"), "lucky_gas": ("ebike", 12, None), "lucky_deck": ("ecar", 25, "muscle"), "lucky_mall": ("ecar", 15, None)}
 ALL_SPOTS = [*SPOTS, *POSTS, *LUCKY, "gas_pump"]
 LUCKY |= {"lucky_dealer": ("ecar", 35, "muscle"), "lucky_base": ("armored", 30, None)}; FIXED = [*nuclear.FIXED]      # FIXED: machines that belong to a place
-ALL_SPOTS += ["lucky_dealer", "lucky_base", "vault_lock", "sleeper", "rad", "grid", "keypad", "oil_pump"]
+ALL_SPOTS += ["lucky_dealer", "lucky_base", "vault_lock", "sleeper", "rad", "grid", "keypad", "oil_pump", "lucky_survivor"]
+LUCKY |= {"lucky_survivor": ("survivor", people.SURVIVOR["chance"], "zombie")}      # somebody who holds out in a city, or one more of them
 WRECK_HP = (20, 70); WRECK_FUEL = (0, 250)      # cars found in garages: a little health and a few blocks of fuel
 
 # ---------------------------------------------------------------- drawing

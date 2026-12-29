@@ -1,0 +1,1 @@
+summon minecraft:item_display ~ ~30 ~ {Tags:["wl.crate"],teleport_duration:2,view_range:3f,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:airdrop"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1f,0f],scale:[2f,2f,2f]}}

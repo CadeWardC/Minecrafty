@@ -38,7 +38,7 @@ DEVICES = {
     "barricade_wood":  dict(name="Wooden Barricade", hp=60, floor=False, java="mangrove_roots", tip="Slows zombies down. Fix it with a Repair Kit"),
     "barricade_steel": dict(name="Steel Barricade", hp=240, floor=False, java="waxed_copper_grate", tip="Four times as tough as wood"),
     "spikes":          dict(name="Spike Trap", hp=120, floor=True, java="gray_carpet", tip="Hurts zombies that walk over it"),
-    "wire":            dict(name="Barbed Wire", hp=160, floor=True, java="gray_carpet", tip="Slows and cuts zombies"),
+    "wire":            dict(name="Barbed Wire", hp=160, floor=True, java="gray_carpet", tip="Slows and cuts zombies. Nothing they do can break it"),
     "mine":            dict(name="Land Mine", hp=1, floor=True, java="gray_carpet", tip="Blows up once under a zombie. Leaves blocks alone"),
     "turret":          dict(name="Auto Turret", hp=100, floor=False, java="barrel", tip="Shoots zombies. Open it and put in Pistol Ammo"),
 }
@@ -198,4 +198,5 @@ def sounds():
         x = sum(np.sin(p * k + k) / k ** .7 for k in (1, 2, 3, 4, 5, 7)); x = x * (1 + rough * np.sign(np.sin(p / 2))) + air * (lambda c: c - lp(c, 900))(r.normal(size=n))
         x = np.tanh(x * 1.1) * np.minimum(1, t / .05) * np.minimum(1, (length - t) / .25); return x / np.abs(x).max() * .85
     howl = sum(np.pad(voice(30 + i, 2.2, lambda u, b=b: b * (1 + .5 * np.sin(np.pi * u)), .5, .3, .4), (int(SR * d), int(SR * 1.2) - int(SR * d))) for i, (b, d) in enumerate(((150, 0), (118, .3), (182, .6), (96, .9), (134, 1.2))))
-    howl = lp(howl, 1500); return {"scream": voice(20, 2.0, lambda u: 700 + 900 * np.minimum(1, u * 5) - 260 * u, .35, .9, .5), "roar": voice(21, 1.6, lambda u: 78 - 26 * u, .8, .5, .6), "horde": howl / np.abs(howl).max() * .85, "turret": shot(22, .3, .02, 6800, 130, .8, .06), "alarm": siren()}
+    howl = lp(howl, 1500); rasp = lp(lp(voice(20, 2.0, lambda u: 210 + 190 * np.minimum(1, u * 5) - 110 * u, .7, .8, .6), 1300), 2200)      # hoarse, from the throat: not a whistle
+    return {"scream": rasp / np.abs(rasp).max() * .8, "roar": voice(21, 1.6, lambda u: 78 - 26 * u, .8, .5, .6), "horde": howl / np.abs(howl).max() * .85, "turret": shot(22, .3, .02, 6800, 130, .8, .06), "alarm": siren()}

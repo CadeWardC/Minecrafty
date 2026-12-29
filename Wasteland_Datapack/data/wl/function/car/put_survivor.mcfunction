@@ -1,0 +1,1 @@
+function wl:spawn/survivor

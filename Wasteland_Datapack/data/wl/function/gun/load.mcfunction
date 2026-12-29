@@ -23,10 +23,13 @@ scoreboard objectives add wl.rk dummy
 scoreboard objectives add wl.back dummy
 scoreboard objectives add wl.q dummy
 scoreboard objectives add wl.tap dummy
+scoreboard objectives add wl.held dummy
+scoreboard objectives add wl.rmbt dummy
 scoreboard objectives add wl.m_smg dummy
 scoreboard objectives add wl.m_rifle dummy
 scoreboard objectives add wl.m_lmg dummy
 scoreboard objectives add wl.knifed minecraft.custom:minecraft.damage_dealt
+scoreboard objectives add wl.rmb minecraft.used:minecraft.warped_fungus_on_a_stick
 scoreboard players set #2 wl.v 2
 scoreboard players set #4 wl.v 4
 scoreboard players set #100 wl.v 100

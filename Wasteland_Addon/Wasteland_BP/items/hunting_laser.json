@@ -19,10 +19,6 @@
         "slot": "elytra",
         "value": 0
       },
-      "minecraft:use_modifiers": {
-        "use_duration": 3600,
-        "movement_modifier": 1.0
-      },
       "minecraft:piercing_weapon": {
         "reach": {
           "min": 0.0,

@@ -23,7 +23,7 @@ execute anchored eyes positioned ^-.3 ^-.25 ^1.1 run particle minecraft:smoke ~ 
 execute anchored eyes positioned ^ ^ ^ run function wl:gun/pellet
 tag @s remove wl.shooter
 execute if score #hitmark wl.v matches 1 run playsound wl:hit player @s ~ ~ ~ .5 1
-execute if score #hitmark wl.v matches 2 run playsound wl:hit player @s ~ ~ ~ .7 1.5
+execute if score #hitmark wl.v matches 2 run playsound wl:hit player @s ~ ~ ~ .7 1.25
 execute if score #gx wl.v matches 1.. run function wl:skill/shot
 # recoil
 execute store result score #ry wl.v run random value -40..40

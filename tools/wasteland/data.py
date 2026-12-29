@@ -17,6 +17,7 @@ ITEMS = {
     "steel_blend":  ("Steel Blend", "music_disc_pigstep", 64, "Iron and coal. Smelt into steel"),
     "steel":        ("Steel Ingot", "music_disc_otherside", 64, "Guns, cars and walls start here"),
     "fat":          ("Animal Fat", "music_disc_precipice", 64, "Makes molotovs and fire ammo"),
+    "meat_scraps":  ("Meat Scraps", "brewer_pottery_sherd", 64, "Cooked out of rotten flesh. Nine make a raw porkchop"),
     "empty_can":    ("Empty Fuel Can", "music_disc_creator_music_box", 16, "Fill it at an oil pump or a gas pump"),
     "crude_oil":    ("Can of Crude Oil", "music_disc_tears", 16, "Smelt it, or refine it into fuel and plastic"),
     "fuel_can":     ("Fuel Can", "music_disc_5", 16, "Fuel for vehicles"),
@@ -110,6 +111,8 @@ VANILLA = {
     "rail":      ("Rail", "minecraft:rail", ["rail"]),
     "raw_iron":  ("Raw Iron", "minecraft:raw_iron", ["raw_iron"]),
     "raw_copper": ("Raw Copper", "minecraft:raw_copper", ["raw_copper"]),
+    "rotten_flesh": ("Rotten Flesh", "minecraft:rotten_flesh", ["rotten_flesh"]),
+    "porkchop":  ("Raw Porkchop", "minecraft:porkchop", ["porkchop"]),
     "bone":      ("Bone", "minecraft:bone", ["bone"]),
     "gravel":    ("Gravel", "minecraft:gravel", ["gravel"]),
     "sand":      ("Sand", "minecraft:sand", ["sand"]),
@@ -334,12 +337,14 @@ CRAFT = {
     "steel_blend_raw":     ("steel_blend", 1, None, ["raw_iron", "coal"]),
     "steel_blend_ingot":   ("steel_blend", 1, None, ["iron_ingot", "coal"]),
     "empty_can":           ("empty_can", 2, [" S ", "S S", "SSS"], {"S": "steel"}),
+    "porkchop":            ("porkchop", 1, ["MMM", "MMM", "MMM"], {"M": "meat_scraps"}),
     "silicon_mix":         ("silicon_mix", 1, None, ["sand", "sand", "coal"]),
     "bandage":             ("bandage", 2, None, ["string", "string", "paper", "paper"]),
     "workbench":           ("workbench", 1, ["SSS", "PCP", "P P"], {"S": "scrap", "P": "planks", "C": "crafting_table"}),
 }
 # furnace and blast furnace (twice as fast): input -> (output, experience)
-SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7), "metal_dust": ("steel", 0.7), "raw_titanium": ("titanium", 1.0)}
+SMELT = {"scrap_bundle": ("steel", 0.7), "steel_blend": ("steel", 0.7), "crude_oil": ("fuel_can", 0.5), "old_tire": ("rubber", 0.3), "silicon_mix": ("silicon", 0.7), "metal_dust": ("steel", 0.7), "raw_titanium": ("titanium", 1.0), "rotten_flesh": ("meat_scraps", 0.1)}
+FOOD = ("rotten_flesh",)      # these go into a smoker, not a blast furnace
 
 # ---- extra mob drops: mob -> (item, chance %, min, max) ----
 DROPS = {"cow": ("fat", 75, 1, 3), "pig": ("fat", 100, 1, 3), "sheep": ("fat", 60, 1, 2), "chicken": ("fat", 40, 1, 1),

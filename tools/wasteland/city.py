@@ -431,3 +431,12 @@ def extend(w):
         for z in "dms": w.FALLBACK[f"lots_{z}_{t}"] = f"gaps_{t}"
         w.STRUCTURES[f"city_{t}"] = (f"center_{t}", 10, 116, LOW, "beard_thin", 3)
     w.STRUCTURES["city"] = ("center", 10, 116, LOW, "beard_thin", 5); w.STRUCTURES["town"] = (*w.STRUCTURES["town"][:5], 9)
+    # in every building of a city one of the zombies may be a survivor instead
+    def lodged(f, k):
+        def g():
+            p = f(); r = random.Random("survivor" + k); them = [i for i, m in enumerate(p.marks) if m[3] == "zombie"]
+            if them: i = r.choice(them); p.marks[i] = (*p.marks[i][:3], "lucky_survivor")
+            return p
+        return g
+    for pool, pieces in P.items():
+        if pool.startswith("lots_"): P[pool] = {k: (n, lodged(f, k)) for k, (n, f) in pieces.items()}

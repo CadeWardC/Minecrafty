@@ -508,7 +508,7 @@ def build(B):
     scoreboard players operation @s wl.zap = #now {V}
     scoreboard players add @s wl.zap 20
     effect give @s minecraft:slowness {F['stun'] // 20} 5 true
-    playsound minecraft:block.fire.extinguish block @a ~ ~ ~ .6 1.8
+    playsound minecraft:block.fire.extinguish block @a ~ ~ ~ .6 1.1
     particle minecraft:electric_spark ~ ~.9 ~ .2 .4 .2 .1 8
     damage @s {F['damage']} wl:trap
     """)
@@ -701,7 +701,7 @@ def build(B):
     scoreboard players operation @s wl.fuel += #t {V}
     execute if score @s wl.fuel > #tank {V} run scoreboard players operation @s wl.fuel = #tank {V}
     particle minecraft:electric_spark ~ ~1 ~ .5 .4 .5 .05 4
-    execute if score #beat {V} matches 0 run {sound("block.beacon.ambient", ".5", "1.8")}
+    execute if score #beat {V} matches 0 run {sound("block.beacon.ambient", ".5", ".9")}
     """)
     fn("power/battery", f"scoreboard players set #min {V} -1\nexecute as {parked(C['range'], '')},limit=1] run function wl:power/battery_of")
     fn("power/battery_of", f"function wl:car/stats\nscoreboard players operation #k {V} = #tank {V}\nscoreboard players operation #k {V} /= #100 {V}\nscoreboard players operation #min {V} = @s wl.fuel\nscoreboard players operation #min {V} /= #k {V}")

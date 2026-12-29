@@ -1,4 +1,4 @@
-execute if score #drop wl.v matches 1..3 run return run title @s actionbar {"text": "There already is an air drop", "color": "yellow"}
+execute if score #drop wl.v matches 1..3 run return run title @s actionbar {"text": "There already is a supply drop", "color": "yellow"}
 execute if score #drop wl.v matches 4 run function wl:drop/clear
 execute store result score #drop_x wl.v run data get entity @s Pos[0]
 execute store result score #drop_z wl.v run data get entity @s Pos[2]

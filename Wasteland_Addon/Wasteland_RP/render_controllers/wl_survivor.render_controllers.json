@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.wl_survivor": {
+      "arrays": {
+        "textures": {
+          "Array.looks": [
+            "Texture.default",
+            "Texture.look2",
+            "Texture.look3"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.looks[query.property('wl:look') - 1]"
+      ]
+    }
+  }
+}

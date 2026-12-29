@@ -34,5 +34,5 @@ execute if items entity @s inventory.23 *[minecraft:custom_data~{wl:"rc_car"}] r
 execute if items entity @s inventory.24 *[minecraft:custom_data~{wl:"rc_car"}] run item modify entity @s inventory.24 wl:charge_rc_car
 execute if items entity @s inventory.25 *[minecraft:custom_data~{wl:"rc_car"}] run item modify entity @s inventory.25 wl:charge_rc_car
 execute if items entity @s inventory.26 *[minecraft:custom_data~{wl:"rc_car"}] run item modify entity @s inventory.26 wl:charge_rc_car
-playsound minecraft:block.beacon.ambient player @s ~ ~ ~ .3 1.9
+playsound minecraft:block.beacon.ambient player @s ~ ~ ~ .3 .9
 particle minecraft:electric_spark ~ ~1 ~ .3 .4 .3 .05 3

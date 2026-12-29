@@ -1,5 +1,6 @@
 import { BlockTypes, GameMode, system, world } from "@minecraft/server";
-import { SAFE } from "./config.js";
+import { RAIDERS, SAFE } from "./config.js";
+import { wired } from "./defense.js";
 
 // Safe zones. Where they are and who works there is kept with the world, so their people come back even if something removes them.
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
@@ -64,7 +65,8 @@ export function startHavens() {
   }, 100);
   world.beforeEvents.entityHurt.subscribe(e => {
     const by = e.damageSource.damagingEntity?.typeId;
-    if (e.hurtEntity.typeId.startsWith("wl:trader_") || e.hurtEntity.typeId === "wl:guard" || (e.hurtEntity.typeId === "wl:raider" && (by === "wl:raider" || by === "wl:hunter"))) { e.cancel = true; return; }
+    if (e.hurtEntity.typeId.startsWith("wl:trader_") || e.hurtEntity.typeId === "wl:guard" || (RAIDERS[e.hurtEntity.typeId] && (RAIDERS[by] || by === "wl:hunter"))) { e.cancel = true; return; }
+    const friend = /^(minecraft:player|wl:survivor)$/; if ((by === "wl:survivor" && friend.test(e.hurtEntity.typeId)) || (e.hurtEntity.typeId === "wl:survivor" && friend.test(by))) { e.cancel = true; return; }
     if (e.hurtEntity.typeId === "minecraft:player" && e.damageSource.damagingEntity && safe(e.hurtEntity.dimension, e.hurtEntity.location)) e.cancel = true;
   });
   world.beforeEvents.playerBreakBlock.subscribe(e => { if (!safe(e.block.dimension, e.block.location) || boss(e.player)) return; e.cancel = true; no(e.player); });
@@ -73,5 +75,5 @@ export function startHavens() {
     e.cancel = true;
     if (e.isFirstEvent) no(e.player);
   });
-  world.beforeEvents.explosion.subscribe(e => { if (zones().length) e.setImpactedBlocks(e.getImpactedBlocks().filter(b => !safe(e.dimension, b.location))); });
+  world.beforeEvents.explosion.subscribe(e => { const all = e.getImpactedBlocks(), left = all.filter(b => !wired(b) && !(zones().length && safe(e.dimension, b.location))); if (left.length < all.length) e.setImpactedBlocks(left); });
 }

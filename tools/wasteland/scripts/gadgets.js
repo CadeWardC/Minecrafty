@@ -188,7 +188,7 @@ export function chargeBags(n) {
       c.setItem(i, it);
       any = true;
     }
-    if (any) { p.playSound("beacon.ambient", { volume: 0.3, pitch: 1.9 }); attempt(() => p.dimension.spawnParticle("minecraft:critical_hit_emitter", { ...p.location, y: p.location.y + 1 })); }
+    if (any) { p.playSound("beacon.ambient", { volume: 0.3, pitch: 0.9 }); attempt(() => p.dimension.spawnParticle("minecraft:critical_hit_emitter", { ...p.location, y: p.location.y + 1 })); }
   });
 }
 

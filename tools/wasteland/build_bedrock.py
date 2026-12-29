@@ -29,7 +29,8 @@ for k, im in art.items().items(): w(RP, f"textures/items/wl/{k}.png", im)
 for g, s, m, u in guns.looks():
     v = guns.vid(g, s, m, u)
     w(BP, f"items/{v}.json", {"format_version": "1.26.30", "minecraft:item": {"description": {"identifier": f"wl:{v}", "menu_category": {"category": "equipment" if v == g else "none"}},
-        "components": {"minecraft:icon": f"wl_{v}", "minecraft:display_name": {"value": f"item.wl:{v}"}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:interact_button": "Aim", "minecraft:enchantable": {"slot": "elytra", "value": 0}, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 1.0},
+        "components": {"minecraft:icon": f"wl_{v}", "minecraft:display_name": {"value": f"item.wl:{v}"}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:interact_button": "Aim", "minecraft:enchantable": {"slot": "elytra", "value": 0},
+            # no use_modifiers: with a use duration somebody who holds the Aim button down is busy using the gun, and a phone or a PC sends no hits until they let go
             # a hit is told to the server wherever it goes, also into the air (like a spear), and the wait after it is how the script notices. The arm hardly swings, because the game drops hits while it does
             "minecraft:piercing_weapon": {"reach": {"min": 0.0, "max": 3.0 if m == "bayonet" else 0.0}}, "minecraft:cooldown": {"category": "wl_trigger", "duration": 0.1, "type": "attack"}, "minecraft:swing_duration": {"value": 0.05}}}})
     w(RP, f"textures/items/wl/{v}.png", guns.side(guns.shape(g, s, m, u)))
@@ -70,11 +71,11 @@ IDS_OF = lambda k: ing({"copper": "copper_ingot"}.get(k, k))["item"] if k in VAN
 def recipe(id, kind, tags, body): w(BP, f"recipes/{id}.json", {"format_version": "1.20.10", f"minecraft:recipe_{kind}": {"description": {"identifier": f"wl:{id}"}, "tags": tags, **body}})
 UN = {"unlock": {"context": "AlwaysUnlocked"}}
 for id, (res, n, shape, i) in CRAFT.items():
-    r = {"item": f"wl:{res}", "count": n}
+    r = {**ing(res), "count": n} if res in VANILLA else {"item": f"wl:{res}", "count": n}
     if shape: recipe(id, "shaped", ["crafting_table"], {"pattern": shape, "key": {a: ing(b) for a, b in i.items()}, "result": r, **UN})
     else: recipe(id, "shapeless", ["crafting_table"], {"ingredients": [{**ing(k), "count": i.count(k)} for k in dict.fromkeys(i)], "result": r, **UN})
 UI9 = bedrock_bench.build(globals())
-for src, (res, _) in SMELT.items(): recipe(f"{res}_from_{src}", "furnace", ["furnace", "blast_furnace"], {"input": f"wl:{src}", "output": f"wl:{res}"})
+for src, (res, _) in SMELT.items(): recipe(f"{res}_from_{src}", "furnace", ["furnace", "smoker" if src in FOOD else "blast_furnace"], {"input": IDS_OF(src), "output": f"wl:{res}"})
 
 # ---- scripts ----
 COL = {"gold": "§6", "red": "§c", "dark_aqua": "§9", "light_purple": "§5", "aqua": "§3", "green": "§2", "blue": "§1", "yellow": "§6"}
@@ -87,19 +88,19 @@ def fitted(g, s, m, u):
     return dict(d, base=g, scope=s, muz=m, rail=u, tooltip=guns.tooltip(g, s, m, u), **{q: P[m][q] for q in ("slow", "stab") if m != "none" and q in P[m]})
 cfg = dict(UI=bedrock_bench.config(globals()), BENCHES={k: dict(name=b["name"], tip=b["tip"], tabs=b["tabs"]) for k, b in BENCHES.items()}, BENCH_OF=BENCH_OF, NAMES={**NAMES6, **{k: name(k) for k in [*ITEMS, *VANILLA, *GUNS, *DEVICES, *CARS, *BENCHES]}}, IDS={**IDS6, **{k: [f"wl:{k}"] for k in [*ITEMS, *GUNS, *DEVICES, *CARS, *BENCHES]}, **{k: ["minecraft:" + x for x in v[2]] for k, v in VANILLA.items()}},
     TABS=[dict(name=n, color=COL[c], icon="textures/blocks/wl/gun_bench_front" if n == "Benches" else icon(rs[0][0]), recipes=[dict(item=r, n=a, cost=co, label=label(t, r, a, co), ammo=n == "Ammo", icon=f"textures/blocks/wl/{r}_front" if r in BENCHES else SALVAGE.get(next(iter(co)), icon(r)), skill=skills.TAB_SKILL.get(n, "mechanics"), xp=2 * a if n == "Salvage" else skills.craft_xp(co)) for r, a, co in rs]) for t, (n, c, rs) in enumerate(TABS)],
-    SCOPES={k: v["name"] for k, v in guns.SCOPES.items()}, HEADS=[f"wl:{k}" for k in [*bedrock_undead.MOBS, "raider"]] + ["minecraft:" + x for x in "zombie husk drowned zombie_villager zombie_villager_v2 skeleton stray bogged wither_skeleton villager villager_v2 wandering_trader pillager vindicator evocation_illager witch piglin piglin_brute zombie_pigman".split()],
-    GUNS={f"wl:{guns.vid(g, s, m, u)}": fitted(g, s, m, u) for g, s, m, u in guns.looks()}, CHEM=CHEM, PARTS={k: {**d, "does": guns.effects(k)} for k, d in guns.PARTS.items()}, HEARD=guns.HEARD, SPECIAL=guns.SPECIAL, FOUND=guns.FOUND, OWN=dict(plain=guns.PLAINLY, spin=guns.SPIN, burn=guns.FLAME["burn"], screens=bedrock_guns.SCREENS, ammo=bedrock_guns.AMMO, **{"raise": bedrock_guns.LENS_AT}, modes=bedrock_guns.MODES, burst=guns.BURST, twice=guns.TWICE), BOMBS=dict(kinds={**gear.BOMBS, "missile": gear.MISSILE}, thrown=gear.THROWN, wait=gear.WAIT, fly=gear.FLY), KIT_OIL=gear.KIT, KIT_GADGETS=gadgets.KIT, GADGETS=dict(range=gadgets.RANGE, near=gadgets.NEAR, charge=gadgets.CHARGE, turn=gadgets.TURN, car=gadgets.CAR, drone=gadgets.DRONE, blast=gadgets.BLAST, watch=gadgets.WATCH, cam=gadgets.CAM, zip=gadgets.ZIP),
+    SCOPES={k: v["name"] for k, v in guns.SCOPES.items()}, HEADS=[f"wl:{k}" for k in [*bedrock_undead.MOBS, "raider", "heavy"]] + ["minecraft:" + x for x in "zombie husk drowned zombie_villager zombie_villager_v2 skeleton stray bogged wither_skeleton villager villager_v2 wandering_trader pillager vindicator evocation_illager witch piglin piglin_brute zombie_pigman".split()],
+    GUNS={f"wl:{guns.vid(g, s, m, u)}": fitted(g, s, m, u) for g, s, m, u in guns.looks()}, CHEM=CHEM, PARTS={k: {**d, "does": guns.effects(k)} for k, d in guns.PARTS.items()}, HEARD=guns.HEARD, SPECIAL=guns.SPECIAL, FOUND=guns.FOUND, OWN=dict(plain=guns.PLAINLY, spin=guns.SPIN, burn=guns.FLAME["burn"], screens=bedrock_guns.SCREENS, ammo=bedrock_guns.AMMO, **{"raise": bedrock_guns.LENS_AT}, modes=bedrock_guns.MODES, burst=guns.BURST, twice=guns.TWICE, early=guns.EARLY), BOMBS=dict(kinds={**gear.BOMBS, "missile": gear.MISSILE}, thrown=gear.THROWN, wait=gear.WAIT, fly=gear.FLY), KIT_OIL=gear.KIT, KIT_GADGETS=gadgets.KIT, GADGETS=dict(range=gadgets.RANGE, near=gadgets.NEAR, charge=gadgets.CHARGE, turn=gadgets.TURN, car=gadgets.CAR, drone=gadgets.DRONE, blast=gadgets.BLAST, watch=gadgets.WATCH, cam=gadgets.CAM, zip=gadgets.ZIP),
     DROPS={f"minecraft:{m}": dict(item=k, chance=c / 100, min=a, max=b, byPlayer=k == "scrap") for m, (k, c, a, b) in DROPS.items()}, **UN3["cfg"],
     SKILLS={k: dict(name=d["name"], color=d["bedrock"], how=d["how"], perks=d["perks"]) for k, d in skills.SKILLS.items()}, SKILL_RULES=dict(max=skills.MAX, need=skills.NEED, xp=skills.XP, ammo=skills.AMMO, death=skills.DEATH, sneak=skills.SNEAK, share=skills.SHARE, step=skills.STEP, ground=["minecraft:" + b for b in skills.GROUND], ores={f"wl:{k}_ore": ["wl:" + skills.ORES[k][0], 1, 2] for k in ("titanium", "uranium")} | {"minecraft:" + b: ["minecraft:" + d, n, t] for k, (d, n, t) in skills.ORES.items() if k not in ("titanium", "uranium") for b in [*skills.ore_blocks(k), *(["lit_" + x for x in skills.ore_blocks(k)] if k == "redstone" else [])]}, picks=[[f"minecraft:{m}_pickaxe" for m in p] for p in skills.PICKS]))
 cfg["GRID"] = [r for t in cfg["TABS"] if t["name"] in GRIDS for r in t["recipes"]]
 w(BP, "scripts/config.js", "// Generated from tools/wasteland/data.py\n" + "\n".join(f"export const {k} = {json.dumps(v, ensure_ascii=False)};" for k, v in cfg.items()) + "\n")
-for f in ("main.js", "bench.js", "drops.js", "guns.js", "gear.js", "undead.js", "beasts.js", "defense.js", "power.js", "nuclear.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "raid.js", "gadgets.js", "util.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
+for f in ("main.js", "bench.js", "drops.js", "guns.js", "gear.js", "undead.js", "beasts.js", "defense.js", "power.js", "nuclear.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "survivors.js", "raid.js", "gadgets.js", "util.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
 
 # ---- texts and manifests ----
 w(RP, "texts/en_US.lang", "\n".join([f"item.wl:{k}={v[0]}" for k, v in ITEMS.items()] + [f"item.wl:{guns.vid(*q)}={GUNS[q[0]]['name']}" for q in guns.looks()] + [f"tile.wl:{k}.name={b['name']}" for k, b in BENCHES.items()] + UN3["lang"] + UI9) + "\n")
 for r in (BP, RP): w(r, "texts/languages.json", ["en_US"]); w(r, "pack_icon.png", art.icon())
 w(BP, "texts/en_US.lang", "pack.name=Wasteland\n")
-U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 12, 1]    # raise V for every release, or Minecraft refuses the import as a duplicate
+U = "c41b7e60-3f0a-4d92-9b1{}-6a7d20e5f1a{}"; EV = [1, 26, 70]; V = [0, 13, 0]    # raise V for every release, or Minecraft refuses the import as a duplicate
 w(BP, "manifest.json", {"format_version": 2, "header": {"name": "Wasteland (Behavior)", "description": "Co-op wasteland survival", "uuid": U.format(1, 1), "version": V, "min_engine_version": EV},
     "modules": [{"type": "data", "uuid": U.format(1, 2), "version": V}, {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U.format(1, 3), "version": V}],
     "dependencies": [{"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}, {"uuid": U.format(2, 1), "version": V}]})

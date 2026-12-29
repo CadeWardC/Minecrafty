@@ -14,6 +14,7 @@ def build(B):
     def both(path, f): w(DP, f"data/wl/function/{path}.mcfunction", f("function")); w(DP, f"{OV}/data/wl/function/{path}.mcfunction", f("type"))   # 26.3 renamed a key
 
     fn("undead/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in ("hp", "max", "chase", "pw", "x", "y", "z", "dig", "age")) + f"""
+    scoreboard objectives add wl.dewire minecraft.mined:minecraft.gray_carpet
     scoreboard players add #tick {V} 0
     execute unless score #horde {V} matches 1.. store result score #horde {V} run random value {HORDE['low']}..{HORDE['high']}
     """)
@@ -50,7 +51,7 @@ def build(B):
     execute as @e[type=minecraft:bat,tag=wl.lure,y=-700,dy=200] run kill @s
     execute as @e[type=minecraft:item_display,tag=wl.crack] at @s run function wl:mob/crack_age
     """)
-    fn("undead/devices", "execute as @e[type=minecraft:item_display,tag=wl.dev] at @s run function wl:dev/tick")
+    fn("undead/devices", "execute as @e[type=minecraft:item_display,tag=wl.dev] at @s run function wl:dev/tick\nscoreboard players reset @a wl.dewire")
 
     # ------------------------------------------------------------ new zombies: weighted roll
     lo, rolls = 1, []
@@ -120,7 +121,7 @@ def build(B):
     """)
     fn("mob/quiet", "$attribute @s minecraft:follow_range modifier add wl:quiet $(v) add_multiplied_total")
     fn("night/dusk", say("gold", "The sun is going down. Get inside."))
-    fn("night/fall", say("dark_red", "Night. They are faster now, and they see farther.") + f"\nexecute unless score #diff {V} matches 0 as @a[predicate=wl:overworld] at @s run playsound wl:scream hostile @s ~ ~ ~ .4 .6")
+    fn("night/fall", say("dark_red", "Night. They are faster now, and they see farther.") + f"\nexecute unless score #diff {V} matches 0 as @a[predicate=wl:overworld] at @s run playsound wl:horde hostile @s ~ ~ ~ .4 .8")
     fn("night/over", say("yellow", "Morning. They slow down."))
     fn("night/on", f"tag @s add wl.night\nattribute @s minecraft:movement_speed modifier add wl:night {NIGHT['speed'] / 100} add_multiplied_base\nattribute @s minecraft:follow_range modifier add wl:night {NIGHT['sight'][1] - NIGHT['sight'][0]} add_value")
     fn("night/off", "tag @s remove wl.night\nattribute @s minecraft:movement_speed modifier remove wl:night\nattribute @s minecraft:follow_range modifier remove wl:night")
@@ -259,6 +260,7 @@ def build(B):
     fn("mob/try", f"""
     execute if score #dug {V} matches 1 run return 0
     execute if block ~ ~ ~ #wl:walk_through run return 0
+    execute if block ~ ~1 ~ minecraft:gray_carpet align xyz positioned ~.5 ~1.5 ~.5 if entity @e[type=minecraft:item_display,tag=wl.d_wire,distance=..0.4] run return 0
     execute if block ~ ~ ~ #wl:unbreakable align xyz positioned ~.5 ~.5 ~.5 unless entity @e[type=minecraft:item_display,tag=wl.d_fence,distance=..0.4] unless entity @e[type=minecraft:item_display,tag=wl.d_gate,distance=..0.4] run return 0
     execute if entity @s[tag=wl.bomber,tag=!wl.boomed] run return run function wl:mob/bomber_stuck
     scoreboard players set #dug {V} 1
@@ -512,7 +514,16 @@ def build(B):
     clean = lambda k, d: f'kill @e[type=minecraft:item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:{d["java"]}"}}}}]\n' + ("execute positioned ~ ~.8 ~ run kill @e[type=minecraft:item_display,tag=wl.head,distance=..0.4]\n" if k == "turret" else "")
     for k, d in DEVICES.items():
         bye = "function wl:power/gone\n" if "power" in d or k == "turret" else ""
-        fn(f"dev/mined_{k}", clean(k, d) + bye + fall(k) + "\nkill @s")
+        # barbed wire only goes when a player takes it, or the floor under it. Fire and explosions don't get rid of it
+        keep = f"""scoreboard players set #keep {V} 1
+        execute if block ~ ~-1 ~ #minecraft:replaceable run scoreboard players set #keep {V} 0
+        execute unless block ~ ~ ~ #minecraft:air unless block ~ ~ ~ minecraft:fire run scoreboard players set #keep {V} 0
+        execute if entity @a[distance=..8,scores={{wl.dewire=1..}}] run scoreboard players set #keep {V} 0
+        execute if entity @a[distance=..8,gamemode=creative] run scoreboard players set #keep {V} 0
+        execute if score #keep {V} matches 1 run return run function wl:dev/keep_wire
+        """ if k == "wire" else ""
+        fn(f"dev/mined_{k}", keep + clean(k, d) + bye + fall(k) + "\nkill @s")
+        if keep: fn("dev/keep_wire", clean(k, d) + f"setblock ~ ~ ~ minecraft:{d['java']}")
         fn(f"dev/gone_{k}", "setblock ~ ~ ~ minecraft:air destroy\n" + clean(k, d) + bye + "playsound minecraft:entity.zombie.break_wooden_door hostile @a ~ ~ ~ 1 .8\nkill @s")
         if not d["floor"]:
             me = "@e[type=minecraft:item_display,tag=wl.shell,distance=..1.1,limit=1,sort=nearest]" if k == "turret" else "@s"
@@ -527,9 +538,7 @@ def build(B):
         execute {on} unless entity @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] run return 0
         scoreboard players set @s wl.pw {wait}
         """ + (f"execute {on} run effect give @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] minecraft:slowness 2 3 true\n" if k == "wire" else "") + f"""execute {on} as @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] run damage @s {TRAP[k]} wl:trap
-        scoreboard players remove @s wl.hp 1
-        execute if score @s wl.hp matches ..0 run function wl:dev/gone_{k}
-        """)
+        """ + ("" if k == "wire" else f"scoreboard players remove @s wl.hp 1\nexecute if score @s wl.hp matches ..0 run function wl:dev/gone_{k}"))
     fn("dev/mine", f"""
     execute {on} unless entity @e[type=#wl:hostile,tag=!wl.pet,dx=0,dy=0,dz=0] run return 0
     particle minecraft:explosion_emitter ~ ~.5 ~

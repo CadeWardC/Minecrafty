@@ -325,7 +325,7 @@ def build(B):
     # ------------------------------------------------------------ charging: whatever people close to the station carry
     slots = [*(f"hotbar.{i}" for i in range(9)), *(f"inventory.{i}" for i in range(27))]
     fn("gad/charge", "\n".join(f"execute if items entity @s container.* {pred(k)[:-1]},minecraft:damage~{{durability:{{max:{d[2] - 1}}}}}] run function wl:gad/charge_{k}" for k, d in GADGETS.items()))
-    for k, d in GADGETS.items(): fn(f"gad/charge_{k}", lines(lambda s: f"execute if items entity @s {s} {pred(k)} run item modify entity @s {s} wl:charge_{k}", slots) + "\nplaysound minecraft:block.beacon.ambient player @s ~ ~ ~ .3 1.9\nparticle minecraft:electric_spark ~ ~1 ~ .3 .4 .3 .05 3")
+    for k, d in GADGETS.items(): fn(f"gad/charge_{k}", lines(lambda s: f"execute if items entity @s {s} {pred(k)} run item modify entity @s {s} wl:charge_{k}", slots) + "\nplaysound minecraft:block.beacon.ambient player @s ~ ~ ~ .3 .9\nparticle minecraft:electric_spark ~ ~1 ~ .3 .4 .3 .05 3")
 
     # ------------------------------------------------------------ zip lines: drawn like a cable, but nothing else is like one
     ENDS = "@e[type=minecraft:marker,tag=wl.ze"

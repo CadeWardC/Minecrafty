@@ -1,5 +1,5 @@
 import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
-import { CARS, DROP, HUNTER as H, RAIDER } from "./config.js";
+import { CARS, DROP, SUPPLY, HUNTER as H, RAIDERS } from "./config.js";
 import { damageCar } from "./cars.js";
 import { hurt } from "./guns.js";
 import { safe } from "./havens.js";
@@ -9,7 +9,7 @@ import { passable } from "./undead.js";
 import { blocked } from "./util.js";
 import { contents } from "./world.js";
 
-// Air drops guarded by raiders, and the helicopter that hunts people. There is at most one of each at a time.
+// Supply drops of four kinds with guards, and the helicopter that hunts people. There is at most one of each at a time.
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 const roll = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ow = () => world.getDimension("overworld");
@@ -19,21 +19,24 @@ const way = (a, b) => WAYS[Math.round(((Math.atan2(-(b.x - a.x), b.z - a.z) / Ma
 const tell = (at, r, text) => { for (const p of ow().getPlayers()) if (flat(p.location, at) < r) p.sendMessage(typeof text === "string" ? text : text(p)); };
 const people = () => ow().getPlayers().filter(p => fair(p) && !safe(p.dimension, p.location));
 
-// ---- air drops ----
+// ---- supply drops: a crate under a parachute, or one of three aircraft that crashed. SUPPLY says who guards which ----
+const GUARD = "wl_guard", COLOR = { green: "§a", yellow: "§e", gold: "§6", red: "§c" };
+const anyKind = () => { let n = Math.random() * Object.values(SUPPLY).reduce((a, d) => a + d.weight, 0); return Object.keys(SUPPLY).find(k => (n -= SUPPLY[k].weight) < 0) ?? "crate"; };
 let drop, squad = new Set();
 export const theDrop = () => drop;
 const where = p => `§f${Math.round(flat(p.location, drop) / 10) * 10} blocks ${way(p.location, drop)}§7 of you (x ${drop.x}, z ${drop.z})`;
 
-/** Sends one. `now` is for the test command: it doesn't wait for somebody to come close, and one that is still on its way makes room. */
-export function callDrop(p, near = DROP.near, far = DROP.far, now = false) {
+/** Sends one. `now` is for the test commands: it doesn't wait for somebody to come close, and one that is still on its way makes room. */
+export function callDrop(p, near = DROP.near, far = DROP.far, now = false, kind = anyKind()) {
   if (drop && !drop.done && !(now && drop.stage === "far")) return false;
   for (let i = 0; i < 20; i++) {
     const a = Math.random() * Math.PI * 2, r = roll(near, far), at = { x: Math.floor(p.location.x + Math.cos(a) * r), z: Math.floor(p.location.z + Math.sin(a) * r), y: p.location.y };
     if (safe(ow(), at, 40)) continue;
     dismiss();
-    drop = { ...at, stage: "far", until: system.currentTick + DROP.stay * 20 };
-    tell(at, 400, q => `§6§lAir drop!§r§7 Supplies are coming down ${where(q)}. Raiders are after them too.`);
-    for (const q of ow().getPlayers()) if (flat(q.location, at) < 400) q.playSound("wl.prop", { volume: 0.8 });
+    drop = { ...at, kind, stage: "far", until: system.currentTick + DROP.stay * 20 };
+    const d = SUPPLY[kind];
+    tell(at, 400, q => `§6§l${d.name}!§r§7 ${d.text} ${where(q)}. ${d.who}. Danger: ${COLOR[d.color]}${d.danger}`);
+    for (const q of ow().getPlayers()) if (flat(q.location, at) < 400) q.playSound(d.wreck ? "wl.boom" : "wl.prop", d.wreck ? { volume: 0.6, pitch: 0.6 } : { volume: 0.8 });
     if (now) arrive();
     return true;
   }
@@ -46,26 +49,43 @@ function arrive() {
   const spots = [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9], [7, 7], [-7, -7], [7, -7], [-7, 7]].map(([x, z]) => ground(drop.x + x, drop.z + z)).filter(Boolean).sort((a, b) => a.y - b.y);
   if (!spots.length) return;
   const l = spots[0], dim = ow();
-  Object.assign(drop, { x: l.x, z: l.z, ground: l.y + 1, y: Math.min(l.y + 1 + DROP.height, 316), stage: "falling" });
-  drop.crate = dim.spawnEntity("wl:crate", { x: l.x + 0.5, y: drop.y, z: l.z + 0.5 });
-  const near = people().filter(p => flat(p.location, drop) < 64).length, n = Math.min(DROP.most, DROP.guards + 2 * Math.max(0, near - 1));
-  for (let i = 0; i < n; i++) attempt(() => {
-    const a = (i + Math.random() * 0.6) / n * Math.PI * 2, r = 4 + Math.random() * 4, g = ground(l.x + Math.cos(a) * r, l.z + Math.sin(a) * r), at = g && Math.abs(g.y - l.y) < 6 ? g : l;
-    squad.add(dim.spawnEntity("wl:raider", { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 }).id);
+  const d = SUPPLY[drop.kind], near = people().filter(p => flat(p.location, drop) < 64).length, all = Object.entries(d.guards).flatMap(([k, n]) => Array(n).fill(k));
+  Object.assign(drop, { x: l.x, z: l.z, ground: l.y + 1, y: d.wreck ? l.y + 1 : Math.min(l.y + 1 + DROP.height, 316), stage: "falling" });
+  if (d.wreck) { if (!land()) return; crashed(d, l); } else drop.crate = dim.spawnEntity("wl:crate", { x: l.x + 0.5, y: drop.y, z: l.z + 0.5 });
+  for (let i = 1; i < near; i++) for (let k = 0; k < d.more[1] && all.length < d.most; k++) all.push(d.more[0]);
+  all.forEach((k, i) => attempt(() => {
+    const a = (i + Math.random() * 0.6) / all.length * Math.PI * 2, r = 4 + Math.random() * 4, g = ground(l.x + Math.cos(a) * r, l.z + Math.sin(a) * r), at = g && Math.abs(g.y - l.y) < 6 ? g : l, e = dim.spawnEntity(`wl:${k}`, { x: at.x + 0.5, y: at.y + 1, z: at.z + 0.5 });
+    squad.add(e.id); e.addTag(GUARD);
+    if (!RAIDERS[e.typeId]) e.triggerEvent("wl:stay");
+  }));
+}
+/** The aircraft next to its barrel, nose away from it, where the ground is about as high. */
+function crashed(d, l) {
+  const spots = [0, 90, 180, 270].map(yaw => { const x = l.x - Math.round(Math.sin(yaw / 180 * Math.PI) * d.off), z = l.z + Math.round(Math.cos(yaw / 180 * Math.PI) * d.off); return { yaw, x, z, y: ground(x, z)?.y ?? 999 }; }).sort((a, b) => Math.abs(a.y - l.y) - Math.abs(b.y - l.y));
+  const s = Math.abs(spots[0].y - l.y) <= 2 ? spots[0] : { ...l, yaw: 0 }, at = { x: s.x + 0.5, y: s.y + 1 - d.sink, z: s.z + 0.5 };
+  attempt(() => {
+    const e = ow().spawnEntity(`wl:${d.loot}`, at, { initialRotation: s.yaw });
+    e.setRotation({ x: 0, y: s.yaw }); e.setProperty("wl:pitch", d.pitch); e.setProperty("wl:roll", d.roll); e.setProperty("wl:on", 0); e.addTag(GUARD); squad.add(e.id);
+    drop.wreck = at;
+    ow().spawnParticle("minecraft:huge_explosion_emitter", at); ow().playSound("wl.boom", at, { volume: 4, pitch: 0.8 });
   });
 }
 function fall() {
   drop.y -= 0.22;
   if (drop.y > drop.ground && drop.crate.isValid) { attempt(() => drop.crate.teleport({ x: drop.x + 0.5, y: drop.y, z: drop.z + 0.5 })); return; }
   attempt(() => drop.crate.remove());
+  if (land()) ow().playSound("random.anvil_land", { x: drop.x, y: drop.ground, z: drop.z }, { volume: 1.5, pitch: 0.7 });
+}
+/** The barrel with the loot. */
+function land() {
   const dim = ow(), at = { x: drop.x, y: drop.ground, z: drop.z }, b = attempt(() => dim.getBlock(at));
-  if (!b) { drop.stage = "far"; drop.crate = undefined; dismiss(); return; }                                     // everybody left before it was down
+  if (!b) { drop.stage = "far"; drop.crate = undefined; dismiss(); return false; }                               // everybody left before it was down
   b.setType("minecraft:barrel");
   b.setPermutation(b.permutation.withState("facing_direction", 1));
   const box = b.getComponent("minecraft:inventory").container;
-  contents("airdrop").forEach((it, i) => box.setItem((i * 7 + 3) % box.size, it));
-  dim.playSound("random.anvil_land", at, { volume: 1.5, pitch: 0.7 });
+  contents(SUPPLY[drop.kind].loot).forEach((it, i) => box.setItem((i * 7 + 3) % box.size, it));
   drop.stage = "down";
+  return true;
 }
 /** Nobody came for these: the raiders took what was in them. A place that isn't loaded waits. */
 const OLD = "wl:olddrops", missed = () => JSON.parse(world.getDynamicProperty(OLD) ?? "[]");
@@ -84,19 +104,21 @@ function dropSecond() {
   if (drop.done) { if (now > drop.done + 6000 || !people().some(p => flat(p.location, drop) < 64)) { dismiss(); drop = undefined; } return; }
   if (now > drop.until && drop.stage !== "falling") {
     if (drop.stage === "down") world.setDynamicProperty(OLD, JSON.stringify([...missed(), { x: drop.x, y: drop.ground, z: drop.z }]));
-    dismiss(); tell(drop, 400, "§7The air drop is gone."); drop = undefined; return; }
-  if (drop.stage === "far" && world.getDifficulty() !== "Peaceful" && people().some(p => flat(p.location, drop) < DROP.close)) arrive();
+    dismiss(); tell(drop, 400, SUPPLY[drop.kind].wreck ? `§7Nothing is left of the ${SUPPLY[drop.kind].the}.` : "§7The air drop is gone."); drop = undefined; return; }
+  if (drop.stage === "far" && world.getDifficulty() !== "Peaceful" && people().some(p => flat(p.location, drop) < (SUPPLY[drop.kind].wreck ? DROP.seen : DROP.close))) arrive();
   if (drop.stage === "down") {
     const b = attempt(() => ow().getBlock({ x: drop.x, y: drop.ground, z: drop.z }));
     if (b && b.typeId !== "minecraft:barrel") drop.done = now;
     if (b) for (let i = 1; i < 14; i += 2) attempt(() => b.dimension.spawnParticle("minecraft:campfire_tall_smoke_particle", { x: drop.x + 0.5, y: drop.ground + i, z: drop.z + 0.5 }));
+    const w = drop.wreck;
+    if (b && w) for (let i = 0; i < 5; i++) attempt(() => b.dimension.spawnParticle(i ? "minecraft:basic_flame_particle" : "minecraft:campfire_smoke_particle", { x: w.x + (Math.random() - 0.5) * 3, y: w.y + 0.6 + Math.random() * 1.4, z: w.z + (Math.random() - 0.5) * 3 }));
   }
 }
 function looted(p, l) {
   if (drop?.stage !== "down" || drop.done || l.x !== drop.x || l.z !== drop.z || l.y !== drop.ground) return;
   drop.done = system.currentTick;
-  gain(p, "scavenging", DROP.xp);
-  tell(drop, 400, `§6${p.name} got the air drop.`);
+  gain(p, "scavenging", SUPPLY[drop.kind].xp);
+  tell(drop, 400, SUPPLY[drop.kind].wreck ? `§6${p.name} cleaned out the ${SUPPLY[drop.kind].the}.` : `§6${p.name} got the air drop.`);
 }
 
 // ---- the hunter ----
@@ -186,12 +208,12 @@ function count(name, rules, go) {
   world.setDynamicProperty(name, left > 0 ? left : go() ? roll(rules.low, rules.high) : 10);
 }
 /** The drop outlasts a restart. One that was falling starts again as soon as somebody is close. */
-function remember() { world.setDynamicProperty("wl:airdrop", drop && !drop.done ? JSON.stringify([drop.x, drop.y, drop.z, drop.ground ?? 0, drop.stage === "down" ? 1 : 0, drop.until - system.currentTick]) : undefined); }
+function remember() { world.setDynamicProperty("wl:airdrop", drop && !drop.done ? JSON.stringify([drop.x, drop.y, drop.z, drop.ground ?? 0, drop.stage === "down" ? 1 : 0, drop.until - system.currentTick, drop.kind, drop.wreck ?? 0]) : undefined); }
 function recall() {
   const saved = world.getDynamicProperty("wl:airdrop");
   if (!saved || drop) return;
-  const [x, y, z, ground, down, left] = JSON.parse(saved);
-  drop = { x, y, z, ground, stage: down ? "down" : "far", until: system.currentTick + left };
+  const [x, y, z, ground, down, left, kind, w] = JSON.parse(saved);
+  drop = { x, y, z, ground, kind: SUPPLY[kind] ? kind : "crate", wreck: w || undefined, stage: down ? "down" : "far", until: system.currentTick + left };
 }
 function second() {
   attempt(dropSecond);
@@ -204,28 +226,39 @@ function second() {
   if (old.length) count("wl:hunter", H, () => callHunter(old[roll(0, old.length - 1)]));
 }
 
-export const whereDrop = p => drop && !drop.done ? `§7The air drop is ${where(p)}` : "§7There is no air drop right now";
+export const whereDrop = p => drop && !drop.done ? `§7The ${SUPPLY[drop.kind].the} is ${where(p)}` : "§7There is no air drop right now";
 
+const SHOTS = ["wl:bullet", "wl:slug"];
+/** Raiders' bullets start a block in front of them, so they would fly right through whoever stands closer than that. */
+function pointBlank(b) {
+  const by = b.getComponent("minecraft:projectile").owner, at = b.location, r = RAIDERS[by?.typeId];
+  if (!r) return;
+  const foe = b.dimension.getEntities({ location: by.location, maxDistance: 2.2, excludeFamilies: ["inanimate", "wl_raider"] }).find(e => e.id !== by.id && (e.typeId !== "minecraft:player" || fair(e)) && flat(e.location, at) < 0.9 && at.y > e.location.y - 0.2 && at.y < e.location.y + 2.2);
+  if (!foe) return;
+  b.remove(); foe.applyDamage(r.hit, { cause: EntityDamageCause.entityAttack, damagingEntity: by });
+}
 export function startRaids() {
   system.runInterval(() => attempt(second), 20);
   system.runInterval(() => { if (hunter) attempt(hunt); if (wreck) attempt(crash); if (drop?.stage === "falling") attempt(fall); }, 1);
   world.afterEvents.entitySpawn.subscribe(({ entity: e }) => {
-    if (attempt(() => e.typeId) !== "wl:bullet") return;
+    if (!SHOTS.includes(attempt(() => e.typeId))) return;
     e.dimension.playSound("wl.rifle", e.location, { volume: 2, pitch: 0.9 });
+    attempt(() => pointBlank(e));
     system.runTimeout(() => attempt(() => e.remove()), 40);
   });
-  world.afterEvents.projectileHitEntity.subscribe(ev => attempt(() => { const c = ev.getEntityHit()?.entity; if (ev.projectile.typeId === "wl:bullet" && CARS[c?.typeId]) damageCar(c, 2); }));
+  world.afterEvents.projectileHitEntity.subscribe(ev => attempt(() => { const c = ev.getEntityHit()?.entity; if (SHOTS.includes(ev.projectile.typeId) && ev.source?.typeId !== "wl:survivor" && CARS[c?.typeId]) damageCar(c, 2); }));
   world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => attempt(() => looted(player, block.location)));
   world.afterEvents.playerBreakBlock.subscribe(({ player, block }) => attempt(() => looted(player, block.location)));
   // left over from before a restart
   world.afterEvents.worldLoad.subscribe(() => attempt(recall));
-  const mine = { "wl:raider": e => squad.has(e.id) || drop?.stage === "down" && !drop.done && flat(e.location, drop) < 64 && !!squad.add(e.id), "wl:crate": e => drop?.crate?.id === e.id, "wl:hunter": e => hunter?.e.id === e.id, "wl:wreck": e => wreck?.e.id === e.id };
-  world.afterEvents.entityLoad.subscribe(({ entity: e }) => system.run(() => attempt(() => { if (mine[e.typeId] && !mine[e.typeId](e)) e.remove(); })));
+  const guards = e => squad.has(e.id) || drop?.stage === "down" && !drop.done && flat(e.location, drop) < 64 && !!squad.add(e.id);
+  const mine = { "wl:raider": guards, "wl:heavy": guards, "wl:crate": e => drop?.crate?.id === e.id, "wl:hunter": e => hunter?.e.id === e.id, "wl:wreck": e => wreck?.e.id === e.id };
+  world.afterEvents.entityLoad.subscribe(({ entity: e }) => system.run(() => attempt(() => { const ok = mine[e.typeId] ?? (e.hasTag(GUARD) ? guards : undefined); if (ok && !ok(e)) e.remove(); })));
   world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
     const id = attempt(() => e.typeId), by = damageSource.damagingEntity;
-    if (id === "wl:raider") {
-      squad.delete(e.id);
-      for (const l of RAIDER.loot) if (Math.random() < l.chance) attempt(() => e.dimension.spawnItem(new ItemStack(l.item, roll(l.min, l.max)), e.location));
+    squad.delete(attempt(() => e.id));
+    if (RAIDERS[id]) {
+      for (const l of RAIDERS[id].loot) if (Math.random() < l.chance) attempt(() => e.dimension.spawnItem(new ItemStack(l.item, roll(l.min, l.max)), e.location));
     }
     if (id !== "wl:hunter") return;
     const at = e.location, yaw = e.getRotation().y;

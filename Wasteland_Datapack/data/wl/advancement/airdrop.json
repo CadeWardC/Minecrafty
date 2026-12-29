@@ -1,12 +1,38 @@
 {
   "criteria": {
-    "open": {
+    "crate": {
       "trigger": "minecraft:player_generates_container_loot",
       "conditions": {
         "loot_table": "wl:cache/airdrop"
       }
+    },
+    "heli": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "wl:cache/crash_heli"
+      }
+    },
+    "cargo": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "wl:cache/crash_cargo"
+      }
+    },
+    "gunship": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "wl:cache/crash_gunship"
+      }
     }
   },
+  "requirements": [
+    [
+      "crate",
+      "heli",
+      "cargo",
+      "gunship"
+    ]
+  ],
   "rewards": {
     "function": "wl:drop/looted"
   }

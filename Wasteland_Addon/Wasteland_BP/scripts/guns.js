@@ -85,8 +85,8 @@ function setAim(p, st, on) {
 function useGun(p, st) {
   const now = system.currentTick, since = now - (st.usedAt ?? -99);
   st.usedAt = now;
-  if (since < 6) {                                           // the game says so twice, again and again while the button is held, or somebody was quick: then nothing more comes
-    if (since > 1) st.modeAt = ++st.repeats === 1 && st.aiming && switches(st) && now - st.upAt <= OWN.twice ? now + 8 : 0;
+  if (since < 7) {                                           // the game says so twice, every 4 ticks or so while the button is held, or somebody was quick: then nothing more comes
+    if (since > 1) st.modeAt = ++st.repeats === 1 && since < 4 && st.aiming && switches(st) && now - st.upAt <= OWN.twice ? now + 8 : 0;
     return;
   }
   st.repeats = st.modeAt = 0;
@@ -245,7 +245,7 @@ function pullTrigger(p, st, once) {
   const now = system.currentTick;
   if (st.gun.own === "spin" && st.ammo > 0 && !st.reloadAt && now < (st.spunAt ?? 0)) return;
   if (st.ammo <= 0) { st.using = false; return hitEmpty(p, st); }
-  if (now < st.next) { if (once && st.next - now <= 8) st.queued = true; return; }
+  if (now < st.next) { if (once && st.next - now <= OWN.early) st.queued = true; return; }
   st.queued = false;
   if (st.reloadAt) endReload(p, st, true);                   // there is something in it, so it fires
   st.next = now + Math.max(st.gun.delay, 1);
@@ -285,7 +285,7 @@ function fire(p, st) {
     const stop = wall(dim, from, dir, range * 2);
     let end = stop ? stop.far : range * 2;
     let bodies = g.pierce + (kind?.pierce ?? 0);
-    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:crate", "wl:oil_jack", "wl:wreck", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying", "wl:missile_flying"], excludeFamilies: ["wl_trader"] }), []).sort((a, b) => a.distance - b.distance);
+    const seen = attempt(() => dim.getEntitiesFromRay(from, dir, { maxDistance: end, ignoreBlockCollision: true, excludeTypes: ["minecraft:player", "minecraft:item", "wl:turret", "wl:spit", "wl:rock", "wl:pool", "wl:bullet", "wl:slug", "wl:crate", "wl:oil_jack", "wl:wreck", "wl:crash_heli", "wl:crash_cargo", "wl:crash_gunship", "wl:pipe_bomb_flying", "wl:molotov_flying", "wl:grenade_flying", "wl:missile_flying"], excludeFamilies: ["wl_trader", "wl_survivor"] }), []).sort((a, b) => a.distance - b.distance);
     for (const { entity: e, distance } of seen) {
       if (bodies <= 0) break;
       if (e.id === mine) continue;                             // out of the window, not through the door
@@ -324,7 +324,7 @@ function fire(p, st) {
   if (clang) dim.playSound("wl.blocked", p.location, { volume: 1 });
   noise(p, g.noise);
   if (xp) gain(p, "gunplay", Math.max(1, Math.floor(xp)));
-  if (mark) p.playSound("wl.hit", { volume: 0.6, pitch: mark === 2 ? 1.5 : 1 });
+  if (mark) p.playSound("wl.hit", { volume: 0.6, pitch: mark === 2 ? 1.25 : 1 });
   kick(p, st, calm);
 }
 const kick = (p, { aiming, gun: g }, calm) => attempt(() => p.runCommand(`camerashake add @s ${Math.min(0.9, (aiming ? g.recoil_aim : g.recoil) * calm * 0.2).toFixed(2)} 0.12 rotational`));

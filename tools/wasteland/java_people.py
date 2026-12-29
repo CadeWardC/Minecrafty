@@ -1,12 +1,12 @@
 """Java survivors, safe zones, traders, air drops and the hunter helicopter. Called by build_java.py, which passes its helpers."""
-import json, os
+import json, math, os
 from PIL import Image
 import cars as C, people as P
 
 def build(B):
     w, fn, T, J, DP, RP, OV, ITEMS, GUNS = (B[k] for k in ("w", "fn", "T", "J", "DP", "RP", "OV", "ITEMS", "GUNS")); V = "wl.v"
     P.check(B["TABS"])
-    ALIVE = "gamemode=!creative,gamemode=!spectator,tag=!wl.safe"; HOME = "predicate=wl:overworld"; R, D, H, S = P.RAIDER, P.DROP, P.HUNTER, P.SAFE["radius"]
+    ALIVE = "gamemode=!creative,gamemode=!spectator,tag=!wl.safe"; HOME = "predicate=wl:overworld"; R, D, H, S = P.RAIDER, P.DROP, P.HUNTER, P.SAFE["radius"]; KINDS = list(enumerate(P.DROPS.items())); WRECKS = [(i, k, d) for i, (k, d) in KINDS if "wreck" in d]; kind = lambda f: lines(lambda i, q: f"execute if score #dkind {V} matches {i} run {f(*q)}", KINDS)
     zone = f"positioned ~-{S} ~-{S} ~-{S}"; box = f"dx={2 * S - 1},dy={2 * S - 1},dz={2 * S - 1}"; lines = lambda f, xs: "\n".join(f(*x) if isinstance(x, tuple) else f(x) for x in xs)
     dm = lambda *t: "[" + ",".join(t) + "]"; num = lambda n, c="white": f'{{score:{{name:"{n}",objective:"{V}"}},color:"{c}"}}'
     roll = lambda n, lo, hi: f"execute store result score {n} {V} run random value {lo}..{hi}"
@@ -19,6 +19,7 @@ def build(B):
     scoreboard objectives add wl.drop trigger
     scoreboard players add #raid {V} 0
     scoreboard players add #drop {V} 0
+    scoreboard players add #dkind {V} 0
     scoreboard players add #hunter {V} 0
     scoreboard players set #-1 {V} -1
     scoreboard players set #8 {V} 8
@@ -37,6 +38,56 @@ def build(B):
     execute as @a[tag=wl.safe] at @s as @e[type=minecraft:interaction,tag=wl.shop,distance=..8] if data entity @s interaction at @s run function wl:trade/clicked
     execute if score #drop {V} matches 2 as @e[type=minecraft:item_display,tag=wl.crate] at @s run function wl:drop/fall
     execute if score #hunter {V} matches 1.. as @e[type=minecraft:item_display,tag=wl.hdisp] at @s run function wl:hunter/tick
+    """ + lines(lambda i: f"execute if score #raid {V} matches {i} as @e[type=minecraft:interaction,tag=wl.talk] if data entity @s interaction at @s run function wl:survivor/clicked", (1, 6, 11, 16)) + f"""
+    execute if score #raid {V} matches 5 as @e[type=minecraft:mannequin,tag=wl.survivor] at @s if entity @a[distance=..{P.SURVIVOR['near']}] run function wl:survivor/think
+    execute if score #raid {V} matches 15 as @e[type=minecraft:mannequin,tag=wl.survivor] at @s if entity @a[distance=..{P.SURVIVOR['near']}] run function wl:survivor/think
+    execute if score #raid {V} matches 12 as @e[type=minecraft:interaction,tag=wl.talk] at @s unless entity @e[type=minecraft:mannequin,tag=wl.survivor,distance=..1] run kill @s
+    """)
+
+    # ------------------------------------------------------------ survivors: a figure that turns and shoots, and a box around it that takes the clicks. Zombies go for whoever hurt them
+    N = P.SURVIVOR; FOE = "type=#wl:hostile,tag=!wl.pet,tag=!wl.nap"
+    fn("spawn/survivor", f"{roll('#r', 1, N['looks'])}\n" + lines(lambda i: f'execute if score #r {V} matches {i} run summon minecraft:mannequin ~ ~ ~ {{Tags:["wl.survivor"],immovable:1b,hide_description:1b,CustomName:{T(N["name"], "yellow")},CustomNameVisible:1b,Health:{N["hp"]}f,attributes:[{{id:"minecraft:max_health",base:{N["hp"]}}}],profile:{{texture:"wl:entity/survivor_{i}",model:"wide"}},equipment:{{mainhand:{J(B["stack"]("rifle"))}}},drop_chances:{{mainhand:0f}}}}', range(1, N["looks"] + 1)) + '\nsummon minecraft:interaction ~ ~ ~ {Tags:["wl.talk"],width:.9f,height:2f,response:1b}')
+    # what the buildings call: a survivor, or a zombie like everywhere else
+    fn("car/put_survivor", "function wl:spawn/survivor"); fn("car/put_zombie", "summon minecraft:zombie ~ ~ ~ {PersistenceRequired:1b}")
+    fn("survivor/clicked", f"""
+    data remove entity @s attack
+    execute if entity @s[tag=!wl.gave] run tag @s add wl.gives
+    execute store result score #r {V} run random value 0..{len(N['first']) * len(N['lines']) - 1}
+    scoreboard players set #q {V} {len(N['first'])}
+    execute unless entity @s[tag=wl.gives] run scoreboard players set #q {V} {len(N['lines'])}
+    scoreboard players operation #r {V} %= #q {V}
+    """ + lines(lambda i, x: f"execute if entity @s[tag=wl.gives] if score #r {V} matches {i} on target run tellraw @s [{T('<Survivor> ', 'yellow')},{T(x)}]", list(enumerate(N["first"]))) + "\n" + lines(lambda i, x: f"execute unless entity @s[tag=wl.gives] if score #r {V} matches {i} on target run tellraw @s [{T('<Survivor> ', 'yellow')},{T(x)}]", list(enumerate(N["lines"]))) + """
+    playsound minecraft:entity.villager.ambient neutral @a ~ ~ ~ .7 .85
+    execute if entity @s[tag=wl.gives] on target at @s run loot spawn ~ ~.5 ~ loot wl:cache/survivor
+    tag @s[tag=wl.gives] add wl.gave
+    tag @s remove wl.gives
+    data remove entity @s interaction
+    """)
+    fn("survivor/think", f"""
+    scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
+    tag @e[tag=wl.aimed] remove wl.aimed
+    tag @e[{FOE},distance=..{N['range']},limit=1,sort=nearest] add wl.aimed
+    execute unless entity @e[tag=wl.aimed,distance=..{N['range'] + 1}] run return run execute if entity @a[distance=..7] run rotate @s facing entity @p eyes
+    scoreboard players set #sight {V} 0
+    scoreboard players set #left {V} {N['range'] * 2 + 4}
+    execute positioned ~ ~1.6 ~ facing entity @e[tag=wl.aimed,limit=1] eyes run function wl:survivor/sight
+    execute if score #sight {V} matches 0 run return 0
+    rotate @s facing entity @e[tag=wl.aimed,limit=1] eyes
+    execute unless score @s wl.pw matches 1.. at @s positioned ~ ~1.5 ~ facing entity @e[tag=wl.aimed,limit=1] eyes run function wl:survivor/shoot
+    """)
+    fn("survivor/sight", f"""
+    execute unless block ~ ~ ~ #wl:bullet_pass run return 0
+    execute if entity @e[tag=wl.aimed,distance=..2] run return run scoreboard players set #sight {V} 1
+    scoreboard players remove #left {V} 1
+    execute if score #left {V} matches 1.. positioned ^ ^ ^.5 run function wl:survivor/sight
+    """)
+    fn("survivor/shoot", f"""
+    execute store result score @s wl.pw run random value {N['wait'][0] // 10}..{N['wait'][1] // 10}
+    playsound wl:rifle neutral @a ~ ~ ~ 2 1
+    particle minecraft:smoke ^ ^ ^1 .03 .03 .03 .01 3
+    """ + lines(lambda i: f"particle minecraft:crit ^ ^ ^{i} 0 0 0 0 1", (2, 4, 6)) + f"""
+    {roll('#r', 1, 100)}
+    execute if score #r {V} matches ..{N['hit']} run damage @e[tag=wl.aimed,limit=1] {N['damage']} wl:raid by @s
     """)
 
     # ------------------------------------------------------------ safe zones. The building brings a marker for its middle and one for everybody who works there
@@ -130,6 +181,8 @@ def build(B):
     execute if score #hunter {V} matches 1.. run function wl:hunter/second
     # left over from something that ended while this place wasn't loaded
     execute unless score #drop {V} matches 2 run kill @e[type=minecraft:item_display,tag=wl.crate]
+    execute if score #drop {V} matches 0..1 run kill @e[type=minecraft:item_display,tag=wl.crashed]
+    execute if score #drop {V} matches 0 as @e[type=minecraft:zombie,tag=wl.dguard] run function wl:drop/stray
     # nobody came for it: the raiders took what was in it
     execute if score #drop {V} matches 0 at @e[type=minecraft:marker,tag=wl.drop] if data block ~ ~ ~ LootTable run function wl:drop/missed
     execute if score #drop {V} matches 0 run kill @e[type=minecraft:marker,tag=wl.drop]
@@ -149,7 +202,7 @@ def build(B):
 
     # ------------------------------------------------------------ air drops. #drop: 1 = on its way, 2 = falling, 3 = on the ground, 4 = somebody has it
     def call(path, lo, hi, side): fn(path, f"""
-    execute if score #drop {V} matches 1..3 run return run title @s actionbar {T("There already is an air drop", "yellow")}
+    execute if score #drop {V} matches 1..3 run return run title @s actionbar {T("There already is a supply drop", "yellow")}
     execute if score #drop {V} matches 4 run function wl:drop/clear
     execute store result score #drop_x {V} run data get entity @s Pos[0]
     execute store result score #drop_z {V} run data get entity @s Pos[2]
@@ -165,11 +218,14 @@ def build(B):
     scoreboard players set #drop_left {V} {D['stay']}
     execute as @a[{HOME}] at @s run function wl:drop/tell
     """)
-    call("drop/call", D["near"], 145, 65); call("drop/close_by", 12, 18, 8)
+    call("drop/far_off", D["near"], 145, 65); call("drop/close_by", 12, 18, 8)
+    total = sum(d["weight"] for d in P.DROPS.values()); below = [sum(d["weight"] for d in list(P.DROPS.values())[:i]) for i in range(len(P.DROPS))]
+    fn("drop/call", f"execute if score #drop {V} matches 1..3 run return run function wl:drop/far_off\n{roll('#r', 1, total)}\n" + lines(lambda i, q: f"execute if score #r {V} matches {below[i] + 1}..{below[i] + q[1]['weight']} run scoreboard players set #dkind {V} {i}", KINDS) + "\nfunction wl:drop/far_off")
     # for testing: it comes at once and close by, in Creative too, and one that is still on its way makes room
     peace = f"execute store result score #diff {V} run difficulty\nexecute if score #diff {V} matches 0 run return run tellraw @s {T('Not on Peaceful', 'red')}\nexecute if entity @s[tag=wl.safe] run return run tellraw @s {T('Not in a safe zone', 'red')}\nexecute unless dimension minecraft:overworld run return run tellraw @s {T('Only in the Overworld', 'red')}\n"
-    fn("airdrop", peace + f"""execute if score #drop {V} matches 1 run function wl:drop/clear
-    execute if score #drop {V} matches 2..3 run return run tellraw @s {T("There already is an air drop", "red")}
+    for i, (k, d) in KINDS: fn("airdrop" if k == "crate" else f"crash_{k}", f"# testing: {d['name']}\n" + peace + f"""execute if score #drop {V} matches 1 run function wl:drop/clear
+    execute if score #drop {V} matches 2..3 run return run tellraw @s {T("There already is a supply drop", "red")}
+    scoreboard players set #dkind {V} {i}
     function wl:drop/close_by
     execute store result storage wl:raid d.x int 1 run scoreboard players get #drop_x {V}
     execute store result storage wl:raid d.z int 1 run scoreboard players get #drop_z {V}
@@ -210,10 +266,10 @@ def build(B):
     """)
     # which way goes in as a macro: a text component would show it in quotes
     here = f'{num("#far")},{{text:" blocks $(ns)$(ew)",color:"white"}},{T(" of you (x ", "gray")},{num("#drop_x")},{T(", z ", "gray")},{num("#drop_z")},{T(")", "gray")}'
-    fn("drop/tell", f"function wl:drop/find\nexecute if score #far {V} matches 400.. run return 0\nfunction wl:drop/tell_way with storage wl:raid d\nplaysound wl:prop master @s ~ ~ ~ .8")
-    fn("drop/tell_way", f"$tellraw @s [\"\",{T('Air drop! ', 'gold', bold=True)},{T('Supplies are coming down ', 'gray')},{here},{T('. Raiders are after them too.', 'gray')}]")
-    fn("drop/where", f"scoreboard players set @s wl.drop 0\nexecute unless score #drop {V} matches 1..3 run return run tellraw @s {T('There is no air drop right now', 'gray')}\nfunction wl:drop/find\nfunction wl:drop/where_way with storage wl:raid d")
-    fn("drop/where_way", f"$tellraw @s [{T('The air drop is ', 'gray')},{here}]")
+    fn("drop/tell", f"function wl:drop/find\nexecute if score #far {V} matches 400.. run return 0\n" + kind(lambda k, d: f"function wl:drop/tell_{k} with storage wl:raid d") + "\n" + kind(lambda k, d: "playsound wl:boom master @s ~ ~ ~ .6 .6" if "wreck" in d else "playsound wl:prop master @s ~ ~ ~ .8"))
+    for _, (k, d) in KINDS: fn(f"drop/tell_{k}", f"$tellraw @s [\"\",{T(d['name'] + '! ', 'gold', bold=True)},{T(d['text'] + ' ', 'gray')},{here},{T('. ' + d['who'] + '. Danger: ', 'gray')},{T(d['danger'], d['color'])}]")
+    fn("drop/where", f"scoreboard players set @s wl.drop 0\nexecute unless score #drop {V} matches 1..3 run return run tellraw @s {T('There is no air drop right now', 'gray')}\nfunction wl:drop/find\n" + kind(lambda k, d: f"function wl:drop/where_{k} with storage wl:raid d"))
+    for _, (k, d) in KINDS: fn(f"drop/where_{k}", f"$tellraw @s [{T('The ' + d['the'] + ' is ', 'gray')},{here}]")
     fn("drop/second", f"""
     scoreboard players remove #drop_left {V} 1
     execute if score #drop {V} matches 1 run function wl:drop/wait
@@ -221,7 +277,7 @@ def build(B):
     execute if score #drop {V} matches 1..3 if score #drop_left {V} matches ..0 run return run function wl:drop/over
     execute if score #drop {V} matches 4 if score #drop_left {V} matches ..0 run function wl:drop/clear
     """)
-    fn("drop/over", f"tellraw @a[{HOME}] {T('The air drop is gone.', 'gray')}\nfunction wl:drop/clear")
+    fn("drop/over", kind(lambda k, d: f"tellraw @a[{HOME}] {T('Nothing is left of the ' + d['the'] + '.' if 'wreck' in d else 'The air drop is gone.', 'gray')}") + "\nfunction wl:drop/clear")
     fn("drop/missed", "data remove block ~ ~ ~ LootTable\nsetblock ~ ~ ~ minecraft:air")
     fn("drop/clear", f"scoreboard players set #drop {V} 0")
     fn("drop/wait", f"""
@@ -233,7 +289,7 @@ def build(B):
     execute store result storage wl:raid d.z int 1 run scoreboard players get #drop_z {V}
     function wl:drop/arrive with storage wl:raid d
     """)
-    fn("drop/close", f"function wl:drop/find\nexecute if score #ax {V} matches ..{D['close']} if score #az {V} matches ..{D['close']} run scoreboard players set #near {V} 1")
+    fn("drop/close", f"function wl:drop/find\nexecute if score #ax {V} matches ..{D['close']} if score #az {V} matches ..{D['close']} run scoreboard players set #near {V} 1\n# smoke is seen from farther away\nexecute if score #dkind {V} matches 1.. if score #ax {V} matches ..{D['seen']} if score #az {V} matches ..{D['seen']} run scoreboard players set #near {V} 1")
     fn("drop/arrive", "$execute in minecraft:overworld positioned $(x) 0 $(z) if loaded ~ ~ ~ run function wl:drop/land")
     spots = [(0, 0), (9, 0), (-9, 0), (0, 9), (0, -9), (7, 7), (-7, -7), (7, -7), (-7, 7)]
     fn("drop/land", f"""
@@ -255,53 +311,74 @@ def build(B):
     execute store result score #drop_z {V} run data get entity @e[type=minecraft:marker,tag=wl.drop,limit=1] Pos[2]
     execute at @e[type=minecraft:marker,tag=wl.drop] run function wl:drop/open
     """)
-    four = [(5, 2), (-5, -2), (2, -5), (-2, 5)]
     fn("drop/open", f"""
-    summon minecraft:item_display ~ ~{D['height']} ~ {{Tags:["wl.crate"],teleport_duration:2,view_range:3f,item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:airdrop"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1f,0f],scale:[2f,2f,2f]}}}}
     execute store result score #n {V} if entity @a[{ALIVE},distance=..64]
-    """ + lines(lambda x, z: f"execute positioned ~{x} ~ ~{z} positioned over motion_blocking_no_leaves run function wl:spawn/raider", four) + "\n" + lines(lambda i, q: f"execute if score #n {V} matches {2 + i // 2}.. positioned ~{q[0]} ~ ~{q[1]} positioned over motion_blocking_no_leaves run function wl:spawn/raider", list(enumerate([(7, -4), (-7, 4), (4, 7), (-4, -7)]))))
+    execute if score #dkind {V} matches 0 run function wl:drop/chute
+    """ + lines(lambda i, k, d: f"execute if score #dkind {V} matches {i} run function wl:drop/wreck_{k}", WRECKS) + "\n" + kind(lambda k, d: f"function wl:drop/guard_{k}"))
+    # who waits there: one more group for every other player close by
+    for _, (k, d) in KINDS:
+        them = [q for q, n in d["guards"].items() for _ in range(n)]; first = len(them); who, n = d["more"]; at = lambda i: "positioned ~{} ~ ~{} positioned over motion_blocking_no_leaves".format(*P.ring(i))
+        fn(f"drop/guard_{k}", lines(lambda i, q: f"execute {at(i)} run function wl:spawn/{q}", list(enumerate(them))) + "\n" + lines(lambda i: f"execute if score #n {V} matches {2 + (i - first) // n}.. {at(i)} run function wl:spawn/{who}", range(first, d["most"]))
+            + ("" if "raider" in d["guards"] else "\nexecute as @e[type=minecraft:zombie,tag=wl.typed,tag=!wl.dguard,distance=..14] run function wl:drop/stays"))
+    fn("drop/stays", "tag @s add wl.dguard\ndata merge entity @s {PersistenceRequired:1b}")
+    fn("drop/stray", "tag @s remove wl.dguard\ndata merge entity @s {PersistenceRequired:0b}")
+    # the aircraft next to its barrel, nose away from it, where the ground is about as high
+    turn = lambda ax, deg: [math.sin(math.radians(deg) / 2) if q == ax else 0 for q in "xyz"] + [math.cos(math.radians(deg) / 2)]
+    def both(p, q): (a, b, c, d), (e, f, g, h) = p, q; return [d * e + a * h + b * g - c * f, d * f - a * g + b * h + c * e, d * g + a * f - b * e + c * h, d * h - a * e - b * f - c * g]
+    for _, k, d in WRECKS:
+        g = C.CARS[d["wreck"]]["grow"]; tilt = ",".join(f"{x:.4f}f" for x in both(turn("x", d["pitch"]), turn("z", d["roll"])))
+        fn(f"drop/wreck_{k}", f"scoreboard players set #ok {V} 0\n" + lines(lambda yaw: f"execute if score #ok {V} matches 0 rotated {yaw} 0 positioned ^ ^ ^{d['off']} positioned over motion_blocking_no_leaves if entity @e[type=minecraft:marker,tag=wl.drop,distance=..{math.hypot(d['off'], 2.2) + .05:.2f}] run function wl:drop/crash_{k}", (0, 90, 180, 270)) + f"\nexecute if score #ok {V} matches 0 rotated 0 0 run function wl:drop/crash_{k}\nfunction wl:drop/barrel")
+        fn(f"drop/crash_{k}", f"""
+        scoreboard players set #ok {V} 1
+        summon minecraft:item_display ~ ~ ~ {{Tags:["wl.crashed","wl.new"],view_range:4f,brightness:{{sky:12,block:3}},item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{d['loot']}"}}}},item_display:"none",transformation:{{left_rotation:[{tilt}],right_rotation:[0f,0f,0f,1f],translation:[0f,{g / 2 - d['sink']:.2f}f,0f],scale:[{g}f,{g}f,{g}f]}}}}
+        tp @e[type=minecraft:item_display,tag=wl.new,distance=..1] ~ ~ ~ ~ 0
+        tag @e[type=minecraft:item_display,tag=wl.new,distance=..1] remove wl.new
+        particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1 force
+        playsound wl:boom ambient @a ~ ~ ~ 4 .8
+        """)
+    fn("drop/chute", f"""
+    summon minecraft:item_display ~ ~{D['height']} ~ {{Tags:["wl.crate"],teleport_duration:2,view_range:3f,item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:airdrop"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,1f,0f],scale:[2f,2f,2f]}}}}
+    """)
     fn("drop/fall", f"tp @s ~ ~-.22 ~\nexecute unless entity @e[type=minecraft:marker,tag=wl.drop,distance=..64] run return run function wl:drop/lost\nexecute if entity @e[type=minecraft:marker,tag=wl.drop,distance=..0.4] run function wl:drop/down")
     fn("drop/lost", f"kill @s\nfunction wl:drop/clear")
-    fn("drop/down", f"""
-    kill @s
-    scoreboard players set #drop {V} 3
-    execute at @e[type=minecraft:marker,tag=wl.drop,limit=1] run setblock ~ ~ ~ minecraft:barrel[facing=up]{{LootTable:"wl:cache/airdrop",CustomName:"Air Drop"}}
-    playsound minecraft:block.anvil.land block @a ~ ~ ~ 1.5 .7
-    """)
-    fn("drop/lies", f"particle minecraft:campfire_signal_smoke ~ ~1 ~ 0 1 0 .07 0 force\nparticle minecraft:campfire_signal_smoke ~ ~2 ~ .1 .5 .1 .01 3 force\nexecute if block ~ ~ ~ minecraft:barrel run return 0\nfunction wl:drop/done")
+    fn("drop/down", "kill @s\nfunction wl:drop/barrel\nplaysound minecraft:block.anvil.land block @a ~ ~ ~ 1.5 .7")
+    fn("drop/barrel", f"scoreboard players set #drop {V} 3\n" + kind(lambda k, d: f'execute at @e[type=minecraft:marker,tag=wl.drop,limit=1] run setblock ~ ~ ~ minecraft:barrel[facing=up]{{LootTable:"wl:cache/{d["loot"]}",CustomName:"{d["name"]}"}}'))
+    fn("drop/lies", f"execute at @e[type=minecraft:item_display,tag=wl.crashed,distance=..12] run particle minecraft:flame ~ ~1 ~ 1.4 .5 1.4 .01 6 force\nexecute at @e[type=minecraft:item_display,tag=wl.crashed,distance=..12] run particle minecraft:campfire_cosy_smoke ~ ~1.5 ~ .8 .3 .8 .02 3 force\nparticle minecraft:campfire_signal_smoke ~ ~1 ~ 0 1 0 .07 0 force\nparticle minecraft:campfire_signal_smoke ~ ~2 ~ .1 .5 .1 .01 3 force\nexecute if block ~ ~ ~ minecraft:barrel run return 0\nfunction wl:drop/done")
     fn("drop/done", f"scoreboard players set #drop {V} 4\nscoreboard players set #drop_left {V} 300")
-    w(DP, "data/wl/advancement/airdrop.json", {"criteria": {"open": {"trigger": "minecraft:player_generates_container_loot", "conditions": {"loot_table": "wl:cache/airdrop"}}}, "rewards": {"function": "wl:drop/looted"}})
-    w(DP, f"{OV}/data/wl/advancement/airdrop.json", {"criteria": {"open": {"trigger": "minecraft:player_generates_container_loot", "conditions": {"loot_tables": "wl:cache/airdrop"}}}, "rewards": {"function": "wl:drop/looted"}})
-    fn("drop/looted", f"advancement revoke @s only wl:airdrop\nexecute if score #drop {V} matches 3 run function wl:drop/done\nscoreboard players set #xp {V} {D['xp']}\nfunction wl:skill/gain_scavenging\ntellraw @a[{HOME}] [{{selector:\"@s\",color:\"gold\"}},{T(' got the air drop.', 'gold')}]")
+    for root, key in (("", "loot_table"), (OV + "/", "loot_tables")): w(DP, root + "data/wl/advancement/airdrop.json", {"criteria": {k: {"trigger": "minecraft:player_generates_container_loot", "conditions": {key: f"wl:cache/{d['loot']}"}} for _, (k, d) in KINDS}, "requirements": [list(P.DROPS)], "rewards": {"function": "wl:drop/looted"}})
+    fn("drop/looted", f"advancement revoke @s only wl:airdrop\nexecute if score #drop {V} matches 3 run function wl:drop/done\n" + kind(lambda k, d: f"scoreboard players set #xp {V} {d['xp']}") + "\nfunction wl:skill/gain_scavenging\n" + kind(lambda k, d: f"tellraw @a[{HOME}] [{{selector:\"@s\",color:\"gold\"}},{T(' cleaned out the ' + d['the'] + '.' if 'wreck' in d else ' got the air drop.', 'gold')}]"))
 
     # ------------------------------------------------------------ raiders: skeletons in clothes that cover all of them, with a gun
-    worn = lambda slot: {"id": "minecraft:music_disc_5", "count": 1, "components": {"minecraft:equippable": {"slot": slot, "asset_id": "wl:raider", "damage_on_hurt": False}, "!minecraft:jukebox_playable": {}}}
-    nbt = J({"DeathLootTable": "wl:entities/raider", "CustomName": R["name"], "equipment": {**{s: worn(s) for s in ("head", "chest", "legs")}, "mainhand": B["stack"]("rifle")}, "drop_chances": {s: 0.0 for s in ("head", "chest", "legs", "mainhand")}, "attributes": [{"id": "minecraft:" + a, "base": b} for a, b in dict(max_health=R["hp"], movement_speed=R["speed"], attack_damage=3, follow_range=32).items()]})
-    fn("spawn/raider", f"summon minecraft:skeleton ~ ~ ~ {nbt[:-1]},Tags:[\"wl.raider\"],Health:{R['hp']}f,Silent:1b,CanPickUpLoot:0b,PersistenceRequired:1b}}")
-    for root in ("", OV + "/"): w(DP, f"{root}data/wl/loot_table/entities/raider.json", {"type": "minecraft:entity", "pools": [B["pool"](*x, bool(root)) for x in R["loot"]]})
-    fn("raider/think", f"""
-    scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
-    scoreboard players set #seen {V} 0
-    execute on target if entity @s[type=minecraft:player,{ALIVE}] run function wl:mob/prey
-    execute if score #seen {V} matches 0 run return run attribute @s minecraft:movement_speed base set {R['speed']}
-    scoreboard players set #sight {V} 0
-    scoreboard players set #left {V} {R['range'] * 2 + 6}
-    execute anchored eyes positioned ^ ^ ^ facing entity @a[tag=wl.prey,limit=1] eyes run function wl:mob/sight
-    # it stops at a distance and shoots from there
-    attribute @s minecraft:movement_speed base set {R['speed']}
-    execute if score #sight {V} matches 1 if entity @a[tag=wl.prey,distance=..13] run attribute @s minecraft:movement_speed base set 0
-    execute if score #sight {V} matches 1 unless score @s wl.pw matches 1.. if entity @a[tag=wl.prey,distance=..{R['range']}] anchored eyes positioned ^ ^ ^ facing entity @a[tag=wl.prey,limit=1] eyes run function wl:raider/shoot
-    tag @a[tag=wl.prey] remove wl.prey
-    """)
+    worn = lambda slot, who="raider": {"id": "minecraft:music_disc_5", "count": 1, "components": {"minecraft:equippable": {"slot": slot, "asset_id": f"wl:{who}", "damage_on_hurt": False}, "!minecraft:jukebox_playable": {}}}
+    def raider(who, R):
+        nbt = J({"DeathLootTable": f"wl:entities/{who}", "CustomName": R["name"], "equipment": {**{s: worn(s, who) for s in ("head", "chest", "legs")}, "mainhand": B["stack"]("rifle" if who == "raider" else "lmg")}, "drop_chances": {s: 0.0 for s in ("head", "chest", "legs", "mainhand")}, "attributes": [{"id": "minecraft:" + a, "base": b} for a, b in dict(max_health=R["hp"], movement_speed=R["speed"], attack_damage=3, follow_range=32, knockback_resistance=0 if who == "raider" else .7).items()]})
+        fn(f"spawn/{who}", f"summon minecraft:skeleton ~ ~ ~ {nbt[:-1]},Tags:[\"wl.raider\"{'' if who == 'raider' else ',' + J('wl.heavy')}],Health:{R['hp']}f,Silent:1b,CanPickUpLoot:0b,PersistenceRequired:1b}}")
+        for root in ("", OV + "/"): w(DP, f"{root}data/wl/loot_table/entities/{who}.json", {"type": "minecraft:entity", "pools": [B["pool"](*x, bool(root)) for x in R["loot"]]})
+        fn(f"raider/think_{who}", f"""
+        scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
+        scoreboard players set #seen {V} 0
+        execute on target if entity @s[type=minecraft:player,{ALIVE}] run function wl:mob/prey
+        execute if score #seen {V} matches 0 run return run attribute @s minecraft:movement_speed base set {R['speed']}
+        scoreboard players set #sight {V} 0
+        scoreboard players set #left {V} {R['range'] * 2 + 6}
+        execute anchored eyes positioned ^ ^ ^ facing entity @a[tag=wl.prey,limit=1] eyes run function wl:mob/sight
+        # it stops at a distance and shoots from there
+        attribute @s minecraft:movement_speed base set {R['speed']}
+        execute if score #sight {V} matches 1 if entity @a[tag=wl.prey,distance=..13] run attribute @s minecraft:movement_speed base set 0
+        execute if score #sight {V} matches 1 unless score @s wl.pw matches 1.. if entity @a[tag=wl.prey,distance=..{R['range']}] anchored eyes positioned ^ ^ ^ facing entity @a[tag=wl.prey,limit=1] eyes run function wl:raider/shoot_{who}
+        tag @a[tag=wl.prey] remove wl.prey
+        """)
+        fn(f"raider/shoot_{who}", f"""
+        execute store result score @s wl.pw run random value {R['wait'][0] // 10}..{R['wait'][1] // 10}
+        playsound wl:rifle hostile @a ~ ~ ~ 2 .9
+        {flash}
+        {roll('#r', 1, 100)}
+        execute if score #r {V} matches ..{R['hit']} run return run damage @a[tag=wl.prey,limit=1] {R['damage']} wl:raid by @s
+        execute at @a[tag=wl.prey,limit=1] run playsound minecraft:block.stone.hit hostile @a ~ ~ ~ .7 1.8
+        """)
     flash = "particle minecraft:smoke ^ ^ ^1 .03 .03 .03 .01 3\n" + "\n".join(f"particle minecraft:crit ^ ^ ^{i} 0 0 0 0 1" for i in (2, 4, 6, 8))
-    fn("raider/shoot", f"""
-    execute store result score @s wl.pw run random value {R['wait'][0] // 10}..{R['wait'][1] // 10}
-    playsound wl:rifle hostile @a ~ ~ ~ 2 .9
-    {flash}
-    {roll('#r', 1, 100)}
-    execute if score #r {V} matches ..{R['hit']} run return run damage @a[tag=wl.prey,limit=1] {R['damage']} wl:raid by @s
-    execute at @a[tag=wl.prey,limit=1] run playsound minecraft:block.stone.hit hostile @a ~ ~ ~ .7 1.8
-    """)
+    fn("raider/think", "execute if entity @s[tag=wl.heavy] run return run function wl:raider/think_heavy\nfunction wl:raider/think_raider")
+    for who, R in (("raider", P.RAIDER), ("heavy", P.HEAVY)): raider(who, R)
     w(DP, "data/wl/damage_type/raid.json", {"message_id": "wl.raid", "scaling": "never", "exhaustion": 0.1})
 
     # ------------------------------------------------------------ the hunter: an unseen ravager takes the bullets, a model of the helicopter flies. #hunter: 1 = hunting, 2 = leaving, 3 = going down
@@ -452,14 +529,16 @@ def build(B):
     # ------------------------------------------------------------ resource pack
     for k in P.LOOK:
         im = P.skin(k)
-        if k == "raider":
-            for layer in ("humanoid", "humanoid_leggings"): w(RP, f"assets/wl/textures/entity/equipment/{layer}/raider.png", im)
-            w(RP, "assets/wl/equipment/raider.json", {"layers": {l: [{"texture": "wl:raider"}] for l in ("humanoid", "humanoid_leggings")}})
+        if k in ("raider", "heavy"):
+            for layer in ("humanoid", "humanoid_leggings"): w(RP, f"assets/wl/textures/entity/equipment/{layer}/{k}.png", im)
+            w(RP, f"assets/wl/equipment/{k}.json", {"layers": {l: [{"texture": f"wl:{k}"}] for l in ("humanoid", "humanoid_leggings")}})
         else:                                        # a player's skin has the left arm and leg on their own, further down
             big = Image.new("RGBA", (64, 64)); big.paste(im, (0, 0)); big.paste(im.crop((0, 16, 16, 32)), (16, 48)); big.paste(im.crop((40, 16, 56, 32)), (32, 48)); w(RP, f"assets/wl/textures/entity/{k}.png", big)
     old = json.load(open(os.path.join(RP, "assets/wl/models/block/heli_on.json"))); old["textures"].update(particle="wl:block/hunter", t="wl:block/hunter"); w(RP, "assets/wl/models/block/hunter.json", old); w(RP, "assets/wl/textures/block/hunter.png", P.repaint(C.paint("heli")[0]))
     at, tex = P.crate_sheet(); w(RP, "assets/wl/textures/block/airdrop.png", tex)
     def el(a, s, m): f = lambda x, y: [round(q, 3) for q in (at[m] / 4, 0, at[m] / 4 + max(.25, min(4, x / 4)), max(.25, min(4, y / 4)))]; return {"from": [round(a[0] / 2 + 8, 3), round(a[1] / 2, 3), round(a[2] / 2 + 8, 3)], "to": [round((a[0] + s[0]) / 2 + 8, 3), round((a[1] + s[1]) / 2, 3), round((a[2] + s[2]) / 2 + 8, 3)], "faces": {n: {"texture": "#t", "uv": f(*q)} for n, q in dict(north=(s[0], s[1]), south=(s[0], s[1]), east=(s[2], s[1]), west=(s[2], s[1]), up=(s[0], s[2]), down=(s[0], s[2])).items()}}
     w(RP, "assets/wl/models/block/airdrop.json", {"parent": "minecraft:block/block", "textures": {"particle": "wl:block/airdrop", "t": "wl:block/airdrop"}, "elements": [el(*b) for b in P.CRATE]})
-    for k in ("hunter", "airdrop"): w(RP, f"assets/wl/items/{k}.json", {"model": {"type": "minecraft:model", "model": f"wl:block/{k}"}})
+    for _, k, d in WRECKS:
+        old = json.load(open(os.path.join(RP, f"assets/wl/models/block/{d['wreck']}.json"))); old["textures"].update(particle=f"wl:block/{d['loot']}", t=f"wl:block/{d['loot']}"); w(RP, f"assets/wl/models/block/{d['loot']}.json", old); w(RP, f"assets/wl/textures/block/{d['loot']}.png", P.burnt(C.paint(d["wreck"])[0]))
+    for k in ("hunter", "airdrop", *(d["loot"] for _, _, d in WRECKS)): w(RP, f"assets/wl/items/{k}.json", {"model": {"type": "minecraft:model", "model": f"wl:block/{k}"}})
     p = os.path.join(RP, "assets/wl/lang/en_us.json"); s = json.load(open(p)); s.update({"death.attack.wl.raid": "%1$s was shot", "death.attack.wl.raid.player": "%1$s was shot by %2$s"}); w(RP, "assets/wl/lang/en_us.json", s)

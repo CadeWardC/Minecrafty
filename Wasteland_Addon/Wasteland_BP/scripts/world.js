@@ -5,6 +5,7 @@ import { makeGun } from "./guns.js";
 import { gain, heal } from "./skills.js";
 import { wreck } from "./cars.js";
 import { settle } from "./havens.js";
+import { holdOut } from "./survivors.js";
 import { contaminate } from "./nuclear.js";
 import { oldRig } from "./power.js";
 import { MADE, randomKind, room } from "./undead.js";
@@ -65,6 +66,7 @@ export const spotComponent = {
     if (!dim.getPlayers({ location: at, maxDistance: NEAR, closest: 1 }).length) return;
     let what = WORLD.spots[block.permutation.getState("wl:kind") + 16 * (block.permutation.getState("wl:more") ?? 0)], rare = false;
     if (WORLD.lucky[what]) { const [find, chance, other] = WORLD.lucky[what]; rare = Math.random() * 100 < chance; what = rare ? find : other; }      // a rare find, or what stands there otherwise
+    if (what === "zombie" && block.permutation.getState("wl:kind") + 16 * (block.permutation.getState("wl:more") ?? 0)) block.setPermutation(BlockPermutation.resolve("wl:spot", { "wl:kind": 0, "wl:more": 0 }));      // decided once, also when it has to wait
     if ((what === "zombie" || what === "sleeper") && (world.getDifficulty() === "Peaceful" || room(dim) <= 0)) return;       // it waits until there is room
     block.setPermutation(BlockPermutation.resolve("minecraft:air"));
     if (!what) return;
@@ -74,6 +76,7 @@ export const spotComponent = {
       return;
     }
     if (WORLD.posts.includes(what)) { settle(what, dim, block.location); return; }
+    if (what === "survivor") { holdOut(dim, at); return; }
     if (what === "rad") { contaminate(dim, block.location); return; }
     if (what === "sleeper") { dim.spawnEntity("wl:sleeper", at).triggerEvent("wl:stay"); return; }
     if (what === "zombie") { const e = dim.spawnEntity(randomKind(), at); e.addTag(MADE); e.triggerEvent("wl:stay"); return; }

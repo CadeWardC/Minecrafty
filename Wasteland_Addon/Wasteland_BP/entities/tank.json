@@ -215,6 +215,14 @@
                 ]
               },
               "max_dist": 14.0
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_survivor"
+              },
+              "max_dist": 14
             }
           ]
         },
@@ -428,6 +436,14 @@
                 ]
               },
               "max_dist": 24.0
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_survivor"
+              },
+              "max_dist": 14
             }
           ]
         },
@@ -451,6 +467,14 @@
                 "value": "player"
               },
               "max_dist": 64
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_survivor"
+              },
+              "max_dist": 14
             },
             {
               "filters": {

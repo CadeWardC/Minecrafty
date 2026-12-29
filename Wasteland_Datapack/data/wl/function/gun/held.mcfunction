@@ -2,6 +2,7 @@ scoreboard players set @s wl.on 1
 scoreboard players set @s wl.knifed 0
 # a gun from before 0.10 knows nothing about hitting
 execute unless items entity @s weapon.mainhand *[minecraft:piercing_weapon] run function wl:gun/renew
+execute if items entity @s weapon.mainhand minecraft:warped_fungus_on_a_stick run function wl:gun/held_down
 execute if score @s wl.aim matches 1 run function wl:gun/check_slot
 execute if score @s wl.aim matches 0 if score @s wl.auto matches 1 run function wl:gun/check_slot
 execute if score @s wl.aim matches 0 if score @s wl.rl matches 1.. run function wl:gun/check_slot

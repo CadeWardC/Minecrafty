@@ -22,7 +22,7 @@ def build(B):
         # a quiet player has the tag wl.quiet and one of wl.q1 to wl.q10, each 5% closer
         tagged = lambda t, yes=True: {"test": "has_tag", "subject": "other", "operator": "==" if yes else "!=", "value": t}
         def prey(reach): return [{"filters": {"all_of": [player, tagged("wl.quiet", False)]}, "max_dist": reach}] + [{"filters": {"all_of": [player, tagged(f"wl.q{i}")]}, "max_dist": round(reach * (1 - .05 * i), 1)} for i in range(1, 11)]
-        def hunt(sees, reach): return {"minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": sees, "reselect_targets": True, "within_radius": float(reach), "must_see_forget_duration": 15.0, "entity_types": (prey(reach) if sees else [{"filters": player, "max_dist": reach}]) + ([] if sees else [{"filters": {"test": "is_family", "subject": "other", "value": "wl_turret"}, "max_dist": 6}])},
+        def hunt(sees, reach): return {"minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": sees, "reselect_targets": True, "within_radius": float(reach), "must_see_forget_duration": 15.0, "entity_types": (prey(reach) if sees else [{"filters": player, "max_dist": reach}]) + [{"filters": {"test": "is_family", "subject": "other", "value": "wl_survivor"}, "max_dist": min(reach, 14)}] + ([] if sees else [{"filters": {"test": "is_family", "subject": "other", "value": "wl_turret"}, "max_dist": 6}])},
                                        "minecraft:follow_range": {"value": reach, "max": reach}}
         # a beeping pipe bomb is the only thing it wants
         far = float(GEAR.BOMBS["pipe_bomb"]["lure"] + 4); lured = {"minecraft:behavior.nearest_attackable_target": {"priority": 0, "must_see": False, "reselect_targets": True, "within_radius": far, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "wl_lure"}, "max_dist": far}]}, "minecraft:follow_range": {"value": far, "max": far}}
@@ -100,7 +100,7 @@ def build(B):
         if k == "turret" or "power" in d: continue                             # machines are in bedrock_power.py
         blocks[f"wl:{k}"] = {"sound": "wood" if k == "barricade_wood" else "metal"}
         desc = {"identifier": f"wl:{k}", "menu_category": {"category": "items"}}; mat = lambda n: {"texture": f"wl_{n}", "render_method": "opaque"}
-        c = {"minecraft:display_name": f"tile.wl:{k}.name", "minecraft:destructible_by_mining": {"seconds_to_destroy": .3 if d["floor"] else 1.5}, "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:map_color": "#6e6a62"}
+        c = {"minecraft:display_name": f"tile.wl:{k}.name", "minecraft:destructible_by_mining": {"seconds_to_destroy": .3 if d["floor"] else 1.5}, "minecraft:destructible_by_explosion": False if k == "wire" else {"explosion_resistance": 6}, "minecraft:map_color": "#6e6a62"}
         if d["floor"]:
             mats = list(dict.fromkeys(b[2] for b in U.SHAPES[k])); h = 13 if k == "wire" else 9 if k == "spikes" else 4
             c.update({"minecraft:geometry": f"geometry.wl_{k}", "minecraft:material_instances": {"*": mat(mats[0]), **{t: mat(t) for t in mats}}, "minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 1, 16]}, "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, h, 16]}, "minecraft:light_dampening": 0, "minecraft:placement_filter": {"conditions": [{"allowed_faces": ["up"]}]}, "minecraft:tick": {"interval_range": [15, 20], "looping": True}, "wl:trap": {}})
