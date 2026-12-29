@@ -475,7 +475,7 @@ All of them buy: 8 Rotten Flesh **1**, 4 Steel Ingot **10**, Can of Crude Oil **
 - The crate lands under a parachute when somebody is within 40 blocks. The other three lie there as a smoking wreck. A tall column of smoke marks all of them.
 - Helicopters have aircraft parts and guns, the cargo plane has materials and defenses, the gunship has the heavy weapons. After 20 minutes it is all gone.
 
-**Survivors** hold out in about one in eight buildings of a city, where a zombie would wait otherwise. They have 40 health and shoot zombies and raiders from 16 blocks. You can't hurt them and they can't hurt you. Tap one: the first time you get two things, ammo, medicine or food. They only appear in cities nobody has been near yet.
+**Survivors** hold out in about one in ten buildings of a city, where a zombie would wait otherwise. That makes 1 to 5 per city. They have 40 health and shoot zombies and raiders from 16 blocks. You can't hurt them and they can't hurt you. Tap one: the first time you get two things, ammo, medicine or food. They only appear in cities nobody has been near yet.
 
 **The hunter** is a black and red helicopter. It comes every 30 to 60 minutes, but only for somebody who has been alive for a whole Minecraft day (20 minutes).
 - It circles you and fires bursts of 6 shots with 3 seconds in between. Get under a roof: it can't hit what it can't see and gives up after a minute, or after 4 minutes in any case.
