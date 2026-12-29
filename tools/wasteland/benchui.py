@@ -13,7 +13,7 @@ SLOTS = {
     "garage_bench": {
         "engine": ("Engine", (1, 1), ["engine", "v8"]), "gearbox": ("Gearbox", (2, 1), ["gearbox"]), "chassis": ("Chassis", (3, 1), ["chassis"]), "battery": ("Battery", (4, 1), ["battery"]),
         "wheels": ("Wheels", (1, 0), ["wheel"]), "suspension": ("Suspension", (1, 2), ["suspension"]), "body": ("Body", (3, 0), ["steel"]),
-        "extra": ("Fitting", (5, 0), ["scrap", "glass", "armor_plates", "rubber", "acid", "turret"]), "extra2": ("Fitting", (5, 2), ["gunpowder", "circuit"])},
+        "extra": ("Fitting", (5, 0), ["scrap", "glass", "armor_plates", "rubber", "acid", "turret"]), "extra2": ("Fitting", (5, 2), ["gunpowder", "circuit", "titanium"])},
     "air_bench": {
         "blades": ("Propeller or Rotor", (0, 1), ["propeller", "rotor"]), "engine": ("Engine", (1, 1), ["engine", "turbine"]), "controls": ("Controls", (2, 1), ["control_panel"]), "frame": ("Frame", (3, 1), ["chassis"]),
         "wings": ("Wings", (3, 0), ["wing"]), "gear": ("Landing Gear", (3, 2), ["landing_gear"]), "battery": ("Battery", (4, 1), ["battery"]), "body": ("Body", (5, 0), ["steel"]), "extra": ("Armor", (5, 2), ["titanium"])},

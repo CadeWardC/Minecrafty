@@ -262,6 +262,7 @@ TABS = [
         ("muscle", 1, {"chassis": 1, "v8": 1, "gearbox": 1, "suspension": 1, "wheel": 4, "battery": 1, "steel": 4}),
         ("truck", 1, {"chassis": 2, "engine": 2, "gearbox": 1, "suspension": 1, "wheel": 4, "battery": 1, "steel": 8, "scrap": 4}),
         ("van", 1, {"chassis": 2, "engine": 1, "gearbox": 1, "suspension": 1, "wheel": 4, "battery": 1, "steel": 12, "glass": 4}),
+        ("miner", 1, {"chassis": 1, "engine": 1, "gearbox": 1, "wheel": 4, "battery": 1, "steel": 14, "titanium": 3}),
         ("armored", 1, {"chassis": 3, "v8": 2, "gearbox": 2, "suspension": 2, "wheel": 6, "battery": 2, "steel": 12, "armor_plates": 1}),
     ]),
     ("Car Upgrades", "red", [

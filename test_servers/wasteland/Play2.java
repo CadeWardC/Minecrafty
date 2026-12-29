@@ -2,7 +2,7 @@ import java.util.*; import net.minecraft.core.*; import net.minecraft.world.enti
 /** What came with 0.14. Called by PlayW, whose helpers it uses. */
 public class Play2 extends PlayW {
   static boolean run(String s,List<String> L) throws Exception {
-    switch(s==null?"":s){ case "rope": runRope(); return true; case "swim": runSwim(); return true; case "camp": runCamp(); return true; case "boss": runBoss(L); return true; case "tower": runTower(); return true; default: return false; }
+    switch(s==null?"":s){ case "rope": runRope(); return true; case "swim": runSwim(); return true; case "camp": runCamp(); return true; case "boss": runBoss(L); return true; case "tower": runTower(); return true; case "drill": runDrill(); return true; default: return false; }
   }
   static Vec3 at(Entity e){ return on(()->e.position()); }
   static Vec3 bot(){ return on(()->p("Bot").position()); }
@@ -77,4 +77,16 @@ public class Play2 extends PlayW {
   static boolean way(){ // walks the blocks like a player would: one up, any number down
     return on(()->{ ArrayDeque<BlockPos> q=new ArrayDeque<>(); Set<BlockPos> done=new HashSet<>(); BlockPos a=new BlockPos(11,100,0); q.add(a); done.add(a); int best=0; var w=S.overworld(); Predicate2 fr=b->w.getBlockState(b).getCollisionShape(w,b).isEmpty(); while(!q.isEmpty()){ BlockPos b=q.poll(); best=Math.max(best,b.getY()); for(Direction d:Direction.Plane.HORIZONTAL) for(int up=1;up>=-3;up--){ BlockPos n=b.relative(d).above(up); if(done.contains(n)||n.getX()<-1||n.getX()>24||n.getZ()<-1||n.getZ()>24) continue; if(!fr.t(n)||!fr.t(n.above())||fr.t(n.below())) continue; if(up==1&&!fr.t(b.above(2))) continue; done.add(n); q.add(n); break; } } say("highest place on foot: "+best); return best>=142; }); }
   interface Predicate2{ boolean t(BlockPos b); }
+
+  static void rig(String fill){ track(); cmd("fill -10 90 8 30 98 70 "+fill); cmd("fill -10 99 8 30 109 70 "+fill); as("Bot","clear @s"); car("miner",.5,.5,0); set("wl.fuel",1800000); T(3); click("Bot",tagged("wl.carbox").get(0)); face(0,0); T(2); }
+  static int items(){ return on(()->{ int n=0; for(Entity e:S.overworld().getAllEntities()) if(e instanceof net.minecraft.world.entity.item.ItemEntity i) n+=i.getItem().getCount(); return n; }); }
+  static int holes(int x0,int x1,int y0,int y1,int z){ int n=0; for(int x=x0;x<=x1;x++) for(int y=y0;y<=y1;y++) if(block(x,y,z).equals("air")) n++; return n; }
+  static void runDrill() throws Exception { arena(); cmd("forceload add -16 -32 47 191"); cmd("gamemode survival Bot"); fight("Bot"); T(40);
+    rig("stone"); ok(tagged("wl.seat").size()==2&&tagged("wl.trunk").size()==1&&rides("Bot"),"two seats, a trunk, and in"); int h=chp(),f=fuel(); keys("Bot","w"); until(100,()->hull().getZ()>9); double z0=hull().getZ(); int h1=chp(); T(200); double z1=hull().getZ(); double v=(z1-z0)/10; ok(v>1.6&&v<2.6,"drills at "+String.format("%.2f",v)+" blocks a second"); int zz=(int)z1-3; ok(holes(-1,1,100,102,zz)==9&&holes(-4,4,100,104,zz)<=20,"a tunnel 3 wide: "+holes(-4,4,100,104,zz)+" holes in the slice"); int got=count2("cobblestone"); ok(got>120&&items()<60,"cobblestone with the driver: "+got+", on the ground "+items()); ok(chp()<h1&&fuel()<f,"wears out: "+h1+" -> "+chp()+", fuel "+f/1000+" -> "+fuel()/1000);
+    face(0,40); double y0=hull().getY(); T(100); double yd=hull().getY(); ok(yd<y0-2.5,"looking down it goes down: "+y0+" -> "+yd); face(0,-40); T(140); ok(hull().getY()>yd+3,"looking up it climbs: "+hull().getY());
+    face(0,0); set("wl.hp",3); T(60); keys("Bot","w"); T(20); ok(chp()<=0&&spd()==0&&lastBar().contains("Broken down"),"breaks down: "+chp()+" "+lastBar()); keys("Bot",""); out(); as("Bot","clear @s"); give("repair_kit",1); click("Bot",tagged("wl.carbox").get(0)); ok(chp()>=90,"a Repair Kit: "+chp());
+    rig("deepslate"); keys("Bot","w"); until(100,()->hull().getZ()>9); z0=hull().getZ(); T(100); v=(hull().getZ()-z0)/5; ok(v>.8&&v<1.5,"deepslate takes longer: "+String.format("%.2f",v));
+    rig("stone_bricks"); cmd("setblock 0 101 7 barrel"); keys("Bot","w"); T(100); ok(hull().getZ()<7&&holes(-3,3,100,104,8)==0&&block(0,101,7).equals("barrel"),"walls and barrels stay: it stops at "+hull().getZ());
+    rig("dirt"); face(45,0); set("wl.yaw",450); keys("Bot","w"); T(160); ok(Math.hypot(hull().getX(),hull().getZ()-8)>9,"on a slant too: "+hull().position()); }
+  static int count2(String id){ cmd("execute store result score #tst wl.v run clear Bot minecraft:"+id+" 0"); return sc("#tst","wl.v"); }
 }

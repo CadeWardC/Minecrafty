@@ -17,7 +17,7 @@ def build(B):
         p = {"entity": "this", "predicate": {"minecraft:type_specific/player": {"input": {k: True}}}}
         w(DP, f"data/wl/predicate/key_{k}.json", {"condition": "minecraft:entity_properties", **p}); w(DP, f"{OV}/data/wl/predicate/key_{k}.json", {"type": "minecraft:entity_properties", **p})
     sines = ",".join(str(round(1000 * math.sin(math.radians(i / 10)))) for i in range(3600))
-    fn("car/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "spd", "yaw", "fuel", "px", "pz", "far", "snd", "trip", "vy", "hs", "pit", "rol", "hint", "acc", "rate", "str", "rounds", "nit", "fwd", "again")) + f"""
+    fn("car/load", lines(lambda o: f"scoreboard objectives add wl.{o} dummy", ("id", "spd", "yaw", "fuel", "px", "pz", "far", "snd", "trip", "vy", "hs", "pit", "rol", "hint", "acc", "rate", "str", "rounds", "nit", "fwd", "again", "bore", "bit")) + f"""
     scoreboard objectives add wl.quit minecraft.custom:minecraft.leave_game
     team add wl.car
     team modify wl.car collisionRule never
@@ -59,7 +59,7 @@ def build(B):
         fn(f"car/put_{k}", f"""
         scoreboard players add #cars {V} 1
         scoreboard players operation #id {V} = #cars {V}
-        summon minecraft:pig ~ ~ ~ {{Tags:["wl.car","wl.carpart","wl.new","wl.t_{k}","wl.awake"{',"wl.ev"' if k in C.ELECTRIC else ""}{"" if k in LAND else f',"wl.air","wl.{d["kind"]}"'}],Silent:1b,Invulnerable:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",active_effects:[{{id:"minecraft:invisibility",amplifier:0,duration:-1,show_particles:0b}}],attributes:[{",".join(f'{{id:"minecraft:{a}",base:{b}}}' for a, b in att.items())}]}}
+        summon minecraft:pig ~ ~ ~ {{Tags:["wl.car","wl.carpart","wl.new","wl.t_{k}","wl.awake"{',"wl.ev"' if k in C.ELECTRIC else ""}{',"wl.drill"' if k in C.DRILLS else ""}{"" if k in LAND else f',"wl.air","wl.{d["kind"]}"'}],Silent:1b,Invulnerable:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",active_effects:[{{id:"minecraft:invisibility",amplifier:0,duration:-1,show_particles:0b}}],attributes:[{",".join(f'{{id:"minecraft:{a}",base:{b}}}' for a, b in att.items())}]}}
         execute store result score @e[type=minecraft:pig,tag=wl.new,distance=..1,limit=1] wl.hp run data get entity @s data.hp
         execute store result score @e[type=minecraft:pig,tag=wl.new,distance=..1,limit=1] wl.fuel run data get entity @s data.fuel
         execute if data entity @s data.broken run tag @e[type=minecraft:pig,tag=wl.new,distance=..1] add wl.broken
@@ -186,6 +186,7 @@ def build(B):
     execute if block ~ ~.3 ~ minecraft:water if score #max {V} matches 151.. run scoreboard players set #max {V} 150
     execute if block ~ ~-.2 ~ minecraft:water if score #max {V} matches 151.. run scoreboard players set #max {V} 150
     execute if entity @s[tag=wl.went] run function wl:car/bump
+    execute if entity @s[tag=wl.drill] run function wl:car/drill
     execute if score @s wl.spd matches 1.. run function wl:car/nose
     # slows down for a sharp turn
     execute if score #gas {V} matches 1 if score #turn {V} matches 0 if score @s wl.spd matches {C.CORNER + 1}.. run function wl:car/corner
@@ -197,6 +198,54 @@ def build(B):
     execute unless score @s wl.spd matches 0 run function wl:car/steer
     function wl:car/push
     """)
+    # ------------------------------------------------------------ the Drill Rig: everything in front of it, layer by layer. Straight on, or a block up or down where the driver looks
+    Q = C.DRILL; far = CARS["miner"]["nose"]
+    fn("car/drill", f"""
+    execute if score @s wl.dig matches 1.. run scoreboard players remove @s wl.dig 1
+    execute if score @s wl.dig matches 1.. run return run function wl:car/drilling
+    execute unless score #gas {V} matches 1 run return 0
+    execute unless score @s wl.hp matches 1.. run return 0
+    execute if entity @a[tag=wl.driver,tag=wl.safe] run return 0
+    scoreboard players set #dug {V} 0
+    scoreboard players set #hard {V} 0
+    execute store result storage wl:car y.yaw float .1 run scoreboard players get @s wl.yaw
+    data modify storage wl:car y.x set from entity @s Pos[0]
+    data modify storage wl:car y.y set from entity @s Pos[1]
+    data modify storage wl:car y.z set from entity @s Pos[2]
+    execute if score #lookp {V} matches {Q['steep'] * 10}.. run function wl:car/drill_down with storage wl:car y
+    execute if score #lookp {V} matches ..-{Q['steep'] * 10} run function wl:car/drill_up with storage wl:car y
+    execute if score #lookp {V} matches -{Q['steep'] * 10 - 1}..{Q['steep'] * 10 - 1} run function wl:car/drill_on with storage wl:car y
+    execute if score #dug {V} matches 0 run return run scoreboard players set @s wl.dig 0
+    execute as @e[type=minecraft:item,distance=..4,tag=!wl.dugup] run function wl:car/hand_over
+    scoreboard players set @s wl.dig {Q['every']}
+    execute if score #hard {V} matches 1.. run scoreboard players set @s wl.dig {Q['hard']}
+    execute if score #hard {V} matches 1.. run tag @s add wl.slow
+    execute if score #hard {V} matches 0 run tag @s remove wl.slow
+    # what it costs
+    scoreboard players operation #a {V} = #dug {V}
+    scoreboard players set #k {V} {round(Q['fuel'] * FUEL)}
+    scoreboard players operation #a {V} *= #k {V}
+    scoreboard players operation @s wl.fuel -= #a {V}
+    execute if score @s wl.fuel matches ..-1 run scoreboard players set @s wl.fuel 0
+    scoreboard players operation @s wl.bore += #dug {V}
+    scoreboard players operation #a {V} = @s wl.bore
+    scoreboard players set #k {V} {Q['wear']}
+    scoreboard players operation #a {V} /= #k {V}
+    scoreboard players operation @s wl.bore %= #k {V}
+    scoreboard players operation @s wl.hp -= #a {V}
+    execute if score @s wl.hp matches ..0 run playsound wl:crash block @a ~ ~ ~ 1.5 .7
+    playsound minecraft:block.grindstone.use block @a ~ ~ ~ .7 .6
+    playsound minecraft:block.deepslate.break block @a ~ ~ ~ 1 .7
+    function wl:car/drilling
+    """)
+    fn("car/drilling", f"execute if entity @s[tag=wl.slow] if score #max {V} matches {Q['slow'] + 1}.. run scoreboard players set #max {V} {Q['slow']}\nexecute if score #max {V} matches {Q['speed'] + 1}.. run scoreboard players set #max {V} {Q['speed']}\nexecute if score @s wl.spd > #max {V} run scoreboard players operation @s wl.spd = #max {V}\nscoreboard players add @s wl.bit 1\nexecute if score @s wl.bit matches 8.. run scoreboard players set @s wl.bit 0\n"
+        + "\n".join(f"execute if score @s wl.bit matches {i * 2} as @e[{ME},tag=wl.body,distance=..12] run data modify entity @s item.components.\"minecraft:item_model\" set value \"wl:miner{f'_d{i}' if i else ''}\"" for i in range(4)))
+    side = [round(-Q["wide"] + i * Q["wide"] / 2, 3) for i in range(5)]
+    for n, rows in (("on", (.1, 1.1, 2.1)), ("down", (2.1, 1.1, .1, -.9)), ("up", (1.1, 2.1, 3.1))): fn(f"car/drill_{n}", "\n".join(f"$execute rotated $(yaw) 0 positioned ^{x} ^{y} ^{round(far + z, 2)} if block ~ ~ ~ #wl:drill run function wl:car/bore {{x:$(x),y:$(y),z:$(z)}}" for z in (.1, Q["to"] * .55, Q["to"]) for y in rows for x in side))
+    fn("car/bore", f"scoreboard players add #dug {V} 1\nexecute if block ~ ~ ~ #wl:hard run scoreboard players add #hard {V} 1\n$loot spawn $(x) $(y) $(z) mine ~ ~ ~ minecraft:diamond_pickaxe\nparticle minecraft:campfire_cosy_smoke ~ ~ ~ .3 .3 .3 .01 1\nsetblock ~ ~ ~ minecraft:air")
+    fn("car/hand_over", "tag @s add wl.dugup\ndata merge entity @s {PickupDelay:0s,Motion:[0d,0d,0d]}\nexecute on origin run return 0\ntp @s @a[tag=wl.driver,limit=1]")
+    natural = ["#minecraft:" + t for t in "base_stone_overworld base_stone_nether dirt sand terracotta ice snow coal_ores iron_ores copper_ores gold_ores redstone_ores lapis_ores diamond_ores emerald_ores leaves mineable/shovel".split()] + ["minecraft:" + t for t in "stone cobblestone mossy_cobblestone deepslate cobbled_deepslate tuff granite diorite andesite calcite dripstone_block pointed_dripstone sandstone red_sandstone gravel clay basalt smooth_basalt blackstone netherrack end_stone magma_block obsidian amethyst_block budding_amethyst raw_iron_block raw_copper_block raw_gold_block ancient_debris nether_quartz_ore infested_stone infested_deepslate".split() if t != "obsidian"]
+    w(DP, "data/wl/tags/block/drill.json", {"values": [{"id": x, "required": False} for x in natural]})
     fn("car/sleep", "tag @s remove wl.awake\ntag @s remove wl.went\ndata modify entity @s Motion set value [0d,0d,0d]")
     fn("car/keys", f"""
     tag @s add wl.driver
@@ -1039,6 +1088,11 @@ def build(B):
                 w(RP, f"assets/wl/models/block/{k}_{n}.json", {"textures": {"particle": f"wl:block/{k}_more", "t": f"wl:block/{k}_more"}, "elements": e})
             if "gun" in parts: w(RP, f"assets/wl/items/{k}_gun.json", {"model": {"type": "minecraft:model", "model": f"wl:block/{k}_gun"}})
             w(RP, f"assets/wl/items/{k}.json", {"model": {"type": "minecraft:composite", "models": [{"type": "minecraft:model", "model": f"wl:block/{k}"}] + [{"type": "minecraft:condition", "property": "minecraft:custom_model_data", "index": i, "on_true": {"type": "minecraft:model", "model": f"wl:block/{k}_{n}"}, "on_false": {"type": "minecraft:empty"}} for i, n in enumerate(("ram", "plates", "nitro", "mount")) if n in parts]}})
+            if k in C.DRILLS:                                # the drill at rest is part of the car, and three more pictures of it turn it
+                c = len(C.cone(*C.CONE)); mid = [round(q, 3) for q in spot((0, *C.CONE))]; j = json.load(open(os.path.join(RP, f"assets/wl/items/{k}.json")))
+                for i in (1, 2, 3):
+                    e = els[:-c] + [{**x, "rotation": {"origin": mid, "axis": "z", "angle": (22.5, 45, -22.5)[i - 1]}} for x in els[-c:]]
+                    w(RP, f"assets/wl/models/block/{k}_d{i}.json", {"parent": "minecraft:block/block", "textures": {"particle": f"wl:block/{k}", "t": f"wl:block/{k}"}, "elements": e}); q = json.loads(json.dumps(j)); q["model"]["models"][0]["model"] = f"wl:block/{k}_d{i}"; w(RP, f"assets/wl/items/{k}_d{i}.json", q)
         w(RP, f"assets/wl/items/{k}_item.json", {"model": {"type": "minecraft:model", "model": f"wl:block/{k}"}})
     import guns
     guns.write_sounds(os.path.join(RP, "assets/wl/sounds"), C.sounds())

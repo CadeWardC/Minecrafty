@@ -21,6 +21,8 @@ CARS = {
                 seats=[(.48, .95, 1.1), (-.48, .95, 1.1), (.48, .95, .2), (-.48, .95, .2)], trunks=[(.45, .5, -1.0), (-.45, .5, -1.0), (.45, .5, -1.8), (-.45, .5, -1.8)], trunk_turn=0),
     "armored": dict(zoom=2, kind="car", name="Armored Truck", tip="6 seats, slow, crushes anything", hp=700, max=580, accel=6, brake=30, turn=30, ram=90, can=500, cans=5, hull=2.4, box=(2.6, 2.8), nose=2.75, grow=2.6,
                     seats=[(.52, 1.05, 1.15), (-.52, 1.05, 1.15), (.52, 1.05, .25), (-.52, 1.05, .25), (.52, 1.05, -.6), (-.52, 1.05, -.6)], trunks=[(.45, .6, -1.75), (-.45, .6, -1.75)], trunk_turn=0),
+    "miner": dict(kind="car", name="Drill Rig", tip="2 seats and a drill. Drives through solid rock", drill=True, hp=200, max=360, accel=9, brake=40, turn=46, ram=30, can=900, cans=2, hull=2.0, box=(2.2, 2.3), nose=1.75, grow=2,
+                  seats=[(.36, .8, .02), (-.36, .8, .02)], trunks=[(0, .5, 1.0 - 2.0)], trunk_turn=0),
     "ebike": dict(kind="car", name="Electric Dirt Bike", tip="2 seats, quiet and quick off the line. Charge it", electric=True, hp=80, max=1050, accel=24, brake=46, turn=64, ram=12, can=900, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
                   seats=[(0, .82, 0), (0, .92, -.62)], trunks=[], trunk_turn=0),
     "ecar": dict(kind="car", name="Electric Car", tip="4 seats, quiet and quick off the line. Charge it", electric=True, hp=220, max=950, accel=20, brake=44, turn=44, ram=30, can=1500, cans=1, hull=2.1, box=(2.3, 2.1), nose=2.1, grow=2,
@@ -35,20 +37,23 @@ CARS = {
                   seats=[(.5, 1.0, 3.2), (-.5, 1.0, 3.2), (.6, 1.0, 1.8), (-.6, 1.0, 1.8), (.6, 1.0, .7), (-.6, 1.0, .7)], trunks=[(.48, .7, -.7), (-.48, .7, -.7), (.48, .7, -1.6), (-.48, .7, -1.6)], trunk_turn=0),
 }
 for d in CARS.values(): d["jerk"] = math.ceil(d["accel"] / 12)      # how fast the acceleration itself builds up
-LAND = [k for k, d in CARS.items() if d["kind"] == "car"]; AIR = [k for k in CARS if k not in LAND]; ELECTRIC = [k for k in CARS if CARS[k].get("electric")]; BIKES = ("bike", "ebike")
+LAND = [k for k, d in CARS.items() if d["kind"] == "car"]; AIR = [k for k in CARS if k not in LAND]; ELECTRIC = [k for k in CARS if CARS[k].get("electric")]; BIKES = ("bike", "ebike"); DRILLS = [k for k in CARS if CARS[k].get("drill")]
 # Electric ones are found broken and can't be built. One tap with everything on you repairs it. HUSH = percent closer that zombies have to be to notice who rides in one
 NEEDS = {"ebike": dict(battery=1, copper_wire=4, circuit=1), "ecar": dict(battery=2, copper_wire=12, circuit=3)}
 BROKEN = dict(hp=.15, after=.6, charge=.25, xp=15); HUSH = 50; CHARGE = .25      # health when found, and health and charge after the repair. CHARGE = what a Car Battery puts back in, for whoever is stranded
 REVERSE = 260; DRAG = 5; ROLL = 40; NEAR = 12; GRIP = 600; CORNER = 450; SOFTEN = 20; BUMP = dict(hurts=450, free=350, per=16); RAM_FROM = 200; WEAR = 100          # rolling out costs DRAG + speed / ROLL a tick. NEAR = how early the acceleration fades. Faster than GRIP it turns wider, and in a sharp turn it slows down to CORNER by itself. SOFTEN = how fast it gives up speed it may not have. BUMP: a crash faster than hurts costs (speed - free) / per. ram from this speed on, 1 health lost every WEAR blocks
+# The drill takes a layer 3 wide and 3 high, then the next one after this many ticks (hard = deepslate and ores). speed and slow = how fast it goes meanwhile. wear = blocks that cost one health,
+# fuel = blocks of driving that one block of rock costs, from and to = how far ahead of the middle it reaches, steep = looking this far up or down (in degrees) makes it climb or go down
+DRILL = dict(every=8, hard=15, speed=112, slow=62, wear=6, fuel=.4, to=1.0, steep=30, wide=1.35)
 KIT = dict(fuel_can=16, repair_kit=8, steel=32, scrap=32)    # goes with /wl:kit_cars and /wl:kit_air
 FIX = dict(repair_kit=100, steel=40, scrap=10)               # health given back by one of these
 HITS = dict(ram=1, ram_tank=12, blast=20)                    # health a car loses
 # Upgrades: used on a car, they stay on it, also when it is picked up. fits = what they go on
 UPGRADES = {
-    "spiked_ram":   dict(name="Spiked Ram", tip="Hits zombies far harder and spares the car", fits=[k for k in LAND if k not in BIKES]),
+    "spiked_ram":   dict(name="Spiked Ram", tip="Hits zombies far harder and spares the car", fits=[k for k in LAND if k not in (*BIKES, *DRILLS)]),
     "armor_plates": dict(name="Armor Plates", tip="The car takes half as much again", fits=[k for k in LAND if k not in BIKES]),
-    "nitro":        dict(name="Nitro", tip="Jump or push forward twice for a boost", fits=LAND),
-    "roof_gun":     dict(name="Roof Gun", tip="Shoots by itself while someone is in the car. Load it with Rifle Ammo", fits=[k for k in LAND if k not in BIKES]),
+    "nitro":        dict(name="Nitro", tip="Jump or push forward twice for a boost", fits=[k for k in LAND if k not in DRILLS]),
+    "roof_gun":     dict(name="Roof Gun", tip="Shoots by itself while someone is in the car. Load it with Rifle Ammo", fits=[k for k in LAND if k not in (*BIKES, *DRILLS)]),
 }
 RAMMER = dict(damage=1.6, spare=3)                           # spare: speed and health lost are divided by this
 PLATES = .5                                                  # more health
@@ -73,7 +78,13 @@ def wheel(x, z, r=5.5, w=4.5):
 def seat(x, y, z, w=8): return [((x - w / 2, y - 3, z - 4), (x + w / 2, y, z + 4), "seat"), ((x - w / 2, y, z + 4), (x + w / 2, y + 10, z + 6), "seat")]
 def both(a, b, m): return [(a, b, m), ((-b[0], a[1], a[2]), (-a[0], b[1], b[2]), m)]
 def posts(xs, zs, y0, y1, m, w=2): return [((x, y0, z), (x + w, y1, z + w), m) for x in xs for z in zs]
+def cone(y, z, n=6, r=9, l=2.7): return [((-r * (1 - i / n), y - r * (1 - i / n), z - (i + 1) * l), (r * (1 - i / n), y + r * (1 - i / n), z - i * l), ("steel", "frame", "alu")[i % 3]) for i in range(n)]      # the drill, tip at low z
+CONE = (14, -21)
 BODY = {
+    "miner": [((-13, 5, -17), (13, 9, 23), "frame"), ((-12, 9, 8), (12, 21, 23), "orange"), ((-10, 21, 10), (10, 22.4, 21), "steel"), ((-9, 11, 23), (9, 19, 23.6), "grille"), *both((9, 12, 23), (12, 15, 23.5), "brake"), *both((8.4, 22.4, 16), (10.8, 34, 18.4), "steel"),
+              *both((11, 9, -10), (13.4, 16, 8), "orange"), ((-13, 9, -17), (13, 19, -10), "orange"), ((-11, 19, -16), (11, 20.4, -10), "steel"), ((-9, 5, -21), (9, 23, -17), "frame"), *both((9.4, 13, -18), (12.8, 17, -17), "light"), ((-9.4, 20.4, -13), (-3, 24, -11), "frame"),
+              *posts((-13, 11), (-10, 6), 16, 35, "steel"), ((-13.4, 35, -11), (13.4, 37, 9), "orange"), *both((5, 37, -11), (9.4, 40.4, -8.4), "light"), *[(( -13.3 + i * 5.4, 9.2, -17.3), (-11 + i * 5.4, 18.8, -17), "tire") for i in range(5) if i not in (1, 2, 3)],
+              *both((16.6, 3, -9), (17.4, 5, 10), "steel"), *seat(-5.7, 11.8, 0, 9.4), *seat(5.7, 11.8, 0, 9.4)],
     "buggy": [((-10, 5, -23), (10, 8, 25), "frame"), ((-9, 8, -23), (9, 13, -9), "rust"), ((-6, 13, -21), (6, 14.5, -11), "steel"), ((-7, 8.5, -23.6), (7, 12.5, -23), "grille"), ((-12, 5, -27), (12, 9, -24.5), "steel"), ((-8, 6, -24.5), (-6, 8, -23), "frame"), ((6, 6, -24.5), (8, 8, -23), "frame"),
               ((-9, 9.5, -24.4), (-6, 12.5, -23.4), "light"), ((6, 9.5, -24.4), (9, 12.5, -23.4), "light"),
               ((-12, 7, -9), (-10, 13, 7), "rust"), ((10, 7, -9), (12, 13, 7), "rust"), ((-10, 8, -9), (10, 15, -7), "frame"), ((-7.2, 14, -7), (-3, 18, -6), "frame"),
@@ -127,7 +138,7 @@ BODY = {
               ((-110, 49, -30), (110, 53, 0), "alu"), ((-110, 52, -30.2), (110, 53.4, -26), "frame"), *both((92, 48.8, -30.2), (100, 53.6, .2), "orange"), *both((40, 36, -44), (54, 49, -6), "steel"), *both((41, 37, -44.6), (53, 48, -44), "grille"), *both((45, 40.5, -47), (49, 44.5, -44), "frame"), *both((54, 42, -34), (57, 45, -10), "frame"), *both((17, 6, -2), (24, 18, 10), "alu"), ((-2, 10, -54), (2, 14, -46), "steel"),
               *[b for x in (-8, 8) for b in seat(x, 16, -51.2, 10)], *[b for x in (-9.6, 9.6) for z in (-28.8, -11.2) for b in seat(x, 16, z, 10)]],
 }
-WHEELS = {"bike": [(0, -15, 7, 3.4), (0, 15, 7, 3.8)], "ebike": [(0, -15, 7, 3), (0, 15, 7, 3.4)], "ecar": [(x, z, 6, 4.5) for x in (-11.6, 11.6) for z in (-22, 23)], "buggy": [(x, z, 5.5, 4.5) for x in (-11.5, 11.5) for z in (-16, 16)], "muscle": [(x, z, 6, 4.5) for x in (-11.6, 11.6) for z in (-21, 23)], "truck": [(x, z, 6.5, 4.5) for x in (-14.5, 14.5) for z in (-22, 23)],
+WHEELS = {"miner": [(x, z, 6, 4.5) for x in (-12, 12) for z in (-11, 13)], "bike": [(0, -15, 7, 3.4), (0, 15, 7, 3.8)], "ebike": [(0, -15, 7, 3), (0, 15, 7, 3.4)], "ecar": [(x, z, 6, 4.5) for x in (-11.6, 11.6) for z in (-22, 23)], "buggy": [(x, z, 5.5, 4.5) for x in (-11.5, 11.5) for z in (-16, 16)], "muscle": [(x, z, 6, 4.5) for x in (-11.6, 11.6) for z in (-21, 23)], "truck": [(x, z, 6.5, 4.5) for x in (-14.5, 14.5) for z in (-22, 23)],
           "van": [(x, z, 6, 4.5) for x in (-12.5, 12.5) for z in (-27, 25)], "armored": [(x, z, 8, 6) for x in (-14.5, 14.5) for z in (-32, 14, 33)], "heli": [], "chopper": [], "plane": [(-12, -17, 6, 4), (12, -17, 6, 4), (0, 61, 3, 2)], "cargo": [(-20, 4, 7, 6), (20, 4, 7, 6), (0, -50, 6, 5)]}
 # blades that turn: (axis, middle, length, width). Java shows a spinning picture while the engine runs, Bedrock turns them
 BLADES = {"heli": [("y", (0, 54.6, 0), 57, 5), ("x", (2.6, 40, 55), 10, 2.4)], "chopper": [("y", (0, 62.8, 0), 82, 7), ("x", (3.4, 60, 76), 15, 3)], "plane": [("z", (0, 16.5, -48.6), 15.5, 2.6)], "cargo": [("z", (x, 42.5, -46.6), 21, 3.4) for x in (-47, 47)]}
@@ -138,7 +149,7 @@ def blade(axis, m, n, w):
     return out
 def shapes(k):
     """Every box of a vehicle at rest: (name of the moving part or None, where it turns, boxes)"""
-    return [(None, (0, 0, 0), BODY[k])] + [(f"wheel{i}", (0, r, z), wheel(x, z, r, w)) for i, (x, z, r, w) in enumerate(WHEELS[k])] + [(f"blade{i}", b[1], blade(*b)) for i, b in enumerate(BLADES.get(k, ()))]
+    return [(None, (0, 0, 0), BODY[k])] + [(f"wheel{i}", (0, r, z), wheel(x, z, r, w)) for i, (x, z, r, w) in enumerate(WHEELS[k])] + [(f"blade{i}", b[1], blade(*b)) for i, b in enumerate(BLADES.get(k, ()))] + ([("drill", (0, *CONE), cone(*CONE))] if k in DRILLS else [])
 BODY = {k: [(tuple(min(p, q) for p, q in zip(a, b)), tuple(max(p, q) for p, q in zip(a, b)), t) for a, b, t in BODY[k]] for k in CARS}
 ALL = {k: [b for _, _, bs in shapes(k) for b in bs] for k in CARS}
 COL = dict(frame=(52, 54, 60), steel=(136, 146, 158), rust=(176, 92, 44), olive=(104, 116, 74), tire=(34, 34, 38), hub=(150, 154, 162), seat=(92, 58, 44), grille=(40, 42, 48), light=(250, 228, 150), brake=(190, 34, 30), tarp=(120, 108, 78), crate=(138, 98, 58),
@@ -179,6 +190,7 @@ def bottle(x0, x1, y, z, w=4.4): return [((x0, y, z), (x1, y + w, z + w), "blue"
 def extras(k):
     """The upgrades of a car: (name, where it turns, boxes). The gun points at low z."""
     if k in BIKES: return [("nitro", (0, 0, 0), [((3.2, 9, 3), (7.2, 13, 15), "blue"), ((4.4, 10.2, 1.8), (6, 11.8, 3), "alu"), ((3, 8.8, 8), (7.4, 13.2, 10), "white")])]
+    if k in DRILLS: return [("plates", (0, 0, 0), [b for i in range(2) for b in both((13.4, 9.5, -9.6 + i * 9), (14.6, 18, -1 + i * 9), "steel")])]
     (z, w, y0, y1), (x, z0, z1, s0, s1), (rz, ry, rw), (top, gz) = SPOTS[k]; n = 5; mid = (y0 + y1) / 2; far = .69 if k == "van" else 1      # a Java model of the van has no room for longer spikes
     ram = [((-w, y0, z - 3.1), (w, y1, z - 1), "steel"), ((-w + 3, mid - 1, z - 1), (-w + 5, mid + 1, z + 1), "frame"), ((w - 5, mid - 1, z - 1), (w - 3, mid + 1, z + 1), "frame")]
     for i in range(n):
