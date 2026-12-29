@@ -42,7 +42,7 @@ import bedrock_people; UN6 = bedrock_people.build(globals()); UN5["cfg"]["WORLD"
 import bedrock_gadgets; bedrock_gadgets.build(globals())
 import bedrock_beasts; UN8 = bedrock_beasts.build(globals())
 import bedrock_power; UN7 = bedrock_power.build(globals())
-for U_ in (UN4, UN5, UN6, UN7, UN8): UN3 = {**UN3, **{k: UN3[k] + U_[k] if isinstance(U_[k], list) else {**UN3[k], **U_[k]} for k in U_}}
+for U_ in (UN4, UN5, UN6, UN7, UN8): UN3 = {**UN3, **{k: UN3.get(k, []) + U_[k] if isinstance(U_[k], list) else {**UN3[k], **U_[k]} for k in U_}}
 ICONS = [*ITEMS, "turret", *CARS, *(guns.vid(*q) for q in guns.looks())]
 w(RP, "textures/item_texture.json", {"resource_pack_name": "wasteland", "texture_name": "atlas.items", "texture_data": {f"wl_{k}": {"textures": f"textures/items/wl/{k}"} for k in [*ICONS, "ui_book", "ui_more"]}})
 guns.write_sounds(os.path.join(RP, "sounds/wl"))
@@ -51,6 +51,7 @@ w(RP, "sounds/sound_definitions.json", {"format_version": "1.20.20", "sound_defi
 # ---- the benches: real custom blocks here ----
 import bedrock_bench
 for k, im in art.bench().items(): w(RP, f"textures/blocks/wl/{k}.png", im)
+w(RP, "textures/flipbook_textures.json", UN3["flip"])
 w(RP, "textures/terrain_texture.json", {"resource_pack_name": "wasteland", "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4, "texture_data": {f"wl_{k}": {"textures": f"textures/blocks/wl/{k}"} for k in art.bench()} | UN3["terrain"]})
 for k, b in BENCHES.items():
     parts, tex = art.bench_shape(k); mats = {t: {"texture": f"wl_{k}_{t}", "render_method": "opaque"} for t in tex}
@@ -95,7 +96,7 @@ cfg = dict(UI=bedrock_bench.config(globals()), BENCHES={k: dict(name=b["name"], 
 cfg["FOES"] = dict(CAMP=foes.CAMP, TOWER=foes.TOWER, S=foes.S, KIND=foes.KIND, GUNPOST=foes.GUNPOST, BANDITS={k: dict(tough=b.get("tough", 0)) for k, b in foes.BANDITS.items()}, BOSSES=foes.BOSSES, RANK=foes.RANK, TRAITS={k: {"red": "§c", "green": "§a", "gray": "§7", "yellow": "§e", "dark_green": "§2", "gold": "§6"}[c] + n for k, (n, c) in foes.TRAITS.items()}, AURA=foes.AURA, MOVES=foes.MOVES, HEART=foes.HEART, BOSS_XP=foes.BOSS_XP, posts=foes.POSTS, holders=foes.HOLDERS)
 cfg["GRID"] = [r for t in cfg["TABS"] if t["name"] in GRIDS for r in t["recipes"]]
 w(BP, "scripts/config.js", "// Generated from tools/wasteland/data.py\n" + "\n".join(f"export const {k} = {json.dumps(v, ensure_ascii=False)};" for k, v in cfg.items()) + "\n")
-for f in ("main.js", "bench.js", "drops.js", "guns.js", "gear.js", "undead.js", "beasts.js", "defense.js", "power.js", "nuclear.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "survivors.js", "raid.js", "gadgets.js", "util.js", "rope.js", "boss.js", "places.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
+for f in ("main.js", "bench.js", "drops.js", "guns.js", "gear.js", "undead.js", "beasts.js", "defense.js", "power.js", "nuclear.js", "cars.js", "fly.js", "skills.js", "world.js", "roster.js", "havens.js", "trade.js", "survivors.js", "raid.js", "gadgets.js", "util.js", "rope.js", "belts.js", "boss.js", "places.js"): w(BP, f"scripts/{f}", open(os.path.join(HERE, "scripts", f), encoding="utf8").read())
 
 # ---- texts and manifests ----
 w(RP, "texts/en_US.lang", "\n".join([f"item.wl:{k}={v[0]}" for k, v in ITEMS.items()] + [f"item.wl:{guns.vid(*q)}={GUNS[q[0]]['name']}" for q in guns.looks()] + [f"tile.wl:{k}.name={b['name']}" for k, b in BENCHES.items()] + UN3["lang"] + UI9) + "\n")

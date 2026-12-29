@@ -23,6 +23,7 @@ GATE = dict(near=5, car=14)                       # it opens for people this clo
 ALARM = dict(range=48, lead=30, near=24, every=5) # it calls hordes this many seconds early for people this close, and rings when a zombie that hunts somebody is this near
 SENSE = dict(range=12, hold=10)                       # a motion sensor sees this far. Sensors let power through for this many seconds after the last zombie
 SENSORS = ("tripwire", "motion")
+BELTS = ("conveyor", "elevator"); BELT = dict(speed=.2, lift=.25, look=40)      # blocks a tick along and up. Players who look down this far go down
 AMMO = dict(range=8, times=2)                     # what a powered bench this close does for the Ammo tab
 LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicle that stands still, and seconds it takes to pump a can
 CHARGER = dict(range=5, time=180)                 # fills an empty battery in this many seconds, whatever is parked this close
@@ -67,9 +68,25 @@ MACHINES = {
     "monitor":   M("Security Monitor", "Shows every camera on the same cables, up to 64 blocks away. Uses 5 W", 60, "waxed_copper_grate", use=5, turn=2),
     "oil_pump":  M("Oil Pump", "Rebuild it, give it power, then fill Empty Cans with crude oil. Loud. Uses 40 W", 200, "bedrock", use=40, turn=2, hook=1.6),
     "altar":     M("Soul Altar", "Trade Human Souls for a fight with a boss. The more you call, the harder they get", 200, "waxed_copper_grate", turn=2, hook=1.2),
+    "conveyor":  M("Conveyor Belt", "Carries players, mobs and items the way you look when you place it. Tap to turn it, tap it with another one to go on", 30, "petrified_oak_slab", box=(1.02, .53), hook=.55, turn=4),
+    "elevator":  M("Elevator", "Stand in it to go up. Look down or sneak to go down. Tap it with another one to stack it, tap it to send items up or down", 40, "light[level=0]", hook=.9, turn=4),
     "keypad":    M("Keypad", "Opens a locked bunker for whoever knows the code", 200, "bedrock", turn=2),
 }
 TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
+
+# belts move: arrows that wander one way, in frames under each other
+ANIM = {"belt_run": 16, "belt_up": 8, "belt_down": 8}
+def frame(n, i):
+    im = Image.new("RGBA", (16, 16)); p = im.load(); wide = ANIM[n]; c = (wide - 1) / 2
+    for x in range(16):
+        for y in range(16):
+            v = 15 - y if n == "belt_down" else y; at = (v + 2 * i - int(abs(x % wide - c) * (1 if wide == 8 else .75))) % 8
+            p[x, y] = (232, 196, 40, 255) if at < 2 and 0 < x % wide < wide - 1 else (58, 58, 64, 255) if at == 4 else (38, 38, 42, 255)
+    return im
+def strip(n, flip=False):
+    im = Image.new("RGBA", (16, 64))
+    for i in range(4): f = frame(n, i); im.paste(f.transpose(Image.Transpose.FLIP_TOP_BOTTOM) if flip else f, (0, 16 * i))
+    return im
 
 # ---------------------------------------------------------------- textures and shapes, in pixels: (from, to, texture). Front is low z
 def textures():
@@ -103,6 +120,7 @@ def textures():
     im, d = base((40, 40, 44), 4)
     for y in range(1, 16, 3): R(d, 0, y, 15, y, (66, 66, 72))
     out["belt"] = im
+    for n in ANIM: out[n] = frame(n, 0)
     for n, c in (("fuses", (70, 72, 70)), ("fuses_on", (110, 236, 120))):
         im, d = base((128, 132, 128)); edge(d, (176, 182, 176), (78, 82, 78)); R(d, 2, 2, 13, 13, (52, 54, 56))
         for y in (3, 6, 9): R(d, 4, y, 9, y + 1, (30, 30, 32)); R(d, 8, y, 9, y + 1, (212, 200, 170)); R(d, 11, y, 12, y + 1, c)
@@ -183,6 +201,8 @@ def machine(k, on):
     if k == "radio": return [((0, 0, 1), (16, 12, 15), "tuner_on" if on else "tuner"), ((-.1, 12, .9), (16.1, 13, 15.1), "dark"), ((13, 13, 12), (14, 26, 13), "shiny"), ((3, 13, 5), (11, 15, 7), "dark")]
     if k == "camera": return [((5, 0, 5), (11, 1.5, 11), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((5, 8, 3), (11, 13, 13), "white"), ((6, 9, 1.6), (10, 12, 3), "dark"), ((7, 9.7, 1.2), (9, 11.3, 1.6), "panel"), ((9.4, 13, 10), (10.6, 14, 11.2), "live" if on else "red")]
     if k == "monitor": return [(*FULL, "box"), ((.6, 2, -.6), (15.4, 14.6, 0), "screen_on" if on else "screen"), ((3, 16, 6), (13, 17, 10), "dark")]
+    if k == "conveyor": return [((0, 0, 0), (16, 6.6, 16), "gate"), ((1.5, 6.6, 0), (14.5, 8.05, 16), "belt_run"), ((-.05, 0, 0), (1.5, 8.6, 16), "hazard"), ((14.5, 0, 0), (16.05, 8.6, 16), "hazard")]
+    if k == "elevator": return [((x, 0, z), (x + 1.6, 16, z + 1.6), "hazard") for x in (0, 14.4) for z in (0, 14.4)] + [((x, 0, 4), (x + .8, 16, 12), "belt_down" if on else "belt_up") for x in (0, 15.2)] + [((x, 0, 1.6), (x + 1, 1, 14.4), "gate") for x in (0, 15)] + [((1.6, 15.2, 0), (14.4, 16, .8), "live")]
     if k == "oil_pump": return [(*FULL, "vat"), ((1, 2, -1), (15, 5, 0), "hazard"), ((4, 7, -.8), (12, 14, 0), "gauge_on" if on else "gauge"), ((12, 16, 2), (14.4, 25, 4.4), "dark"), ((-.8, 3, 4), (0, 13, 12), "plate"), ((16, 3, 4), (16.8, 13, 12), "plate")]
     if k == "altar": return [((0, 0, 0), (16, 3, 16), "box"), ((2, 3, 2), (14, 11, 14), "dark"), ((1, 11, 1), (15, 14, 15), "box"), ((4, 14, 4), (12, 14.4, 12), "live")] + [((x, 14, z), (x + 2, 18, z + 2), "white") for x in (1, 13) for z in (1, 13)] + [((x + .5, 18, z + .5), (x + 1.5, 19.5, z + 1.5), "live") for x in (1, 13) for z in (1, 13)] + [((5, 5, 1.6), (11, 10, 2), "white"), ((6, 7, 1.4), (7.5, 8.5, 1.6), "live"), ((8.5, 7, 1.4), (10, 8.5, 1.6), "live")]
     if k == "keypad": return [(*FULL, "box"), ((3, 2, -1), (13, 14, 0), "keys_on" if on else "keys")]
@@ -214,4 +234,4 @@ SLOPE = (-.75, -.25, .25, .75)
 def lit(k): return [b for b in machine(k, True)] != SHAPES[k]
 NUKE = ("reactor", "grid", "radio", "vault_lock", "keypad", "altar")
 KIT_NUKE = {**{k: 2 for k in NUKE}, "uranium_rod": 4, "transformer": 4, "motor": 2, "copper_wire": 32, "uranium": 4, "raw_titanium": 16, "titanium": 16, "hazard_helmet": 1, "hazard_chestplate": 1, "hazard_leggings": 1, "hazard_boots": 1, "cable": 16, "lamp": 8}
-KIT = {**{k: 4 for k in MACHINES if k not in (*NUKE, "camera", "monitor")}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64, "oil_pump": 1, "coal": 16, "empty_can": 4}
+KIT = {**{k: 4 for k in MACHINES if k not in (*NUKE, "camera", "monitor")}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "conveyor": 32, "elevator": 32, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64, "oil_pump": 1, "coal": 16, "empty_can": 4}

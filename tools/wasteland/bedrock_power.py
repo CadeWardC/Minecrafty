@@ -4,10 +4,16 @@ FACES = (("north", 0), ("west", 90), ("south", 180), ("east", 270))
 
 def build(B):
     w, BP, RP, FMT, cube = (B[k] for k in ("w", "BP", "RP", "FMT", "cube"))
-    texd = {}; tex = P.textures(); old = U.textures()
+    flip = []; texd = {}; tex = P.textures(); old = U.textures()
     def add(n, im): w(RP, f"textures/blocks/wl/{n}.png", im); texd[f"wl_{n}"] = {"textures": f"textures/blocks/wl/{n}"}
     for n, im in tex.items():
         add(n, im)
+        if n in P.ANIM:                                        # tops lie the other way round here
+            for i, c in ((0, 0), (1, 3), (2, 5), (3, 8)):
+                im = P.strip(n, n == "belt_run"); nn = f"{n}_{i}" if i else n
+                if c: cr = U.crack(c); [im.paste(cr, (0, y), cr) for y in range(0, 64, 16)]
+                add(nn, im); flip.append({"flipbook_texture": f"textures/blocks/wl/{nn}", "atlas_tile": f"wl_{nn}", "ticks_per_frame": 1})
+            continue
         for i, c in ((1, 3), (2, 5), (3, 8)): im = tex[n].copy(); cr = U.crack(c); im.paste(cr, (0, 0), cr); add(f"{n}_{i}", im)
     blocks, lang = {}, []
     for k, d in P.MACHINES.items():
@@ -19,7 +25,7 @@ def build(B):
         for on in (False, True):
             w(RP, f"models/blocks/{k}{'_on' if on else ''}.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.wl_{k}{'_on' if on else ''}", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2.5, "visible_bounds_offset": [0, 0.75, 0]},
                 "bones": [{"name": "all", "pivot": [0, 0, 0], "cubes": [cube(*b) for b in P.machine(k, on)]}]}]})
-        body = {"solar": ((-8, 0, -8), (16, 6, 16)), "pole": ((-3, 0, -3), (6, 16, 6)), "treadmill": ((-8, 0, -8), (16, 6, 16)), "lift": ((-8, 0, -8), (16, 6, 16)), "gate": ((-8, 0, -2), (16, 16, 4)), "tripwire": ((-8, 0, -4), (16, 4, 8)), "motion": ((-5, 0, -5), (10, 15, 10))}.get(k, ((-8, 0, -8), (16, 16, 16))); body = {"origin": list(body[0]), "size": list(body[1])}
+        body = {"solar": ((-8, 0, -8), (16, 6, 16)), "pole": ((-3, 0, -3), (6, 16, 6)), "treadmill": ((-8, 0, -8), (16, 6, 16)), "lift": ((-8, 0, -8), (16, 6, 16)), "gate": ((-8, 0, -2), (16, 16, 4)), "tripwire": ((-8, 0, -4), (16, 4, 8)), "motion": ((-5, 0, -5), (10, 15, 10)), "conveyor": ((-8, 0, -8), (16, 8, 16))}.get(k, ((-8, 0, -8), (16, 16, 16))); body = {"origin": list(body[0]), "size": list(body[1])}
         desc = {"identifier": f"wl:{k}", "menu_category": {"category": "items"}, "states": {"wl:hurt": {"values": {"min": 0, "max": 9}}, "wl:on": [0, 1]}}
         # the front looks at whoever places it, a spotlight shines away from them
         if q["turn"]: desc["traits"] = {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"], "y_rotation_offset": 180 if q["turn"] == 2 else 0}}
@@ -28,7 +34,7 @@ def build(B):
         if k in ("lamp", "spotlight"): per.append({"condition": "q.block_state('wl:on') == 1", "components": {"minecraft:light_emission": 15}})
         if k == "gate": per.append({"condition": "q.block_state('wl:on') == 1", "components": {"minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-8, 0, -2], "size": [16, 2, 4]}}})
         if q["turn"]: per += [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{f}'", "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}} for f, r in FACES]
-        if k == "tripwire": comp["minecraft:collision_box"] = False
+        if k in ("tripwire", "elevator"): comp["minecraft:collision_box"] = False
         if k in X.SOLID: comp["minecraft:destructible_by_mining"] = False; comp["minecraft:destructible_by_explosion"] = False
         if k == "gas_pump": comp["minecraft:destructible_by_mining"] = {"seconds_to_destroy": 5}; comp["minecraft:loot"] = "loot_tables/wl/gas_pump.json"; w(BP, "loot_tables/wl/gas_pump.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "wl:steel", "weight": 1, "functions": [{"function": "set_count", "count": 3}]}]}]})      # nobody takes a gas pump home
         w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": desc, "components": comp, "permutations": per}})
@@ -77,5 +83,5 @@ def build(B):
         "distribution": {"iterations": X.VEIN["count"], "x": {"distribution": "uniform", "extent": [0, 16]}, "y": {"distribution": "uniform", "extent": [X.VEIN["low"], X.VEIN["high"]]}, "z": {"distribution": "uniform", "extent": [0, 16]}}}})
     lang += ["entity.wl:cable.name=Power Cable", "entity.wl:oil_jack.name=Oil Pump", "entity.wl:zip.name=Zip Line", "entity.wl:zip_seat.name=Zip Line", "entity.wl:rc_car.name=RC Car Bomb", "entity.wl:drone.name=Drone"]
     turret = P.TURRET
-    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, charger=P.CHARGER, pump=P.PUMP, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, refine=P.REFINE, refineTime=P.REFINE_TIME, plastic=P.PLASTIC, plasticFrom=P.PLASTIC_FROM, canned=P.CANNED, oil=P.OIL, jack=P.JACK, oldRigs=P.old_rigs(), rigLamp=P.RIG["lamp"], medic=P.MEDIC, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_NUKE=P.KIT_NUKE, KIT_POWER=P.KIT, NUKE=dict(rad={**X.RAD, "suit": X.SUIT}, reactor=X.REACTOR, grid=X.GRID, radio=X.RADIO, bunker=X.BUNKER, solid=X.SOLID, ore={k: dict(drop=d["drop"], many=d["many"]) for k, d in X.ORE.items()}))
-    return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg)
+    cfg = dict(POWER=dict(machines={k: {q: d["power"][q] for q in ("make", "use", "hook", "group")} for k, d in P.MACHINES.items()}, turret=dict(make=0, **turret), boost=P.BOOST, belt=dict(P.BELT, push=.09), reach=P.REACH, chew=P.CHEW, bite=P.BITE, around=P.AROUND, can=P.CAN, tank=P.TANK, bank=P.BANK, back=P.BACK, noise=P.NOISE, charger=P.CHARGER, pump=P.PUMP, tread=P.TREAD, groups=P.GROUPS, orders=P.ORDERS, gate=P.GATE, alarm=P.ALARM, ammo=P.AMMO, sense=P.SENSE, lift=P.LIFT, crush=P.CRUSH, refine=P.REFINE, refineTime=P.REFINE_TIME, plastic=P.PLASTIC, plasticFrom=P.PLASTIC_FROM, canned=P.CANNED, oil=P.OIL, jack=P.JACK, oldRigs=P.old_rigs(), rigLamp=P.RIG["lamp"], medic=P.MEDIC, crushTime=P.CRUSH_TIME, fence=P.FENCE, light=P.LIGHT, sag=P.SAG), KIT_NUKE=P.KIT_NUKE, KIT_POWER=P.KIT, NUKE=dict(rad={**X.RAD, "suit": X.SUIT}, reactor=X.REACTOR, grid=X.GRID, radio=X.RADIO, bunker=X.BUNKER, solid=X.SOLID, ore={k: dict(drop=d["drop"], many=d["many"]) for k, d in X.ORE.items()}))
+    return dict(flip=flip, terrain=texd, blocks=blocks, lang=lang, cfg=cfg)

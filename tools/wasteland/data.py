@@ -294,6 +294,8 @@ TABS = [
         ("fusebox", 1, {"steel": 3, "circuit": 1, "copper_wire": 4}),
         ("gate", 3, {"steel": 4, "circuit": 1, "motor": 1}),
         ("alarm", 1, {"steel": 2, "circuit": 1, "battery": 1, "copper_wire": 2, "redstone": 2}),
+        ("conveyor", 8, {"rubber": 3, "steel": 3, "motor": 1}),
+        ("elevator", 8, {"rope": 2, "steel": 4, "motor": 1}),
         ("tripwire", 4, {"steel": 1, "copper_wire": 3}),
         ("motion", 1, {"steel": 2, "circuit": 1, "lens": 1, "copper_wire": 2, "redstone": 1}),
         ("power_bench", 1, {"steel": 8, "scrap": 8, "circuit": 1, "motor": 1}),

@@ -1,5 +1,6 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { startBenches } from "./bench.js";
+import { startBelts } from "./belts.js";
 import { startBosses } from "./boss.js";
 import { startPlaces } from "./places.js";
 import { startGadgets } from "./gadgets.js";
@@ -97,7 +98,7 @@ startGear();
 startUndead();
 startBeasts();
 startDefense();
-startPower();
+startPower(); startBelts();
 startCars();
 startFlying();
 startSkills();

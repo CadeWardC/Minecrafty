@@ -123,6 +123,7 @@ function wl:raid/load
 function wl:nuke/load
 function wl:gad/load
 function wl:foe/load
+function wl:belt/load
 function wl:tower/load
 """)
 fn("tick", """
@@ -134,6 +135,7 @@ function wl:gun/tick
 function wl:undead/tick
 function wl:foe/tick
 function wl:power/tick
+function wl:belt/tick
 function wl:car/tick
 execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run function wl:bench/place
 execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
@@ -205,6 +207,7 @@ import java_undead; java_undead.build(globals())
 import java_beasts; java_beasts.build(globals())
 import java_gear; java_gear.build(globals())
 import java_power; java_power.build(globals())
+import java_belts; java_belts.build(globals())
 import java_cars; java_cars.build(globals())
 java_skills.build(globals())
 import java_people; java_people.build(globals())

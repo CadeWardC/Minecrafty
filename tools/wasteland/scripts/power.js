@@ -1,3 +1,4 @@
+import { tapBelt } from "./belts.js";
 import { openAltar } from "./boss.js";
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { openChem } from "./bench.js";
@@ -502,6 +503,7 @@ export function tapMachine(p, block) {
   const n = machineAt(block), held = hand(p);
   if (!n) return;
   n.here = true;
+  if (tapBelt(p, n, block, held, { machineAt, keep, show })) return;
   if (held === "wl:cable") return runCable(p, n);
   if (held === "wl:repair_kit") return repair(p, block);
   if (n.k === "pole" && held === "wl:zip_line") return tapZip(p, n);

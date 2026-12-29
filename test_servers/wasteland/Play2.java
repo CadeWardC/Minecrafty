@@ -2,7 +2,7 @@ import java.util.*; import net.minecraft.core.*; import net.minecraft.world.enti
 /** What came with 0.14. Called by PlayW, whose helpers it uses. */
 public class Play2 extends PlayW {
   static boolean run(String s,List<String> L) throws Exception {
-    switch(s==null?"":s){ case "rope": runRope(); return true; case "swim": runSwim(); return true; case "camp": runCamp(); return true; case "boss": runBoss(L); return true; case "tower": runTower(); return true; case "drill": runDrill(); return true; default: return false; }
+    switch(s==null?"":s){ case "rope": runRope(); return true; case "swim": runSwim(); return true; case "camp": runCamp(); return true; case "boss": runBoss(L); return true; case "tower": runTower(); return true; case "drill": runDrill(); return true; case "belt": runBelt(); return true; default: return false; }
   }
   static Vec3 at(Entity e){ return on(()->e.position()); }
   static Vec3 bot(){ return on(()->p("Bot").position()); }
@@ -88,5 +88,24 @@ public class Play2 extends PlayW {
     rig("deepslate"); keys("Bot","w"); until(100,()->hull().getZ()>9); z0=hull().getZ(); T(100); v=(hull().getZ()-z0)/5; ok(v>.8&&v<1.5,"deepslate takes longer: "+String.format("%.2f",v));
     rig("stone_bricks"); cmd("setblock 0 101 7 barrel"); keys("Bot","w"); T(100); ok(hull().getZ()<7&&holes(-3,3,100,104,8)==0&&block(0,101,7).equals("barrel"),"walls and barrels stay: it stops at "+hull().getZ());
     rig("dirt"); face(45,0); set("wl.yaw",450); keys("Bot","w"); T(160); ok(Math.hypot(hull().getX(),hull().getZ()-8)>9,"on a slant too: "+hull().position()); }
+  static Entity drop2(double x,double y,double z){ cmd("kill @e[type=item]"); cmd("summon item "+x+" "+y+" "+z+" {Tags:[\"tst\"],Motion:[0d,0d,0d],PickupDelay:32767,Item:{id:\"minecraft:diamond\",count:3}}"); T(1); return tagged("tst").get(0); }
+  static int amp(String e){ return on(()->{ for(var i:p("Bot").getActiveEffects()) if(i.getDescriptionId().endsWith("."+e)) return i.getAmplifier(); return -1; }); }
+  /** What a player's own game does with levitation and slow falling. */
+  static void float2(int n){ for(int i=0;i<n;i++){ int a=amp("levitation"); if(a>=0) as("Bot","tp @s ~ ~"+(.05*(a+1))+" ~"); else { boolean slow=amp("slow_falling")>=0; for(int q=0;q<(slow?4:8);q++) cmd("execute as Bot at @s if block ~ ~-.05 ~ #wl:walk_through run tp @s ~ ~-.05 ~"); } T(1); } }
+  static void runBelt() throws Exception { arena(); cmd("gamemode survival Bot"); T(30); away(); cmd("effect give Bot minecraft:resistance infinite 4 true"); as("Bot","tp @s 0.5 100 -1.5 0 0"); T(2);
+    put("conveyor",0,99,0,Direction.UP); ok(dev("conveyor")==1&&block(0,100,0).startsWith("petrified"),"a belt: "+block(0,100,0)); for(int i=0;i<5;i++) tap(0,100,0,"conveyor"); T(6); ok(dev("conveyor")==6&&block(0,100,5).startsWith("petrified"),"tapping it with more makes it longer: "+dev("conveyor")); ok(count("conveyor")==3,"one belt a tap");
+    Entity e=drop2(.8,100.6,.3); T(4); double z0=at(e).z; T(15); double v=(at(e).z-z0)/15*20; ok(v>3.6&&v<4.4,"carries items at "+String.format("%.2f",v)+" blocks a second"); ok(Math.abs(at(e).x-.5)<.15,"and into the middle: "+at(e).x);
+    tap(0,100,5,""); ok(lastBar().contains("Turned"),"a tap turns it: "+lastBar()); for(int i=0;i<3;i++) tap(0,100,5,"conveyor"); T(6); ok(block(-3,100,5).startsWith("petrified"),"and it goes on that way: "+block(-3,100,5)); cmd("setblock 0 100 6 stone"); cmd("setblock 0 101 6 stone"); cmd("setblock 1 100 5 stone");
+    e=drop2(.5,100.6,.5); T(70); ok(at(e).x<-3&&at(e).x>-5&&at(e).y<100.2,"round the corner and off the end: "+at(e));
+    as("Bot","tp @s 0.5 100.5 0.5 90 0"); T(1); Vec3 b0=bot(); T(16); v=(bot().z-b0.z)/16*20; ok(v>3.6&&v<4.4,"carries a player at "+String.format("%.2f",v)); ok(Math.abs(on(()->p("Bot").getYRot())-90)<1,"who can look around"); T(30); ok(bot().x<-1,"and turns with it: "+bot());
+    as("Bot","tp @s 15.5 100 -15.5"); cmd("summon cow 0.5 100.6 0.5 {NoAI:0b,Tags:[\"tst2\"]}"); T(14); Entity c=tagged("tst2").get(0); ok(at(c).z>2.4||at(c).x<0,"carries a cow: "+at(c)); cmd("kill @e[tag=tst2]"); T(22); cmd("kill @e[type=item]");
+    as("Bot","tp @s 0.5 100 -1.5 0 0"); cmd("effect give Bot haste infinite 9 true"); as("Bot","clear @s"); on(()->p("Bot").gameMode.destroyBlock(new BlockPos(0,100,0))); T(10); ok(dev("conveyor")==8&&ground("conveyor")==1&&on(()->{ for(Entity q:S.overworld().getAllEntities()) if(q instanceof net.minecraft.world.entity.item.ItemEntity i&&i.getItem().getHoverName().getString().contains("Slab")) return false; return true; }),"breaking one gives it back: "+dev("conveyor")+" "+ground("conveyor"));
+    // elevators
+    as("Bot","tp @s 5.5 100 -1.5 0 0"); T(2); put("elevator",5,99,0,Direction.UP); for(int i=0;i<5;i++) tap(5,100,0,"elevator"); T(6); ok(dev("elevator")==6,"stacks: "+dev("elevator")); cmd("fill 5 104 1 5 104 4 stone"); cmd("setblock 4 104 0 stone"); cmd("setblock 6 104 0 stone"); T(2);
+    e=drop2(5.8,100.2,.2); T(12); double y0=at(e).y; T(8); v=(at(e).y-y0)/8*20; ok(v>4&&v<6,"lifts items at "+String.format("%.2f",v)); T(40); ok(at(e).z>1&&at(e).y>=105&&at(e).y<105.4,"and pushes them out on top: "+at(e));
+    cmd("setblock 5 105 1 air"); as("Bot","tp @s 5.5 100 -1.5 0 0"); T(2); as("Bot","tp @s 5.5 105 2.5 180 0"); put("conveyor",5,104,1,Direction.UP); tap(5,105,1,""); tap(5,105,1,""); T(2); as("Bot","tp @s 9.5 100 -5.5"); e=drop2(5.5,100.2,.5); T(60); ok(at(e).z>1.9&&at(e).y>=105,"also onto a belt: "+at(e)); cmd("kill @e[type=item]");
+    as("Bot","tp @s 5.6 100 0.4 0 0"); T(2); ok(amp("levitation")==4,"a player floats up: "+amp("levitation")); float2(10); y0=bot().y; ok(y0>102,"up: "+bot()); as("Bot","tp @s ~ ~ ~ 0 60"); T(2); ok(amp("levitation")<0&&amp("slow_falling")==0,"looking down: down"); as("Bot","tp @s ~ ~ ~ 0 0"); float2(40); ok(bot().z>1.2&&bot().y>=105,"steps out on top: "+bot()); T(2); ok(amp("levitation")<0&&amp("slow_falling")<0,"and nothing is left of it");
+    as("Bot","tp @s 5.5 104.5 0.5 0 60"); float2(30); ok(bot().y<100.3,"rides down: "+bot()); as("Bot","tp @s 5.5 102.5 -1.2 0 0"); T(3); ok(amp("slow_falling")<0,"stepping out on the way ends it");
+    as("Bot","tp @s 5.5 100 -1.5 0 0"); tap(5,100,0,""); ok(lastBar().contains("goes down"),"tapped: "+lastBar()); cmd("setblock 5 105 1 air"); T(6); cmd("kill @e[type=item]"); e=drop2(5.5,105.3,.5); T(50); ok(at(e).y<100.4&&at(e).z>1,"now it brings things down and out: "+at(e)); tap(5,102,0,""); ok(lastBar().contains("goes up"),"and up again: "+lastBar()); }
   static int count2(String id){ cmd("execute store result score #tst wl.v run clear Bot minecraft:"+id+" 0"); return sc("#tst","wl.v"); }
 }
