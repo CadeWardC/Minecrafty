@@ -365,8 +365,8 @@ async function runAir() {
 }
 const hold0 = (p, inv) => inv.clearAll();
 async function runCars() {
-  const d = ow(); d.runCommand("tickingarea add -16 0 -16 31 0 111 c true"); await there(-16, -16, 31, 111); await W(80); d.runCommand("gamerule domobspawning false"); d.runCommand("time set noon"); d.runCommand("difficulty normal"); world.setDynamicProperty("wl:horde", 9999);
-  const floor = () => { for (let z = -14; z < 108; z += 20) { d.runCommand(`fill -10 149 ${z} 20 149 ${z + 19} stone`); d.runCommand(`fill -10 150 ${z} 20 157 ${z + 19} air`); } };
+  const d = ow(); d.runCommand("tickingarea add -16 0 -16 31 0 207 c true"); await there(-16, -16, 31, 207); await W(80); d.runCommand("gamerule domobspawning false"); d.runCommand("time set noon"); d.runCommand("difficulty normal"); world.setDynamicProperty("wl:horde", 9999);
+  const floor = () => { for (let z = -14; z < 186; z += 20) { d.runCommand(`fill -10 149 ${z} 20 149 ${z + 19} stone`); d.runCommand(`fill -10 150 ${z} 20 157 ${z + 19} air`); } };
   const clear = async () => { for (const e of d.getEntities({ excludeTypes: ["minecraft:player"] })) e.remove(); floor(); await W(4); };
   await clear(); const p = GT.spawnSimulatedPlayer({ x: 0.5, y: 150, z: -4.5, dimension: d }, "Bot", GameMode.Survival); await W(20); const inv = inventory(p); let bar = ""; const watch = async n => { for (let i = 0; i < n; i++) await W(1); };
   const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hold = k => { inv.clearAll(); p.selectedSlotIndex = 0; if (k) give(p, k, 1); };
@@ -584,7 +584,7 @@ async function runWorld() {
   // containers and spots
   const find = async id => { const r = []; for (let x = A0; x < A0 + S; x += 60) for (let z = A0; z < A0 + S; z += 60) { for (let y = 20; y < 180; y += 40) for (const l of d.getBlocks(new BlockVolume({ x, y, z }, { x: x + 59, y: y + 39, z: z + 59 }), { includeTypes: [id] }, true).getBlockLocationIterator()) r.push(l); if (z % 120 === 0) await W(1); } return r; };
   const caches = await find("wl:cache"), spots = await find("wl:spot"), jig = await find("minecraft:jigsaw"), kinds = {}; let bare = 0; for (const l of caches) { const b = d.getBlock(l), k = cacheKind(b); kinds[k] = (kinds[k] ?? 0) + 1; if (b.above().typeId !== "minecraft:barrel") bare++; }
-  ok(caches.length > 10 && bare < 4, caches.length + " containers " + JSON.stringify(kinds) + ", " + bare + " without a barrel"); ok(spots.length > 5, spots.length + " waiting spots"); ok(jig.length === 0, jig.length + " jigsaw blocks left over");
+  ok(caches.length > 10 && bare < 4, caches.length + " containers " + JSON.stringify(kinds) + ", " + bare + " without a barrel"); const kindAt = l => { const b = d.getBlock(l)?.permutation; return b && WORLD.spots[b.getState("wl:kind") + 16 * b.getState("wl:more")]; }, chance = spots.filter(l => kindAt(l) === "lucky_survivor").length; ok(spots.length > 5 && chance > 0, `${spots.length} waiting spots, ${chance} of them for a survivor, one in eight becomes one`); ok(jig.length === 0, jig.length + " jigsaw blocks left over");
   // somebody comes
   const c = caches.find(l => spots.some(q => Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z) < 15) && d.getBlock(l).above().typeId === "minecraft:barrel" && cacheKind(d.getBlock(l)) !== "oil"), at = { x: c.x, y: c.y + 1, z: c.z }, b = d.getBlock(at), box = () => { const v = d.getBlock(at).getComponent("minecraft:inventory").container; let m = 0; for (let i = 0; i < v.size; i++) if (v.getItem(i)) m++; return m; };
   const p = GT.spawnSimulatedPlayer({ x: at.x + .5, y: at.y + 1, z: at.z + .5, dimension: d }, "Bot", GameMode.Survival); p.addEffect("resistance", 20000000, { amplifier: 4, showParticles: false }); await W(60);
