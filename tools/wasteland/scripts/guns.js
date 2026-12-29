@@ -1,5 +1,5 @@
 import { ButtonState, EnchantmentType, EntityDamageCause, EquipmentSlot, InputButton, ItemStack, system, world } from "@minecraft/server";
-import { BENCHES, GUNS, HEADS, OWN, PARTS, POWER, SCOPES, SPECIAL } from "./config.js";
+import { FOES, BENCHES, GUNS, HEADS, OWN, PARTS, POWER, SCOPES, SPECIAL } from "./config.js";
 import { noise, send, switchLight } from "./gear.js";
 import { safe } from "./havens.js";
 import { ambush, gain, got, perk } from "./skills.js";
@@ -342,9 +342,12 @@ export function hurt(e, damage, by) {
   byScript = true;
   try { strike(e, damage, by); } finally { byScript = false; }
 }
+/** Armor of bandits and bosses. */
+const soak = e => FOES.BOSSES[e.typeId.slice(3)] ? 1 - 0.2 * (e.getDynamicProperty("wl:res") ?? 0) : 1 - (FOES.BANDITS[e.typeId.slice(3)]?.tough ?? 0);
 function strike(e, damage, by) {
   if (!e.isValid) return;                // gone before the bullet got there
   if (e.matches({ families: ["wl_trader"] }) || (by && e.typeId === "minecraft:player" && (safe(e.dimension, e.location) || safe(by.dimension, by.location)))) return;
+  damage *= soak(e);
   const h = e.getComponent("minecraft:health"), before = h.currentValue, how = by ? { cause: EntityDamageCause.entityAttack, damagingEntity: by } : { cause: EntityDamageCause.contact };
   if (before <= damage) { e.applyDamage(before * 4 + 1000, how); return; }
   e.applyDamage(damage, how);

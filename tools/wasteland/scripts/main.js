@@ -1,5 +1,7 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { startBenches } from "./bench.js";
+import { startBosses } from "./boss.js";
+import { startPlaces } from "./places.js";
 import { startGadgets } from "./gadgets.js";
 import { BENCHES, FOUND, GUNS, IDS, KIT_AIR, KIT_GADGETS, KIT_CARS, KIT_NUKE, KIT_OIL, KIT_POWER, KIT_UP, PARTS, SCOPES } from "./config.js";
 import { carComponent, startCars } from "./cars.js";
@@ -44,6 +46,7 @@ system.beforeEvents.startup.subscribe(e => {
   kit("wl:kit", "Testing: every bench and enough material to try everything", KIT);
   kit("wl:kit_guns", "Testing: every gun, scopes, accessories and plenty of ammo", KIT_GUNS);
   kit("wl:kit_found", "Testing: the guns nobody can build, and their ammo", KIT_FOUND);
+  kit("wl:kit_souls", "Testing: Human Souls, a Soul Altar and Dead Hearts", { soul: 64, altar: 1, dead_heart: 2 });
   kit("wl:kit_defense", "Testing: barricades, traps and turrets", KIT_DEFENSE);
   kit("wl:kit_power", "Testing: generators, cables and everything on them", KIT_POWER);
   kit("wl:kit_nuke", "Testing: titanium, uranium, the reactor and what goes with it", KIT_NUKE);
@@ -102,5 +105,6 @@ startWorld();
 startHavens();
 startTrade(); startSurvivors();
 startRaids();
+startPlaces(); startBosses();
 startGadgets();
 startBenches();

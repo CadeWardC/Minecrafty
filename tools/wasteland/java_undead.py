@@ -187,8 +187,8 @@ def build(B):
     function wl:mob/shield
     """)
     fn("mob/shock", f"""
-    execute unless entity @s[tag=wl.tank] run effect give @s minecraft:slowness {guns.SPECIAL['shock']['stun'] // 20} {SHIELD['stun']} true
-    execute if entity @s[tag=wl.tank] run effect give @s minecraft:slowness {guns.SPECIAL['shock']['stun'] // 20} 1 true
+    execute unless entity @s[tag=wl.tank] unless entity @s[tag=wl.boss] run effect give @s minecraft:slowness {guns.SPECIAL['shock']['stun'] // 20} {SHIELD['stun']} true
+    execute if entity @s[tag=wl.hard,tag=!wl.riot] run effect give @s minecraft:slowness {guns.SPECIAL['shock']['stun'] // 20} 1 true
     execute at @s run particle minecraft:electric_spark ~ ~1 ~ .3 .5 .3 .1 8
     execute at @s run playsound wl:zap hostile @a ~ ~ ~ .7 1
     """)
@@ -208,7 +208,7 @@ def build(B):
     execute if score #seen {V} matches 0 run return run function wl:mob/remember
     scoreboard players remove @s wl.chase 1
     scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
-    """ + "\n".join(f"execute if entity @s[tag=wl.{k}] run function wl:mob/{k}" for k in ("spitter", "tank", "screamer", "roper")) + f"""
+    """ + "\n".join(f"execute if entity @s[tag=wl.{k}] run function wl:{'boss/think' if k == 'boss' else 'mob/' + k}" for k in ("spitter", "tank", "screamer", "roper", "boss")) + f"""
     execute store result score #x {V} run data get entity @s Pos[0] 10
     execute store result score #y {V} run data get entity @s Pos[1] 10
     execute store result score #z {V} run data get entity @s Pos[2] 10

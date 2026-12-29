@@ -66,6 +66,7 @@ MACHINES = {
     "camera":    M("Security Camera", "Looks where you look when you place it. See it on a Security Monitor. Uses 2 W", 30, "waxed_lightning_rod", use=2, box=(.7, .9), hook=.85, turn=4),
     "monitor":   M("Security Monitor", "Shows every camera on the same cables, up to 64 blocks away. Uses 5 W", 60, "waxed_copper_grate", use=5, turn=2),
     "oil_pump":  M("Oil Pump", "Rebuild it, give it power, then fill Empty Cans with crude oil. Loud. Uses 40 W", 200, "bedrock", use=40, turn=2, hook=1.6),
+    "altar":     M("Soul Altar", "Trade Human Souls for a fight with a boss. The more you call, the harder they get", 200, "waxed_copper_grate", turn=2, hook=1.2),
     "keypad":    M("Keypad", "Opens a locked bunker for whoever knows the code", 200, "bedrock", turn=2),
 }
 TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
@@ -183,6 +184,7 @@ def machine(k, on):
     if k == "camera": return [((5, 0, 5), (11, 1.5, 11), "dark"), ((7, 1.5, 7), (9, 8, 9), "gate"), ((5, 8, 3), (11, 13, 13), "white"), ((6, 9, 1.6), (10, 12, 3), "dark"), ((7, 9.7, 1.2), (9, 11.3, 1.6), "panel"), ((9.4, 13, 10), (10.6, 14, 11.2), "live" if on else "red")]
     if k == "monitor": return [(*FULL, "box"), ((.6, 2, -.6), (15.4, 14.6, 0), "screen_on" if on else "screen"), ((3, 16, 6), (13, 17, 10), "dark")]
     if k == "oil_pump": return [(*FULL, "vat"), ((1, 2, -1), (15, 5, 0), "hazard"), ((4, 7, -.8), (12, 14, 0), "gauge_on" if on else "gauge"), ((12, 16, 2), (14.4, 25, 4.4), "dark"), ((-.8, 3, 4), (0, 13, 12), "plate"), ((16, 3, 4), (16.8, 13, 12), "plate")]
+    if k == "altar": return [((0, 0, 0), (16, 3, 16), "box"), ((2, 3, 2), (14, 11, 14), "dark"), ((1, 11, 1), (15, 14, 15), "box"), ((4, 14, 4), (12, 14.4, 12), "live")] + [((x, 14, z), (x + 2, 18, z + 2), "white") for x in (1, 13) for z in (1, 13)] + [((x + .5, 18, z + .5), (x + 1.5, 19.5, z + 1.5), "live") for x in (1, 13) for z in (1, 13)] + [((5, 5, 1.6), (11, 10, 2), "white"), ((6, 7, 1.4), (7.5, 8.5, 1.6), "live"), ((8.5, 7, 1.4), (10, 8.5, 1.6), "live")]
     if k == "keypad": return [(*FULL, "box"), ((3, 2, -1), (13, 14, 0), "keys_on" if on else "keys")]
 SHAPES = {k: machine(k, False) for k in MACHINES}
 # The moving part of the oil pump, in pixels around the point it rocks on: UP blocks above the floor of the machine and AWAY blocks behind it. The well is at low z
@@ -210,6 +212,6 @@ SAG = .05                                                  # how far the middle 
 DROP = (.375, .875, .875, .375)                            # how much of that the middle of each piece hangs, and how steep it is
 SLOPE = (-.75, -.25, .25, .75)
 def lit(k): return [b for b in machine(k, True)] != SHAPES[k]
-NUKE = ("reactor", "grid", "radio", "vault_lock", "keypad")
+NUKE = ("reactor", "grid", "radio", "vault_lock", "keypad", "altar")
 KIT_NUKE = {**{k: 2 for k in NUKE}, "uranium_rod": 4, "transformer": 4, "motor": 2, "copper_wire": 32, "uranium": 4, "raw_titanium": 16, "titanium": 16, "hazard_helmet": 1, "hazard_chestplate": 1, "hazard_leggings": 1, "hazard_boots": 1, "cable": 16, "lamp": 8}
 KIT = {**{k: 4 for k in MACHINES if k not in (*NUKE, "camera", "monitor")}, "pole": 16, "fence": 16, "lamp": 8, "cable": 32, "fuel_can": 4, "gate": 16, "tripwire": 16, "repair_kit": 4, "raw_iron": 32, "ammo_rifle": 64, "turret": 2, "ammo_pistol": 64, "oil_pump": 1, "coal": 16, "empty_can": 4}

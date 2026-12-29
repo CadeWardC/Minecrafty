@@ -1,5 +1,5 @@
 import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
-import { CAR_RULES, DEVICES, MOBS, POWER, RULES } from "./config.js";
+import { CAR_RULES, DEVICES, FOES, MOBS, POWER, RULES } from "./config.js";
 import { damageCar } from "./cars.js";
 import { hurt } from "./guns.js";
 import { withHorde } from "./beasts.js";
@@ -8,6 +8,7 @@ import { expel, safe } from "./havens.js";
 import { alarmed } from "./power.js";
 import { all, due, fair, playersNear } from "./roster.js";
 import { quiet } from "./skills.js";
+import { bossThink } from "./boss.js";
 import { roper, startRope, swimmer } from "./rope.js";
 import { blocked, wall } from "./util.js";
 
@@ -49,9 +50,12 @@ function dig(dim, at, power) {
   return true;
 }
 
+export const digAt = dig;
+const big = e => e.typeId === "wl:tank" || !!FOES.BOSSES[e.typeId.slice(3)];
+
 /** Works out which block is in the way: up, down or straight on, then a little to each side. */
 function digWay(e, prey, power) {
-  const a = e.location, b = prey.location, dim = e.dimension, tank = e.typeId === "wl:tank", yaw = Math.atan2(b.z - a.z, b.x - a.x), reach = tank ? 1.1 : 0.9;
+  const a = e.location, b = prey.location, dim = e.dimension, tank = big(e), yaw = Math.atan2(b.z - a.z, b.x - a.x), reach = tank ? 1.1 : 0.9;
   const at = (turn, up, r = reach) => add(a, Math.cos(yaw + turn) * r, up + 0.1, Math.sin(yaw + turn) * r);
   const spots = [];
   if (b.y - a.y >= 1.5) spots.push(at(0, 2, 0), at(0, 2), at(0, 1));
@@ -62,14 +66,15 @@ function digWay(e, prey, power) {
 }
 
 // ---- special moves ----
-function sees(e, p) {
+export function sees(e, p) {
   return !blocked(e.dimension, e.getHeadLocation(), p.getHeadLocation());
 }
 
-function launch(e, p, kind) {
+export const launchAt = (e, p, kind, turn) => launch(e, p, kind, turn);
+function launch(e, p, kind, turn = 0) {
   const from = add(e.getHeadLocation(), 0, -0.3, 0), to = kind === "wl:spit" ? p.location : p.getHeadLocation(), d = dist(from, to);
   const it = e.dimension.spawnEntity(kind, from);
-  shots.push({ it, kind, dim: e.dimension, at: from, dir: { x: (to.x - from.x) / d, y: (to.y - from.y) / d, z: (to.z - from.z) / d }, left: 40 });
+  shots.push({ it, kind, dim: e.dimension, at: from, dir: { x: ((to.x - from.x) * Math.cos(turn) - (to.z - from.z) * Math.sin(turn)) / d, y: (to.y - from.y) / d, z: ((to.x - from.x) * Math.sin(turn) + (to.z - from.z) * Math.cos(turn)) / d }, left: 44 });
 }
 
 function flyShots() {
@@ -173,11 +178,11 @@ export function shielded(e, dir) {
   return (Math.sin(y) * dir.x - Math.cos(y) * dir.z) / flat >= Math.cos(RULES.shield.front * Math.PI / 180);
 }
 export function shock(e) {
-  attempt(() => e.addEffect("slowness", RULES.shield.time, { amplifier: e.typeId === "wl:tank" ? 1 : RULES.shield.stun, showParticles: false }));
+  attempt(() => e.addEffect("slowness", RULES.shield.time, { amplifier: big(e) ? 1 : RULES.shield.stun, showParticles: false }));
   attempt(() => e.dimension.spawnParticle("minecraft:critical_hit_emitter", add(e.location, 0, 1, 0)));
   attempt(() => e.dimension.playSound("wl.zap", e.location, { volume: 0.7 }));
 }
-const speedNow = e => (e.typeId === "wl:sleeper" && !asleep(e) ? RULES.awake.speed : MOBS[e.typeId].speed) * (dark ? 1 + RULES.night.speed / 100 : 1);
+const speedNow = e => (e.typeId === "wl:sleeper" && !asleep(e) ? RULES.awake.speed : MOBS[e.typeId].speed) * (dark ? 1 + RULES.night.speed / 100 : 1) * (e.hasTag("wl.t_fast") ? 1 + FOES.AURA.fast / 100 : 1);
 const calm = e => e.triggerEvent(dark ? "wl:calm_down_night" : "wl:calm_down");
 export function clockwork() {
   const N = RULES.night, t = world.getTimeOfDay(), part = t >= N.start && t < N.end ? "night" : t >= N.dusk && t < N.start ? "dusk" : "day";
@@ -236,6 +241,7 @@ function think(e) {
   if (m.chase <= 0) return;
   const here = e.location, d = dist(here, target.location);
   swimmer(e, target);
+  if (FOES.BOSSES[e.typeId.slice(3)]) bossThink(e, target, m, d);
   MOVES[e.typeId]?.(e, target, m, d);
   if (dist(here, m.at) < 0.35 && world.gameRules.mobGriefing && !e.hasTag("wl.tread")) digWay(e, target, MOBS[e.typeId].dig);
   m.at = here;

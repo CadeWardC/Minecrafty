@@ -3,22 +3,25 @@ import json
 from PIL import Image
 import undead as U
 import guns as G_
+import foes as F
 import gear as GEAR
 from undead import MOBS, DEVICES
+ALL = {**MOBS, **{k: dict(name=b["name"], weight=0, loot=[], **{q: b[q] for q in ("hp", "speed", "damage", "scale", "dig")}) for k, b in F.BOSSES.items()}}
 
 def build(B):
     w, BP, RP, FMT, cube, guns, os = (B[k] for k in ("w", "BP", "RP", "FMT", "cube", "guns", "os"))
     EF = "1.21.0"
     player = {"test": "is_family", "subject": "other", "value": "player"}
     # ---------------------------------------------------------------- zombies
+    paint = lambda k: F.boss_skin(k, U.faces) if k in F.BOSSES else U.skin(k)
     def asleep(k):
         """A sleepwalker starts without anything that looks for people, and gets it when it wakes."""
         p = os.path.join(BP, f"entities/{k}.json"); e = json.load(open(p, encoding="utf8")); q = e["minecraft:entity"]
         q["component_groups"]["wl:asleep"] = {"minecraft:variant": {"value": 1}}; q["components"].pop("minecraft:behavior.look_at_player")
         q["events"]["minecraft:entity_spawned"] = {"add": {"component_groups": ["wl:asleep"]}}; q["events"]["wl:wake"] = {"remove": {"component_groups": ["wl:asleep"]}, "add": {"component_groups": ["wl:calm"]}}
         w(BP, f"entities/{k}.json", e)
-    for k, m in MOBS.items():
-        s = m["scale"]
+    for k, m in ALL.items():
+        s = m["scale"]; boss = k in F.BOSSES; big = boss or k == "tank"; R = F.RANK
         # a quiet player has the tag wl.quiet and one of wl.q1 to wl.q10, each 5% closer
         tagged = lambda t, yes=True: {"test": "has_tag", "subject": "other", "operator": "==" if yes else "!=", "value": t}
         def prey(reach): return [{"filters": {"all_of": [player, tagged("wl.quiet", False)]}, "max_dist": reach}] + [{"filters": {"all_of": [player, tagged(f"wl.q{i}")]}, "max_dist": round(reach * (1 - .05 * i), 1)} for i in range(1, 11)]
@@ -28,20 +31,20 @@ def build(B):
         far = float(GEAR.BOMBS["pipe_bomb"]["lure"] + 4); lured = {"minecraft:behavior.float": {"priority": 0}, "minecraft:behavior.nearest_attackable_target": {"priority": 0, "must_see": False, "reselect_targets": True, "within_radius": far, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "wl_lure"}, "max_dist": far}]}, "minecraft:follow_range": {"value": far, "max": far}}
         moods = ["wl:calm", "wl:calm_night", "wl:hunting", "wl:lured"]; mood = lambda g: {"remove": {"component_groups": [x for x in moods if x != g]}, "add": {"component_groups": [g]}}
         w(BP, f"entities/{k}.json", {"format_version": EF, "minecraft:entity": {"description": {"identifier": f"wl:{k}", "is_spawnable": True, "is_summonable": True},
-            "component_groups": {"wl:stay": {"minecraft:persistent": {}}, "wl:calm": hunt(True, U.NIGHT["sight"][0]), "wl:calm_night": hunt(True, U.NIGHT["sight"][1]), "wl:hunting": hunt(False, 64), "wl:lured": lured},
-            "components": {"minecraft:type_family": {"family": ["wl_undead", "zombie", "undead", "monster", "mob"]}, "minecraft:nameable": {}, "minecraft:collision_box": {"width": .6, "height": 1.9}, "minecraft:scale": {"value": s},
+            "component_groups": {"wl:stay": {"minecraft:persistent": {}}, "wl:calm": hunt(True, U.NIGHT["sight"][0]), "wl:calm_night": hunt(True, U.NIGHT["sight"][1]), "wl:hunting": hunt(False, 64), "wl:lured": lured, **({**{f"wl:hp{i}": {"minecraft:health": {"value": round(m["hp"] * (1 + R["hp"] * i / 100)), "max": round(m["hp"] * (1 + R["hp"] * i / 100))}} for i in range(R["most"] + 1)}, **{f"wl:dmg{i}": {"minecraft:attack": {"damage": round(m["damage"] * (1 + R["damage"] * i / 100))}} for i in range(R["top"] + 1)}} if boss else {})},
+            "components": {"minecraft:type_family": {"family": [*(["wl_boss"] if boss else []), "wl_undead", "zombie", "undead", "monster", "mob"]}, "minecraft:nameable": {}, "minecraft:collision_box": {"width": .6, "height": 1.9}, "minecraft:scale": {"value": s},
                 "minecraft:health": {"value": m["hp"], "max": m["hp"]}, "minecraft:attack": {"damage": m["damage"]}, "minecraft:movement": {"value": m["speed"]}, "minecraft:movement.basic": {}, "minecraft:jump.static": {}, "minecraft:navigation.walk": {"can_pass_doors": True, "can_walk": True, "avoid_water": True},
                 "minecraft:physics": {}, "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True}, "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True}, "minecraft:hurt_on_condition": {"damage_conditions": [{"filters": {"test": "in_lava", "subject": "self", "operator": "==", "value": True}, "cause": "lava", "damage_per_tick": 4}]},
-                "minecraft:despawn": {"despawn_from_distance": {}}, "minecraft:experience_reward": {"on_death": f"query.last_hit_by_player ? {25 if k == 'tank' else 5 if k == 'walker' else 8} : 0"}, "minecraft:loot": {"table": "loot_tables/wl/empty.json"},
-                **({"minecraft:knockback_resistance": {"value": 1.0}, "minecraft:variable_max_auto_step": {"base_value": 1.1, "jump_prevented_value": .6}} if k == "tank" else {}),
+                "minecraft:despawn": {"despawn_from_distance": {}}, "minecraft:experience_reward": {"on_death": f"query.last_hit_by_player ? {0 if boss else 25 if k == 'tank' else 5 if k == 'walker' else 8} : 0"}, "minecraft:loot": {"table": "loot_tables/wl/empty.json"},
+                **({"minecraft:knockback_resistance": {"value": 1.0}, "minecraft:variable_max_auto_step": {"base_value": 1.1, "jump_prevented_value": .6}} if big else {}), **({"minecraft:boss": {"hud_range": 60, "name": m["name"], "should_darken_sky": False}, "minecraft:fire_immune": {}} if boss else {}),
                 "minecraft:behavior.hurt_by_target": {"priority": 1}, "minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True}, "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": .8}, "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 8.0}, "minecraft:behavior.random_look_around": {"priority": 8}},
-            "events": {"wl:stay": {"add": {"component_groups": ["wl:stay"]}}, "wl:leave": {"remove": {"component_groups": ["wl:stay"]}}, "minecraft:entity_spawned": {"add": {"component_groups": ["wl:calm"]}}, "wl:hunt": mood("wl:hunting"), "wl:lure": mood("wl:lured"), "wl:calm_down": mood("wl:calm"), "wl:calm_down_night": mood("wl:calm_night")}}})
+            "events": {"wl:stay": {"add": {"component_groups": ["wl:stay"]}}, "wl:leave": {"remove": {"component_groups": ["wl:stay"]}}, "minecraft:entity_spawned": {"add": {"component_groups": ["wl:calm"]}}, "wl:hunt": mood("wl:hunting"), "wl:lure": mood("wl:lured"), "wl:calm_down": mood("wl:calm"), "wl:calm_down_night": mood("wl:calm_night"), **({f"wl:{q}{i}": {"add": {"component_groups": [f"wl:{q}{i}"]}} for q, n in (("hp", R["most"]), ("dmg", R["top"])) for i in range(n + 1)} if boss else {})}}})
         if k == "sleeper": asleep(k)
-        w(BP, f"spawn_rules/{k}.json", {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"wl:{k}", "population_control": "monster"}, "conditions": [{"minecraft:spawns_on_surface": {}, "minecraft:spawns_underground": {}, "minecraft:brightness_filter": {"min": 0, "max": 7, "adjust_for_weather": True}, "minecraft:difficulty_filter": {"min": "easy", "max": "hard"},
+        if not boss: w(BP, f"spawn_rules/{k}.json", {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"wl:{k}", "population_control": "monster"}, "conditions": [{"minecraft:spawns_on_surface": {}, "minecraft:spawns_underground": {}, "minecraft:brightness_filter": {"min": 0, "max": 7, "adjust_for_weather": True}, "minecraft:difficulty_filter": {"min": "easy", "max": "hard"},
             "minecraft:weight": {"default": max(1, round(m["weight"] / 5))}, "minecraft:herd": {"min_size": 2 if k == "walker" else 1, "max_size": 4 if k == "walker" else 1}, "minecraft:density_limit": {"surface": 12 if k == "walker" else 2}, "minecraft:biome_filter": {"test": "has_biome_tag", "operator": "==", "value": "monster"}}]}})
-        w(RP, f"entity/{k}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"wl:{k}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/wl/{k}"}, "geometry": {"default": f"geometry.wl_{k if k in ('bomber', 'tank', 'riot') else 'zombie'}"},
-            "animations": {a: f"animation.wl_zombie.{a}" for a in ("look", "walk", "arms")}, "scripts": {"animate": ["look", "walk", "arms"]}, "render_controllers": ["controller.render.wl_simple"], "spawn_egg": {"base_color": "#%02x%02x%02x" % U.skin(k).getpixel((9, 9))[:3], "overlay_color": "#%02x%02x%02x" % U.skin(k).getpixel((22, 30))[:3]}}}})
-        skin = U.skin(k)
+        w(RP, f"entity/{k}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"wl:{k}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/wl/{k}"}, "geometry": {"default": f"geometry.wl_{k if k in ('bomber', 'tank', 'riot') else 'tank' if k in ('butcher', 'jugger', 'overlord') else 'bomber' if k == 'brood' else 'zombie'}"},
+            "animations": {a: f"animation.wl_zombie.{a}" for a in ("look", "walk", "arms")}, "scripts": {"animate": ["look", "walk", "arms"]}, "render_controllers": ["controller.render.wl_simple"], "spawn_egg": {"base_color": "#%02x%02x%02x" % paint(k).getpixel((9, 9))[:3], "overlay_color": "#%02x%02x%02x" % paint(k).getpixel((22, 30))[:3]}}}})
+        skin = paint(k)
         if k == "riot": skin.paste(U.textures()["riot"], (48, 0)); skin.paste(U.textures()["dark"], (32, 0))
         w(RP, f"textures/entity/wl/{k}.png", skin)
     w(BP, "spawn_rules/zombie.json", {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": "minecraft:zombie", "population_control": "monster"}, "conditions": []}})    # ours take their place
@@ -112,7 +115,7 @@ def build(B):
             w(BP, f"blocks/{k}.json", {"format_version": FMT, "minecraft:block": {"description": desc, "components": c, "permutations": [{"condition": f"q.block_state('wl:hurt') >= {lo} && q.block_state('wl:hurt') < {hi}", "components": {"minecraft:material_instances": {"*": mat(f"{k}_{i}")}}} for i, lo, hi in ((1, 3, 5), (2, 5, 8), (3, 8, 10))]}})
     w(BP, "items/turret.json", {"format_version": FMT, "minecraft:item": {"description": {"identifier": "wl:turret", "menu_category": {"category": "items"}}, "components": {"minecraft:icon": "wl_turret", "minecraft:display_name": {"value": "item.wl:turret"}, "minecraft:max_stack_size": 16, "wl:place_turret": {}}}})
     guns.write_sounds(os.path.join(RP, "sounds/wl"), U.sounds())
-    lang = [f"entity.wl:{k}.name={m['name']}\nitem.spawn_egg.entity.wl:{k}.name=Spawn {m['name']}" for k, m in MOBS.items()] + [f"tile.wl:{k}.name={d['name']}" for k, d in DEVICES.items() if k != "turret" and "power" not in d] + [f"item.wl:turret={DEVICES['turret']['name']}", f"entity.wl:turret.name={DEVICES['turret']['name']}: put in Pistol Ammo", "entity.wl:pipe_bomb_flying.name=Pipe Bomb", "entity.wl:molotov_flying.name=Molotov", "entity.wl:grenade_flying.name=Grenade", "entity.wl:missile_flying.name=Rocket", "entity.wl:pool.name=Acid", "entity.wl:spit.name=Acid", "entity.wl:rock.name=Rock"]
-    loot = {k: [dict(item=(("wl:" if x in B["ITEMS"] else "minecraft:") + x), chance=c / 100, min=a, max=b) for x, c, a, b in m["loot"]] for k, m in MOBS.items()}
-    cfg = dict(MOBS={f"wl:{k}": {**{q: m[q] for q in ("weight", "dig", "speed")}, "loot": loot[k]} for k, m in MOBS.items()}, DEVICES={f"wl:{k}": dict(name=d["name"], hp=d["hp"], floor=d["floor"]) for k, d in DEVICES.items()}, RULES=dict(night=U.NIGHT, day=U.DAY, spit=U.SPIT, rock=U.ROCK, blast=U.BLAST, scream=U.SCREAM, horde=U.HORDE, limit=U.LIMIT, chase=U.CHASE, tough=U.TOUGH, trap=U.TRAP, turret=U.TURRET, awake=U.AWAKE, rope=U.ROPE, swim=U.SWIM, shield=dict(U.SHIELD, time=G_.SPECIAL["shock"]["stun"])))
+    lang = [f"entity.wl:{k}.name={m['name']}\nitem.spawn_egg.entity.wl:{k}.name=Spawn {m['name']}" for k, m in ALL.items()] + [f"tile.wl:{k}.name={d['name']}" for k, d in DEVICES.items() if k != "turret" and "power" not in d] + [f"item.wl:turret={DEVICES['turret']['name']}", f"entity.wl:turret.name={DEVICES['turret']['name']}: put in Pistol Ammo", "entity.wl:pipe_bomb_flying.name=Pipe Bomb", "entity.wl:molotov_flying.name=Molotov", "entity.wl:grenade_flying.name=Grenade", "entity.wl:missile_flying.name=Rocket", "entity.wl:pool.name=Acid", "entity.wl:spit.name=Acid", "entity.wl:rock.name=Rock"]
+    loot = {k: [dict(item=(("wl:" if x in B["ITEMS"] else "minecraft:") + x), chance=c / 100, min=a, max=b) for x, c, a, b in m["loot"]] for k, m in ALL.items()}
+    cfg = dict(MOBS={f"wl:{k}": {**{q: m[q] for q in ("weight", "dig", "speed")}, "loot": loot[k]} for k, m in ALL.items()}, DEVICES={f"wl:{k}": dict(name=d["name"], hp=d["hp"], floor=d["floor"]) for k, d in DEVICES.items()}, RULES=dict(night=U.NIGHT, day=U.DAY, spit=U.SPIT, rock=U.ROCK, blast=U.BLAST, scream=U.SCREAM, horde=U.HORDE, limit=U.LIMIT, chase=U.CHASE, tough=U.TOUGH, trap=U.TRAP, turret=U.TURRET, awake=U.AWAKE, rope=U.ROPE, swim=U.SWIM, shield=dict(U.SHIELD, time=G_.SPECIAL["shock"]["stun"])))
     return dict(terrain=texd, blocks=blocks, lang=lang, cfg=cfg, sounds={"scream": 48.0, "roar": 48.0, "horde": 64.0, "turret": 32.0, "alarm": 64.0})

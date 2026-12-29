@@ -1,3 +1,4 @@
+import { openAltar } from "./boss.js";
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { openChem } from "./bench.js";
 import { broken, fuel, full, health, state, tank } from "./cars.js";
@@ -528,6 +529,7 @@ export function tapMachine(p, block) {
     return tell(p, n);
   }
   if (n.k === "monitor") { second(false); if (n.on) return openCams(p, n); }
+  if (n.k === "altar") { second(false); return void openAltar(p, block).catch(e => console.error("altar: " + e)); }
   if (n.k === "keypad") return void askCode(p, n, m => turn(m, true), loud).catch(e => console.error("keypad: " + e));
   if (n.k === "grid" && !n.on) { fixGrid(p, n, turn); return second(false); }
   if (n.k === "radio") { second(false); return listen(p, n); }

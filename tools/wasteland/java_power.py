@@ -96,6 +96,7 @@ def build(B):
     execute if entity @s[tag=wl.d_monitor] run function wl:power/solve_now
     execute if entity @s[tag=wl.d_monitor,tag=wl.on] run return run function wl:cam/open
     execute if entity @s[tag=wl.d_keypad] run return run function wl:bunker/ask
+    execute if entity @s[tag=wl.d_altar] run return run execute as {WHO} at @s run function wl:boss/open
     execute if entity @s[tag=wl.d_grid,tag=!wl.on] run return run function wl:grid/fix
     execute if entity @s[tag=wl.d_radio] run return run function wl:bunker/radio
     execute if entity @s[tag=wl.d_reactor] run function wl:reactor/tap

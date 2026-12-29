@@ -93,10 +93,10 @@ w(DP, f"data/{NS}/advancement/joined.json", {"criteria": {"tick": {"trigger": "m
 # ---------------------------------------------------------------- mob drops, added to the game's own loot tables
 def pool(k, chance, lo, hi, new):
     cond = [("random_chance", {"chance": chance / 100})] + ([("killed_by_player", {})] if k == "scrap" else [])
-    mods = ([("set_components", {"components": comps(k)})] if k in ITEMS or k in GUNS else []) + [("set_count", {"count": {"type": "minecraft:uniform", "min": lo, "max": hi}})]
+    mods = ([("set_components", {"components": comps(k)})] if k in ITEMS or k in GUNS or k in DEVICES else []) + [("set_count", {"count": {"type": "minecraft:uniform", "min": lo, "max": hi}})]
     c, m = "type" if new else "condition", "type" if new else "function"
     conds, mods = [{c: "minecraft:" + a, **b} for a, b in cond], [{m: "minecraft:" + a, **b} for a, b in mods]
-    e = {"type": "minecraft:item", "name": "minecraft:" + (ITEMS[k][1] if k in ITEMS else "music_disc_5" if k in GUNS else k), "modifier" if new else "functions": mods}
+    e = {"type": "minecraft:item", "name": "minecraft:" + (ITEMS[k][1] if k in ITEMS else "music_disc_5" if k in GUNS else stack(k)["id"].split(":")[1] if k in DEVICES else k), "modifier" if new else "functions": mods}
     return {"rolls": 1, "entries": [e], **({"condition": conds[0] if len(conds) == 1 else {"type": "minecraft:all_of", "terms": conds}} if new else {"conditions": conds})}
 for ver, root in (("26.2", ""), ("26.4.1", OV + "/")):
     with zipfile.ZipFile(os.path.join(VERSIONS, ver, ver + ".jar")) as z:
@@ -122,13 +122,17 @@ function wl:world/load
 function wl:raid/load
 function wl:nuke/load
 function wl:gad/load
+function wl:foe/load
+function wl:tower/load
 """)
 fn("tick", """
 scoreboard players enable @a wl.use
-execute as @a[scores={wl.use=200..999}] at @s run function wl:trade/click
+execute as @a[scores={wl.use=900..949}] at @s run function wl:boss/click
+execute as @a[scores={wl.use=200..899}] at @s run function wl:trade/click
 execute as @a[scores={wl.use=1..}] at @s run function wl:bench/click
 function wl:gun/tick
 function wl:undead/tick
+function wl:foe/tick
 function wl:power/tick
 function wl:car/tick
 execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run function wl:bench/place
@@ -204,6 +208,7 @@ import java_power; java_power.build(globals())
 import java_cars; java_cars.build(globals())
 java_skills.build(globals())
 import java_people; java_people.build(globals())
+import java_foes; java_foes.build(globals())
 import java_world; java_world.build(globals())
 import java_nuclear; java_nuclear.build(globals())
 import java_gadgets; java_gadgets.build(globals())

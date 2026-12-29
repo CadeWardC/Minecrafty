@@ -1,7 +1,7 @@
 """Survivors, safe zones, traders, air drops and the hunter helicopter, shared by both editions: numbers, prices, skins."""
 import math, random
 from PIL import Image
-import cars as C, power as E, undead as U
+import cars as C, foes as F, power as E, undead as U
 
 # ---- raiders: armed survivors who guard air drops. damage in half hearts per hit, hit = chance in % (Java) ----
 RAIDER = dict(name="Raider", hp=24, speed=.27, damage=3, range=20, wait=(24, 44), hit=50, loot=[("ammo_rifle", 60, 4, 12), ("ammo_pistol", 40, 4, 12), ("scrap", 60, 1, 3), ("bandage", 25, 1, 1), ("rifle", 3, 1, 1)])
@@ -37,7 +37,7 @@ LOOT = {
     "crash_gunship": [("minigun", 12, 1, 1), ("rocket", 9, 1, 1), ("railgun", 5, 1, 1), ("sniper12", 10, 1, 1), ("lmg", 12, 1, 1), ("auto_shotgun", 10, 1, 1), ("launcher", 12, 1, 1), ("ammo_rocket", 12, 2, 5), ("ammo_rifle", 30, 48, 64), ("ammo_ap", 20, 24, 48), ("grenade", 16, 4, 8), ("medkit", 20, 2, 4), ("adrenaline", 12, 1, 3), ("rotor", 12, 1, 2), ("engine", 12, 1, 2), ("steel", 18, 16, 32), ("titanium", 12, 2, 6), (M+"golden_apple", 12, 1, 3), (M+"diamond", 12, 2, 5)],
     "survivor": [("ammo_pistol", 24, 12, 24), ("ammo_rifle", 20, 10, 20), ("ammo_shell", 14, 6, 12), ("bandage", 24, 2, 4), ("medkit", 8, 1, 1), ("painkillers", 10, 1, 1), ("scrap", 14, 4, 8), (M+"bread", 20, 2, 5), (M+"cooked_beef", 14, 2, 3)],
     "hunter": [("minigun", 8, 1, 1), ("sniper12", 8, 1, 1), ("rotor", 20, 1, 1), ("engine", 20, 1, 2), ("battery", 14, 1, 1), ("chassis", 10, 1, 1), ("steel", 24, 6, 14), ("scrap", 24, 8, 16), ("ammo_rifle", 24, 20, 40), ("fuel_can", 14, 1, 2), ("lmg", 5, 1, 1)]}
-ROLLS = dict(airdrop=(8, 11), crash_heli=(9, 12), crash_cargo=(12, 16), crash_gunship=(11, 14), hunter=(5, 7), survivor=(2, 2))
+ROLLS = dict(airdrop=(8, 11), crash_heli=(9, 12), crash_cargo=(12, 16), crash_gunship=(11, 14), hunter=(5, 7), survivor=(2, 2)); LOOT |= F.LOOT; ROLLS |= F.ROLLS
 
 # ---- traders: what they sell, as (item, how many, price in Scrap Metal). Scrap is the money ----
 TRADERS = {
@@ -90,7 +90,8 @@ def burnt(im, seed=3):
 LOOK = {   # skin, shirt, trousers, hair, extra
     "raider": ((196, 150, 118), (72, 74, 58), (58, 54, 46), (36, 34, 34)), "heavy": ((184, 138, 108), (52, 50, 48), (44, 42, 42), (30, 28, 28)), "guns": ((214, 168, 132), (58, 66, 84), (52, 46, 42), (70, 46, 30)), "garage": ((176, 124, 92), (170, 92, 38), (52, 62, 92), (30, 26, 24)),
     "survivor_1": ((202, 156, 124), (96, 62, 48), (54, 58, 70), (74, 48, 30)), "survivor_2": ((150, 104, 76), (66, 92, 104), (72, 64, 50), (24, 20, 20)), "survivor_3": ((226, 186, 156), (118, 112, 64), (44, 52, 62), (168, 118, 62)),
-    "doctor": ((222, 180, 150), (226, 226, 220), (92, 104, 116), (150, 150, 150)), "guard": ((190, 142, 110), (70, 84, 58), (62, 66, 52), (44, 40, 34))}
+    "doctor": ((222, 180, 150), (226, 226, 220), (92, 104, 116), (150, 150, 150)), "guard": ((190, 142, 110), (70, 84, 58), (62, 66, 52), (44, 40, 34)), **F.LOOK}
+RAIDER["loot"].append(F.SOULS["raider"]); HEAVY["loot"].append(F.SOULS["heavy"])
 def skin(k):
     r = random.Random("person" + k); S, A, L, H = LOOK[k]; im = Image.new("RGBA", (64, 32)); px = im.load()
     def fill(p, f, y0, y1, c, x0=0, x1=99, j=6):
@@ -130,6 +131,7 @@ def skin(k):
     if k == "doctor":
         fill("body", "front", 0, 12, (150, 178, 190), 3, 5); fill("body", "front", 3, 6, (196, 40, 40), 6, 7); fill("body", "front", 4, 5, (196, 40, 40), 5, 8)
         for f in side: fill("leg", f, 0, 4, dark(A, .94))
+    if k in F.LOOK: F.dress(k, im, fill, dark, side)
     if k == "guard":                                                          # helmet
         for f in side: fill("head", f, 0, 3, (82, 94, 66))
         fill("head", "top", 0, 8, (88, 100, 70)); fill("body", "front", 1, 9, (54, 60, 46), 1, 7)

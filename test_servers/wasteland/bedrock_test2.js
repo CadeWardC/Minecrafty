@@ -1,6 +1,10 @@
 
 // ---- what came with 0.14 ----
 import { roped } from "./rope.js";
+import { eatHeart, mindOf as MIND, spawnBoss } from "./boss.js";
+import { place } from "./places.js";
+import { hurt as shot } from "./guns.js";
+import { FOES } from "./config.js";
 const vel = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), f2 = n => n.toFixed(2);
 const spot3 = l => `${f2(l.x)} ${f2(l.y)} ${f2(l.z)}`;
 const NEW = {
@@ -25,5 +29,49 @@ const NEW = {
     hold(17.5, 150, 0.5); await W(3); z = await spawn("walker", 0.5, 147, 0.5); hunt(z, 3000); t = await until(400, () => { hold(17.5, 150, 0.5); return z.location.x > 15.9; }); ok(t && z.location.y >= 149.9, "climbs out on land: " + spot3(z.location)); await wipe();
     hold(17.5, 150, 0.5); await W(3); z = await spawn("walker", 0.5, 145, 0.5); t = await until(400, () => { hold(17.5, 150, 0.5); return z.location.x > 15.9; }); L("  --   one that has seen nobody yet:", t, spot3(z.location)); await wipe();
     await clean(); d.runCommand("fill -15 150 -15 15 150 15 water"); hold(0.5, 150, -12.5); z = await spawn("walker", 0.5, 150, 10.5); hunt(z, 3000); await W(20); const a = z.location; await W(40); const v = vel(a, z.location) / 2; ok(v > 1.8 && v < 3.5, "in shallow water " + f2(v) + " blocks a second"); await clean();
+  },
+  async camp() {
+    const { d, p, clean, tough, spawn, until } = await yard(); const hp = e => e.getComponent("minecraft:health").currentValue, fams = f => d.getEntities({ families: [f] });
+    for (const k of ["bandit", "swordsman", "warlord", "gunpost"]) {
+      await clean(); clearItems(); p.setGameMode(GameMode.Survival); p.teleport({ x: 0.5, y: 150, z: 0.5 }); p.removeEffect("resistance"); let lost = 0; const s = world.afterEvents.entityHurt.subscribe(e => { if (e.hurtEntity.id === p.id) lost += e.damage; }); p.addEffect("health_boost", 9999, { amplifier: 40 }); p.addEffect("instant_health", 5, { amplifier: 8 }); await W(3);
+      const z = d.spawnEntity("wl:" + k, { x: 0.5, y: 150, z: k === "swordsman" ? 6.5 : 12.5 }); await W(k === "gunpost" ? 200 : 260); ok(lost > 0, `${k} hurts you: ${lost}`);
+      if (k === "gunpost") { d.runCommand("fill -5 150 6 5 155 6 stone"); await W(5); lost = 0; await W(60); ok(!lost, "it does not shoot through walls"); d.runCommand("fill -5 150 6 5 155 6 air"); }
+      world.afterEvents.entityHurt.unsubscribe(s); tough(); const a = hp(z); shot(z, 20); await W(1); L("  --  ", k, "loses", a - (z.isValid ? hp(z) : 0), "of 20"); if (z.isValid) shot(z, 9000); await W(25); ok(!z.isValid, "dead"); if (k === "warlord") ok(ground("wl:soul") >= 3, "the warlord drops souls: " + ground("wl:soul")); if (k === "gunpost") ok(ground("wl:scrap") > 0, "scrap from it"); p.removeEffect("health_boost");
+    }
+    await clean(); clearItems(); tough(); for (let i = 0; i < 30; i++) shot(d.spawnEntity("wl:bandit", { x: 5.5, y: 150, z: 5.5 }), 900); await W(25); ok(ground("wl:soul") >= 6, "30 bandits drop souls: " + ground("wl:soul"));
+  },
+  async camp2() {
+    const { d, p, clean, tough, spawn, until } = await yard(); const foes = () => d.getEntities({ tags: ["wl.camper"] });
+    await clean(); clearItems(); tough(); p.teleport({ x: 22.5, y: 151, z: -62 }); d.runCommand("tickingarea add -20 100 -80 64 100 64 camp true"); await there(-16, -64, 48, 48); d.runCommand("fill 0 149 -34 44 149 -1 stone"); d.runCommand("structure load wl:bandit_camp_1 0 142 0"); const spots = () => { let n = 0; for (let y = 150; y < 170; y += 8) n += [...d.getBlocks(new BlockVolume({ x: 0, y, z: 0 }, { x: 44, y: y + 7, z: 44 }), { includeTypes: ["wl:spot"] }).getBlockLocationIterator()].length; return n; }; await W(20); L("  --   helper blocks", spots()); ok(!foes().length, "nobody near, nobody there");
+    p.teleport({ x: 22.5, y: 151, z: -20 }); let t = await until(200, () => foes().length); await W(5); const q = place({ x: 22, z: 27 }); ok(t && q?.stage === 1 && foes().length === 33, `somebody comes: ${foes().length} of them`); const left = spots(); L("  --   helper blocks left", left); const y0 = new Map(foes().map(e => [e.id, e.location.y]));
+    p.teleport({ x: 22.5, y: 151, z: -6 }); await W(200); let fell = 0; for (const e of foes()) if (y0.get(e.id) > 152.5 && e.location.y < y0.get(e.id) - 1.2) fell++; ok(!fell, "sentries still up there, fell: " + fell); L("  --   standing high:", [...y0.values()].filter(y => y > 152.5).length);
+    const back = () => { tough(); p.teleport({ x: 22.5, y: 151, z: -6 }); }; back(); foes().filter(e => e.typeId !== "wl:warlord").slice(0, 26).forEach(e => shot(e, 9000)); await W(50); ok(q.stage === 2, "help comes, now " + foes().length); back(); for (const e of foes()) shot(e, 9000); await W(60); back(); await W(30); ok(q.stage === 3, "taken"); const st = q.posts.filter(x => x[0] === "stash").map(([, x, y, z]) => d.getBlock({ x, y, z })); ok(st.length === 2 && st.every(b => b.typeId === "minecraft:barrel" && b.getComponent("minecraft:inventory").container.emptySlotsCount < 24), "the stash is there: " + st.map(b => b.typeId + " " + b.getComponent("minecraft:inventory")?.container.emptySlotsCount));
+    await W(60); ok(!foes().length, "and it stays yours"); q.back = 0; p.teleport({ x: 22.5, y: 151, z: -30 }); await W(60); ok(q.stage === 1 && foes().length > 20, "later they are back: " + foes().length); d.runCommand("tickingarea remove camp");
+  },
+  async boss2() { await NEW.boss(1); },
+  async boss(part = 0) {
+    const { d, p, clean, tough, spawn, until } = await yard(); const bosses = () => d.getEntities({ families: ["wl_boss"] }), hpOf = e => e.getComponent("minecraft:health"); world.setDynamicProperty("wl:summoned", 0);
+    if (!part) {
+    inventory(p).clearAll(); d.runCommand("setblock 4 150 0 wl:altar"); await W(2); give(p, "soul", 10); shown.length = 0; picks = ["The Overlord: 25 Souls"]; p.setGameMode(GameMode.Survival); tapMachine(p, d.getBlock({ x: 4, y: 150, z: 0 })); await W(5); ok(shown.some(s => s.includes("10 Human Souls")), "it opens and knows how many souls you carry"); ok(count(p, "soul") === 10 && !bosses().length, "too few souls for that one");
+    picks = ["The Butcher: 3 Souls"]; await W(8); tapMachine(p, d.getBlock({ x: 4, y: 150, z: 0 })); await W(5); ok(count(p, "soul") === 7, "3 souls gone, left " + count(p, "soul")); picks = ["The Butcher: 3 Souls"]; await W(8); tapMachine(p, d.getBlock({ x: 4, y: 150, z: 0 })); await W(5); ok(count(p, "soul") === 7, "only one at a time"); let t = await until(200, () => bosses().length); ok(t && world.getDynamicProperty("wl:summoned") === 1, "the Butcher comes " + (bosses()[0]?.nameTag ?? "")); await W(10); for (const e of bosses()) e.remove(); d.runCommand("setblock 4 150 0 air"); }
+    for (const [k, b] of Object.entries(FOES.BOSSES).slice(...(part ? [2] : [0, 2]))) {
+      await clean(); clearItems(); tough(); p.teleport({ x: 0.5, y: 150, z: 0.5 }); const z = spawnBoss(k, d, { x: 0.5, y: 150, z: 14.5 }, 0); await W(3); ok(hpOf(z).effectiveMax === b.hp && hpOf(z).currentValue === b.hp, `${k} health ${hpOf(z).currentValue}/${hpOf(z).effectiveMax}`); hunt(z, 3000);
+      const seen = new Set(), dmg = {}; const s = world.afterEvents.entityHurt.subscribe(e => { if (e.hurtEntity.id === p.id) { const c = e.damageSource.cause; dmg[c] = Math.max(dmg[c] ?? 0, Math.round(e.damage * 10) / 10); } });
+      for (let i = 0; i < 440; i += 4) { await W(4); if (!z.isValid) break; const m = MIND(z); if (m?.did) seen.add(m.did); if (i % 60 === 0) { tough(); p.teleport({ x: 0.5, y: 150, z: i % 120 ? -8.5 : 0.5 }); } if (i % 200 === 0) for (const e of d.getEntities({ tags: ["wl.brood"] })) e.remove(); } world.afterEvents.entityHurt.unsubscribe(s);
+      L("  --  ", k, "did", [...seen].join(" "), JSON.stringify(dmg), "it is at", spot3(z.location)); ok(seen.size >= (b.moves.length > 3 ? 3 : 2), k + " uses its moves"); for (const e of d.getEntities({ tags: ["wl.brood"] })) e.remove(); clearItems(); shot(z, 9000); await W(25); const n = d.getEntities({ type: "minecraft:item" }).length; ok(!z.isValid && n >= 3, `${k} dead, ${n} piles of loot`);
+    }
+    if (part) return; await clean(); tough(); const z = spawnBoss("butcher", d, { x: 0.5, y: 150, z: 12.5 }, 9); await W(3); const tr = z.getTags().filter(x => x.startsWith("wl.t_")); ok(tr.length === 3 && hpOf(z).currentValue === 390, `the tenth one: ${tr.join(" ")}, health ${hpOf(z).currentValue}, armor ${z.getDynamicProperty("wl:res")}, ${z.nameTag}`); const a = hpOf(z).currentValue; shot(z, 50); L("  --   a hit of 50 costs it", a - hpOf(z).currentValue); await clean();
+    p.setDynamicProperty("wl:hearts"); inventory(p).clearAll(); for (let i = 0; i < 6; i++) { eatHeart(p); await W(3); } ok(hpOf(p).effectiveMax === 40 && count(p, "dead_heart") === 1, "five hearts count: " + hpOf(p).effectiveMax + ", given back " + count(p, "dead_heart")); p.removeEffect("health_boost"); await W(25); ok(hpOf(p).effectiveMax === 40, "and they stay"); p.setDynamicProperty("wl:hearts"); p.removeEffect("health_boost");
+    give(p, "dead_heart", 1); p.selectedSlotIndex = 0; const c = inventory(p); for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === "wl:dead_heart" && i) c.swapItems(i, 0, c); await W(2); p.useItemInSlot(0); await W(45); p.stopUsingItem(); await W(5); ok(p.getDynamicProperty("wl:hearts") === 1, "eating one counts: " + p.getDynamicProperty("wl:hearts")); p.setDynamicProperty("wl:hearts"); p.removeEffect("health_boost");
+  },
+  async tower() {
+    const { d, p, clean, tough, spawn, until } = await yard(); const at = (x, y, z) => d.getBlock({ x, y, z })?.typeId.replace("minecraft:", ""); tough(); p.teleport({ x: 11.5, y: 151, z: -60 }); d.runCommand("tickingarea add -20 100 -80 48 100 48 tower true"); await there(-16, -64, 32, 32); d.runCommand("structure load wl:zombie_tower 0 142 0"); await W(20); ok(!d.getEntities({ families: ["wl_undead"] }).length, "nobody near, nobody in it");
+    const G = 150, inn = f => d.getEntities({ tags: ["wl.in" + f] }), wipe = async f => { for (const e of inn(f)) shot(e, 9000); }; p.teleport({ x: 11.5, y: 151, z: -4 }); await until(200, () => place({ x: 11, z: 7 })); const q = place({ x: 11, z: 7 }); ok(q && q.posts.length === 56 + 7 + 42 + 3, "the tower stands: " + q?.posts.length + " posts"); if (!q) return;
+    for (let f = 0; f < 7; f++) {
+      const Y = G + f * 6 + 1; tough(); p.teleport({ x: 11.5, y: Y, z: 12.5 }); const on = await until(100, () => inn(f).length); const door = f % 2 ? 18 : 3, bars = at(door, Y, 7); let waves = 0; const kinds = new Set();
+      for (let g = 0; g < 6 && on; g++) { await W(3); if (!inn(f).length) break; waves++; for (const e of inn(f)) { kinds.add(e.typeId.slice(3)); if (Math.abs(e.location.y - Y) > 2.5) L("  --   one is on the wrong floor", spot3(e.location)); } tough(); await wipe(f); await W(45); if (q.floors[f] === 9) break; }
+      ok(on && bars === "reinforced_deepslate" && at(door, Y, 7) === "air" && q.floors[f] === 9, `floor ${f + 1}: ${waves} waves of ${[...kinds].join(" ")}, then the stairs open. ${bars} ${at(door, Y, 7)}`); ok(at(13, Y, 19) === "barrel", "  with a barrel"); if (!on) break; clearItems();
+    }
+    const R = G + 7 * 6 + 1; tough(); p.teleport({ x: 11.5, y: R, z: 6.5 }); const top = () => d.getEntities({ tags: ["wl.ontop"] }), b = await until(100, () => top().length); ok(b, "something waits on the roof: " + top()[0]?.nameTag); await W(60); tough(); p.teleport({ x: 11.5, y: R, z: 6.5 }); if (b) shot(top()[0], 9000); await W(60); ok(at(9, R + 1, 18) === "barrel" && at(13, R + 1, 18) === "barrel" && q.stage === 2, "dead: two barrels at the throne " + at(9, R + 1, 18)); q.back = 0; p.teleport({ x: 11.5, y: 151, z: -45 }); await W(60); ok(q.floors[0] === 0 && at(3, G + 1, 7) === "reinforced_deepslate", "later it is full again"); d.runCommand("tickingarea remove tower");
   },
 };

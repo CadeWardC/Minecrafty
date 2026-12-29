@@ -18,6 +18,8 @@ ITEMS = {
     "steel":        ("Steel Ingot", "music_disc_otherside", 64, "Guns, cars and walls start here"),
     "fat":          ("Animal Fat", "music_disc_precipice", 64, "Makes molotovs and fire ammo"),
     "rope":         ("Rope", "music_disc_5", 64, "Off a Roper. For winches and belts"),
+    "soul":         ("Human Soul", "music_disc_5", 64, "Bandits carry them. A Soul Altar trades them for a boss"),
+    "dead_heart":   ("Dead Heart", "music_disc_5", 16, "Eat it: two more hearts, for good. Bosses have them"),
     "meat_scraps":  ("Meat Scraps", "brewer_pottery_sherd", 64, "Cooked out of rotten flesh. Nine make a raw porkchop"),
     "empty_can":    ("Empty Fuel Can", "music_disc_creator_music_box", 16, "Fill it at an oil pump or a gas pump"),
     "crude_oil":    ("Can of Crude Oil", "music_disc_tears", 16, "Smelt it, or refine it into fuel and plastic"),
@@ -92,7 +94,8 @@ ITEMS = {
 MEDS = {"bandage": dict(time=1.6, effects=[("instant_health", 0, 1), ("regeneration", 1, 100)]),
         "medkit":  dict(time=2.8, effects=[("instant_health", 1, 1), ("regeneration", 1, 300)]),
         "painkillers": dict(time=1.2, effects=[("resistance", 0, 1200), ("absorption", 0, 1200)]),
-        "adrenaline":  dict(time=.8, effects=[("speed", 2, 600), ("jump_boost", 0, 600)])}
+        "adrenaline":  dict(time=.8, effects=[("speed", 2, 600), ("jump_boost", 0, 600)]),
+        "dead_heart":  dict(time=1.6, effects=[("regeneration", 2, 100)])}
 
 # ---- vanilla ingredients: key -> (name, java item or tag, bedrock ids) ----
 VANILLA = {
@@ -123,7 +126,7 @@ def name(k): return BENCHES[k]["name"] if k in BENCHES else CARS[k]["name"] if k
 # ---- benches (benches.py says which bench has which tab): tab -> [(result, amount, {ingredient: amount})] ----
 # ---- how things are laid out on the Workbench: one letter is one item in a square ----
 LETTERS = dict(S="steel", C="scrap", K="stick", L="leather", P="plastic", T="titanium", R="rubber", G="glass", W="copper_wire", O="copper", D="redstone", I="circuit", N="lens", Q="silicon", U="uranium",
-               B="barrel", V="receiver", J="trigger", M="magazine", E="engine", H="wheel", Y="gunpowder", A="paper", X="coal", Z="bone_meal", F="flint", b="bucket", m="minecart", d="iron_door", r="rail")
+               B="barrel", V="receiver", J="trigger", M="magazine", E="engine", H="wheel", Y="gunpowder", A="paper", X="coal", Z="bone_meal", F="flint", s="soul", w="rope", b="bucket", m="minecart", d="iron_door", r="rail")
 class Grid(dict):
     """What a recipe costs, plus where every item goes: .shape is the rows, "" for one that is not made in the 3x3 grid."""
     shape = ()
@@ -141,6 +144,7 @@ TABS = [
         ("garage_bench", 1, g("SSS/CCC/S S")),
         ("elec_bench", 1, g("ODO/SSS/O O")),
         ("air_bench", 1, g("SIS/SSS/C C")),
+        ("altar", 1, g("ZsZ/SSS/S S")),
     ]),
     ("Armor", "blue", [
         ("scrap_helmet", 1, g("CCC/CLC")),

@@ -805,6 +805,7 @@ SETS = {"sites": (16, 7, 82540117, [k for k in STRUCTURES if k != "scraps"]), "s
 EXTRA = {}                                       # pieces without a pool, for the scripts
 import city; city.extend(sys.modules[__name__])
 import sites; sites.extend(sys.modules[__name__])
+import foes; foes.extend(sys.modules[__name__])
 SETS["sites"][3][:] = [k for k in STRUCTURES if k != "scraps"]
 def _size(p): lo = [min(q[i] for q in p.b) for i in range(3)]; hi = [max(q[i] for q in p.b) for i in range(3)]; hi[1] = max(hi[1], p.tall - 1); return lo, [hi[i] - lo[i] + 1 for i in range(3)]
 FACING = {"north": 2, "south": 3, "west": 4, "east": 5}

@@ -1,7 +1,7 @@
 """Java world: dry land, winding roads, ruins and containers that fill up again. Called by build_java.py, which passes its helpers.
 The game's own files are read from both versions and changed in a few places, because their formats differ."""
 import copy, json, os, random, zipfile
-import nuclear, people as P, world as W
+import foes, nuclear, people as P, world as W
 from skills import XP
 
 BIOMES = {   # name: temperature range, sky, fog, grass, (cow, pig, sheep, chicken), dust
@@ -86,6 +86,8 @@ def build(B):
     def spots(k):
         if k.startswith("loot:"): k = k[5:]; return {"id": "minecraft:marker", "Tags": ["wl.cache"], "data": {"table": "wl:cache/" + k}}
         if k == "haven": return {"id": "minecraft:marker", "Tags": ["wl.haven"]}
+        if k in foes.HOLDERS: return {"id": "minecraft:marker", "Tags": ["wl.camp" if k == "bandit_camp" else "wl.tower"]}
+        if k in foes.POSTS: return {"id": "minecraft:marker", "Tags": ["wl.p_" + k, *(["wl.tpost"] if k.startswith("tower") else [])]}
         if k in W.POSTS: return {"id": "minecraft:marker", "Tags": ["wl.post", "wl.w_" + k]}
         if k in W.FIXED: return {"id": "minecraft:marker", "Tags": ["wl.put", "wl.k_" + k]}
         if k == "rad": return {"id": "minecraft:marker", "Tags": ["wl.rad"]}

@@ -1,4 +1,5 @@
 """Java survivors, safe zones, traders, air drops and the hunter helicopter. Called by build_java.py, which passes its helpers."""
+import foes as F
 import json, math, os
 from PIL import Image
 import cars as C, people as P
@@ -186,7 +187,7 @@ def build(B):
     # nobody came for it: the raiders took what was in it
     execute if score #drop {V} matches 0 at @e[type=minecraft:marker,tag=wl.drop] if data block ~ ~ ~ LootTable run function wl:drop/missed
     execute if score #drop {V} matches 0 run kill @e[type=minecraft:marker,tag=wl.drop]
-    execute if score #drop {V} matches 0 as @e[type=minecraft:skeleton,tag=wl.raider] run data merge entity @s {{PersistenceRequired:0b}}
+    execute if score #drop {V} matches 0 as @e[type=minecraft:skeleton,tag=wl.raider,tag=!wl.foe] run data merge entity @s {{PersistenceRequired:0b}}
     execute if score #hunter {V} matches 0 as @e[type=minecraft:item_display,tag=wl.hdisp] at @s run function wl:hunter/gone
     execute if score #diff {V} matches 0 run return 0
     execute unless entity @a[{ALIVE},{HOME}] run return 0
@@ -351,19 +352,19 @@ def build(B):
     # ------------------------------------------------------------ raiders: skeletons in clothes that cover all of them, with a gun
     worn = lambda slot, who="raider": {"id": "minecraft:music_disc_5", "count": 1, "components": {"minecraft:equippable": {"slot": slot, "asset_id": f"wl:{who}", "damage_on_hurt": False}, "!minecraft:jukebox_playable": {}}}
     def raider(who, R):
-        nbt = J({"DeathLootTable": f"wl:entities/{who}", "CustomName": R["name"], "equipment": {**{s: worn(s, who) for s in ("head", "chest", "legs")}, "mainhand": B["stack"]("rifle" if who == "raider" else "lmg")}, "drop_chances": {s: 0.0 for s in ("head", "chest", "legs", "mainhand")}, "attributes": [{"id": "minecraft:" + a, "base": b} for a, b in dict(max_health=R["hp"], movement_speed=R["speed"], attack_damage=3, follow_range=32, knockback_resistance=0 if who == "raider" else .7).items()]})
-        fn(f"spawn/{who}", f"summon minecraft:skeleton ~ ~ ~ {nbt[:-1]},Tags:[\"wl.raider\"{'' if who == 'raider' else ',' + J('wl.heavy')}],Health:{R['hp']}f,Silent:1b,CanPickUpLoot:0b,PersistenceRequired:1b}}")
+        nbt = J({"DeathLootTable": f"wl:entities/{who}", "CustomName": R["name"], "equipment": {**{s: worn(s, who) for s in ("head", "chest", "legs")}, "mainhand": B["stack"](R.get("gun") or ("rifle" if who == "raider" else "lmg"))}, "drop_chances": {s: 0.0 for s in ("head", "chest", "legs", "mainhand")}, "attributes": [{"id": "minecraft:" + a, "base": b} for a, b in dict(max_health=R["hp"], movement_speed=R["speed"], attack_damage=3, follow_range=32, knockback_resistance=R.get("knock", 0 if who == "raider" else .7), armor=round(R.get("tough", 0) * 32), armor_toughness=8 if "tough" in R else 0).items()]})
+        fn(f"spawn/{who}", f"summon minecraft:skeleton ~ ~ ~ {nbt[:-1]},Tags:[\"wl.raider\"{'' if who == 'raider' else ',' + J('wl.' + who)}{',' + J('wl.foe') if who in F.BANDITS else ''}],Health:{R['hp']}f,Silent:1b,CanPickUpLoot:0b,PersistenceRequired:1b}}")
         for root in ("", OV + "/"): w(DP, f"{root}data/wl/loot_table/entities/{who}.json", {"type": "minecraft:entity", "pools": [B["pool"](*x, bool(root)) for x in R["loot"]]})
         fn(f"raider/think_{who}", f"""
         scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
         scoreboard players set #seen {V} 0
         execute on target if entity @s[type=minecraft:player,{ALIVE}] run function wl:mob/prey
-        execute if score #seen {V} matches 0 run return run attribute @s minecraft:movement_speed base set {R['speed']}
+        execute if score #seen {V} matches 0 run return run execute unless entity @s[tag=wl.sentry] run attribute @s minecraft:movement_speed base set {R['speed']}
         scoreboard players set #sight {V} 0
         scoreboard players set #left {V} {R['range'] * 2 + 6}
         execute anchored eyes positioned ^ ^ ^ facing entity @a[tag=wl.prey,limit=1] eyes run function wl:mob/sight
         # it stops at a distance and shoots from there
-        attribute @s minecraft:movement_speed base set {R['speed']}
+        execute unless entity @s[tag=wl.sentry] run attribute @s minecraft:movement_speed base set {R['speed']}
         execute if score #sight {V} matches 1 if entity @a[tag=wl.prey,distance=..13] run attribute @s minecraft:movement_speed base set 0
         execute if score #sight {V} matches 1 unless score @s wl.pw matches 1.. if entity @a[tag=wl.prey,distance=..{R['range']}] anchored eyes positioned ^ ^ ^ facing entity @a[tag=wl.prey,limit=1] eyes run function wl:raider/shoot_{who}
         tag @a[tag=wl.prey] remove wl.prey
@@ -377,8 +378,8 @@ def build(B):
         execute at @a[tag=wl.prey,limit=1] run playsound minecraft:block.stone.hit hostile @a ~ ~ ~ .7 1.8
         """)
     flash = "particle minecraft:smoke ^ ^ ^1 .03 .03 .03 .01 3\n" + "\n".join(f"particle minecraft:crit ^ ^ ^{i} 0 0 0 0 1" for i in (2, 4, 6, 8))
-    fn("raider/think", "execute if entity @s[tag=wl.heavy] run return run function wl:raider/think_heavy\nfunction wl:raider/think_raider")
-    for who, R in (("raider", P.RAIDER), ("heavy", P.HEAVY)): raider(who, R)
+    fn("raider/think", "" + "".join(f"execute if entity @s[tag=wl.{k}] run return run function wl:raider/think_{k}\n" for k in ("heavy", "bandit", "warlord")) + "function wl:raider/think_raider")
+    for who, R in (("raider", P.RAIDER), ("heavy", P.HEAVY), *((k, r) for k, r in F.BANDITS.items() if "gun" in r)): raider(who, R)
     w(DP, "data/wl/damage_type/raid.json", {"message_id": "wl.raid", "scaling": "never", "exhaustion": 0.1})
 
     # ------------------------------------------------------------ the hunter: an unseen ravager takes the bullets, a model of the helicopter flies. #hunter: 1 = hunting, 2 = leaving, 3 = going down
@@ -529,7 +530,7 @@ def build(B):
     # ------------------------------------------------------------ resource pack
     for k in P.LOOK:
         im = P.skin(k)
-        if k in ("raider", "heavy"):
+        if k in ("raider", "heavy", *F.BANDITS):
             for layer in ("humanoid", "humanoid_leggings"): w(RP, f"assets/wl/textures/entity/equipment/{layer}/{k}.png", im)
             w(RP, f"assets/wl/equipment/{k}.json", {"layers": {l: [{"texture": f"wl:{k}"}] for l in ("humanoid", "humanoid_leggings")}})
         else:                                        # a player's skin has the left arm and leg on their own, further down
