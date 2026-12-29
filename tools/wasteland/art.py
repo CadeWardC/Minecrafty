@@ -223,7 +223,8 @@ def soul(r, d):
 def dead_heart(r, d):
     d.ellipse((2, 3, 8, 9), (92, 22, 30, 255)); d.ellipse((7, 3, 13, 9), (92, 22, 30, 255)); d.polygon([(2, 7), (13, 7), (8, 14), (7, 14)], fill=(92, 22, 30, 255)); d.ellipse((3, 4, 6, 7), (150, 40, 48, 255)); r(6, 1, 7, 4, (60, 14, 22)); r(9, 1, 10, 3, (60, 14, 22))
     for x, y in ((5, 9), (6, 10), (7, 9), (8, 8), (9, 9), (9, 11), (7, 12), (11, 7)): r(x, y, x, y, (96, 230, 214))
-ART.update(rope=rope, soul=soul, dead_heart=dead_heart)
+import gunwall_art
+ART.update(gun_wall=gunwall_art.icon, rope=rope, soul=soul, dead_heart=dead_heart)
 assert {*ART, *guns.SCOPES, *guns.PARTS} == set(ITEMS)
 def items(): return {**{k: item(f) for k, f in ART.items()}, **{k: guns.side(guns.scope_shape(k, 0, 0)) for k in guns.SCOPES}, **{k: guns.side(guns.part_shape(k, 0, 0)) for k in guns.PARTS}}
 

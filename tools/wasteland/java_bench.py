@@ -220,7 +220,8 @@ def build(B):
     function wl:bench/clicked
     tag @s remove wl.click
     """)
-    fn("bench/clicked", f"""
+    guns_ = U.MAKES["gun_bench"]; fn("bench/clicked", f"""
+    execute if score #use {V} matches {CODE + guns_[0][0]}..{CODE + guns_[-1][0]} if entity @e[type=item_display,tag=wl.gwb,distance=..{REACH}] unless entity @e[type=interaction,tag=wl.bench,tag=wl.open,tag=!wl.b,distance=..{REACH}] run return run function wl:gw/picked
     """ + lines(f"execute if score #use {V} matches {CODE + M[0][0]}..{CODE + M[-1][0]} run return run execute at @e[type=interaction,tag=wl.bench,tag=wl.open,{me(b)},distance=..{REACH},limit=1,sort=nearest] positioned ~ ~.5 ~ run function wl:ui/{b}/fill" for b in U.BUILD for M in [U.MAKES[b]]) + "\nfunction wl:bench/chem")
     for b in U.BUILD: fn(f"ui/{b}/fill", lines(f"execute if score #use {V} matches {CODE + i} run return run function wl:ui/{b}/fill_{i}" for i, *_ in U.MAKES[b]))
 

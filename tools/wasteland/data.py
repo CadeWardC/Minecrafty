@@ -17,6 +17,7 @@ ITEMS = {
     "steel_blend":  ("Steel Blend", "music_disc_pigstep", 64, "Iron and coal. Smelt into steel"),
     "steel":        ("Steel Ingot", "music_disc_otherside", 64, "Guns, cars and walls start here"),
     "fat":          ("Animal Fat", "music_disc_precipice", 64, "Makes molotovs and fire ammo"),
+    "gun_wall":     ("Gunsmithing Wall", "bat_spawn_egg", 16, "Goes on a wall 5 blocks wide and 3 high. Every part of a gun has a frame there"),
     "rope":         ("Rope", "music_disc_5", 64, "Off a Roper. For winches and belts"),
     "soul":         ("Human Soul", "music_disc_5", 64, "Bandits carry them. A Soul Altar trades them for a boss"),
     "dead_heart":   ("Dead Heart", "music_disc_5", 16, "Eat it: two more hearts, for good. Bosses have them"),
@@ -139,7 +140,7 @@ def g(rows):
 # ---- everything you can build: tab -> (result, amount, cost). g(...) is made on the Workbench, the rest on the bench it belongs to ----
 TABS = [
     ("Benches", "gold", [
-        ("gun_bench", 1, g("SSS/CCC/K K")),
+        ("gun_wall", 1, g("SSS/CCC/K K")),
         ("attach_bench", 1, g("SNS/KKK/K K")),
         ("garage_bench", 1, g("SSS/CCC/S S")),
         ("elec_bench", 1, g("ODO/SSS/O O")),

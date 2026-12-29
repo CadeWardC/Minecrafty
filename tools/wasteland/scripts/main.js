@@ -1,5 +1,6 @@
 import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@minecraft/server";
 import { startBenches } from "./bench.js";
+import { panelComponent, startWalls } from "./gunwall.js";
 import { startBelts } from "./belts.js";
 import { startBosses } from "./boss.js";
 import { startPlaces } from "./places.js";
@@ -34,6 +35,7 @@ const KIT_DEFENSE = { barricade_wood: 32, barricade_steel: 32, spikes: 16, wire:
 system.beforeEvents.startup.subscribe(e => {
   e.blockComponentRegistry.registerCustomComponent("wl:barricade", barricadeComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:machine", machineComponent);
+  e.blockComponentRegistry.registerCustomComponent("wl:gun_panel", panelComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:trap", trapComponent);
   e.blockComponentRegistry.registerCustomComponent("wl:spot", spotComponent);
   e.itemComponentRegistry.registerCustomComponent("wl:place_turret", turretComponent);
@@ -98,7 +100,7 @@ startGear();
 startUndead();
 startBeasts();
 startDefense();
-startPower(); startBelts();
+startPower(); startBelts(); startWalls();
 startCars();
 startFlying();
 startSkills();

@@ -33,6 +33,7 @@ def comps(k):
     if k in PIECES:
         a = PIECES[k]; return {"minecraft:item_name": {"text": n}, "minecraft:item_model": f"{NS}:{k}", "minecraft:lore": [{"text": tip, "color": "gray", "italic": False}], "minecraft:custom_data": {NS: k}, "minecraft:max_stack_size": 1, "minecraft:max_damage": a["wear"], "minecraft:damage": 0, "minecraft:rarity": "common", "!minecraft:jukebox_playable": {},
             "minecraft:equippable": {"slot": a["slot"], "asset_id": f"{NS}:{a['set']}_armor", "equip_sound": "minecraft:item.armor.equip_leather"}, "minecraft:attribute_modifiers": [{"type": "minecraft:armor", "id": f"{NS}:armor_{a['slot']}", "amount": a["points"], "operation": "add_value", "slot": a["slot"]}]}
+    if k == "gun_wall": return {**BENCH_COMPS, "minecraft:item_name": {"text": n}, "minecraft:item_model": f"{NS}:gun_wall", "minecraft:lore": [{"text": tip, "color": "gray", "italic": False}], "minecraft:custom_data": {NS: k}, "minecraft:entity_data": {"id": "minecraft:marker", "Tags": ["wl.gwput"]}}
     if k in GADGETS: return {**{q: v for q, v in comps_plain(k).items() if q != "minecraft:custom_data"}, "minecraft:custom_data": {NS: k, "gadget": k}, "minecraft:max_damage": GADGETS[k][2], "minecraft:damage": 0, "minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}}
     if k in gear.THROWN: return {**{q: v for q, v in comps_plain(k).items() if q != "minecraft:custom_data"}, "minecraft:custom_data": {NS: k, "bomb": k}, "minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "minecraft:use_effects": {"can_sprint": True, "speed_multiplier": 1.0}}
     return comps_plain(k)
@@ -124,6 +125,7 @@ function wl:nuke/load
 function wl:gad/load
 function wl:foe/load
 function wl:belt/load
+function wl:gw/load
 function wl:tower/load
 """)
 fn("tick", """
@@ -136,6 +138,7 @@ function wl:undead/tick
 function wl:foe/tick
 function wl:power/tick
 function wl:belt/tick
+function wl:gw/tick
 function wl:car/tick
 execute as @e[type=marker,tag=wl.place] at @s align xyz positioned ~.5 ~ ~.5 run function wl:bench/place
 execute as @e[type=interaction,tag=wl.bench] at @s run function wl:bench/tick
@@ -151,7 +154,7 @@ fn("joined", f'''
 tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCHES["workbench"]["name"],"yellow")},{T(" from scrap: every other bench is made there. Your recipe book has the recipes.","gray")}]
 tellraw @s [{T("You get better at what you do. See your ","gray")},{J({"text":"[Skills]","color":"yellow","click_event":{"action":"run_command","command":"trigger wl.skills"}})},{T(" any time with /trigger wl.skills. Dying costs you levels.","gray")}]
 ''')
-fn("kit", "# testing: hands you every bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(**{k: 1 for k in BENCHES}, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
+fn("kit", "# testing: hands you every bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(**{k: 1 for k in BENCHES}, gun_wall=1, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
 for t, f in (("load", "load"), ("tick", "tick")): w(DP, f"data/minecraft/tags/function/{t}.json", {"values": [f"{NS}:{f}"]})
 
 sneak = {"entity": "this", "predicate": {"minecraft:flags": {"is_sneaking": True}}}
@@ -202,6 +205,7 @@ for i, (_, r, n, c) in mine:
     function wl:bench/tab_chem
     """)
 import java_bench; java_bench.build(globals())
+import java_gunwall; java_gunwall.build(globals())
 import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())
 import java_beasts; java_beasts.build(globals())
