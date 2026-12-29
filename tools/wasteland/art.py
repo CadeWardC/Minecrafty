@@ -31,6 +31,9 @@ def scrap(r, d):
 def scrap_bundle(r, d):
     r(2, 3, 13, 13, RUST[1]); r(2, 3, 7, 7, STEEL[1]); r(3, 4, 5, 4, STEEL[3]); r(9, 4, 12, 7, RUST[2]); r(3, 10, 6, 12, RUST[2]); r(9, 9, 12, 12, STEEL[1]); r(10, 10, 11, 10, STEEL[2])
     r(2, 8, 13, 8, BRASS[1]); r(8, 3, 8, 13, BRASS[1]); r(7, 7, 9, 9, BRASS[3])
+def rope(r, d):
+    for y in (4, 7, 10): d.ellipse((2, y - 2, 13, y + 3), None, (206, 172, 112, 255)); d.arc((2, y - 2, 13, y + 3), 190, 300, (238, 212, 158, 255)); d.arc((2, y - 2, 13, y + 3), 20, 150, (150, 118, 70, 255))
+    r(11, 11, 13, 13, (206, 172, 112)); r(13, 13, 14, 14, (150, 118, 70)); r(7, 2, 8, 13, (172, 60, 48)); r(7, 2, 7, 13, (206, 92, 70))
 def steel_blend(r, d):
     r(4, 9, 12, 12, DARK[1]); r(5, 6, 11, 9, DARK[2]); r(7, 4, 9, 6, DARK[2])
     for x, y, c in ((5, 10, RUST[3]), (8, 7, RUST[3]), (10, 10, RUST[2]), (7, 11, STEEL[3]), (8, 5, STEEL[2]), (6, 8, STEEL[2]), (11, 11, STEEL[2]), (9, 9, STEEL[3]), (10, 7, RUST[2])): r(x, y, x, y, c)
@@ -215,6 +218,7 @@ def ammo_slug(r, d):
 ART = dict(meat_scraps=meat_scraps, ammo_rocket=ammo_rocket, ammo_flame=ammo_flame, ammo_slug=ammo_slug, rc_car=rc_car, drone=drone, zip_line=zip_line, raw_titanium=raw_titanium, titanium=titanium, uranium=uranium, uranium_rod=uranium_rod, rifled_barrel=rifled_barrel, bolt=bolt, gearbox=gearbox, suspension=suspension, v8=v8, turbine=turbine, landing_gear=landing_gear, control_panel=control_panel, motor=motor, transformer=transformer, plastic=plastic, painkillers=painkillers, adrenaline=adrenaline, pipe_bomb=pipe_bomb, molotov=molotov, grenade=grenade, ammo_fire=rounds((2, 7, 12), 6, 2, FIRE), ammo_shock=rounds((2, 7, 12), 6, 2, BLUE), ammo_ap=rounds((2, 7, 12), 6, 2, BLACK), **{k: worn(d["set"], d["piece"]) for k, d in gear.PIECES.items()}, metal_dust=metal_dust, spiked_ram=spiked_ram, armor_plates=armor_plates, nitro=nitro, roof_gun=roof_gun, old_tire=old_tire, rubber=rubber, silicon_mix=silicon_mix, silicon=silicon, acid=acid, copper_wire=copper_wire, circuit=circuit, cable=cable, scrap=scrap, scrap_bundle=scrap_bundle, steel_blend=steel_blend, steel=steel, fat=fat, empty_can=can(GREEN, None), crude_oil=can(DARK, (DARK[3], (12, 12, 16))), fuel_can=can(RED, (BRASS[1], BRASS[3])),
     barrel=barrel, receiver=receiver, trigger=trigger, stock=stock, magazine=magazine, lens=lens, ammo_pistol=rounds((2, 7, 12), 8, 2, RUST), ammo_magnum=rounds((3, 9), 8, 4, STEEL), ammo_shell=shell,
     ammo_rifle=rounds((2, 7, 12), 5, 2, RUST), engine=engine, wheel=wheel, battery=battery, chassis=chassis, wing=wing, propeller=propeller, rotor=rotor, repair_kit=repair_kit, bandage=bandage, medkit=medkit)
+ART.update(rope=rope)
 assert {*ART, *guns.SCOPES, *guns.PARTS} == set(ITEMS)
 def items(): return {**{k: item(f) for k, f in ART.items()}, **{k: guns.side(guns.scope_shape(k, 0, 0)) for k in guns.SCOPES}, **{k: guns.side(guns.part_shape(k, 0, 0)) for k in guns.PARTS}}
 

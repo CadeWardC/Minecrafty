@@ -30,7 +30,7 @@ c=dict(table=T,smelt=[[a,b[0],"smoker" if a in FOOD else "blast_furnace"] for a,
 if sys.argv[2]=='bench':
     import glob
     for f in glob.glob(B+'recipes/bench_*.json'): t=open(f).read(); open(f,'w').write(t.replace('"wl_workbench"','"wl_workbench", "crafting_table"'))      # crafters only know this one
-open(B+'scripts/test.js','w',encoding='utf8').write(open('bedrock_test.js',encoding='utf8').read().replace('__CASES__',json.dumps(c)).replace('__SCN__',sys.argv[2])); open(B+'scripts/main.js','a').write('\nimport "./test.js";\n')
+open(B+'scripts/test.js','w',encoding='utf8').write((open('bedrock_test.js',encoding='utf8').read()+open('bedrock_test2.js',encoding='utf8').read()).replace('__CASES__',json.dumps(c)).replace('__SCN__',sys.argv[2])); open(B+'scripts/main.js','a').write('\nimport "./test.js";\n')
 P
 (cd $D; { for k in $(seq $((${LIMIT:-125}-20))); do sleep 1; grep -q "T RESULT" out.txt 2>/dev/null && break; done; echo stop; sleep 2; } | LD_LIBRARY_PATH=. timeout ${LIMIT:-125} ./bedrock_server$([ "$(uname)" = Linux ] || echo .exe) > out.txt 2>&1) & done; wait
 for q in world world2; do [ -n "$(echo " ${*} " | grep " $q ")" ] && grep -qa "T MAP" run_bedrock_$q/out.txt && python - $q <<'P'

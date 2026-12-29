@@ -8,6 +8,7 @@ import { expel, safe } from "./havens.js";
 import { alarmed } from "./power.js";
 import { all, due, fair, playersNear } from "./roster.js";
 import { quiet } from "./skills.js";
+import { roper, startRope, swimmer } from "./rope.js";
 import { blocked, wall } from "./util.js";
 
 // Zombies think twice a second. They only break blocks while they are after a player and stuck.
@@ -126,6 +127,7 @@ function blast(dim, at) {
 const MOVES = {
   "wl:spitter": (e, p, m, d) => { const r = RULES.spit; if (m.wait <= 0 && d >= r.low && d <= r.high && sees(e, p)) { m.wait = r.wait; e.dimension.playSound("mob.llama.spit", e.location, { volume: 1.5, pitch: 0.6 }); launch(e, p, "wl:spit"); } },
   "wl:tank": (e, p, m, d) => { const r = RULES.rock; if (m.wait <= 0 && d >= r.low && d <= r.high && sees(e, p)) { m.wait = r.wait; e.dimension.playSound("mob.irongolem.throw", e.location, { volume: 1.5, pitch: 0.6 }); launch(e, p, "wl:rock"); } },
+  "wl:roper": (e, p, m, d) => roper(e, p, m, d, sees, () => speedNow(e)),
   "wl:bomber": (e, p, m, d) => { if (d < 2.2) light(e); },
   "wl:screamer": (e, p, m, d) => {
     const r = RULES.scream;
@@ -233,6 +235,7 @@ function think(e) {
   if (m.chase <= RULES.chase - 10 && sees(e, target)) hunt(e, RULES.chase);
   if (m.chase <= 0) return;
   const here = e.location, d = dist(here, target.location);
+  swimmer(e, target);
   MOVES[e.typeId]?.(e, target, m, d);
   if (dist(here, m.at) < 0.35 && world.gameRules.mobGriefing && !e.hasTag("wl.tread")) digWay(e, target, MOBS[e.typeId].dig);
   m.at = here;
@@ -341,6 +344,7 @@ export function startUndead() {
   system.runInterval(some, 1);
   system.runInterval(half, 10);
   system.runInterval(flyShots, 1);
+  startRope(passable, sees);
   system.runInterval(() => { attempt(clockwork); attempt(second); attempt(daytime); }, 20);
   // walkers that turn up by themselves after dark: some are of the special kinds instead
   world.afterEvents.entitySpawn.subscribe(({ entity: e, cause }) => {

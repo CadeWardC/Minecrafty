@@ -17,6 +17,7 @@ ITEMS = {
     "steel_blend":  ("Steel Blend", "music_disc_pigstep", 64, "Iron and coal. Smelt into steel"),
     "steel":        ("Steel Ingot", "music_disc_otherside", 64, "Guns, cars and walls start here"),
     "fat":          ("Animal Fat", "music_disc_precipice", 64, "Makes molotovs and fire ammo"),
+    "rope":         ("Rope", "music_disc_5", 64, "Off a Roper. For winches and belts"),
     "meat_scraps":  ("Meat Scraps", "brewer_pottery_sherd", 64, "Cooked out of rotten flesh. Nine make a raw porkchop"),
     "empty_can":    ("Empty Fuel Can", "music_disc_creator_music_box", 16, "Fill it at an oil pump or a gas pump"),
     "crude_oil":    ("Can of Crude Oil", "music_disc_tears", 16, "Smelt it, or refine it into fuel and plastic"),

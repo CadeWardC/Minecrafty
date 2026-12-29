@@ -7,12 +7,13 @@ import power as P
 # weight = how often out of 1000: the stronger, the rarer. dig = damage to a block per hit (2 hits a second)
 def Z(name, weight, hp, speed, damage, scale, dig, loot): return dict(name=name, weight=weight, hp=hp, speed=speed, damage=damage, scale=scale, dig=dig, loot=loot)
 MOBS = {
-    "walker":   Z("Walker", 620, 20, .23, 3, 1, 1, [("rotten_flesh", 70, 1, 2), ("scrap", 35, 1, 2)]),
+    "walker":   Z("Walker", 585, 20, .23, 3, 1, 1, [("rotten_flesh", 70, 1, 2), ("scrap", 35, 1, 2)]),
     "runner":   Z("Runner", 140, 14, .36, 3, .95, 1, [("rotten_flesh", 50, 1, 1), ("scrap", 50, 1, 2)]),
     "spitter":  Z("Spitter", 60, 18, .22, 2, 1.1, 1, [("bone_meal", 80, 2, 4), ("scrap", 50, 1, 3), ("acid", 70, 1, 2)]),
     "bomber":   Z("Bomber", 50, 12, .27, 2, 1.15, 1, [("gunpowder", 100, 2, 4)]),
     "screamer": Z("Screamer", 35, 16, .25, 2, 1.05, 1, [("redstone", 80, 2, 4), ("scrap", 80, 2, 4)]),
     "riot":     Z("Riot Zombie", 35, 34, .22, 4, 1.05, 2, [("plastic", 100, 2, 4), ("scrap", 60, 1, 3), ("ammo_shell", 25, 2, 5)]),
+    "roper":    Z("Roper", 35, 30, .22, 3, 1.05, 1, [("rope", 60, 1, 2), ("scrap", 60, 1, 3), ("rotten_flesh", 50, 1, 2)]),
     "sleeper":  Z("Sleepwalker", 45, 26, .13, 5, 1, 1, [("rotten_flesh", 60, 1, 2), ("painkillers", 20, 1, 1), ("scrap", 40, 1, 2)]),
     "tank":     Z("Tank", 15, 200, .25, 12, 1.6, 8, [("scrap", 100, 8, 12), ("steel", 100, 4, 8)]),
 }
@@ -23,6 +24,10 @@ SPIT = dict(low=4, high=22, wait=9, damage=2)            # distances in blocks, 
 ROCK = dict(low=7, high=24, wait=14, damage=8, dig=16)
 BLAST = dict(near=10, far=5, mobs=24, dig=14)
 SCREAM = dict(range=20, windup=5, wait=80, calls=6)
+# a rope: thrown from `low` to `high` blocks, gets `reel` shorter every tick, and pulls with `pull` blocks a tick (`hard` when somebody runs). It lets go after `hold` ticks, `lost` ticks without seeing them, or a shock, and `wait` half seconds pass before the next one
+ROPE = dict(low=4, high=16, wait=12, reel=.055, pull=.24, hard=.42, hold=240, lost=20, near=2.4, windup=8, far=30)
+# in water everything undead swims, up, down and out again. Blocks a tick: a player who swims fast makes .28
+SWIM = dict(speed=.25, fast=.265, slow=.22, wade=.13)          # wade: where the water is too shallow to swim
 HORDE = dict(low=600, high=1200, size=(10, 18), distance=40, share=4, friend=5, near=96)      # seconds between hordes. One horde for every 4 players online, and `friend` more zombies for everybody else within `near` blocks
 # by day only a few wander about, out of sight: every so many seconds one or two near everybody who has fewer than `most` within `near` blocks
 DAY = dict(every=40, size=(1, 2), most=4, near=56, distance=34)
@@ -54,7 +59,7 @@ def faces(p):
 def skin(k):
     r = random.Random(k); im = Image.new("RGBA", (64, 32)); px = im.load()
     C = dict(walker=((104, 134, 84), (72, 92, 108), (62, 60, 78)), runner=((150, 128, 112), (150, 40, 36), (44, 46, 54)), spitter=((132, 172, 70), (92, 104, 50), (70, 72, 46)), bomber=((172, 128, 96), (190, 96, 34), (84, 62, 46)),
-             screamer=((206, 200, 196), (220, 214, 206), (188, 182, 176)), riot=((118, 140, 104), (34, 40, 52), (28, 32, 42)), sleeper=((168, 176, 160), (116, 140, 186), (104, 126, 170)), tank=((150, 104, 92), (140, 94, 84), (54, 66, 92)))[k]
+             screamer=((206, 200, 196), (220, 214, 206), (188, 182, 176)), riot=((118, 140, 104), (34, 40, 52), (28, 32, 42)), sleeper=((168, 176, 160), (116, 140, 186), (104, 126, 170)), tank=((150, 104, 92), (140, 94, 84), (54, 66, 92)), roper=((128, 140, 104), (112, 78, 48), (58, 66, 88)))[k]
     def fill(p, f, y0, y1, c, j=9):
         u, v, w, h = faces(p)[f]
         for y in range(y0, min(y1, h)):
@@ -64,12 +69,12 @@ def skin(k):
     for p, c in (("head", C[0]), ("body", C[1]), ("arm", C[0]), ("leg", C[2])):
         for f in faces(p): fill(p, f, 0, 99, dim(c, .8 if f in ("bottom", "back") else 1))
     side = ("front", "back", "left", "right")
-    if k in ("walker", "runner", "bomber", "riot", "sleeper"):                                  # sleeves
-        for f in side: fill("arm", f, 0, 9 if k in ("runner", "riot", "sleeper") else 5, C[1])
+    if k in ("walker", "runner", "bomber", "riot", "sleeper", "roper"):                                  # sleeves
+        for f in side: fill("arm", f, 0, 9 if k in ("runner", "riot", "sleeper", "roper") else 5, C[1])
         fill("arm", "top", 0, 4, C[1])
     for f in side: fill("leg", f, 10, 12, (40, 36, 36))
     # face: sunken eyes, open mouth
-    eye = dict(walker=(20, 20, 22), runner=(232, 50, 40), spitter=(240, 240, 120), bomber=(255, 190, 60), screamer=(16, 14, 16), riot=(240, 90, 50), sleeper=(120, 128, 114), tank=(232, 210, 120))[k]
+    eye = dict(walker=(20, 20, 22), runner=(232, 50, 40), spitter=(240, 240, 120), bomber=(255, 190, 60), screamer=(16, 14, 16), riot=(240, 90, 50), sleeper=(120, 128, 114), tank=(232, 210, 120), roper=(250, 200, 90))[k]
     for x in (1, 2, 5, 6): dot("head", "front", x, 3, dim(C[0], .55)); dot("head", "front", x, 4, eye)
     for x in range(2, 6): dot("head", "front", x, 6, (70, 18, 20))
     if k == "runner":
@@ -112,6 +117,16 @@ def skin(k):
             for y in range(9):
                 for x in (1, 3): dot("arm", f, x, y, (206, 214, 230))
         for x in range(2, 6): dot("head", "front", x, 6, dim(C[0], .7))
+    if k == "roper":                                                         # a coil of rope over the shoulder, a cap, gloves
+        rope, dark = (206, 172, 112), (150, 118, 70)
+        for f, m in (("front", 0), ("back", 7)):
+            for x in range(8):
+                y = abs(x - m) + 1
+                for i in range(3): dot("body", f, x, min(11, y + i), dark if (x + i) % 3 == 0 else rope)
+        for f in side: fill("body", f, 10, 12, rope); fill("arm", f, 9, 12, (72, 52, 34)); fill("head", f, 0, 2 if f == "front" else 3, (60, 64, 76))
+        for f in side:
+            for x in range(0, 8 if f in ("front", "back") else 4, 2): dot("body", f, x, 11, dark)
+        fill("head", "top", 0, 8, (60, 64, 76))
     if k == "walker":
         for x, y in ((2, 4), (3, 5), (3, 4), (6, 8), (5, 9)): dot("body", "front", x, y, (110, 26, 26))
     return im
@@ -142,6 +157,10 @@ def textures():
     im, d = base((176, 40, 34)); R(d, 0, 0, 15, 0, (226, 96, 80)); out["red"] = im
     im, d = base((108, 90, 64)); out["ground"] = im
     im, d = base((92, 104, 84)); R(d, 0, 0, 15, 0, (150, 164, 136)); R(d, 0, 15, 15, 15, (48, 56, 44)); R(d, 2, 4, 13, 12, (72, 82, 66)); R(d, 4, 6, 11, 6, (206, 170, 70)); R(d, 4, 8, 11, 8, (206, 170, 70)); R(d, 4, 10, 11, 10, (206, 170, 70)); out["crate"] = im
+    im = Image.new("RGBA", (16, 16)); p = im.load()                           # twisted rope
+    for x in range(16):
+        for y in range(16): p[x, y] = ((150, 118, 70), (206, 172, 112), (190, 156, 98), (222, 192, 134))[(x + y) % 4] + (255,)
+    out["rope"] = im
     return out
 def crack(n):
     """Cracks growing out from the middle. n = 0 to 9."""

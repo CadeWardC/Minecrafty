@@ -16,6 +16,7 @@ def build(B):
     fn("undead/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in ("hp", "max", "chase", "pw", "x", "y", "z", "dig", "age")) + f"""
     scoreboard objectives add wl.dewire minecraft.mined:minecraft.gray_carpet
     scoreboard players add #tick {V} 0
+    function wl:rope/load
     execute unless score #horde {V} matches 1.. store result score #horde {V} run random value {HORDE['low']}..{HORDE['high']}
     """)
     fn("undead/tick", f"""
@@ -24,6 +25,8 @@ def build(B):
     execute as @e[type=minecraft:zombie,tag=wl.bomber,tag=!wl.boomed] at @s run function wl:mob/bomber
     execute as @e[type=minecraft:item_display,tag=wl.fusebox] run function wl:mob/fusebox
     execute as @e[type=minecraft:item_display,tag=wl.shot] at @s run function wl:mob/shot
+    execute if entity @e[type=minecraft:item_display,tag=wl.rope,limit=1] run function wl:rope/all
+    execute as @e[type=#wl:diggers,tag=wl.z,tag=!wl.asleep,tag=!wl.tread] at @s if predicate wl:wet run function wl:mob/water
     execute as @e[type=minecraft:item_display,tag=wl.bomb] at @s run function wl:bomb/tick
     execute as @e[type=minecraft:marker,tag=wl.put] at @s align xyz positioned ~.5 ~ ~.5 run function wl:dev/place
     scoreboard players add #tick {V} 1
@@ -205,7 +208,7 @@ def build(B):
     execute if score #seen {V} matches 0 run return run function wl:mob/remember
     scoreboard players remove @s wl.chase 1
     scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
-    """ + "\n".join(f"execute if entity @s[tag=wl.{k}] run function wl:mob/{k}" for k in ("spitter", "tank", "screamer")) + f"""
+    """ + "\n".join(f"execute if entity @s[tag=wl.{k}] run function wl:mob/{k}" for k in ("spitter", "tank", "screamer", "roper")) + f"""
     execute store result score #x {V} run data get entity @s Pos[0] 10
     execute store result score #y {V} run data get entity @s Pos[1] 10
     execute store result score #z {V} run data get entity @s Pos[2] 10
@@ -656,3 +659,4 @@ def build(B):
     p = os.path.join(RP, "assets/wl/lang/en_us.json"); s = json.load(open(p)); s.update({f"subtitles.wl.{k}": v for k, v in label.items()})
     for t, v in dict(nudge="died", acid="was melted by acid", rock="was hit by a rock", blast="was blown up", trap="died in a trap").items(): s[f"death.attack.wl.{t}"] = f"%1$s {v}"; s[f"death.attack.wl.{t}.player"] = f"%1$s {v} fighting %2$s"
     w(RP, "assets/wl/lang/en_us.json", s)
+    import java_rope; java_rope.build(B)

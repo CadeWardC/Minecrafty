@@ -41,8 +41,10 @@ def build(B):
         bones.append({"name": f"part{i}", "pivot": [0, 0, 0], "cubes": [{"origin": [a[0] - 8, a[1] - 8, a[2] - 8], "size": s, "uv": [0, 0]}]})
         moves[f"part{i}"] = {"position": [0, f"16 * ({rise} * {at} - {sag} * {P.DROP[i]})", f"-16 * {far} * {at}"], "rotation": [f"-math.atan2({up}, {run})", 0, 0], "scale": [1, 1, f"math.sqrt({up} * {up} + {run} * {run})"]}
     from PIL import Image
-    for id, col, most in (("cable", (30, 30, 34, 255), 20.), ("zip", (176, 184, 192, 255), 50.)):
+    for id, col, most in (("cable", (30, 30, 34, 255), 20.), ("zip", (176, 184, 192, 255), 50.), ("rope", (206, 172, 112, 255), 34.)):
         w(RP, f"textures/entity/wl/{id}.png", Image.new("RGBA", (64, 32), col))
+        if id == "rope":                                       # twisted
+            im = Image.new("RGBA", (64, 32)); im.putdata([((150, 118, 70), (206, 172, 112), (190, 156, 98), (222, 192, 134))[(i % 64 + i // 64) % 4] + (255,) for i in range(64 * 32)]); w(RP, "textures/entity/wl/rope.png", im)
         w(RP, "models/entity/wl_cable.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.wl_cable", "texture_width": 64, "texture_height": 32, "visible_bounds_width": 110, "visible_bounds_height": 110, "visible_bounds_offset": [0, 0, 0]}, "bones": bones}]})
         w(RP, "animations/wl_cable.animation.json", {"format_version": "1.8.0", "animations": {"animation.wl_cable.hang": {"loop": True, "bones": moves}}})
         w(RP, f"entity/{id}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"wl:{id}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/wl/{id}"}, "geometry": {"default": "geometry.wl_cable"}, "animations": {"hang": "animation.wl_cable.hang"}, "scripts": {"animate": ["hang"]}, "render_controllers": ["controller.render.wl_simple"]}}})
