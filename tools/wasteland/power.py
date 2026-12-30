@@ -1,5 +1,5 @@
 """Electricity, shared by both editions: machines, numbers and shapes. Power is in watts, a battery bank holds watt-seconds.
-A cable joins two machines (up to REACH blocks). Fences touching each other carry power too. Everything joined together is one network."""
+A cable joins two machines (up to REACH blocks). Fences touching each other carry power too, and so does a line of belts, elevators, sorters and unloaders. Everything joined together is one network."""
 import random
 from PIL import Image, ImageDraw
 
@@ -25,6 +25,7 @@ SENSORS = ("tripwire", "motion")
 BELTS = ("conveyor", "elevator"); BELT = dict(speed=.2, lift=.25, look=40)      # blocks a tick along and up. Players who look down this far go down
 # Sorters: every side is a way in until something is told to go out there. How many different items each kind can tell apart
 SORTS = dict(sorter=3, sorter_pro=9); FEEDS = ("unloader",)
+LINE = (*BELTS, *SORTS, *FEEDS)      # these share power with each other where they touch, also one step up or down. One cable to any of them is enough. Belts use none
 SIDES = ("south", "west", "north", "east"); OUT = ((0, 1), (-1, 0), (0, -1), (1, 0))      # the same order as the way a belt faces
 AMMO = dict(range=8, times=2)                     # what a powered bench this close does for the Ammo tab
 LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicle that stands still, and seconds it takes to pump a can
@@ -70,7 +71,7 @@ MACHINES = {
     "monitor":   M("Security Monitor", "Shows every camera on the same cables, up to 64 blocks away. Uses 5 W", 60, "waxed_copper_grate", use=5, turn=2),
     "oil_pump":  M("Oil Pump", "Rebuild it, give it power, then fill Empty Cans with crude oil. Loud. Uses 40 W", 200, "bedrock", use=40, turn=2, hook=1.6),
     "altar":     M("Soul Altar", "Trade Human Souls for a fight with a boss. The more you call, the harder they get", 200, "waxed_copper_grate", turn=2, hook=1.2),
-    "conveyor":  M("Conveyor Belt", "Carries players, mobs and items the way you look when you place it. Tap to turn it, tap it with another one to go on", 30, "petrified_oak_slab", box=(1.02, .53), hook=.55, turn=4),
+    "conveyor":  M("Conveyor Belt", "Carries players, mobs and items the way you look when you place it. Tap to turn it, tap it with another one to go on. Hands power on to what touches it", 30, "petrified_oak_slab", box=(1.02, .53), hook=.55, turn=4),
     "elevator":  M("Elevator", "Stand in it to go up. Look down or sneak to go down. Tap it with another one to stack it, tap it to send items up or down", 40, "light[level=0]", hook=.9, turn=4),
     "sorter":    M("Sorter", "Use an item on one of its 4 sides and it goes out there. Tells 3 items apart. An empty hand picks the side for all the rest. Uses 10 W", 60, "waxed_copper_grate", use=10),
     "sorter_pro": M("Advanced Sorter", "Use an item on one of its 4 sides and it goes out there. Tells 9 items apart. An empty hand picks the side for all the rest. Uses 20 W", 60, "waxed_copper_grate", use=20),

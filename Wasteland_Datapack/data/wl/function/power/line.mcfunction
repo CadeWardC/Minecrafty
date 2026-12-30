@@ -1,0 +1,14 @@
+execute positioned ~1 ~ ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~-1 ~ ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~ ~1 as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~ ~-1 as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~1 ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~1 ~1 ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~-1 ~1 ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~1 ~1 as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~1 ~-1 as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~-1 ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~1 ~-1 ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~-1 ~-1 ~ as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~-1 ~1 as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood
+execute positioned ~ ~-1 ~-1 as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood

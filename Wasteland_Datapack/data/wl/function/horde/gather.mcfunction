@@ -1,5 +1,5 @@
-# no more than 40 zombies around one player and 150 in the world, or a server would crawl
-scoreboard players set #room wl.v 40
+# no more than 50 zombies around one player and 150 in the world, or a server would crawl
+scoreboard players set #room wl.v 50
 execute store result score #near wl.v if entity @e[type=#wl:diggers,distance=..64]
 scoreboard players operation #room wl.v -= #near wl.v
 scoreboard players operation #n wl.v < #room wl.v

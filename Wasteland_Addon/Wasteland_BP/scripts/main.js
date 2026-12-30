@@ -13,6 +13,7 @@ import { startDrops } from "./drops.js";
 import { barricadeComponent, startDefense, trapComponent, turretComponent } from "./defense.js";
 import { startGear } from "./gear.js";
 import { startGuns } from "./guns.js";
+import { nextSlow, startSlow } from "./slow.js";
 import { safe, startHavens } from "./havens.js";
 import { callDrop, callHunter, startRaids, whereDrop } from "./raid.js";
 import { machineComponent, startPower } from "./power.js";
@@ -66,6 +67,7 @@ system.beforeEvents.startup.subscribe(e => {
     return { status: CustomCommandStatus.Success };
   });
   mine("wl:skills", "Shows your skills", true, p => showSkills(p).catch(x => console.error("skills: " + x)));
+  mine("wl:slow_aim", "Your view turns slower while you aim. Again for even slower, once more to turn it off", true, nextSlow);
   mine("wl:drop", "Shows where the supply drop is", true, p => p.sendMessage(whereDrop(p)));
   mine("wl:airdrop", "Testing: calls an air drop close to you", false, p => testCall(p, () => callDrop(p, 12, 20, true, "crate"), "There already is a supply drop, or a safe zone is in the way"));
   for (const k of ["heli", "cargo", "gunship"]) mine(`wl:crash_${k}`, `Testing: a ${SUPPLY[k].the} close to you`, false, p => testCall(p, () => callDrop(p, 12, 20, true, k), "There already is a supply drop, or a safe zone is in the way"));
@@ -96,7 +98,7 @@ function testCall(p, call, else_) {
 
 startRoster();
 startDrops();
-startGuns();
+startGuns(); startSlow();
 startGear();
 startUndead();
 startBeasts();

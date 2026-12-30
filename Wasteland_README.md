@@ -135,7 +135,8 @@ Bullets don't hurt other players.
 | Sniper Scope | x0.1 | x0.7 | x2.0 | 10x on Java, 8x on Bedrock |
 
 - **Java sniper scope:** hold right-click to look through it, let go to fire.
-- **Slow aim (Java):** `/trigger wl.slow_aim` makes your view turn 40% slower while you aim. The same again turns it off. A pack can’t change the mouse sensitivity itself, so this turns the view back a little 20 times a second, and that can look shaky. It is off until you turn it on. The two strongest scopes are slower without it. Bedrock gives add-ons no way to do this: use the sensitivity in its settings.
+- **Slow aim (Bedrock):** `/wl:slow_aim` makes your view turn 33% slower while you aim, again makes it 50%, once more turns it off. No add-on can change the sensitivity itself, so this holds your view still for one tick out of every three or two. It can look a little choppy. It works without cheats and is off until you turn it on.
+- **Slow aim (Java):** `/trigger wl.slow_aim` makes your view turn 40% slower while you aim. The same again turns it off. A pack can’t change the mouse sensitivity itself, so this turns the view back a little 20 times a second, and that can look shaky. It is off until you turn it on. The two strongest scopes are slower without it.
 - **Java zoom** needs *FOV Effects* at 100% (Options > Accessibility). Aiming also slows you down, because that is how the zoom works.
 - **Bedrock:** guns show as flat items in the hand and scopes zoom without a scope circle. Recoil is a camera shake.
 
@@ -184,7 +185,7 @@ Zombies no longer burn in daylight. By day one or two at a time wander by, never
 
 **Nights:** from sunset to sunrise (about 8 minutes) zombies are 20% faster and notice you from 48 blocks, not 28. About half are special kinds instead of 42%, hordes are 40% bigger, and kills give double Scavenging XP. Chat warns you when the sun goes down. The numbers are `NIGHT` and `HORDE` in `tools/wasteland/undead.py`.
 
-To keep servers fast, hordes and screamers add no zombies once there are 40 around a player or 150 in the world.
+To keep servers fast, hordes and screamers add no zombies once there are 50 around a player or 150 in the world.
 
 **Base damage:** zombies break blocks only when they are after a player and stuck. They dig through walls, up at towers and down into bunkers. They keep at it for about 45 seconds after losing sight of you, 90 in a horde.
 - Leaves, wool and glass take 4 hits, wood and dirt 12, stone 24, metal and deepslate 48. One zombie hits twice a second, and several add up.
@@ -334,7 +335,7 @@ The numbers are in `tools/wasteland/foes.py`.
 
 ## Belts, elevators and sorters
 
-Made at the Electrical Bench. Belts and elevators need no power, the other three do.
+Made at the Electrical Bench. Belts and elevators need no power, the other three do. **One cable is enough:** connect it to any belt, elevator, sorter or unloader, and everything that touches in that line has power. One block up or down counts too.
 
 | | Cost | What it does |
 |---|---|---|

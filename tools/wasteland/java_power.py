@@ -81,7 +81,6 @@ def build(B):
     """)
     fn("power/pick", lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] run return run {bar('It is bolted to the ground', 'yellow')}", X.FIXED) + f"\nexecute if entity @s[tag=wl.d_reactor,tag=wl.on] run return run {bar('It is running. Tap it to switch it off first', 'red')}\n" + "setblock ~ ~ ~ minecraft:air\n" + lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] run return run function wl:dev/mined_{k}", MACHINES))
     fn("power/use", f"""
-    execute if entity @s[tag=wl.belt] {held('cable')} run return run {bar("It needs no power", "yellow")}
     execute {held('cable')} run return run function wl:power/cable
     execute if entity @s[tag=wl.d_turret] run return 0
     # a Repair Kit can be sorted too, when there is nothing to repair
@@ -315,6 +314,7 @@ def build(B):
     fn("power/map", f"""
     scoreboard players set #dirty {V} 0
     tag @e[type=minecraft:item_display,tag=wl.seen] remove wl.seen
+    {lines(lambda k: f"tag @e[type=minecraft:item_display,tag=wl.d_{k}] add wl.line", P.LINE)}
     execute as {M}] at @s run function wl:power/start
     """)
     fn("power/start", f"execute if entity @s[tag=wl.seen] run return 0\nscoreboard players operation #net {V} = @s wl.id\nfunction wl:power/flood")
@@ -329,11 +329,14 @@ def build(B):
     execute if entity @s[tag=wl.d_tripwire,tag=!wl.on] run return 0
     execute if entity @s[tag=wl.d_motion,tag=!wl.on] run return 0
     execute as @e[type=minecraft:marker,tag=wl.end,distance=..0.4] run function wl:power/hop with entity @s data
+    execute if entity @s[tag=wl.line] run return run function wl:power/line
     {touch("pole", ("~ ~1 ~", "~ ~-1 ~"))}
     {touch("fence", ("~1 ~ ~", "~-1 ~ ~", "~ ~1 ~", "~ ~-1 ~", "~ ~ ~1", "~ ~ ~-1"))}
     {touch("tripwire", ("~1 ~ ~", "~-1 ~ ~", "~ ~1 ~", "~ ~-1 ~", "~ ~ ~1", "~ ~ ~-1"))}
     {touch("gate", ("~1 ~ ~", "~-1 ~ ~", "~ ~1 ~", "~ ~-1 ~", "~ ~ ~1", "~ ~ ~-1"))}
     """)
+    # belts, sorters and all that hand power on to each other, also one step up or down
+    fn("power/line", lines(lambda d: f"execute positioned {d} as @e[type=minecraft:item_display,tag=wl.line,tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood", [f"{x} {y} {z}" for y in ("~", "~1", "~-1") for x, z in (("~", "~"), ("~1", "~"), ("~-1", "~"), ("~", "~1"), ("~", "~-1")) if (x, y, z) != ("~", "~", "~")]))
     fn("power/hop", "$execute positioned $(x) $(y) $(z) as " + M + ",tag=!wl.seen,distance=..0.4] at @s run function wl:power/flood")
 
     # ------------------------------------------------------------ once a second: fuel, sun, and adding it all up

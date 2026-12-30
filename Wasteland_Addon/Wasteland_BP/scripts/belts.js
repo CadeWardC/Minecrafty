@@ -4,7 +4,7 @@ import { network } from "./power.js";
 import { waits } from "./sort.js";
 import { take, wall } from "./util.js";
 
-// Conveyors carry what stands on them, elevators what stands in them. They need no power.
+// Conveyors carry what stands on them, elevators what stands in them. They need no power, but hand it on to sorters.
 const B = POWER.belt, FACES = ["north", "east", "south", "west"], WAY = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
 const STAY = ["wl:cable", "wl:zip", "wl:rope", "wl:oil_jack", "wl:zip_seat", "minecraft:arrow", "minecraft:xp_orb", "minecraft:armor_stand", "minecraft:painting", "minecraft:leash_knot", "minecraft:fishing_hook", "minecraft:thrown_trident"];
 const FACE = "minecraft:cardinal_direction", say = (p, text) => p.onScreenDisplay.setActionBar(text);
@@ -89,8 +89,7 @@ const click = b => b.dimension.playSound("random.lever_click", b.center(), { pit
 /** Somebody taps a belt. True if that was all. */
 export function tapBelt(p, n, block, held, { machineAt, keep, show }) {
   if (n.k !== "conveyor" && n.k !== "elevator") return false;
-  if (held === "wl:cable") { say(p, "§eIt needs no power"); return true; }
-  if (held === "wl:repair_kit") return false;
+  if (held === "wl:cable" || held === "wl:repair_kit") return false;
   const [dx, dz] = way(n);
   if (held === block.typeId) {
     // the next piece of a conveyor goes on at its end, the next one of an elevator on top

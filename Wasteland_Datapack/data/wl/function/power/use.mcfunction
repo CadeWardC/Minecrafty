@@ -1,4 +1,3 @@
-execute if entity @s[tag=wl.belt] if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"cable"}] run return run title @a[tag=wl.who] actionbar {"text": "It needs no power", "color": "yellow"}
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"cable"}] run return run function wl:power/cable
 execute if entity @s[tag=wl.d_turret] run return 0
 # a Repair Kit can be sorted too, when there is nothing to repair

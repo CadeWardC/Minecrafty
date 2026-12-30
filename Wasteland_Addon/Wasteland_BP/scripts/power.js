@@ -150,7 +150,7 @@ function runCable(p, n) {
 
 // ---- adding it all up ----
 const here = n => n.here;
-const SENSOR = new Set(["tripwire", "motion"]), TOUCH = new Set(["fence", "gate", "tripwire"]);                                  // pieces next to each other are joined
+const SENSOR = new Set(["tripwire", "motion"]), TOUCH = new Set(["fence", "gate", "tripwire"]), LINE = new Set(POWER.line);                                  // pieces next to each other are joined
 /** Everything joined to this machine. An open switch, or a sensor that sees nothing, belongs to the first side that finds it and lets nothing through. */
 export function reach(n, seen) {
   const net = [], todo = [n];
@@ -163,6 +163,11 @@ export function reach(n, seen) {
     if (TOUCH.has(m.k) || m.k === "pole") for (const [x, y, z] of m.k === "pole" ? DIRS.y : [...DIRS.x, ...DIRS.y, ...DIRS.z]) {
       const o = nodes.get(`${m.dim},${m.at.x + x},${m.at.y + y},${m.at.z + z}`);
       if (o?.k === m.k) near.push(o);
+    }
+    // belts, sorters and all that hand power on to each other, also one step up or down
+    if (LINE.has(m.k)) for (let y = -1; y < 2; y++) for (const [x, z] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const o = nodes.get(`${m.dim},${m.at.x + x},${m.at.y + y},${m.at.z + z}`);
+      if (o && LINE.has(o.k)) near.push(o);
     }
     for (const o of near) if (o && here(o) && !seen.has(o)) { seen.add(o); todo.push(o); }
   }
