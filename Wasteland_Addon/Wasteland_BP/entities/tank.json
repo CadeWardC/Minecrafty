@@ -229,6 +229,9 @@
         "minecraft:follow_range": {
           "value": 28,
           "max": 28
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
         }
       },
       "wl:calm_night": {
@@ -450,6 +453,9 @@
         "minecraft:follow_range": {
           "value": 48,
           "max": 48
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
         }
       },
       "wl:hunting": {
@@ -492,6 +498,9 @@
         }
       },
       "wl:lured": {
+        "minecraft:behavior.float": {
+          "priority": 0
+        },
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 0,
           "must_see": false,
@@ -589,9 +598,6 @@
       "minecraft:variable_max_auto_step": {
         "base_value": 1.1,
         "jump_prevented_value": 0.6
-      },
-      "minecraft:behavior.float": {
-        "priority": 0
       },
       "minecraft:behavior.hurt_by_target": {
         "priority": 1

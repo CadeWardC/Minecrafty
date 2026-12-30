@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:miner",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/miner",
+        "more": "textures/entity/wl/miner_more"
+      },
+      "geometry": {
+        "default": "geometry.wl_miner",
+        "more": "geometry.wl_miner_more"
+      },
+      "animations": {
+        "roll": "animation.wl_car.roll",
+        "aim": "animation.wl_car.drill"
+      },
+      "scripts": {
+        "animate": [
+          "roll",
+          "aim"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple",
+        "controller.render.wl_more"
+      ]
+    }
+  }
+}

@@ -34,4 +34,7 @@ execute if entity @s[tag=wl.d_radio] run return run function wl:dev/mined_radio
 execute if entity @s[tag=wl.d_camera] run return run function wl:dev/mined_camera
 execute if entity @s[tag=wl.d_monitor] run return run function wl:dev/mined_monitor
 execute if entity @s[tag=wl.d_oil_pump] run return run function wl:dev/mined_oil_pump
+execute if entity @s[tag=wl.d_altar] run return run function wl:dev/mined_altar
+execute if entity @s[tag=wl.d_conveyor] run return run function wl:dev/mined_conveyor
+execute if entity @s[tag=wl.d_elevator] run return run function wl:dev/mined_elevator
 execute if entity @s[tag=wl.d_keypad] run return run function wl:dev/mined_keypad

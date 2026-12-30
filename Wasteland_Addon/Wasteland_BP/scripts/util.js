@@ -3,14 +3,17 @@ import { GUNS, IDS } from "./config.js";
 import { makeGun, worth } from "./guns.js";
 
 // you can shoot and look through these
-const THIN = ["wl:fence", "wl:pole", "wl:gate", "wl:tripwire"];
+const THIN = ["wl:fence", "wl:pole", "wl:gate", "wl:tripwire", "wl:elevator"];
 
 /** The first solid block in a direction and how far away it is. The game's own maxDistance counts blocks crossed, not length, so on a slant it would stop too early. */
 export function wall(dim, from, dir, reach) {
   try {
     const hit = dim.getBlockFromRay(from, dir, { maxDistance: Math.ceil(reach * (Math.abs(dir.x) + Math.abs(dir.y) + Math.abs(dir.z))) + 3, includePassableBlocks: false, includeLiquidBlocks: false, excludeTypes: THIN });
     if (!hit) return;
-    const b = hit.block.location, f = hit.faceLocation, far = Math.hypot(b.x + f.x - from.x, b.y + f.y - from.y, b.z + f.z - from.z);
+    // where on the face it is, but not that three of the six faces lie on the far side of the block
+    const b = hit.block.location, f = { ...hit.faceLocation }, far_ = { East: "x", Up: "y", South: "z" }[hit.face];
+    if (far_) f[far_] = 1;
+    const far = Math.hypot(b.x + f.x - from.x, b.y + f.y - from.y, b.z + f.z - from.z);
     return far <= reach ? { block: hit.block, far } : undefined;
   } catch { /* not loaded */ }
 }

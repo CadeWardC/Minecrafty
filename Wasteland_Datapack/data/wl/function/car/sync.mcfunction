@@ -6,6 +6,7 @@ execute if entity @s[tag=wl.t_muscle] run function wl:car/sync_muscle with stora
 execute if entity @s[tag=wl.t_truck] run function wl:car/sync_truck with storage wl:car y
 execute if entity @s[tag=wl.t_van] run function wl:car/sync_van with storage wl:car y
 execute if entity @s[tag=wl.t_armored] run function wl:car/sync_armored with storage wl:car y
+execute if entity @s[tag=wl.t_miner] run function wl:car/sync_miner with storage wl:car y
 execute if entity @s[tag=wl.t_ebike] run function wl:car/sync_ebike with storage wl:car y
 execute if entity @s[tag=wl.t_ecar] run function wl:car/sync_ecar with storage wl:car y
 execute if entity @s[tag=wl.t_heli] run function wl:car/sync_heli with storage wl:car y

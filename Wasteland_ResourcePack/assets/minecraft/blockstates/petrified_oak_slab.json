@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "wl:block/nothing"
+    },
+    "type=top": {
+      "model": "wl:block/nothing"
+    },
+    "type=double": {
+      "model": "wl:block/nothing"
+    }
+  }
+}

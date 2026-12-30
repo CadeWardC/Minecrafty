@@ -126,6 +126,15 @@
   "wl:oil_pump": {
     "sound": "metal"
   },
+  "wl:altar": {
+    "sound": "metal"
+  },
+  "wl:conveyor": {
+    "sound": "metal"
+  },
+  "wl:elevator": {
+    "sound": "metal"
+  },
   "wl:keypad": {
     "sound": "metal"
   },
@@ -134,5 +143,8 @@
   },
   "wl:uranium_ore": {
     "sound": "stone"
+  },
+  "wl:gun_panel": {
+    "sound": "metal"
   }
 }

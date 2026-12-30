@@ -2,6 +2,7 @@ execute if entity @s[tag=wl.u_nitro] run function wl:car/nitro
 execute if block ~ ~.3 ~ minecraft:water if score #max wl.v matches 151.. run scoreboard players set #max wl.v 150
 execute if block ~ ~-.2 ~ minecraft:water if score #max wl.v matches 151.. run scoreboard players set #max wl.v 150
 execute if entity @s[tag=wl.went] run function wl:car/bump
+execute if entity @s[tag=wl.drill] run function wl:car/drill
 execute if score @s wl.spd matches 1.. run function wl:car/nose
 # slows down for a sharp turn
 execute if score #gas wl.v matches 1 if score #turn wl.v matches 0 if score @s wl.spd matches 451.. run function wl:car/corner

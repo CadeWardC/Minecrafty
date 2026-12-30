@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:brood"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:brood"
+      }
+    ]
+  }
+}

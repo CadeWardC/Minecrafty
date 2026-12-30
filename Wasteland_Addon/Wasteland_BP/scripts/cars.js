@@ -1,6 +1,7 @@
 import { ButtonState, EquipmentSlot, InputButton, ItemStack, system, world } from "@minecraft/server";
 import { CARS, CAR_RULES as R, GUNS, MOBS, NAMES, SKILL_RULES, UP } from "./config.js";
 import { hurt } from "./guns.js";
+import { safe } from "./havens.js";
 import { all } from "./roster.js";
 import { gain, perk, tail } from "./skills.js";
 import { passable, shielded } from "./undead.js";
@@ -93,6 +94,40 @@ export function nose(c, s, d) {
   }
   return false;
 }
+// ---- the Drill Rig: everything in front of it, layer by layer. Straight on, or a block up or down where the driver looks ----
+const ROCK = /^minecraft:((infested_|smooth_|polished_)?(stone|deepslate|cobblestone|mossy_cobblestone|cobbled_deepslate|granite|diorite|andesite|basalt|blackstone|sandstone|red_sandstone)|tuff|calcite|dripstone_block|pointed_dripstone|dirt|coarse_dirt|dirt_with_roots|grass_block|podzol|mycelium|grass_path|farmland|gravel|clay|mud|sand|red_sand|suspicious_sand|suspicious_gravel|soul_sand|soul_soil|snow|snow_layer|powder_snow|ice|packed_ice|blue_ice|netherrack|end_stone|magma|amethyst_block|budding_amethyst|hardened_clay|\w*terracotta|\w*_ore|raw_\w+_block|ancient_debris|\w*leaves\w*)$|^wl:\w+_ore$/, TOUGH = /deepslate|_ore$|ancient|basalt/;
+let pick;
+function mined(b) { try { return world.getLootTableManager().generateLootFromBlock(b, pick ??= new ItemStack("minecraft:diamond_pickaxe")) ?? []; } catch { return []; } }
+/** What came out goes to the driver, then into the trunk, and what doesn't fit lies on the ground. */
+function stow(c, driver, items) {
+  const bags = [driver.getComponent("minecraft:inventory")?.container, c.getComponent("minecraft:inventory")?.container];
+  for (let it of items) { for (const b of bags) if (it && b) it = b.addItem(it); if (it) c.dimension.spawnItem(it, driver.location); }
+}
+/** Gives back the most speed it may have while it drills. */
+function drill(c, s, d, driver, go) {
+  const D = R.drill, dim = c.dimension;
+  const spin = on => { if (s.spin !== on) { s.spin = on; attempt(() => c.setProperty("wl:on", +on)); } };
+  if (s.dig > 0 && --s.dig > 0) return s.slow ? D.slow : D.speed;
+  if (!go || !driver || safe(dim, c.location, 4)) { spin(false); return 0; }
+  const a = c.location, yaw = s.yaw * Math.PI / 1800, look = keys.look(driver).x, rows = look >= D.steep ? [2.1, 1.1, 0.1, -0.9] : look <= -D.steep ? [1.1, 2.1, 3.1] : [0.1, 1.1, 2.1], got = [];
+  let n = 0, hard = 0;
+  for (const z of [0.1, D.to * 0.55, D.to]) for (const y of rows) for (const w of [-1, -0.5, 0, 0.5, 1]) attempt(() => {
+    const f = d.nose + z, x = w * D.wide, b = dim.getBlock({ x: a.x - Math.sin(yaw) * f + Math.cos(yaw) * x, y: a.y + y, z: a.z + Math.cos(yaw) * f + Math.sin(yaw) * x });
+    if (!b || b.isAir || !ROCK.test(b.typeId)) return;
+    n++; if (TOUGH.test(b.typeId)) hard++;
+    got.push(...mined(b));
+    if (n % 3 === 1) attempt(() => dim.spawnParticle("minecraft:basic_smoke_particle", b.center()));
+    b.setType("minecraft:air");
+  });
+  if (!n) { spin(false); return 0; }
+  spin(true); stow(c, driver, got);
+  s.dig = hard ? D.hard : D.every; s.slow = hard > 0;
+  c.setDynamicProperty(FUEL, Math.max(0, fuel(c) - n * D.fuel));
+  s.bore = (s.bore ?? 0) + n;
+  if (s.bore >= D.wear) { damageCar(c, Math.floor(s.bore / D.wear)); s.bore %= D.wear; }
+  dim.playSound("block.grindstone.use", a, { volume: 0.7, pitch: 0.6 }); dim.playSound("dig.stone", a, { volume: 1, pitch: 0.6 });
+  return s.slow ? D.slow : D.speed;
+}
 const busy = new Map();                                                    // cars with a driver, or still rolling
 
 function drive(c) {
@@ -119,6 +154,7 @@ function drive(c) {
     if (went < Math.abs(s.spd) * 0.45) { if (++s.held > 1) crash(c, s, driver); }
     else { s.held = 0; if (went < Math.abs(s.spd) * 0.77) s.spd *= 0.93; }
   } else s.held = 0;
+  if (d.drill) { const most = drill(c, s, d, driver, works && input.y > 0.1); if (most) { top = Math.min(top, most); s.spd = Math.min(s.spd, top); } }
   if (s.spd > 0 && nose(c, s, d)) crash(c, s, driver);
 
   // the car comes around to where the driver looks, and to the side the stick is held to

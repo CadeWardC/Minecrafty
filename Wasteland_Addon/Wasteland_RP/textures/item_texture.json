@@ -17,6 +17,18 @@
     "wl_fat": {
       "textures": "textures/items/wl/fat"
     },
+    "wl_gun_wall": {
+      "textures": "textures/items/wl/gun_wall"
+    },
+    "wl_rope": {
+      "textures": "textures/items/wl/rope"
+    },
+    "wl_soul": {
+      "textures": "textures/items/wl/soul"
+    },
+    "wl_dead_heart": {
+      "textures": "textures/items/wl/dead_heart"
+    },
     "wl_meat_scraps": {
       "textures": "textures/items/wl/meat_scraps"
     },
@@ -343,6 +355,9 @@
     },
     "wl_armored": {
       "textures": "textures/items/wl/armored"
+    },
+    "wl_miner": {
+      "textures": "textures/items/wl/miner"
     },
     "wl_ebike": {
       "textures": "textures/items/wl/ebike"

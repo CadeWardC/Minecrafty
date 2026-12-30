@@ -2,8 +2,8 @@ execute store result score #n_casing wl.v if items block ~ ~ ~ container.10 *[mi
 execute unless score #n_casing wl.v matches 1.. run return 0
 execute store result score #n_wires wl.v if items block ~ ~ ~ container.3 *[minecraft:custom_data~{wl:"copper_wire"}]
 execute unless score #n_wires wl.v matches 2.. run return 0
-execute store result score #n_extra wl.v if items block ~ ~ ~ container.1 minecraft:glass
-execute unless score #n_extra wl.v matches 2.. run return 0
+execute store result score #n_extra wl.v if items block ~ ~ ~ container.1 minecraft:stick
+execute unless score #n_extra wl.v matches 8.. run return 0
 execute as @a[tag=wl.took,limit=1] run function wl:ui/elec_bench/give_111
 
 scoreboard players set @s wl.want -1
@@ -15,7 +15,7 @@ scoreboard players remove #n_wires wl.v 2
 scoreboard players operation #n wl.v = #n_wires wl.v
 execute if score #n wl.v matches ..0 run item replace block ~ ~ ~ container.3 with minecraft:air
 execute if score #n wl.v matches 1.. run function wl:ui/count {c:3}
-scoreboard players remove #n_extra wl.v 2
+scoreboard players remove #n_extra wl.v 8
 scoreboard players operation #n wl.v = #n_extra wl.v
 execute if score #n wl.v matches ..0 run item replace block ~ ~ ~ container.1 with minecraft:air
 execute if score #n wl.v matches 1.. run function wl:ui/count {c:1}

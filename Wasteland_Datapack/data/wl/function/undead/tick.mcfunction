@@ -3,6 +3,8 @@ execute as @e[type=#wl:diggers,tag=!wl.z] at @s run function wl:mob/new
 execute as @e[type=minecraft:zombie,tag=wl.bomber,tag=!wl.boomed] at @s run function wl:mob/bomber
 execute as @e[type=minecraft:item_display,tag=wl.fusebox] run function wl:mob/fusebox
 execute as @e[type=minecraft:item_display,tag=wl.shot] at @s run function wl:mob/shot
+execute if entity @e[type=minecraft:item_display,tag=wl.rope,limit=1] run function wl:rope/all
+execute as @e[type=#wl:diggers,tag=wl.z,tag=!wl.asleep,tag=!wl.tread] at @s if predicate wl:wet run function wl:mob/water
 execute as @e[type=minecraft:item_display,tag=wl.bomb] at @s run function wl:bomb/tick
 execute as @e[type=minecraft:marker,tag=wl.put] at @s align xyz positioned ~.5 ~ ~.5 run function wl:dev/place
 scoreboard players add #tick wl.v 1

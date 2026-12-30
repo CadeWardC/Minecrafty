@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:swordsman"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:swordsman"
+      }
+    ]
+  }
+}

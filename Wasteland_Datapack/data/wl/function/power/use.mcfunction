@@ -1,3 +1,4 @@
+execute if entity @s[tag=wl.belt] if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"cable"}] run return run title @a[tag=wl.who] actionbar {"text": "It needs no power", "color": "yellow"}
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"cable"}] run return run function wl:power/cable
 execute if entity @s[tag=wl.d_turret] run return 0
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"repair_kit"}] run return run function wl:power/repair
@@ -7,6 +8,10 @@ execute if entity @s[tag=wl.d_pole] if items entity @a[tag=wl.who,limit=1] weapo
 execute if entity @s[tag=wl.d_fence] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"fence"}] run return run function wl:power/stack_fence
 execute if entity @s[tag=wl.d_gate] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"gate"}] run return run function wl:power/stack_gate
 execute if entity @s[tag=wl.d_gate,tag=!wl.on] run return run function wl:power/by_hand
+execute if entity @s[tag=wl.d_elevator] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"elevator"}] run return run function wl:power/stack_elevator
+execute if entity @s[tag=wl.d_elevator] run return run function wl:belt/flip
+execute if entity @s[tag=wl.d_conveyor] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"conveyor"}] run return run function wl:belt/extend
+execute if entity @s[tag=wl.d_conveyor] run return run function wl:belt/turn
 execute if entity @s[tag=wl.d_gas_pump] if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"empty_can"}] run return run function wl:power/draw_can
 execute if entity @s[tag=wl.d_oil_pump] unless score @s wl.mode matches 1 run return run function wl:oil/fix
 execute if entity @s[tag=wl.d_oil_pump] if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"empty_can"}] run return run function wl:oil/draw
@@ -15,6 +20,7 @@ execute if entity @s[tag=wl.d_chem,tag=wl.on] run return run execute as @a[tag=w
 execute if entity @s[tag=wl.d_monitor] run function wl:power/solve_now
 execute if entity @s[tag=wl.d_monitor,tag=wl.on] run return run function wl:cam/open
 execute if entity @s[tag=wl.d_keypad] run return run function wl:bunker/ask
+execute if entity @s[tag=wl.d_altar] run return run execute as @a[tag=wl.who,limit=1] at @s run function wl:boss/open
 execute if entity @s[tag=wl.d_grid,tag=!wl.on] run return run function wl:grid/fix
 execute if entity @s[tag=wl.d_radio] run return run function wl:bunker/radio
 execute if entity @s[tag=wl.d_reactor] run function wl:reactor/tap

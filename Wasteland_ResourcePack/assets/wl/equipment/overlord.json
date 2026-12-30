@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:overlord"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:overlord"
+      }
+    ]
+  }
+}

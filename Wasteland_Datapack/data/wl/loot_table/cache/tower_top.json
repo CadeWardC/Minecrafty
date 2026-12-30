@@ -1,0 +1,854 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 10,
+        "max": 13
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:arms_up_pottery_sherd",
+          "weight": 26,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Titanium"
+                },
+                "minecraft:item_model": "wl:titanium",
+                "minecraft:lore": [
+                  {
+                    "text": "Light and very strong. For the best things",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "titanium"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_otherside",
+          "weight": 26,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Steel Ingot"
+                },
+                "minecraft:item_model": "wl:steel",
+                "minecraft:lore": [
+                  {
+                    "text": "Guns, cars and walls start here",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "steel"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 20,
+                "max": 40
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:blade_pottery_sherd",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Uranium"
+                },
+                "minecraft:item_model": "wl:uranium",
+                "minecraft:lore": [
+                  {
+                    "text": "Burns whoever carries it without a Hazard Suit",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "uranium"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 24,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Human Soul"
+                },
+                "minecraft:item_model": "wl:soul",
+                "minecraft:lore": [
+                  {
+                    "text": "Bandits carry them. A Soul Altar trades them for a boss",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "soul"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 22,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Piercing Rounds"
+                },
+                "minecraft:item_model": "wl:ammo_ap",
+                "minecraft:lore": [
+                  {
+                    "text": "Goes through bodies and riot shields. Fits every gun. Keep it in your hotbar to load it",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "ammo_ap"
+                },
+                "minecraft:max_stack_size": 64,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 24,
+                "max": 48
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Rocket"
+                },
+                "minecraft:item_model": "wl:ammo_rocket",
+                "minecraft:lore": [
+                  {
+                    "text": "Rocket Launcher",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "ammo_rocket"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 18,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:consumable": {
+                  "consume_seconds": 2.8,
+                  "animation": "bow",
+                  "sound": "minecraft:item.armor.equip_leather",
+                  "has_consume_particles": false,
+                  "on_consume_effects": [
+                    {
+                      "type": "minecraft:apply_effects",
+                      "effects": [
+                        {
+                          "id": "minecraft:instant_health",
+                          "amplifier": 1,
+                          "duration": 1,
+                          "show_particles": false
+                        },
+                        {
+                          "id": "minecraft:regeneration",
+                          "amplifier": 1,
+                          "duration": 300,
+                          "show_particles": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "minecraft:item_name": {
+                  "text": "First Aid Kit"
+                },
+                "minecraft:item_model": "wl:medkit",
+                "minecraft:lore": [
+                  {
+                    "text": "Hold right-click to heal 10 hearts",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "medkit"
+                },
+                "minecraft:max_stack_size": 4,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:consumable": {
+                  "consume_seconds": 0.8,
+                  "animation": "bow",
+                  "sound": "minecraft:item.armor.equip_leather",
+                  "has_consume_particles": false,
+                  "on_consume_effects": [
+                    {
+                      "type": "minecraft:apply_effects",
+                      "effects": [
+                        {
+                          "id": "minecraft:speed",
+                          "amplifier": 2,
+                          "duration": 600,
+                          "show_particles": false
+                        },
+                        {
+                          "id": "minecraft:jump_boost",
+                          "amplifier": 0,
+                          "duration": 600,
+                          "show_particles": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "minecraft:item_name": {
+                  "text": "Adrenaline"
+                },
+                "minecraft:item_model": "wl:adrenaline",
+                "minecraft:lore": [
+                  {
+                    "text": "Much faster for 30 seconds",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "adrenaline"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Turbine"
+                },
+                "minecraft:item_model": "wl:turbine",
+                "minecraft:lore": [
+                  {
+                    "text": "Helicopter part",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "turbine"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "V8 Engine"
+                },
+                "minecraft:item_model": "wl:v8",
+                "minecraft:lore": [
+                  {
+                    "text": "For the Muscle Car and the Armored Car",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "v8"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Electric Motor"
+                },
+                "minecraft:item_model": "wl:motor",
+                "minecraft:lore": [
+                  {
+                    "text": "For machines that move",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "motor"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Long Range Scope"
+                },
+                "minecraft:item_model": "wl:sniper12",
+                "minecraft:lore": [
+                  {
+                    "text": "10x, and reaches the farthest. Hunting Rifle only",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "sniper12"
+                },
+                "minecraft:max_stack_size": 16,
+                "minecraft:rarity": "common",
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "LMG"
+                },
+                "minecraft:item_model": "wl:lmg",
+                "minecraft:lore": [
+                  {
+                    "text": "100 rounds, slow to reload",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "Damage 6   Magazine 100",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "lmg",
+                  "gun": {
+                    "id": "lmg",
+                    "scope": "none",
+                    "ammo": 0,
+                    "mz": "none",
+                    "rail": "none",
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
+                    "kind": "none"
+                  }
+                },
+                "minecraft:max_stack_size": 1,
+                "minecraft:rarity": "common",
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Minigun"
+                },
+                "minecraft:item_model": "wl:minigun",
+                "minecraft:lore": [
+                  {
+                    "text": "Needs a moment to spin up",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "Damage 5   Magazine 200",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "minigun",
+                  "gun": {
+                    "id": "minigun",
+                    "scope": "none",
+                    "ammo": 0,
+                    "mz": "none",
+                    "rail": "none",
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
+                    "kind": "none"
+                  }
+                },
+                "minecraft:max_stack_size": 1,
+                "minecraft:rarity": "common",
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Rocket Launcher"
+                },
+                "minecraft:item_model": "wl:rocket",
+                "minecraft:lore": [
+                  {
+                    "text": "Blows up a whole crowd. Blocks are safe",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "Damage 60   Magazine 1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "rocket",
+                  "gun": {
+                    "id": "rocket",
+                    "scope": "none",
+                    "ammo": 0,
+                    "mz": "none",
+                    "rail": "none",
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
+                    "kind": "none"
+                  }
+                },
+                "minecraft:max_stack_size": 1,
+                "minecraft:rarity": "common",
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Flamethrower"
+                },
+                "minecraft:item_model": "wl:flamer",
+                "minecraft:lore": [
+                  {
+                    "text": "Burns everything close by",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "Damage 2 x2   Magazine 80",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "flamer",
+                  "gun": {
+                    "id": "flamer",
+                    "scope": "none",
+                    "ammo": 0,
+                    "mz": "none",
+                    "rail": "none",
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
+                    "kind": "none"
+                  }
+                },
+                "minecraft:max_stack_size": 1,
+                "minecraft:rarity": "common",
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_5",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "Railgun"
+                },
+                "minecraft:item_model": "wl:railgun",
+                "minecraft:lore": [
+                  {
+                    "text": "One shot goes through a whole row, shields too",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "Damage 90   Magazine 4",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:custom_data": {
+                  "wl": "railgun",
+                  "gun": {
+                    "id": "railgun",
+                    "scope": "none",
+                    "ammo": 0,
+                    "mz": "none",
+                    "rail": "none",
+                    "mg": "none",
+                    "tr": "none",
+                    "ch": "none",
+                    "kind": "none"
+                  }
+                },
+                "minecraft:max_stack_size": 1,
+                "minecraft:rarity": "common",
+                "minecraft:use_effects": {
+                  "can_sprint": true,
+                  "speed_multiplier": 1.0
+                },
+                "minecraft:piercing_weapon": {
+                  "deals_knockback": false,
+                  "dismounts": false
+                },
+                "minecraft:enchantments": {
+                  "wl:trigger": 1
+                },
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:enchantments"
+                  ]
+                },
+                "minecraft:attack_range": {
+                  "min_reach": 0.0,
+                  "max_reach": 0.0,
+                  "min_creative_reach": 0.0,
+                  "max_creative_reach": 0.0,
+                  "hitbox_margin": 0.0
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 100000,
+                  "animation": "none",
+                  "has_consume_particles": false
+                },
+                "!minecraft:jukebox_playable": {}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,11 +6,12 @@
   },
   "rewards": {
     "recipes": [
-      "wl:bench_gun_bench",
+      "wl:bench_gun_wall",
       "wl:bench_attach_bench",
       "wl:bench_garage_bench",
       "wl:bench_elec_bench",
       "wl:bench_air_bench",
+      "wl:bench_altar",
       "wl:bench_scrap_helmet",
       "wl:bench_scrap_chestplate",
       "wl:bench_scrap_leggings",

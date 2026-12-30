@@ -1,7 +1,5 @@
 scoreboard players operation @s wl.made = #r wl.v
 item replace block ~ ~ ~ container.17 with minecraft:air
-execute if score #r wl.v matches 91 run function wl:ui/garage_bench/show_91
-execute if score #r wl.v matches -93 run function wl:ui/garage_bench/more_91
 execute if score #r wl.v matches 92 run function wl:ui/garage_bench/show_92
 execute if score #r wl.v matches -94 run function wl:ui/garage_bench/more_92
 execute if score #r wl.v matches 93 run function wl:ui/garage_bench/show_93
@@ -20,3 +18,7 @@ execute if score #r wl.v matches 99 run function wl:ui/garage_bench/show_99
 execute if score #r wl.v matches -101 run function wl:ui/garage_bench/more_99
 execute if score #r wl.v matches 100 run function wl:ui/garage_bench/show_100
 execute if score #r wl.v matches -102 run function wl:ui/garage_bench/more_100
+execute if score #r wl.v matches 101 run function wl:ui/garage_bench/show_101
+execute if score #r wl.v matches -103 run function wl:ui/garage_bench/more_101
+execute if score #r wl.v matches 102 run function wl:ui/garage_bench/show_102
+execute if score #r wl.v matches -104 run function wl:ui/garage_bench/more_102

@@ -154,6 +154,9 @@
     "wl_crate": {
       "textures": "textures/blocks/wl/crate"
     },
+    "wl_rope": {
+      "textures": "textures/blocks/wl/rope"
+    },
     "wl_barricade_wood_1": {
       "textures": "textures/blocks/wl/barricade_wood_1"
     },
@@ -381,6 +384,42 @@
     },
     "wl_belt_3": {
       "textures": "textures/blocks/wl/belt_3"
+    },
+    "wl_belt_run": {
+      "textures": "textures/blocks/wl/belt_run"
+    },
+    "wl_belt_run_1": {
+      "textures": "textures/blocks/wl/belt_run_1"
+    },
+    "wl_belt_run_2": {
+      "textures": "textures/blocks/wl/belt_run_2"
+    },
+    "wl_belt_run_3": {
+      "textures": "textures/blocks/wl/belt_run_3"
+    },
+    "wl_belt_up": {
+      "textures": "textures/blocks/wl/belt_up"
+    },
+    "wl_belt_up_1": {
+      "textures": "textures/blocks/wl/belt_up_1"
+    },
+    "wl_belt_up_2": {
+      "textures": "textures/blocks/wl/belt_up_2"
+    },
+    "wl_belt_up_3": {
+      "textures": "textures/blocks/wl/belt_up_3"
+    },
+    "wl_belt_down": {
+      "textures": "textures/blocks/wl/belt_down"
+    },
+    "wl_belt_down_1": {
+      "textures": "textures/blocks/wl/belt_down_1"
+    },
+    "wl_belt_down_2": {
+      "textures": "textures/blocks/wl/belt_down_2"
+    },
+    "wl_belt_down_3": {
+      "textures": "textures/blocks/wl/belt_down_3"
     },
     "wl_fuses": {
       "textures": "textures/blocks/wl/fuses"
@@ -771,6 +810,126 @@
     },
     "wl_uranium_ore": {
       "textures": "textures/blocks/wl/uranium_ore"
+    },
+    "wl_gun_wall_0": {
+      "textures": "textures/blocks/wl/gun_wall_0"
+    },
+    "wl_gun_wall_1": {
+      "textures": "textures/blocks/wl/gun_wall_1"
+    },
+    "wl_gun_wall_2": {
+      "textures": "textures/blocks/wl/gun_wall_2"
+    },
+    "wl_gun_wall_3": {
+      "textures": "textures/blocks/wl/gun_wall_3"
+    },
+    "wl_gun_wall_4": {
+      "textures": "textures/blocks/wl/gun_wall_4"
+    },
+    "wl_gun_wall_5": {
+      "textures": "textures/blocks/wl/gun_wall_5"
+    },
+    "wl_gun_wall_6": {
+      "textures": "textures/blocks/wl/gun_wall_6"
+    },
+    "wl_gun_wall_7": {
+      "textures": "textures/blocks/wl/gun_wall_7"
+    },
+    "wl_gun_wall_8": {
+      "textures": "textures/blocks/wl/gun_wall_8"
+    },
+    "wl_gun_wall_9": {
+      "textures": "textures/blocks/wl/gun_wall_9"
+    },
+    "wl_gun_wall_10": {
+      "textures": "textures/blocks/wl/gun_wall_10"
+    },
+    "wl_gun_wall_11": {
+      "textures": "textures/blocks/wl/gun_wall_11"
+    },
+    "wl_gun_wall_12": {
+      "textures": "textures/blocks/wl/gun_wall_12"
+    },
+    "wl_gun_wall_13": {
+      "textures": "textures/blocks/wl/gun_wall_13"
+    },
+    "wl_gun_wall_14": {
+      "textures": "textures/blocks/wl/gun_wall_14"
+    },
+    "wl_on_wall_scrap": {
+      "textures": "textures/items/wl/scrap"
+    },
+    "wl_on_wall_stock": {
+      "textures": "textures/items/wl/stock"
+    },
+    "wl_on_wall_magazine": {
+      "textures": "textures/items/wl/magazine"
+    },
+    "wl_on_wall_trigger": {
+      "textures": "textures/items/wl/trigger"
+    },
+    "wl_on_wall_steel": {
+      "textures": "textures/items/wl/steel"
+    },
+    "wl_on_wall_rifled_barrel": {
+      "textures": "textures/items/wl/rifled_barrel"
+    },
+    "wl_on_wall_barrel": {
+      "textures": "textures/items/wl/barrel"
+    },
+    "wl_on_wall_bolt": {
+      "textures": "textures/items/wl/bolt"
+    },
+    "wl_on_wall_receiver": {
+      "textures": "textures/items/wl/receiver"
+    },
+    "wl_on_wall_pistol": {
+      "textures": "textures/items/wl/pistol"
+    },
+    "wl_on_wall_pistol_0": {
+      "textures": "textures/blocks/wl/shadow_pistol"
+    },
+    "wl_on_wall_magnum": {
+      "textures": "textures/items/wl/magnum"
+    },
+    "wl_on_wall_magnum_0": {
+      "textures": "textures/blocks/wl/shadow_magnum"
+    },
+    "wl_on_wall_smg": {
+      "textures": "textures/items/wl/smg"
+    },
+    "wl_on_wall_smg_0": {
+      "textures": "textures/blocks/wl/shadow_smg"
+    },
+    "wl_on_wall_pump": {
+      "textures": "textures/items/wl/pump"
+    },
+    "wl_on_wall_pump_0": {
+      "textures": "textures/blocks/wl/shadow_pump"
+    },
+    "wl_on_wall_auto_shotgun": {
+      "textures": "textures/items/wl/auto_shotgun"
+    },
+    "wl_on_wall_auto_shotgun_0": {
+      "textures": "textures/blocks/wl/shadow_auto_shotgun"
+    },
+    "wl_on_wall_rifle": {
+      "textures": "textures/items/wl/rifle"
+    },
+    "wl_on_wall_rifle_0": {
+      "textures": "textures/blocks/wl/shadow_rifle"
+    },
+    "wl_on_wall_hunting": {
+      "textures": "textures/items/wl/hunting"
+    },
+    "wl_on_wall_hunting_0": {
+      "textures": "textures/blocks/wl/shadow_hunting"
+    },
+    "wl_on_wall_lmg": {
+      "textures": "textures/items/wl/lmg"
+    },
+    "wl_on_wall_lmg_0": {
+      "textures": "textures/blocks/wl/shadow_lmg"
     }
   }
 }

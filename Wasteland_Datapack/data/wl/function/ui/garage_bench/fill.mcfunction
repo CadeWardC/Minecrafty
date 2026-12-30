@@ -1,4 +1,3 @@
-execute if score #use wl.v matches 1091 run return run function wl:ui/garage_bench/fill_91
 execute if score #use wl.v matches 1092 run return run function wl:ui/garage_bench/fill_92
 execute if score #use wl.v matches 1093 run return run function wl:ui/garage_bench/fill_93
 execute if score #use wl.v matches 1094 run return run function wl:ui/garage_bench/fill_94
@@ -8,3 +7,5 @@ execute if score #use wl.v matches 1097 run return run function wl:ui/garage_ben
 execute if score #use wl.v matches 1098 run return run function wl:ui/garage_bench/fill_98
 execute if score #use wl.v matches 1099 run return run function wl:ui/garage_bench/fill_99
 execute if score #use wl.v matches 1100 run return run function wl:ui/garage_bench/fill_100
+execute if score #use wl.v matches 1101 run return run function wl:ui/garage_bench/fill_101
+execute if score #use wl.v matches 1102 run return run function wl:ui/garage_bench/fill_102

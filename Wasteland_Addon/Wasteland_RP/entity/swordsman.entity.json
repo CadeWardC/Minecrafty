@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:swordsman",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/swordsman"
+      },
+      "geometry": {
+        "default": "geometry.wl_swordman"
+      },
+      "animations": {
+        "look": "animation.wl_people.look",
+        "walk": "animation.wl_people.walk",
+        "fight": "animation.wl_people.fight"
+      },
+      "scripts": {
+        "animate": [
+          "look",
+          "walk",
+          "fight"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ]
+    }
+  }
+}

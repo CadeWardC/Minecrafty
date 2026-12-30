@@ -61,6 +61,14 @@
     {
       "structure": "wl:reactor",
       "weight": 3
+    },
+    {
+      "structure": "wl:bandit_camp",
+      "weight": 5
+    },
+    {
+      "structure": "wl:zombie_tower",
+      "weight": 4
     }
   ]
 }

@@ -1,6 +1,18 @@
 {
   "format_version": "1.8.0",
   "animations": {
+    "animation.wl_car.drill": {
+      "loop": true,
+      "bones": {
+        "drill": {
+          "rotation": [
+            0,
+            0,
+            "query.property('wl:on') * math.mod(query.life_time * 900, 360)"
+          ]
+        }
+      }
+    },
     "animation.wl_car.aim": {
       "loop": true,
       "bones": {

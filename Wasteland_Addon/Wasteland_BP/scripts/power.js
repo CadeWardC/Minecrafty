@@ -1,3 +1,5 @@
+import { tapBelt } from "./belts.js";
+import { openAltar } from "./boss.js";
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { openChem } from "./bench.js";
 import { broken, fuel, full, health, state, tank } from "./cars.js";
@@ -501,6 +503,7 @@ export function tapMachine(p, block) {
   const n = machineAt(block), held = hand(p);
   if (!n) return;
   n.here = true;
+  if (tapBelt(p, n, block, held, { machineAt, keep, show })) return;
   if (held === "wl:cable") return runCable(p, n);
   if (held === "wl:repair_kit") return repair(p, block);
   if (n.k === "pole" && held === "wl:zip_line") return tapZip(p, n);
@@ -528,6 +531,7 @@ export function tapMachine(p, block) {
     return tell(p, n);
   }
   if (n.k === "monitor") { second(false); if (n.on) return openCams(p, n); }
+  if (n.k === "altar") { second(false); return void openAltar(p, block).catch(e => console.error("altar: " + e)); }
   if (n.k === "keypad") return void askCode(p, n, m => turn(m, true), loud).catch(e => console.error("keypad: " + e));
   if (n.k === "grid" && !n.on) { fixGrid(p, n, turn); return second(false); }
   if (n.k === "radio") { second(false); return listen(p, n); }

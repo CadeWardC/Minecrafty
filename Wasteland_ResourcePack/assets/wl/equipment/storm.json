@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:storm"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:storm"
+      }
+    ]
+  }
+}

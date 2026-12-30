@@ -16,6 +16,8 @@ scoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1
 execute if entity @s[tag=wl.spitter] run function wl:mob/spitter
 execute if entity @s[tag=wl.tank] run function wl:mob/tank
 execute if entity @s[tag=wl.screamer] run function wl:mob/screamer
+execute if entity @s[tag=wl.roper] run function wl:mob/roper
+execute if entity @s[tag=wl.boss] run function wl:boss/think
 execute store result score #x wl.v run data get entity @s Pos[0] 10
 execute store result score #y wl.v run data get entity @s Pos[1] 10
 execute store result score #z wl.v run data get entity @s Pos[2] 10

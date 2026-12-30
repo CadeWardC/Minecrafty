@@ -19,7 +19,7 @@
           "max": "hard"
         },
         "minecraft:weight": {
-          "default": 124
+          "default": 117
         },
         "minecraft:herd": {
           "min_size": 2,

@@ -18,5 +18,6 @@ $execute if items block ~ ~ ~ container.$(c) minecraft:gunpowder run return run 
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"medkit"}] run return run function wl:ui/elec_bench/in_medkit {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"wheel"}] run return run function wl:ui/elec_bench/in_wheel {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"lens"}] run return run function wl:ui/elec_bench/in_lens {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"rope"}] run return run function wl:ui/elec_bench/in_rope {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"silicon"}] run return run function wl:ui/elec_bench/in_silicon {c:$(c)}
 $function wl:ui/back {c:$(c)}

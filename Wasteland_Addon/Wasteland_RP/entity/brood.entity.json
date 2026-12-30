@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:brood",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wl/brood"
+      },
+      "geometry": {
+        "default": "geometry.wl_bomber"
+      },
+      "animations": {
+        "look": "animation.wl_zombie.look",
+        "walk": "animation.wl_zombie.walk",
+        "arms": "animation.wl_zombie.arms"
+      },
+      "scripts": {
+        "animate": [
+          "look",
+          "walk",
+          "arms"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_simple"
+      ],
+      "spawn_egg": {
+        "base_color": "#82a458",
+        "overlay_color": "#e6ea90"
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+give @s minecraft:bone_meal 2
+give @s minecraft:music_disc_5[minecraft:item_name={"text": "Human Soul"},minecraft:item_model="wl:soul",minecraft:lore=[{"text": "Bandits carry them. A Soul Altar trades them for a boss", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "soul"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 1
+give @s minecraft:music_disc_otherside[minecraft:item_name={"text": "Steel Ingot"},minecraft:item_model="wl:steel",minecraft:lore=[{"text": "Guns, cars and walls start here", "color": "gray", "italic": false}],minecraft:custom_data={"wl": "steel"},minecraft:max_stack_size=64,minecraft:rarity="common",!minecraft:jukebox_playable] 5

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:roper"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:roper"
+      }
+    ]
+  }
+}

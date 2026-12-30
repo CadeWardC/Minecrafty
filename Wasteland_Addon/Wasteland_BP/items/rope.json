@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:rope",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_rope",
+      "minecraft:display_name": {
+        "value": "item.wl:rope"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

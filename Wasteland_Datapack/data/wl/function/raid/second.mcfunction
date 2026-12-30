@@ -10,7 +10,7 @@ execute if score #drop wl.v matches 0 as @e[type=minecraft:zombie,tag=wl.dguard]
 # nobody came for it: the raiders took what was in it
 execute if score #drop wl.v matches 0 at @e[type=minecraft:marker,tag=wl.drop] if data block ~ ~ ~ LootTable run function wl:drop/missed
 execute if score #drop wl.v matches 0 run kill @e[type=minecraft:marker,tag=wl.drop]
-execute if score #drop wl.v matches 0 as @e[type=minecraft:skeleton,tag=wl.raider] run data merge entity @s {PersistenceRequired:0b}
+execute if score #drop wl.v matches 0 as @e[type=minecraft:skeleton,tag=wl.raider,tag=!wl.foe] run data merge entity @s {PersistenceRequired:0b}
 execute if score #hunter wl.v matches 0 as @e[type=minecraft:item_display,tag=wl.hdisp] at @s run function wl:hunter/gone
 execute if score #diff wl.v matches 0 run return 0
 execute unless entity @a[gamemode=!creative,gamemode=!spectator,tag=!wl.safe,predicate=wl:overworld] run return 0

@@ -1,0 +1,991 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "wl:jugger",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "component_groups": {
+      "wl:stay": {
+        "minecraft:persistent": {}
+      },
+      "wl:calm": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 28.0,
+          "must_see_forget_duration": 15.0,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wl.quiet"
+                  }
+                ]
+              },
+              "max_dist": 28
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q1"
+                  }
+                ]
+              },
+              "max_dist": 26.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q2"
+                  }
+                ]
+              },
+              "max_dist": 25.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q3"
+                  }
+                ]
+              },
+              "max_dist": 23.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q4"
+                  }
+                ]
+              },
+              "max_dist": 22.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q5"
+                  }
+                ]
+              },
+              "max_dist": 21.0
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q6"
+                  }
+                ]
+              },
+              "max_dist": 19.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q7"
+                  }
+                ]
+              },
+              "max_dist": 18.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q8"
+                  }
+                ]
+              },
+              "max_dist": 16.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q9"
+                  }
+                ]
+              },
+              "max_dist": 15.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q10"
+                  }
+                ]
+              },
+              "max_dist": 14.0
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_survivor"
+              },
+              "max_dist": 14
+            }
+          ]
+        },
+        "minecraft:follow_range": {
+          "value": 28,
+          "max": 28
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      },
+      "wl:calm_night": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "reselect_targets": true,
+          "within_radius": 48.0,
+          "must_see_forget_duration": 15.0,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wl.quiet"
+                  }
+                ]
+              },
+              "max_dist": 48
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q1"
+                  }
+                ]
+              },
+              "max_dist": 45.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q2"
+                  }
+                ]
+              },
+              "max_dist": 43.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q3"
+                  }
+                ]
+              },
+              "max_dist": 40.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q4"
+                  }
+                ]
+              },
+              "max_dist": 38.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q5"
+                  }
+                ]
+              },
+              "max_dist": 36.0
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q6"
+                  }
+                ]
+              },
+              "max_dist": 33.6
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q7"
+                  }
+                ]
+              },
+              "max_dist": 31.2
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q8"
+                  }
+                ]
+              },
+              "max_dist": 28.8
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q9"
+                  }
+                ]
+              },
+              "max_dist": 26.4
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "wl.q10"
+                  }
+                ]
+              },
+              "max_dist": 24.0
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_survivor"
+              },
+              "max_dist": 14
+            }
+          ]
+        },
+        "minecraft:follow_range": {
+          "value": 48,
+          "max": 48
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      },
+      "wl:hunting": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 64.0,
+          "must_see_forget_duration": 15.0,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 64
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_survivor"
+              },
+              "max_dist": 14
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_turret"
+              },
+              "max_dist": 6
+            }
+          ]
+        },
+        "minecraft:follow_range": {
+          "value": 64,
+          "max": 64
+        }
+      },
+      "wl:lured": {
+        "minecraft:behavior.float": {
+          "priority": 0
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 0,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 32.0,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wl_lure"
+              },
+              "max_dist": 32.0
+            }
+          ]
+        },
+        "minecraft:follow_range": {
+          "value": 32.0,
+          "max": 32.0
+        }
+      },
+      "wl:hp0": {
+        "minecraft:health": {
+          "value": 600,
+          "max": 600
+        }
+      },
+      "wl:hp1": {
+        "minecraft:health": {
+          "value": 636,
+          "max": 636
+        }
+      },
+      "wl:hp2": {
+        "minecraft:health": {
+          "value": 672,
+          "max": 672
+        }
+      },
+      "wl:hp3": {
+        "minecraft:health": {
+          "value": 708,
+          "max": 708
+        }
+      },
+      "wl:hp4": {
+        "minecraft:health": {
+          "value": 744,
+          "max": 744
+        }
+      },
+      "wl:hp5": {
+        "minecraft:health": {
+          "value": 780,
+          "max": 780
+        }
+      },
+      "wl:dmg0": {
+        "minecraft:attack": {
+          "damage": 13
+        }
+      },
+      "wl:dmg1": {
+        "minecraft:attack": {
+          "damage": 14
+        }
+      },
+      "wl:dmg2": {
+        "minecraft:attack": {
+          "damage": 15
+        }
+      },
+      "wl:dmg3": {
+        "minecraft:attack": {
+          "damage": 15
+        }
+      },
+      "wl:dmg4": {
+        "minecraft:attack": {
+          "damage": 16
+        }
+      },
+      "wl:dmg5": {
+        "minecraft:attack": {
+          "damage": 17
+        }
+      },
+      "wl:dmg6": {
+        "minecraft:attack": {
+          "damage": 18
+        }
+      },
+      "wl:dmg7": {
+        "minecraft:attack": {
+          "damage": 18
+        }
+      },
+      "wl:dmg8": {
+        "minecraft:attack": {
+          "damage": 19
+        }
+      },
+      "wl:dmg9": {
+        "minecraft:attack": {
+          "damage": 20
+        }
+      },
+      "wl:dmg10": {
+        "minecraft:attack": {
+          "damage": 21
+        }
+      },
+      "wl:dmg11": {
+        "minecraft:attack": {
+          "damage": 22
+        }
+      },
+      "wl:dmg12": {
+        "minecraft:attack": {
+          "damage": 22
+        }
+      },
+      "wl:dmg13": {
+        "minecraft:attack": {
+          "damage": 23
+        }
+      },
+      "wl:dmg14": {
+        "minecraft:attack": {
+          "damage": 24
+        }
+      },
+      "wl:dmg15": {
+        "minecraft:attack": {
+          "damage": 25
+        }
+      },
+      "wl:dmg16": {
+        "minecraft:attack": {
+          "damage": 25
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "wl_boss",
+          "wl_undead",
+          "zombie",
+          "undead",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:nameable": {},
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.9
+      },
+      "minecraft:scale": {
+        "value": 2.2
+      },
+      "minecraft:health": {
+        "value": 600,
+        "max": 600
+      },
+      "minecraft:attack": {
+        "damage": 13
+      },
+      "minecraft:movement": {
+        "value": 0.21
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_pass_doors": true,
+        "can_walk": true,
+        "avoid_water": true
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": true
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": {
+              "test": "in_lava",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 0 : 0"
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/wl/empty.json"
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.1,
+        "jump_prevented_value": 0.6
+      },
+      "minecraft:boss": {
+        "hud_range": 60,
+        "name": "The Juggernaut",
+        "should_darken_sky": false
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:behavior.melee_box_attack": {
+        "priority": 3,
+        "speed_multiplier": 1.0,
+        "track_target": true
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.8
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 7,
+        "look_distance": 8.0
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      }
+    },
+    "events": {
+      "wl:stay": {
+        "add": {
+          "component_groups": [
+            "wl:stay"
+          ]
+        }
+      },
+      "wl:leave": {
+        "remove": {
+          "component_groups": [
+            "wl:stay"
+          ]
+        }
+      },
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "wl:calm"
+          ]
+        }
+      },
+      "wl:hunt": {
+        "remove": {
+          "component_groups": [
+            "wl:calm",
+            "wl:calm_night",
+            "wl:lured"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wl:hunting"
+          ]
+        }
+      },
+      "wl:lure": {
+        "remove": {
+          "component_groups": [
+            "wl:calm",
+            "wl:calm_night",
+            "wl:hunting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wl:lured"
+          ]
+        }
+      },
+      "wl:calm_down": {
+        "remove": {
+          "component_groups": [
+            "wl:calm_night",
+            "wl:hunting",
+            "wl:lured"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wl:calm"
+          ]
+        }
+      },
+      "wl:calm_down_night": {
+        "remove": {
+          "component_groups": [
+            "wl:calm",
+            "wl:hunting",
+            "wl:lured"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wl:calm_night"
+          ]
+        }
+      },
+      "wl:hp0": {
+        "add": {
+          "component_groups": [
+            "wl:hp0"
+          ]
+        }
+      },
+      "wl:hp1": {
+        "add": {
+          "component_groups": [
+            "wl:hp1"
+          ]
+        }
+      },
+      "wl:hp2": {
+        "add": {
+          "component_groups": [
+            "wl:hp2"
+          ]
+        }
+      },
+      "wl:hp3": {
+        "add": {
+          "component_groups": [
+            "wl:hp3"
+          ]
+        }
+      },
+      "wl:hp4": {
+        "add": {
+          "component_groups": [
+            "wl:hp4"
+          ]
+        }
+      },
+      "wl:hp5": {
+        "add": {
+          "component_groups": [
+            "wl:hp5"
+          ]
+        }
+      },
+      "wl:dmg0": {
+        "add": {
+          "component_groups": [
+            "wl:dmg0"
+          ]
+        }
+      },
+      "wl:dmg1": {
+        "add": {
+          "component_groups": [
+            "wl:dmg1"
+          ]
+        }
+      },
+      "wl:dmg2": {
+        "add": {
+          "component_groups": [
+            "wl:dmg2"
+          ]
+        }
+      },
+      "wl:dmg3": {
+        "add": {
+          "component_groups": [
+            "wl:dmg3"
+          ]
+        }
+      },
+      "wl:dmg4": {
+        "add": {
+          "component_groups": [
+            "wl:dmg4"
+          ]
+        }
+      },
+      "wl:dmg5": {
+        "add": {
+          "component_groups": [
+            "wl:dmg5"
+          ]
+        }
+      },
+      "wl:dmg6": {
+        "add": {
+          "component_groups": [
+            "wl:dmg6"
+          ]
+        }
+      },
+      "wl:dmg7": {
+        "add": {
+          "component_groups": [
+            "wl:dmg7"
+          ]
+        }
+      },
+      "wl:dmg8": {
+        "add": {
+          "component_groups": [
+            "wl:dmg8"
+          ]
+        }
+      },
+      "wl:dmg9": {
+        "add": {
+          "component_groups": [
+            "wl:dmg9"
+          ]
+        }
+      },
+      "wl:dmg10": {
+        "add": {
+          "component_groups": [
+            "wl:dmg10"
+          ]
+        }
+      },
+      "wl:dmg11": {
+        "add": {
+          "component_groups": [
+            "wl:dmg11"
+          ]
+        }
+      },
+      "wl:dmg12": {
+        "add": {
+          "component_groups": [
+            "wl:dmg12"
+          ]
+        }
+      },
+      "wl:dmg13": {
+        "add": {
+          "component_groups": [
+            "wl:dmg13"
+          ]
+        }
+      },
+      "wl:dmg14": {
+        "add": {
+          "component_groups": [
+            "wl:dmg14"
+          ]
+        }
+      },
+      "wl:dmg15": {
+        "add": {
+          "component_groups": [
+            "wl:dmg15"
+          ]
+        }
+      },
+      "wl:dmg16": {
+        "add": {
+          "component_groups": [
+            "wl:dmg16"
+          ]
+        }
+      }
+    }
+  }
+}

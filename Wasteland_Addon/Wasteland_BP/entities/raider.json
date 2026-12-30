@@ -84,6 +84,11 @@
                     "test": "is_family",
                     "subject": "other",
                     "value": "wl_hunter"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "wl_boss"
                   }
                 ]
               }
@@ -94,6 +99,9 @@
       },
       "minecraft:shooter": {
         "def": "wl:bullet"
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.0
       },
       "minecraft:behavior.hurt_by_target": {
         "priority": 1

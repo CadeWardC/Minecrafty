@@ -8,7 +8,7 @@ execute if score #m wl.v matches ..1 run function wl:ui/elec_bench/add_111_wires
 execute if items block ~ ~ ~ container.12 * run function wl:ui/back {c:12}
 execute if items block ~ ~ ~ container.21 * run function wl:ui/back {c:21}
 execute if items block ~ ~ ~ container.14 * run function wl:ui/back {c:14}
-execute if items block ~ ~ ~ container.1 * unless items block ~ ~ ~ container.1 minecraft:glass run function wl:ui/back {c:1}
+execute if items block ~ ~ ~ container.1 * unless items block ~ ~ ~ container.1 minecraft:stick run function wl:ui/back {c:1}
 execute store result score #m wl.v if items block ~ ~ ~ container.1 *
-execute if score #m wl.v matches ..1 run function wl:ui/elec_bench/add_111_extra
+execute if score #m wl.v matches ..7 run function wl:ui/elec_bench/add_111_extra
 execute if items block ~ ~ ~ container.23 * run function wl:ui/back {c:23}

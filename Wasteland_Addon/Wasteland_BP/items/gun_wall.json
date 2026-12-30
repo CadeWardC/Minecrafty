@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "wl:gun_wall",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "wl_gun_wall",
+      "minecraft:display_name": {
+        "value": "item.wl:gun_wall"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

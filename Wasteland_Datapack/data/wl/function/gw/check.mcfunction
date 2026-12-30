@@ -1,0 +1,15 @@
+execute if block ^-2 ^1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^-1 ^1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^0 ^1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^1 ^1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^2 ^1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^-2 ^0 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^-1 ^0 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^0 ^0 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^1 ^0 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^2 ^0 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^-2 ^-1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^-1 ^-1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^0 ^-1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^1 ^-1 ^-.4 #wl:walk_through run return run function wl:gw/gone
+execute if block ^2 ^-1 ^-.4 #wl:walk_through run return run function wl:gw/gone

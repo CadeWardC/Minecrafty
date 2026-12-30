@@ -1,9 +1,5 @@
 scoreboard players operation @s wl.made = #r wl.v
 item replace block ~ ~ ~ container.17 with minecraft:air
-execute if score #r wl.v matches 105 run function wl:ui/elec_bench/show_105
-execute if score #r wl.v matches -107 run function wl:ui/elec_bench/more_105
-execute if score #r wl.v matches 106 run function wl:ui/elec_bench/show_106
-execute if score #r wl.v matches -108 run function wl:ui/elec_bench/more_106
 execute if score #r wl.v matches 107 run function wl:ui/elec_bench/show_107
 execute if score #r wl.v matches -109 run function wl:ui/elec_bench/more_107
 execute if score #r wl.v matches 108 run function wl:ui/elec_bench/show_108
@@ -58,3 +54,11 @@ execute if score #r wl.v matches 132 run function wl:ui/elec_bench/show_132
 execute if score #r wl.v matches -134 run function wl:ui/elec_bench/more_132
 execute if score #r wl.v matches 133 run function wl:ui/elec_bench/show_133
 execute if score #r wl.v matches -135 run function wl:ui/elec_bench/more_133
+execute if score #r wl.v matches 134 run function wl:ui/elec_bench/show_134
+execute if score #r wl.v matches -136 run function wl:ui/elec_bench/more_134
+execute if score #r wl.v matches 135 run function wl:ui/elec_bench/show_135
+execute if score #r wl.v matches -137 run function wl:ui/elec_bench/more_135
+execute if score #r wl.v matches 136 run function wl:ui/elec_bench/show_136
+execute if score #r wl.v matches -138 run function wl:ui/elec_bench/more_136
+execute if score #r wl.v matches 137 run function wl:ui/elec_bench/show_137
+execute if score #r wl.v matches -139 run function wl:ui/elec_bench/more_137

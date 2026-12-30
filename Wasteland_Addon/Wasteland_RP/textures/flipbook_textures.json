@@ -1,0 +1,62 @@
+[
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_run",
+    "atlas_tile": "wl_belt_run",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_run_1",
+    "atlas_tile": "wl_belt_run_1",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_run_2",
+    "atlas_tile": "wl_belt_run_2",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_run_3",
+    "atlas_tile": "wl_belt_run_3",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_up",
+    "atlas_tile": "wl_belt_up",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_up_1",
+    "atlas_tile": "wl_belt_up_1",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_up_2",
+    "atlas_tile": "wl_belt_up_2",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_up_3",
+    "atlas_tile": "wl_belt_up_3",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_down",
+    "atlas_tile": "wl_belt_down",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_down_1",
+    "atlas_tile": "wl_belt_down_1",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_down_2",
+    "atlas_tile": "wl_belt_down_2",
+    "ticks_per_frame": 1
+  },
+  {
+    "flipbook_texture": "textures/blocks/wl/belt_down_3",
+    "atlas_tile": "wl_belt_down_3",
+    "ticks_per_frame": 1
+  }
+]

@@ -70,6 +70,25 @@
         }
       }
     },
+    "animation.wl_people.fight": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "-20 - math.sin(variable.attack_time * 180) * 80 + math.cos(query.modified_distance_moved * 38.17) * -30 * math.min(query.modified_move_speed, 1.0)",
+            0,
+            3
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * 40 * math.min(query.modified_move_speed, 1.0)",
+            0,
+            "-2 - math.sin(query.life_time * 90) * 2"
+          ]
+        }
+      }
+    },
     "animation.wl_people.sway": {
       "loop": true,
       "bones": {

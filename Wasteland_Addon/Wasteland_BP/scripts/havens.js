@@ -35,7 +35,7 @@ export function expel(e) {
   return true;
 }
 
-const PLACES = /(^wl:turret$)|door|bed$|bucket$|boat|minecart|sign$|flint_and_steel|fire_charge|_spawn_egg|painting|item_frame|seeds$|^wl:(bike|buggy|muscle|truck|van|armored|heli|chopper|plane|cargo)$/;
+const PLACES = /(^wl:turret$)|door|bed$|bucket$|boat|minecart|sign$|flint_and_steel|fire_charge|_spawn_egg|painting|item_frame|seeds$|^wl:(bike|buggy|muscle|truck|van|armored|miner|heli|chopper|plane|cargo)$/;
 const builds = id => PLACES.test(id) || !!attempt(() => BlockTypes.get(id));
 const OPENS = /^wl:\w*bench$|barrel|chest|crafting_table|furnace|door|gate|button|lever/;
 const boss = p => p.getGameMode() === GameMode.Creative;

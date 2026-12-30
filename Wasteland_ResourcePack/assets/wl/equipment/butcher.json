@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wl:butcher"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wl:butcher"
+      }
+    ]
+  }
+}

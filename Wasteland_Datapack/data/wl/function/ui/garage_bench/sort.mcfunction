@@ -14,4 +14,5 @@ $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"acid"}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"turret"}] run return run function wl:ui/garage_bench/in_turret {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) minecraft:gunpowder run return run function wl:ui/garage_bench/in_gunpowder {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"circuit"}] run return run function wl:ui/garage_bench/in_circuit {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"titanium"}] run return run function wl:ui/garage_bench/in_titanium {c:$(c)}
 $function wl:ui/back {c:$(c)}

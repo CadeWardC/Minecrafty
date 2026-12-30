@@ -11,6 +11,7 @@ execute if entity @s[tag=wl.k_muscle] run function wl:car/put_muscle
 execute if entity @s[tag=wl.k_truck] run function wl:car/put_truck
 execute if entity @s[tag=wl.k_van] run function wl:car/put_van
 execute if entity @s[tag=wl.k_armored] run function wl:car/put_armored
+execute if entity @s[tag=wl.k_miner] run function wl:car/put_miner
 execute if entity @s[tag=wl.k_ebike] run function wl:car/put_ebike
 execute if entity @s[tag=wl.k_ecar] run function wl:car/put_ecar
 execute if entity @s[tag=wl.k_heli] run function wl:car/put_heli

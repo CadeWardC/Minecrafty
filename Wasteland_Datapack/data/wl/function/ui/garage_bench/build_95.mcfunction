@@ -1,5 +1,5 @@
 execute store result score #n_engine wl.v if items block ~ ~ ~ container.10 *[minecraft:custom_data~{wl:"engine"}]
-execute unless score #n_engine wl.v matches 1.. run return 0
+execute unless score #n_engine wl.v matches 2.. run return 0
 execute store result score #n_gearbox wl.v if items block ~ ~ ~ container.11 *[minecraft:custom_data~{wl:"gearbox"}]
 execute unless score #n_gearbox wl.v matches 1.. run return 0
 execute store result score #n_chassis wl.v if items block ~ ~ ~ container.12 *[minecraft:custom_data~{wl:"chassis"}]
@@ -11,13 +11,13 @@ execute unless score #n_wheels wl.v matches 4.. run return 0
 execute store result score #n_suspension wl.v if items block ~ ~ ~ container.19 *[minecraft:custom_data~{wl:"suspension"}]
 execute unless score #n_suspension wl.v matches 1.. run return 0
 execute store result score #n_body wl.v if items block ~ ~ ~ container.3 *[minecraft:custom_data~{wl:"steel"}]
-execute unless score #n_body wl.v matches 12.. run return 0
-execute store result score #n_extra wl.v if items block ~ ~ ~ container.5 minecraft:glass
+execute unless score #n_body wl.v matches 8.. run return 0
+execute store result score #n_extra wl.v if items block ~ ~ ~ container.5 *[minecraft:custom_data~{wl:"scrap"}]
 execute unless score #n_extra wl.v matches 4.. run return 0
 execute as @a[tag=wl.took,limit=1] run function wl:ui/garage_bench/give_95
 execute if score #lucky wl.v matches 1 run return 0
 scoreboard players set @s wl.want -1
-scoreboard players remove #n_engine wl.v 1
+scoreboard players remove #n_engine wl.v 2
 scoreboard players operation #n wl.v = #n_engine wl.v
 execute if score #n wl.v matches ..0 run item replace block ~ ~ ~ container.10 with minecraft:air
 execute if score #n wl.v matches 1.. run function wl:ui/count {c:10}
@@ -41,7 +41,7 @@ scoreboard players remove #n_suspension wl.v 1
 scoreboard players operation #n wl.v = #n_suspension wl.v
 execute if score #n wl.v matches ..0 run item replace block ~ ~ ~ container.19 with minecraft:air
 execute if score #n wl.v matches 1.. run function wl:ui/count {c:19}
-scoreboard players remove #n_body wl.v 12
+scoreboard players remove #n_body wl.v 8
 scoreboard players operation #n wl.v = #n_body wl.v
 execute if score #n wl.v matches ..0 run item replace block ~ ~ ~ container.3 with minecraft:air
 execute if score #n wl.v matches 1.. run function wl:ui/count {c:3}

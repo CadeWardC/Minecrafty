@@ -34,4 +34,7 @@ execute if entity @s[tag=wl.d_radio] run function wl:dev/look_radio
 execute if entity @s[tag=wl.d_camera] run function wl:dev/look_camera
 execute if entity @s[tag=wl.d_monitor] run function wl:dev/look_monitor
 execute if entity @s[tag=wl.d_oil_pump] run function wl:dev/look_oil_pump
+execute if entity @s[tag=wl.d_altar] run function wl:dev/look_altar
+execute if entity @s[tag=wl.d_conveyor] run function wl:dev/look_conveyor
+execute if entity @s[tag=wl.d_elevator] run function wl:dev/look_elevator
 execute if entity @s[tag=wl.d_keypad] run function wl:dev/look_keypad

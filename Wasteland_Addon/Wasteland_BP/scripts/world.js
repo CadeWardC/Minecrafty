@@ -1,12 +1,13 @@
 // The wasteland: containers fill once, when somebody comes near, zombies and cars wait in the ruins, bandages heal
 import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecraft/server";
-import { CAR_RULES, GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
+import { CAR_RULES, FOES, GUNS, MEDS, SKILL_RULES, WORLD } from "./config.js";
 import { makeGun } from "./guns.js";
 import { gain, heal } from "./skills.js";
 import { wreck } from "./cars.js";
 import { settle } from "./havens.js";
 import { holdOut } from "./survivors.js";
 import { contaminate } from "./nuclear.js";
+import { claim, learnSpots } from "./places.js";
 import { oldRig } from "./power.js";
 import { MADE, randomKind, room } from "./undead.js";
 
@@ -60,9 +61,14 @@ function stock() {
 }
 const paid = (p, l) => { if (fresh.delete(key(l))) gain(p, "scavenging", SKILL_RULES.xp.loot); };
 
+const spotName = b => WORLD.spots[b.permutation.getState("wl:kind") + 16 * (b.permutation.getState("wl:more") ?? 0)];
+learnSpots(spotName);
 export const spotComponent = {
   onTick({ block }) {
-    const dim = block.dimension, at = block.bottomCenter();
+    if (block.typeId !== "wl:spot") return;                                                // turned into something else earlier in this same tick, like the door of a tower
+    const dim = block.dimension, at = block.bottomCenter(), own = spotName(block);
+    if (FOES.holders.includes(own)) { if (dim.getPlayers({ location: at, maxDistance: 60, closest: 1 }).length) claim(own, block); return; }
+    if (FOES.posts.includes(own)) return;                                                  // the place it belongs to collects it
     if (!dim.getPlayers({ location: at, maxDistance: NEAR, closest: 1 }).length) return;
     let what = WORLD.spots[block.permutation.getState("wl:kind") + 16 * (block.permutation.getState("wl:more") ?? 0)], rare = false;
     if (WORLD.lucky[what]) { const [find, chance, other] = WORLD.lucky[what]; rare = Math.random() * 100 < chance; what = rare ? find : other; }      // a rare find, or what stands there otherwise
