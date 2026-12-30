@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "wl:block/plate",
+    "plate": "wl:block/plate"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2.5,
+        2.5
+      ],
+      "to": [
+        0.8,
+        13.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11.0
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            11.0,
+            11.0
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            11.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11.0
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11.0
+          ]
+        }
+      }
+    }
+  ]
+}

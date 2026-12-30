@@ -1,4 +1,5 @@
 execute if block ~ ~.5 ~ minecraft:jukebox run function wl:bench/older
+execute unless entity @s[tag=wl.b] if block ~ ~.5 ~ minecraft:barrel[open=true] run return run function wl:bench/retire
 execute if entity @s[tag=wl.b_workbench] run return run execute unless block ~ ~.5 ~ minecraft:crafting_table run function wl:bench/broken
 execute unless block ~ ~.5 ~ minecraft:barrel run return run function wl:bench/broken
 execute if block ~ ~.5 ~ minecraft:barrel[open=false] unless entity @s[tag=wl.open] run return 0

@@ -45,11 +45,11 @@ DEVICES = {
     "spikes":          dict(name="Spike Trap", hp=120, floor=True, java="gray_carpet", tip="Hurts zombies that walk over it"),
     "wire":            dict(name="Barbed Wire", hp=160, floor=True, java="gray_carpet", tip="Slows and cuts zombies. Nothing they do can break it"),
     "mine":            dict(name="Land Mine", hp=1, floor=True, java="gray_carpet", tip="Blows up once under a zombie. Leaves blocks alone"),
-    "turret":          dict(name="Auto Turret", hp=100, floor=False, java="barrel", tip="Shoots zombies. Open it and put in Pistol Ammo"),
+    "turret":          dict(name="Auto Turret", hp=100, floor=False, java="barrel", tip="Shoots zombies. Needs 20 W: run a cable to it. Open it and put in Pistol Ammo"),
 }
 DEVICES.update(P.MACHINES)              # generators, lamps and so on
 TRAP = dict(spikes=4, wire=1, mine=30)
-TURRET = dict(damage=4, range=16)
+TURRET = dict(damage=6, range=24)                 # four shots a second. Only with power, see power.py
 
 # ---------------------------------------------------------------- skins, classic 64x32 layout (also what Java armour uses)
 PARTS = dict(head=(0, 0, 8, 8, 8), body=(16, 16, 8, 12, 4), arm=(40, 16, 4, 12, 4), leg=(0, 16, 4, 12, 4))   # corner, width, height, depth

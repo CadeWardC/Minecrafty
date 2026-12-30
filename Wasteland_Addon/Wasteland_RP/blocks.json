@@ -135,6 +135,15 @@
   "wl:elevator": {
     "sound": "metal"
   },
+  "wl:sorter": {
+    "sound": "metal"
+  },
+  "wl:sorter_pro": {
+    "sound": "metal"
+  },
+  "wl:unloader": {
+    "sound": "metal"
+  },
   "wl:keypad": {
     "sound": "metal"
   },

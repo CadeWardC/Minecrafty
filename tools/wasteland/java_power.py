@@ -40,6 +40,8 @@ def build(B):
     execute if score #pw {V} matches 13 run function wl:oil/rock
     """)
     fn("power/look", f"""
+    # those from before 0.15 shot without power
+    execute as @e[type=minecraft:item_display,tag=wl.d_turret,tag=!wl.told,tag=!wl.on] at @s run function wl:power/turret_off
     # turrets count too, or nobody could connect the first one
     execute store result score #machines {V} if entity @e[type=minecraft:item_display,tag=wl.dev,tag=!wl.d_spikes,tag=!wl.d_wire,tag=!wl.d_mine,tag=!wl.d_barricade_wood,tag=!wl.d_barricade_steel]
     execute store result score #m {V} if entity {M}]
@@ -82,7 +84,11 @@ def build(B):
     execute if entity @s[tag=wl.belt] {held('cable')} run return run {bar("It needs no power", "yellow")}
     execute {held('cable')} run return run function wl:power/cable
     execute if entity @s[tag=wl.d_turret] run return 0
+    # a Repair Kit can be sorted too, when there is nothing to repair
+    {lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] if score @s wl.hp matches {MACHINES[k]['hp']}.. run return run function wl:sort/tap", P.SORTS)}
     execute {held('repair_kit')} run return run function wl:power/repair
+    execute if entity @s[tag=wl.sorts] run return run function wl:sort/tap
+    execute if entity @s[tag=wl.d_unloader] run return run function wl:sort/turn
     execute if entity @s[tag=wl.d_pole] {held('zip_line')} run return run function wl:zip/tap
     execute if entity @s[tag=wl.d_pole] if entity @e[type=minecraft:marker,tag=wl.ze,distance=..0.4] unless items entity {WHO} weapon.mainhand * run return run function wl:zip/ride
     execute if entity @s[tag=wl.d_pole] {held('pole')} run return run function wl:power/stack_pole
@@ -159,7 +165,11 @@ def build(B):
     # on and off is one tag: it runs, has power or holds a charge. The look follows
     looks = lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] run function wl:dev/look_{k}", MACHINES)
     for state, was in (("on", "!"), ("off", "")):
-        fn(f"power/{state}", f"execute unless entity @s[tag={was}wl.on] run return 0\n" + (f"execute if entity @s[tag=wl.d_oil_pump] unless score @s wl.mode matches 1 run return 0\n" if state == "on" else "") + (f"execute if entity @s[tag=wl.d_gas_pump] at @s if entity {M},tag=wl.d_grid,tag=wl.on,distance=..{X.GRID['range']}] run return 0\n" if state == "off" else "") + f"tag @s {'add' if state == 'on' else 'remove'} wl.on\n" + lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] at @s run setblock ~ ~ ~ minecraft:waxed_copper_bulb[lit={'true' if state == 'on' else 'false'}]\nexecute if entity @s[tag=wl.d_{k}] run data modify entity @s brightness set value {{sky:15,block:{15 if state == 'on' else 6}}}", ("lamp", "spotlight")) + "\n" + looks)
+        fn(f"power/{state}", f"execute unless entity @s[tag={was}wl.on] run return 0\nexecute if entity @s[tag=wl.d_turret] at @s run function wl:power/turret_{state}\n" + (f"execute if entity @s[tag=wl.d_oil_pump] unless score @s wl.mode matches 1 run return 0\n" if state == "on" else "") + (f"execute if entity @s[tag=wl.d_gas_pump] at @s if entity {M},tag=wl.d_grid,tag=wl.on,distance=..{X.GRID['range']}] run return 0\n" if state == "off" else "") + f"tag @s {'add' if state == 'on' else 'remove'} wl.on\n" + lines(lambda k: f"execute if entity @s[tag=wl.d_{k}] at @s run setblock ~ ~ ~ minecraft:waxed_copper_bulb[lit={'true' if state == 'on' else 'false'}]\nexecute if entity @s[tag=wl.d_{k}] run data modify entity @s brightness set value {{sky:15,block:{15 if state == 'on' else 6}}}", ("lamp", "spotlight")) + "\n" + looks)
+
+    # a turret says it on its barrel, and hangs its guns while it has no power
+    for state, text in (("on", "Auto Turret: has power, uses Pistol Ammo"), ("off", "Auto Turret: NO POWER, needs 20 W")):
+        fn(f"power/turret_{state}", f"tag @s add wl.told\nexecute if block ~ ~ ~ minecraft:barrel run data modify block ~ ~ ~ CustomName set value {T(text, 'dark_red' if state == 'off' else 'black')}\n" + f"execute as @e[type=minecraft:item_display,tag=wl.head,tag=!wl.shell,distance=..1.1,limit=1,sort=nearest] at @s run rotate @s ~ {30 if state == 'off' else 0}")
 
     # ------------------------------------------------------------ a new machine, and one that is gone
     for k, d in MACHINES.items():
@@ -175,7 +185,7 @@ def build(B):
         scoreboard players add #machines {V} 1
         summon minecraft:interaction ~ ~-.51 ~ {{width:{q['box'][0]}f,height:{q['box'][1]}f,response:true,Tags:["wl.tap"]}}
         """ + (f"function wl:power/face_{turn}\n" if turn else "") + ("tag @s add wl.on\n" if k in ("switch", "pole") else "") + ("execute positioned ~ ~-1 ~ as @e[type=minecraft:item_display,tag=wl.d_fence,distance=..0.4] run tag @s add wl.under\nexecute if entity @e[type=minecraft:item_display,tag=wl.under,distance=..2] run data modify entity @s Rotation set from entity @e[type=minecraft:item_display,tag=wl.under,distance=..2,limit=1] Rotation\ntag @e[type=minecraft:item_display,tag=wl.under,distance=..2] remove wl.under\n" if k == "fence" else "")
-          + ("data modify entity @s brightness set value {sky:15,block:6}\n" if k in ("lamp", "spotlight") else "data modify entity @s brightness set value {sky:15,block:4}\n" if k in ("oil_pump", "grid") else "data modify entity @s brightness set value {sky:0,block:11}\n" if d["java"] == "bedrock" else "") + "".join(f"scoreboard players set @s wl.{o} 0\n" for o in ("mode", "job", "many", "busy", "hold")) + (f"execute store result score @s wl.tank run random value {P.PUMP['start'][0]}..{P.PUMP['start'][1]}\nscoreboard players set #k {V} {P.CAN}\nscoreboard players operation @s wl.tank *= #k {V}\n" + "" if k == "gas_pump" else "") + "".join(f"execute if block {q} minecraft:{X.BACK[k]} run rotate @s {r} 0\n" for q, r in (("~ ~ ~1", 180), ("~ ~ ~-1", 0), ("~1 ~ ~", 90), ("~-1 ~ ~", 270)) if k in X.BACK) + ("function wl:bunker/keypad\n" if k == "keypad" else "") + ("function wl:oil/new\n" if k == "oil_pump" else "") + ("function wl:belt/new\n" if k in P.BELTS else "") + f"function wl:dev/look_{k}")
+          + ("data modify entity @s brightness set value {sky:15,block:6}\n" if k in ("lamp", "spotlight") else "data modify entity @s brightness set value {sky:15,block:4}\n" if k in ("oil_pump", "grid") else "data modify entity @s brightness set value {sky:0,block:11}\n" if d["java"] == "bedrock" else "") + "".join(f"scoreboard players set @s wl.{o} 0\n" for o in ("mode", "job", "many", "busy", "hold")) + (f"execute store result score @s wl.tank run random value {P.PUMP['start'][0]}..{P.PUMP['start'][1]}\nscoreboard players set #k {V} {P.CAN}\nscoreboard players operation @s wl.tank *= #k {V}\n" + "" if k == "gas_pump" else "") + "".join(f"execute if block {q} minecraft:{X.BACK[k]} run rotate @s {r} 0\n" for q, r in (("~ ~ ~1", 180), ("~ ~ ~-1", 0), ("~1 ~ ~", 90), ("~-1 ~ ~", 270)) if k in X.BACK) + ("function wl:bunker/keypad\n" if k == "keypad" else "") + ("function wl:oil/new\n" if k == "oil_pump" else "") + ("function wl:belt/new\n" if k in P.BELTS else "") + ("function wl:sort/new\n" if k in P.SORTS else "function wl:sort/new_feed\n" if k in P.FEEDS else "") + f"function wl:dev/look_{k}")
     for turn in (2, 4):
         fn(f"power/face_{turn}", f"""
         scoreboard players set #rot {V} 0
@@ -195,6 +205,7 @@ def build(B):
     execute if score @s wl.tank matches {P.CAN}.. if entity @s[tag=!wl.d_treadmill,tag=!wl.d_gas_pump,tag=!wl.d_oil_pump,tag=!wl.d_reactor] run function wl:power/cans
     execute if entity @s[tag=wl.d_oil_pump] run function wl:oil/gone
     execute if entity @s[tag=wl.d_reactor] run function wl:reactor/gone
+    execute if entity @s[tag=wl.sorts] run function wl:sort/gone
     execute if entity @s[tag=wl.d_treadmill] run function wl:power/free
     execute if score @s wl.many matches 1.. run function wl:power/spill
     scoreboard players set #dirty {V} 1
@@ -465,7 +476,9 @@ def build(B):
     scoreboard players operation #min {V} /= #60 {V}
     scoreboard players operation #full {V} = #store {V}
     execute if score #banks {V} matches 1.. run scoreboard players operation #full {V} /= #banks {V}
+    # rounded up: 0% is really empty
     scoreboard players set #k {V} {P.BANK // 100}
+    scoreboard players add #full {V} {P.BANK // 100 - 1}
     scoreboard players operation #full {V} /= #k {V}
     scoreboard players set #dark {V} 0
     execute if score #make {V} < #use {V} run scoreboard players set #dark {V} 1
@@ -864,5 +877,6 @@ def build(B):
     for k, im in P.textures().items(): w(RP, f"assets/wl/textures/block/{k}.png", im)
     for k in MACHINES:
         for i in range(4): put(f"{k}_on" + (f"_{i}" if i else ""), model(P.machine(k, True), i))
+    import java_sort; java_sort.build(B)
     put("cable_line", model(P.CABLE))
     for k, l in P.JACKS.items(): put(f"oil_{k}", model([([q / size + 8 for q in a], [q / size + 8 for q in b], t) for a, b, t in l]))

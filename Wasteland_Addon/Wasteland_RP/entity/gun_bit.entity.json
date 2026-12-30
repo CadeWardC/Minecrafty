@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wl:gun_bit",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/items/wl/barrel",
+        "t0": "textures/items/wl/barrel",
+        "t1": "textures/items/wl/rifled_barrel",
+        "t2": "textures/items/wl/bolt",
+        "t3": "textures/items/wl/receiver",
+        "t4": "textures/items/wl/magazine",
+        "t5": "textures/items/wl/trigger",
+        "t6": "textures/items/wl/stock",
+        "t7": "textures/items/wl/steel",
+        "t8": "textures/items/wl/scrap",
+        "t9": "textures/items/wl/pistol",
+        "t10": "textures/items/wl/magnum",
+        "t11": "textures/items/wl/smg",
+        "t12": "textures/items/wl/pump",
+        "t13": "textures/items/wl/auto_shotgun",
+        "t14": "textures/items/wl/rifle",
+        "t15": "textures/items/wl/hunting",
+        "t16": "textures/items/wl/lmg",
+        "t17": "textures/entity/wl/gun_hammer"
+      },
+      "geometry": {
+        "default": "geometry.wl_gun_bit"
+      },
+      "animations": {
+        "be": "animation.wl_gun_bit.be"
+      },
+      "scripts": {
+        "animate": [
+          "be"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.wl_gun_bit"
+      ]
+    }
+  }
+}

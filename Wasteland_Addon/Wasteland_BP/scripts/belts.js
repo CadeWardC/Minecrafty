@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { POWER } from "./config.js";
 import { network } from "./power.js";
+import { waits } from "./sort.js";
 import { take, wall } from "./util.js";
 
 // Conveyors carry what stands on them, elevators what stands in them. They need no power.
@@ -11,6 +12,7 @@ const attempt = (f, fallback) => { try { return f(); } catch { return fallback; 
 const key = (dim, x, y, z) => `${dim},${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`;
 const riding = new Map();     // player id -> 1 up, 2 down, 3 out
 const ways = new Map();       // belt -> which way it faces, looked up again every second
+const still = new Map();      // items that stand on a belt -> where, and when they were last seen
 let dims = new Set();
 
 const blockOf = n => attempt(() => world.getDimension(n.dim).getBlock(n.at));
@@ -26,7 +28,18 @@ function ride(e, n) {
     // the ground slows them down, so a push has to be repeated. Nobody goes much faster than the belt from it
     const v = e.getVelocity(), now = v.x * dx + v.z * dz;
     if (now < B.speed * 2.2) e.applyImpulse({ x: dx * B.push, y: 0, z: dz * B.push });
-  } else send(e, dx * B.speed + (dx ? 0 : middle(l.x) * 0.3), 0, dz * B.speed + (dz ? 0 : middle(l.z) * 0.3));
+  } else if (queued(e, dx, dz)) send(e, dx ? 0 : middle(l.x) * 0.3, 0, dz ? 0 : middle(l.z) * 0.3);
+  else send(e, dx * B.speed + (dx ? 0 : middle(l.x) * 0.3), 0, dz * B.speed + (dz ? 0 : middle(l.z) * 0.3));
+}
+/** Nothing gets on at the end: what comes next waits behind it. True for what has to wait, but not for the first one. */
+function queued(e, dx, dz) {
+  const l = e.location, end = !free(e, dx, dz, 0.1) && wall(e.dimension, { x: l.x, y: l.y + 0.1, z: l.z }, { x: dx, y: 0, z: dz }, 0.3);
+  if (end) { still.set(e.id, { ...l, dim: e.dimension.id, tick: system.currentTick }); waits(e); return false; }
+  const x = l.x + dx * 0.35, z = l.z + dz * 0.35;
+  for (const [id, s] of still) if (id !== e.id && s.dim === e.dimension.id && Math.abs(s.y - l.y) < 0.4 && Math.hypot(s.x - x, s.z - z) < 0.25) {
+    still.set(e.id, { ...l, dim: e.dimension.id, tick: system.currentTick }); waits(e); return true;
+  }
+  return false;
 }
 function lift(e, n, nodes) {
   const [dx, dz] = way(n), l = e.location, me = e.typeId === "minecraft:player", item = e.typeId === "minecraft:item", at = n.at, y = l.y - Math.floor(l.y);
@@ -63,6 +76,7 @@ function step() {
       if (n?.k === "conveyor") { if (l.y - n.at.y > 0.3) ride(e, n); } else if (n?.k === "elevator") lift(e, n, nodes);
     });
   }
+  for (const [id, s] of still) if (system.currentTick - s.tick > 1) still.delete(id);
   for (const [id, r] of riding) if (r.tick !== system.currentTick) {
     riding.delete(id);
     const p = world.getAllPlayers().find(q => q.id === id);

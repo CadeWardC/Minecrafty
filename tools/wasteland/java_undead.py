@@ -511,8 +511,8 @@ def build(B):
         ground = f"execute if block ~ ~-1 ~ #minecraft:replaceable run return run {fall(k)}\n" if d["floor"] else ""
         model = f'summon minecraft:item_display ~ ~.5 ~ {{Tags:["wl.dev","wl.d_{k}","wl.new"],item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{k}"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,{".004" if d["floor"] else "0"}f,0f],scale:[1.004f,1.004f,1.004f]}}}}'
         if k == "turret": model = model.replace("wl:turret", "wl:empty")          # light can't reach inside a barrel, so its casing is a model of its own, hung from above
-        fn(f"dev/put_{k}", f"execute unless block ~ ~ ~ #minecraft:replaceable run return run {fall(k)}\nexecute if block ~ ~ ~ minecraft:light positioned ~ ~.5 ~ if entity @e[type=minecraft:item_display,tag=wl.dev,distance=..0.4] run return run {fall(k)}\n{ground}setblock ~ ~ ~ minecraft:{d['java']}" + ('{CustomName:"Auto Turret: put in Pistol Ammo"}' if k == "turret" else "") + f"\n{model}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.hp {d['hp']}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.pw 0\n" + (f"execute as @e[type=minecraft:item_display,tag=wl.new,distance=..1] at @s run function wl:power/new_{k}\n" if "power" in d else "") + "tag @e[type=minecraft:item_display,tag=wl.new,distance=..1] remove wl.new\n"
-            + ('summon minecraft:item_display ~ ~1.5 ~ {Tags:["wl.head"],teleport_duration:3,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret_head"}},item_display:"none"}\nsummon minecraft:item_display ~ ~1.05 ~ {Tags:["wl.head","wl.shell"],item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.55f,0f],scale:[1.004f,1.004f,1.004f]}}\n' if k == "turret" else "") + "playsound minecraft:block.anvil.place block @a ~ ~ ~ .4 1.6")
+        fn(f"dev/put_{k}", f"execute unless block ~ ~ ~ #minecraft:replaceable run return run {fall(k)}\nexecute if block ~ ~ ~ minecraft:light positioned ~ ~.5 ~ if entity @e[type=minecraft:item_display,tag=wl.dev,distance=..0.4] run return run {fall(k)}\n{ground}setblock ~ ~ ~ minecraft:{d['java']}" + ('{CustomName:"Auto Turret: NO POWER, needs 20 W"}' if k == "turret" else "") + f"\n{model}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.hp {d['hp']}\nscoreboard players set @e[type=minecraft:item_display,tag=wl.new,distance=..1] wl.pw 0\n" + (f"execute as @e[type=minecraft:item_display,tag=wl.new,distance=..1] at @s run function wl:power/new_{k}\n" if "power" in d else "") + "tag @e[type=minecraft:item_display,tag=wl.new,distance=..1] remove wl.new\n"
+            + ('title @p[distance=..8] actionbar ' + T("It needs power: run a cable to it. Then open it and put Pistol Ammo in", "yellow") + '\nsummon minecraft:item_display ~ ~1.5 ~ {Rotation:[0f,30f],Tags:["wl.head"],teleport_duration:3,item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret_head"}},item_display:"none"}\nsummon minecraft:item_display ~ ~1.05 ~ {Tags:["wl.head","wl.shell"],item:{id:"minecraft:music_disc_5",count:1,components:{"minecraft:item_model":"wl:turret"}},item_display:"none",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.55f,0f],scale:[1.004f,1.004f,1.004f]}}\n' if k == "turret" else "") + "playsound minecraft:block.anvil.place block @a ~ ~ ~ .4 1.6")
     fn("dev/tick", "\n".join(f"execute if entity @s[tag=wl.d_{k}] unless block ~ ~ ~ minecraft:{d['java']} {'unless block ~ ~ ~ minecraft:light ' if k == 'gate' else ''}run return run function wl:dev/mined_{k}" for k, d in DEVICES.items()) + "\nscoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1\nexecute if score @s wl.pw matches 1.. run return 0\n" + "\n".join(f"execute if entity @s[tag=wl.d_{k}] run function wl:dev/{k}" for k in ("spikes", "wire", "mine", "turret", "treadmill", "fence", "spotlight")))
     clean = lambda k, d: f'kill @e[type=minecraft:item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:{d["java"]}"}}}}]\n' + ("execute positioned ~ ~.8 ~ run kill @e[type=minecraft:item_display,tag=wl.head,distance=..0.4]\n" if k == "turret" else "")
     for k, d in DEVICES.items():
@@ -550,30 +550,30 @@ def build(B):
     execute as @a[distance=..2.5,{ALIVE}] run damage @s {BLAST['far']} wl:blast
     function wl:dev/gone_mine
     """)
-    # turret: takes one Pistol Ammo out of its barrel per shot
+    # turret: takes one Pistol Ammo out of its barrel per shot, and does nothing without power
     ammo = pred("ammo_pistol")
-    for name, X, rest in (("turret", TURRET, 2), ("strong", P.BOOST, 1)): fn(f"dev/{name}", f"""
-    {"execute if entity @s[tag=wl.on] run return run function wl:dev/strong" if name == "turret" else ""}
+    fn("dev/turret", f"""
+    execute unless entity @s[tag=wl.on] run return 0
     execute unless items block ~ ~ ~ container.* {ammo} run return 0
     scoreboard players set #shot {V} 0
-    execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.tread,distance=..{X['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_{name}
+    execute positioned ~ ~.85 ~ as @e[type=#wl:hostile,tag=!wl.pet,tag=!wl.tread,distance=..{TURRET['range']},sort=nearest,limit=6] facing entity @s eyes run function wl:dev/aim_turret
     execute if score #shot {V} matches 0 run return 0
-    scoreboard players set @s wl.pw {rest}
+    scoreboard players set @s wl.pw 1
     function wl:dev/take_round
     execute as @e[type=minecraft:item_display,tag=wl.head,tag=!wl.shell,distance=..1.1,limit=1,sort=nearest] at @s run rotate @s facing entity @e[tag=wl.tgt,limit=1] eyes
     execute positioned ~ ~.85 ~ facing entity @e[tag=wl.tgt,limit=1] eyes run particle minecraft:smoke ^ ^ ^1 .03 .03 .03 .01 3
     playsound wl:turret block @a ~ ~ ~ 2
     execute as @e[tag=wl.tgt,limit=1] at @s run particle minecraft:damage_indicator ~ ~1.2 ~ .1 .1 .1 .1 2
-    damage @e[tag=wl.tgt,limit=1] {X['damage']} wl:bullet
+    damage @e[tag=wl.tgt,limit=1] {TURRET['damage']} wl:bullet
     tag @e[tag=wl.tgt] remove wl.tgt
     """)
-    for name, X in (("turret", TURRET), ("strong", P.BOOST)): fn(f"dev/aim_{name}", f"""
+    fn("dev/aim_turret", f"""
     execute if score #shot {V} matches 1 run return 0
     execute unless data entity @s {{DeathTime:0s}} run return 0
     scoreboard players set #blocked {V} 0
     execute if entity @s[tag=wl.riot] run function wl:mob/shield_gun
     execute if score #blocked {V} matches 1 run return 0
-    scoreboard players set #left {V} {X['range'] * 2 + 2}
+    scoreboard players set #left {V} {TURRET['range'] * 2 + 2}
     function wl:dev/los
     """)
     fn("dev/los", f"""

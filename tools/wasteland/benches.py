@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 # key -> name, tooltip, menu color, its tabs. The Workbench comes out of a crafting table, the others out of the Workbench
 BENCHES = {
     "workbench":    dict(name="Workbench", tip="A crafting table for parts, ammo, armor and defenses", color="gold", tabs=["Benches", "Armor", "Defenses", "Salvage", "Gun Parts", "Ammo", "Scopes", "Accessories", "Vehicle Parts", "Aircraft Parts", "Electric Parts"]),
-    "gun_bench":    dict(name="Gunsmithing Bench", tip="Puts guns together out of parts", color="gold", tabs=["Guns"]),
+    "gun_bench":    dict(name="Gunsmithing Wall", tip="Goes on a wall 4 blocks wide and 2 high", color="gold", tabs=["Guns"]),
     "attach_bench": dict(name="Attachment Bench", tip="Fits scopes and accessories to your gun", color="light_purple", tabs=[]),
     "garage_bench": dict(name="Garage Bench", tip="Puts cars, bikes and upgrades together", color="aqua", tabs=["Vehicles", "Car Upgrades"]),
     "air_bench":    dict(name="Aircraft Bench", tip="Puts planes and helicopters together", color="yellow", tabs=["Aircraft"]),

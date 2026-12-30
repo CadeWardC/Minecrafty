@@ -413,7 +413,7 @@ def build(B):
     tag @s remove wl.hunted
     """)
     fn("gun/heard", f"$execute as @e[type=#wl:diggers,tag=wl.z,tag=!wl.asleep,distance=..$(r),scores={{wl.chase=..0}},limit={HEARD['most']},sort=nearest] at @s run function wl:horde/hunt")
-    fn("gun/recoil", "$rotate @s ~$(y) ~$(p)")
+    fn("gun/recoil", "$rotate @s ~$(y) ~$(p)\nexecute if score @s wl.slw matches 1 run function wl:gun/slow_kick")
     fn("gun/pellet", f"""
     # two dice each way, so most bullets land near the middle
     execute store result score #ry {V} run random value -50..50

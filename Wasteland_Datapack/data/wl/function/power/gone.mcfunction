@@ -6,6 +6,7 @@ execute as @e[type=minecraft:marker,tag=wl.ze,distance=..0.4] run function wl:zi
 execute if score @s wl.tank matches 600.. if entity @s[tag=!wl.d_treadmill,tag=!wl.d_gas_pump,tag=!wl.d_oil_pump,tag=!wl.d_reactor] run function wl:power/cans
 execute if entity @s[tag=wl.d_oil_pump] run function wl:oil/gone
 execute if entity @s[tag=wl.d_reactor] run function wl:reactor/gone
+execute if entity @s[tag=wl.sorts] run function wl:sort/gone
 execute if entity @s[tag=wl.d_treadmill] run function wl:power/free
 execute if score @s wl.many matches 1.. run function wl:power/spill
 scoreboard players set #dirty wl.v 1

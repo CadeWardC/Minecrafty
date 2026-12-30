@@ -4,7 +4,7 @@
     "description": {
       "identifier": "wl:gun_bench",
       "menu_category": {
-        "category": "items"
+        "category": "none"
       },
       "traits": {
         "minecraft:placement_direction": {
@@ -16,6 +16,7 @@
       }
     },
     "components": {
+      "minecraft:loot": "loot_tables/wl/old_bench.json",
       "minecraft:display_name": "tile.wl:gun_bench.name",
       "minecraft:geometry": "geometry.wl_gun_bench",
       "minecraft:material_instances": {

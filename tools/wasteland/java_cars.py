@@ -841,7 +841,7 @@ def build(B):
     execute if score #sat {V} matches 1 run function wl:car/zoom
     """)
     # the view from behind starts outside of the body
-    fn("car/zoom", f"attribute @a[tag=wl.who,limit=1] minecraft:camera_distance modifier remove wl:ride\n" + lines(lambda k: f"execute if entity @e[type=minecraft:pig,{ME},tag=wl.t_{k},distance=..8] run attribute @a[tag=wl.who,limit=1] minecraft:camera_distance modifier add wl:ride {CARS[k]['zoom']} add_value", [k for k in CARS if "zoom" in CARS[k]]))
+    fn("car/zoom", f"attribute @a[tag=wl.who,limit=1] minecraft:camera_distance modifier remove wl:ride\n" + lines(lambda k: f"execute if entity @e[type=minecraft:pig,{ME},tag=wl.t_{k},distance=..8] run attribute @a[tag=wl.who,limit=1] minecraft:camera_distance modifier add wl:ride {CARS[k]['zoom']} add_value", CARS))
     fn("car/hint", f"""
     execute if entity @e[type=minecraft:pig,{ME},tag=wl.heli,distance=..8] run return run title @a[tag=wl.who] actionbar {T("Space up, Ctrl down, W to fly where you look, S back, sneak to jump out", "yellow")}
     execute if entity @e[type=minecraft:pig,{ME},tag=wl.plane,distance=..8] run return run title @a[tag=wl.who] actionbar {T("Hold W, then Space to take off. Space up, Ctrl down, it flies where you look, S slows down", "yellow")}

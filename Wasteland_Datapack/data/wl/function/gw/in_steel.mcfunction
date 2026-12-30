@@ -12,4 +12,5 @@ execute store result entity @s item.count int 1 run scoreboard players get #m wl
 execute store result storage wl:gw n int 1 run scoreboard players get #n wl.v
 execute as @a[tag=wl.who,limit=1] run function wl:gw/pay_steel with storage wl:gw
 title @a[tag=wl.who] actionbar [{"text":"Steel Ingot x","color":"green"},{"score":{"name":"#m","objective":"wl.v"},"color":"green"}]
+scoreboard players set #put wl.v 1
 playsound minecraft:entity.item_frame.add_item block @a ~ ~ ~ .8 1

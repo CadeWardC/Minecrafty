@@ -38,4 +38,7 @@ execute if entity @s[tag=wl.k_oil_pump] run function wl:dev/put_oil_pump
 execute if entity @s[tag=wl.k_altar] run function wl:dev/put_altar
 execute if entity @s[tag=wl.k_conveyor] run function wl:dev/put_conveyor
 execute if entity @s[tag=wl.k_elevator] run function wl:dev/put_elevator
+execute if entity @s[tag=wl.k_sorter] run function wl:dev/put_sorter
+execute if entity @s[tag=wl.k_sorter_pro] run function wl:dev/put_sorter_pro
+execute if entity @s[tag=wl.k_unloader] run function wl:dev/put_unloader
 execute if entity @s[tag=wl.k_keypad] run function wl:dev/put_keypad

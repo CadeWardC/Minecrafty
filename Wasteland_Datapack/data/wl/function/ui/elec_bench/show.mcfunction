@@ -62,3 +62,9 @@ execute if score #r wl.v matches 136 run function wl:ui/elec_bench/show_136
 execute if score #r wl.v matches -138 run function wl:ui/elec_bench/more_136
 execute if score #r wl.v matches 137 run function wl:ui/elec_bench/show_137
 execute if score #r wl.v matches -139 run function wl:ui/elec_bench/more_137
+execute if score #r wl.v matches 138 run function wl:ui/elec_bench/show_138
+execute if score #r wl.v matches -140 run function wl:ui/elec_bench/more_138
+execute if score #r wl.v matches 139 run function wl:ui/elec_bench/show_139
+execute if score #r wl.v matches -141 run function wl:ui/elec_bench/more_139
+execute if score #r wl.v matches 140 run function wl:ui/elec_bench/show_140
+execute if score #r wl.v matches -142 run function wl:ui/elec_bench/more_140

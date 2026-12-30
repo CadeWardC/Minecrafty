@@ -1,5 +1,6 @@
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"steel"}] run return run function wl:ui/elec_bench/in_steel {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"plastic"}] run return run function wl:ui/elec_bench/in_plastic {c:$(c)}
+$execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"sorter"}] run return run function wl:ui/elec_bench/in_sorter {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"copper_wire"}] run return run function wl:ui/elec_bench/in_copper_wire {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"circuit"}] run return run function wl:ui/elec_bench/in_circuit {c:$(c)}
 $execute if items block ~ ~ ~ container.$(c) *[minecraft:custom_data~{wl:"control_panel"}] run return run function wl:ui/elec_bench/in_control_panel {c:$(c)}

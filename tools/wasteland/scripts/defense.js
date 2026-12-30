@@ -118,7 +118,7 @@ export const turretComponent = {
       const t = block.dimension.spawnEntity("wl:turret", c);
       t.setRotation({ x: 0, y: source.getRotation().y });
       t.dimension.playSound("random.anvil_land", c, { volume: 0.4, pitch: 1.6 });
-      source.onScreenDisplay.setActionBar("§eOpen the turret and put Pistol Ammo in");
+      source.onScreenDisplay.setActionBar("§eIt needs power: run a cable to it. Then open it and put Pistol Ammo in");
     });
   },
 };
@@ -139,7 +139,7 @@ export function useTurret(p, t) {
     const n = Math.min(count(p, "ammo_pistol"), 64), put = n - load(t, n);
     if (put > 0) { take(p, "ammo_pistol", put); p.playSound("wl.reload_end"); }
   }
-  p.onScreenDisplay.setActionBar(`§7Auto Turret   §f${rounds(t)} rounds   §7health §f${Math.ceil(h.currentValue)}${boosted(t) ? "   §bPowered" : ""}`);
+  p.onScreenDisplay.setActionBar(`§7Auto Turret   §f${rounds(t)} rounds   §7health §f${Math.ceil(h.currentValue)}${boosted(t) ? "   §bPowered" : `   §cNo power, needs ${POWER.turret.use} W`}`);
 }
 
 export function spill(t) {
@@ -154,10 +154,15 @@ export function pickUpTurret(t) {
   dim.spawnItem(new ItemStack("wl:turret"), at);
 }
 
+/** Its name says if it has power. */
+function label(t) {
+  const name = boosted(t) ? "Auto Turret" : "Auto Turret §c(no power)";
+  if (t.nameTag !== name) t.nameTag = name;
+}
 function aim(t) {
   old(t);
-  if (!rounds(t)) return;
-  const dim = t.dimension, R = boosted(t) ? POWER.boost : RULES.turret, from = { x: t.location.x, y: t.location.y + 1.3, z: t.location.z };
+  if (!boosted(t) || !rounds(t)) return;
+  const dim = t.dimension, R = RULES.turret, from = { x: t.location.x, y: t.location.y + 1.3, z: t.location.z };
   const near = dim.getEntities({ location: t.location, maxDistance: R.range, families: ["monster"], excludeTags: ["wl.tread"] }).map(e => ({ e, to: e.getHeadLocation() })).map(q => ({ ...q, d: Math.hypot(q.to.x - from.x, q.to.y - from.y, q.to.z - from.z) })).sort((a, b) => a.d - b.d).slice(0, 6);
   for (const { e, to, d } of near) {
     if (!(e.getComponent("minecraft:health")?.currentValue > 0)) continue;
@@ -173,7 +178,7 @@ function aim(t) {
 }
 
 export function startDefense() {
-  system.runInterval(() => { for (const t of due("wl_turret")) { attempt(() => aim(t)); attempt(() => { if (boosted(t)) system.runTimeout(() => attempt(() => aim(t)), 5); }); } }, 1);
+  system.runInterval(() => { for (const t of due("wl_turret")) { attempt(() => label(t)); attempt(() => aim(t)); if (boosted(t)) system.runTimeout(() => attempt(() => aim(t)), 5); } }, 1);
   world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     if (e.target.typeId !== "wl:turret") return;
     const { player, target } = e, held = e.itemStack?.typeId;

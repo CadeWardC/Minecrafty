@@ -107,42 +107,54 @@
               0.52,
               0.9,
               1.15
-            ]
+            ],
+            "third_person_camera_radius": 10,
+            "camera_relax_distance_smoothing": 6
           },
           {
             "position": [
               -0.52,
               0.9,
               1.15
-            ]
+            ],
+            "third_person_camera_radius": 10,
+            "camera_relax_distance_smoothing": 6
           },
           {
             "position": [
               0.52,
               0.9,
               0.25
-            ]
+            ],
+            "third_person_camera_radius": 10,
+            "camera_relax_distance_smoothing": 6
           },
           {
             "position": [
               -0.52,
               0.9,
               0.25
-            ]
+            ],
+            "third_person_camera_radius": 10,
+            "camera_relax_distance_smoothing": 6
           },
           {
             "position": [
               0.52,
               0.9,
               -0.6
-            ]
+            ],
+            "third_person_camera_radius": 10,
+            "camera_relax_distance_smoothing": 6
           },
           {
             "position": [
               -0.52,
               0.9,
               -0.6
-            ]
+            ],
+            "third_person_camera_radius": 10,
+            "camera_relax_distance_smoothing": 6
           }
         ]
       }

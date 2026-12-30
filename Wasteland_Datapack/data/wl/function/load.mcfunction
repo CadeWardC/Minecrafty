@@ -18,4 +18,5 @@ function wl:gad/load
 function wl:foe/load
 function wl:belt/load
 function wl:gw/load
+function wl:gun/slow_load
 function wl:tower/load

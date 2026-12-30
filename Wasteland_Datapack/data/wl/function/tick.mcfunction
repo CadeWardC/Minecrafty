@@ -3,6 +3,7 @@ execute as @a[scores={wl.use=900..949}] at @s run function wl:boss/click
 execute as @a[scores={wl.use=200..899}] at @s run function wl:trade/click
 execute as @a[scores={wl.use=1..}] at @s run function wl:bench/click
 function wl:gun/tick
+function wl:gun/slow_tick
 function wl:undead/tick
 function wl:foe/tick
 function wl:power/tick

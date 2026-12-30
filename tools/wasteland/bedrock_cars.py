@@ -8,7 +8,8 @@ def build(B):
     w, BP, RP, FMT, guns = (B[k] for k in ("w", "BP", "RP", "FMT", "guns")); geos = []; no = {"cause": "all", "deals_damage": "no"}
     for k, d in CARS.items():
         # riders end up 0.4 below their seat position, and sit 0.55 above their own feet
-        seats = [{"position": [x, round(y - .15, 3), z]} for x, y, z in d["seats"]]
+        # and the view from behind is farther away than on foot, where it is 4 blocks
+        seats = [{"position": [x, round(y - .15, 3), z], "third_person_camera_radius": 4 + d["zoom"], "camera_relax_distance_smoothing": 6} for x, y, z in d["seats"]]
         # vertical_movement_action: tells the game that jump means up in here, like on a happy ghast. fly.js does the moving
         air = k in AIR; prop = lambda lo, hi: {"type": "int", "range": [lo, hi], "default": 0, "client_sync": True}
         w(BP, f"entities/{k}.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": f"wl:{k}", "is_spawnable": False, "is_summonable": True, "properties": {"wl:pitch": prop(-90, 90), "wl:roll": prop(-90, 90), "wl:on": prop(0, 1)} if air else {"wl:aim": prop(-180, 180), **({"wl:on": prop(0, 1)} if k in C.DRILLS else {}), **{f"wl:{u}": {"type": "bool", "default": False, "client_sync": True} for u in UPGRADES}}}, "components": {

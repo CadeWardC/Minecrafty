@@ -1,4 +1,5 @@
 execute unless entity @s[tag=!wl.on] run return 0
+execute if entity @s[tag=wl.d_turret] at @s run function wl:power/turret_on
 execute if entity @s[tag=wl.d_oil_pump] unless score @s wl.mode matches 1 run return 0
 tag @s add wl.on
 execute if entity @s[tag=wl.d_lamp] at @s run setblock ~ ~ ~ minecraft:waxed_copper_bulb[lit=true]
@@ -37,4 +38,7 @@ execute if entity @s[tag=wl.d_oil_pump] run function wl:dev/look_oil_pump
 execute if entity @s[tag=wl.d_altar] run function wl:dev/look_altar
 execute if entity @s[tag=wl.d_conveyor] run function wl:dev/look_conveyor
 execute if entity @s[tag=wl.d_elevator] run function wl:dev/look_elevator
+execute if entity @s[tag=wl.d_sorter] run function wl:dev/look_sorter
+execute if entity @s[tag=wl.d_sorter_pro] run function wl:dev/look_sorter_pro
+execute if entity @s[tag=wl.d_unloader] run function wl:dev/look_unloader
 execute if entity @s[tag=wl.d_keypad] run function wl:dev/look_keypad

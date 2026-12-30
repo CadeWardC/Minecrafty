@@ -1,4 +1,5 @@
 import { tapBelt } from "./belts.js";
+import { isSorter, placedFeed, tapSorter } from "./sort.js";
 import { openAltar } from "./boss.js";
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { openChem } from "./bench.js";
@@ -26,10 +27,10 @@ const from = new Map();        // player id -> the machine they are running a ca
 let next = 1, ready = false;
 
 // ---- saved in the world, one entry for each machine and cable ----
-const keep = n => world.setDynamicProperty(`wl:pn:${n.key}`, JSON.stringify([n.k, +n.on, n.fuel, Math.round(n.store), +n.dry, n.mode, n.item, n.many, +n.hand]));
+const keep = n => world.setDynamicProperty(`wl:pn:${n.key}`, JSON.stringify([n.k, +n.on, n.fuel, Math.round(n.store), +n.dry, n.mode, n.item, n.many, +n.hand, n.sort]));
 export function load() {
   for (const id of world.getDynamicPropertyIds()) {
-    if (id.startsWith("wl:pn:")) attempt(() => { const [k, on, fuel, store, dry, mode = 0, item, many = 0, held = 0] = JSON.parse(world.getDynamicProperty(id)); add(id.slice(6), k, { on: !!on, fuel, store, dry: !!dry, mode, item, many, hand: !!held }); });
+    if (id.startsWith("wl:pn:")) attempt(() => { const [k, on, fuel, store, dry, mode = 0, item, many = 0, held = 0, sort] = JSON.parse(world.getDynamicProperty(id)); add(id.slice(6), k, { on: !!on, fuel, store, dry: !!dry, mode, item, many, hand: !!held, sort: sort ?? undefined }); });
   }
   for (const id of world.getDynamicPropertyIds()) {
     if (id.startsWith("wl:pc:")) attempt(() => { const [a, b, bites] = JSON.parse(world.getDynamicProperty(id)); tie(+id.slice(6), a, b, bites); });
@@ -474,7 +475,7 @@ function tell(p, n) {
   if (!n.here) return;
   const s = sum(reach(n, new Set())), own = n.k === "reactor" && !n.fuel ? "§eNeeds a Fuel Rod   " : n.k !== "generator" && n.k !== "reactor" && n.k !== "switch" ? extra(n) : n.k !== "switch" ? (n.on ? `§aRunning§7, ` : n.fuel ? `§eOff§7, ` : "§cNo fuel   ") + (n.fuel ? `${Math.ceil(n.fuel / 60)} min of fuel   ` : "") : n.on ? "§aOn   " : "§cOff   ";
   const dark = s.make < s.use && (!s.banks || s.dry || s.store <= 0);
-  say(p, `${own}§7Makes §f${s.make} W§7   needs ${dark ? "§c" : "§f"}${s.use} W${s.banks ? `§7   stored §f${Math.floor(s.store / s.banks / POWER.bank * 100)}%` : ""}${dark ? "   §cNot enough power" : ""}`);
+  say(p, `${own}§7Makes §f${s.make} W§7   needs ${dark ? "§c" : "§f"}${s.use} W${s.banks ? `§7   stored §f${Math.ceil(s.store / s.banks / POWER.bank * 100)}%` : ""}${dark ? "   §cNot enough power" : ""}`);
 }
 function repair(p, block) {
   if (block.permutation.getState("wl:hurt") === 0) return say(p, "§eThis one is fine");
@@ -495,7 +496,7 @@ function stack(p, block) {
 }
 
 const used = new Map();
-export function tapMachine(p, block) {
+export function tapMachine(p, block, hit) {
   // holding the button down counts once
   const last = used.get(p.id) ?? -99;
   used.set(p.id, system.currentTick);
@@ -505,7 +506,9 @@ export function tapMachine(p, block) {
   n.here = true;
   if (tapBelt(p, n, block, held, { machineAt, keep, show })) return;
   if (held === "wl:cable") return runCable(p, n);
-  if (held === "wl:repair_kit") return repair(p, block);
+  // a Repair Kit can be sorted too, when there is nothing to repair
+  if (held === "wl:repair_kit" && !(isSorter(n) && block.permutation.getState("wl:hurt") === 0)) return repair(p, block);
+  if (isSorter(n) || n.k === "unloader") return tapSorter(p, n, block, held, hit, keep);
   if (n.k === "pole" && held === "wl:zip_line") return tapZip(p, n);
   if (n.k === "pole" && !held && rideZip(p, n)) return;
   if (held === block.typeId && (n.k === "pole" || n.k === "fence" || n.k === "gate")) return stack(p, block);
@@ -571,13 +574,20 @@ export function wireTurret(p, t) {
   n.here = true;
   runCable(p, n);
 }
+/** Does this turret get power right now? Without it, it does nothing. */
+export const boosted = t => { const n = nodes.get(under(t)); return n?.k === "turret" && n.on; };
 /** Is there power on this machine right now? */
 export const powered = block => !!nodes.get(spot(block.dimension, block.location))?.on;
-export const boosted = t => !!nodes.get(under(t))?.on;
 
 export const machineComponent = {
-  onPlace({ block }) { if (ready) machineAt(block); },
-  onPlayerInteract({ block, player }) { if (player) attempt(() => tapMachine(player, block)); },
+  onPlace({ block, previousBlock }) {
+    // another one stood here a moment ago: a new sorter knows nothing yet
+    const old = previousBlock.type.id !== block.typeId && nodes.get(spot(block.dimension, block.location));
+    if (old?.sort) { old.sort = undefined; keep(old); }
+    if (ready) machineAt(block);
+    if (block.typeId === "wl:unloader" && previousBlock.type.id !== "wl:unloader") attempt(() => placedFeed(block));
+  },
+  onPlayerInteract({ block, player, face, faceLocation }) { if (player) attempt(() => tapMachine(player, block, { face, faceLocation })); },
 };
 
 // ---- twice a second: fences and spotlights ----

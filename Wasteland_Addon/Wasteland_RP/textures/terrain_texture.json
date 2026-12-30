@@ -835,53 +835,32 @@
     "wl_gun_wall_7": {
       "textures": "textures/blocks/wl/gun_wall_7"
     },
-    "wl_gun_wall_8": {
-      "textures": "textures/blocks/wl/gun_wall_8"
-    },
-    "wl_gun_wall_9": {
-      "textures": "textures/blocks/wl/gun_wall_9"
-    },
-    "wl_gun_wall_10": {
-      "textures": "textures/blocks/wl/gun_wall_10"
-    },
-    "wl_gun_wall_11": {
-      "textures": "textures/blocks/wl/gun_wall_11"
-    },
-    "wl_gun_wall_12": {
-      "textures": "textures/blocks/wl/gun_wall_12"
-    },
-    "wl_gun_wall_13": {
-      "textures": "textures/blocks/wl/gun_wall_13"
-    },
-    "wl_gun_wall_14": {
-      "textures": "textures/blocks/wl/gun_wall_14"
-    },
-    "wl_on_wall_scrap": {
-      "textures": "textures/items/wl/scrap"
-    },
-    "wl_on_wall_stock": {
-      "textures": "textures/items/wl/stock"
-    },
-    "wl_on_wall_magazine": {
-      "textures": "textures/items/wl/magazine"
-    },
-    "wl_on_wall_trigger": {
-      "textures": "textures/items/wl/trigger"
+    "wl_on_wall_receiver": {
+      "textures": "textures/items/wl/receiver"
     },
     "wl_on_wall_steel": {
       "textures": "textures/items/wl/steel"
     },
-    "wl_on_wall_rifled_barrel": {
-      "textures": "textures/items/wl/rifled_barrel"
-    },
-    "wl_on_wall_barrel": {
-      "textures": "textures/items/wl/barrel"
+    "wl_on_wall_magazine": {
+      "textures": "textures/items/wl/magazine"
     },
     "wl_on_wall_bolt": {
       "textures": "textures/items/wl/bolt"
     },
-    "wl_on_wall_receiver": {
-      "textures": "textures/items/wl/receiver"
+    "wl_on_wall_barrel": {
+      "textures": "textures/items/wl/barrel"
+    },
+    "wl_on_wall_stock": {
+      "textures": "textures/items/wl/stock"
+    },
+    "wl_on_wall_rifled_barrel": {
+      "textures": "textures/items/wl/rifled_barrel"
+    },
+    "wl_on_wall_scrap": {
+      "textures": "textures/items/wl/scrap"
+    },
+    "wl_on_wall_trigger": {
+      "textures": "textures/items/wl/trigger"
     },
     "wl_on_wall_pistol": {
       "textures": "textures/items/wl/pistol"

@@ -1,4 +1,4 @@
-"""Bedrock side of gunwall.py: fifteen thin blocks in front of a wall. What lies in a frame is a picture on its block, scripts/gunwall.js knows the rest."""
+"""Bedrock side of gunwall.py: eight thin blocks in front of a wall. What lies in a frame is a picture on its block, scripts/gunwall.js knows the rest."""
 import gunwall as G, guns
 FACES = (("north", 0), ("west", 90), ("south", 180), ("east", 270))
 def build(B):
@@ -21,8 +21,25 @@ def build(B):
         for j, k in enumerate(a, 1): per.append({"condition": f"q.block_state('wl:cell') == {number(s)} && q.block_state('wl:shows') == {j}", "components": look(number(s), k)})
     for j, g in enumerate(G.GUNS, 1):
         for on in (0, 1): per.append({"condition": f"q.block_state('wl:cell') == {number('result')} && q.block_state('wl:shows') == {j} && q.block_state('wl:ready') == {on}", "components": look(number("result"), g if on else g + "_0", True)})
+    # what flies about while a gun is built: a flat picture, and which one is a number
+    bits = [*dict.fromkeys(k for _, _, a in G.SLOTS.values() for k in a), *G.GUNS, "hammer"]; w(RP, "textures/entity/wl/gun_hammer.png", G.hammer())
+    pict = {f"t{i}": "textures/entity/wl/gun_hammer" if k == "hammer" else tex[f"wl_on_wall_{k}"]["textures"] for i, k in enumerate(bits)}; gun0 = len(bits) - 1 - len(G.GUNS)
+    w(RP, "models/entity/wl_gun_bit.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.wl_gun_bit", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 0, 0]},
+        "bones": [{"name": "bit", "pivot": [0, 0, 0], "cubes": [{"origin": [-8, -8, 0], "size": [16, 16, .2], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}, "south": {"uv": [16, 0], "uv_size": [-16, 16]}}}]}]}]})
+    up, down = 35, -40; ease = "math.clamp(q.life_time / 0.25, 0.0, 1.0)"; is_ = lambda a, b, c: f"(q.property('wl:bit') == {len(bits) - 1} ? {c} : (q.property('wl:bit') >= {gun0} ? {b} : {a}))"
+    size = is_("0.56", f"(0.3 + 1.0 * {ease} * (1.0 - 0.75 * q.property('wl:away')))", "0.7")
+    w(RP, "animations/wl_gun_bit.animation.json", {"format_version": "1.8.0", "animations": {"animation.wl_gun_bit.be": {"loop": True, "bones": {"bit": {"scale": size, "rotation": [0,
+        is_("0.0", f"(360.0 * math.clamp((q.life_time - 0.3) / {G.TURN / 20}, 0.0, 1.0))", "0.0"), is_("0.0", "0.0", f"({up}.0 + {down - up}.0 * math.pow(math.abs(math.sin(q.life_time * {180 / (G.GAP / 20):.1f})), 3.0))")]}}}}})
+    w(RP, "render_controllers/wl_gun_bit.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.wl_gun_bit": {"arrays": {"textures": {"Array.bits": [f"Texture.{q}" for q in pict]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.bits[q.property('wl:bit')]"]}}})
+    w(RP, "entity/gun_bit.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "wl:gun_bit", "materials": {"default": "entity_alphatest"}, "textures": {"default": pict["t0"], **pict}, "geometry": {"default": "geometry.wl_gun_bit"}, "animations": {"be": "animation.wl_gun_bit.be"}, "scripts": {"animate": ["be"]}, "render_controllers": ["controller.render.wl_gun_bit"]}}})
+    prop = lambda n: {"type": "int", "range": [0, n], "default": 0, "client_sync": True}
+    w(BP, "entities/gun_bit.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "wl:gun_bit", "is_spawnable": False, "is_summonable": True, "properties": {"wl:bit": prop(len(bits) - 1), "wl:away": prop(1)}},
+        "components": {"minecraft:type_family": {"family": ["wl_gun_bit", "inanimate"]}, "minecraft:collision_box": {"width": .1, "height": .1}, "minecraft:health": {"value": 1, "max": 1}, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
+    beat = f"math.pow(math.abs(math.sin(q.anim_time * {180 / (G.GAP / 20):.1f})), 2.0)"
+    w(RP, "animations/wl_build.animation.json", {"format_version": "1.8.0", "animations": {"animation.wl.arms.build": {"loop": True, "bones": {"rightArm": {"rotation": [f"-75.0 + 45.0 * {beat}", -12, 0]}, "leftArm": {"rotation": [-58, 24, 0]}, "head": {"rotation": [10, 0, 0]}}}}})
+    w(BP, "loot_tables/wl/old_bench.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "wl:gun_wall", "weight": 1}]}]})
     per += [{"condition": f"q.block_state('wl:front') == '{f}'", "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}} for f, r in FACES]
     w(BP, "blocks/gun_panel.json", {"format_version": FMT, "minecraft:block": {"description": {"identifier": "wl:gun_panel", "menu_category": {"category": "none"}, "states": {"wl:cell": {"values": {"min": 0, "max": 14}}, "wl:shows": {"values": {"min": 0, "max": len(G.GUNS)}}, "wl:ready": [0, 1], "wl:front": [f for f, _ in FACES]}},
         "components": {"minecraft:display_name": "tile.wl:gun_panel.name", **look(0), "minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-8, 0, 6], "size": [16, 16, 2]}, "minecraft:light_dampening": 0, "minecraft:destructible_by_mining": {"seconds_to_destroy": 1}, "minecraft:destructible_by_explosion": {"explosion_resistance": 6},
             "minecraft:loot": "loot_tables/wl/nothing.json", "minecraft:map_color": "#5a6470", "wl:gun_panel": {}}, "permutations": per}})
-    return dict(terrain=tex, blocks={"wl:gun_panel": {"sound": "metal"}}, lang=["tile.wl:gun_panel.name=Gunsmithing Wall"], cfg=dict(GUNWALL=dict(cells={k: list(v) for k, v in G.CELLS.items()}, cols=G.COLS, rows=G.ROWS, room=G.ROOM, hint=G.HINT)))
+    return dict(terrain=tex, blocks={"wl:gun_panel": {"sound": "metal"}}, lang=["tile.wl:gun_panel.name=Gunsmithing Wall", "entity.wl:gun_bit.name=Gun part"], cfg=dict(GUNWALL=dict(cells={k: list(v) for k, v in G.CELLS.items()}, cols=G.COLS, rows=G.ROWS, room=G.ROOM, hint=G.HINT, busy=G.BUSY, old=G.OLD, order=G.ORDER, spot={k: list(v) for k, v in G.SPOT.items()}, sure=G.SURE, bits={k: i for i, k in enumerate(bits)}, fly=G.FLY, gap=G.GAP, hand=G.HAND, turn=G.TURN, out=G.OUT, times={r: G.times([s for s in G.ORDER if s in p]) for _, r, _, p in G.MAKES})))

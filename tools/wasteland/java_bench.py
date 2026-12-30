@@ -1,5 +1,5 @@
 """Java: the benches. The Workbench has a real crafting table in it, the other five a barrel with slots of their own (see benchui.py)."""
-import benchui as U, guns, skills, java_skills
+import benchui as U, guns, gunwall, skills, java_skills
 from data import BENCHES, BENCH_OF, CHEM, GUNS, Grid, ITEMS, RECIPES, TABS, name
 from power import AMMO
 
@@ -19,8 +19,8 @@ def build(B):
     # ---------------------------------------------------------------- the block in the world: something solid that opens, the look of the bench around it, and a marker that can't be clicked
     title = lambda k: J([{"text": "\ue000" + chr(0xe010 + list(U.SLOTS).index(k)) + "\ue001", "font": f"{NS}:bench", "color": "white"}, {"text": BENCHES[k]["name"], "font": "minecraft:default", "color": "white"}]) if k in U.SLOTS else ""
     block = lambda k: "minecraft:crafting_table" if k == "workbench" else f"minecraft:barrel[facing=up]{{CustomName:{title(k)}}}"
-    fn("bench/place", "kill @s\n" + lines(f"execute if entity @s[tag=wl.b_{k}] run return run function wl:bench/place_{k}" for k in own) + "\nfunction wl:bench/place_gun_bench")
-    for k in BENCHES: fn(f"bench/place_{k}", f"""
+    fn("bench/place", "kill @s\n" + lines(f"execute if entity @s[tag=wl.b_{k}] run return run function wl:bench/place_{k}" for k in own) + "\n# the Gunsmithing Bench goes on a wall now\nexecute positioned ~ ~.5 ~ run function wl:gw/place")
+    for k in own: fn(f"bench/place_{k}", f"""
     execute unless block ~ ~ ~ #minecraft:replaceable run return run {drop(k)}
     scoreboard players set #rot {V} 0
     execute store result score #rot {V} run data get entity @p[distance=..12] Rotation[0]
@@ -28,7 +28,7 @@ def build(B):
     scoreboard players operation #rot {V} %= #180 {V}
     scoreboard players operation #rot {V} /= #90 {V}
     setblock ~ ~ ~ {block(k)}
-    summon minecraft:interaction ~ ~-.01 ~ {{width:0f,height:0f,response:false,Tags:["wl.bench"{"" if k == "gun_bench" else f',"wl.b","wl.b_{k}"'}]}}
+    summon minecraft:interaction ~ ~-.01 ~ {{width:0f,height:0f,response:false,Tags:["wl.bench","wl.b","wl.b_{k}"]}}
     summon minecraft:item_display ~ ~1 ~ {{Tags:["wl.bench_model","wl.new"],item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"wl:{k}"}}}},item_display:"none",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-.5f,0f],scale:[1.004f,1.004f,1.004f]}}}}
     execute if score #rot {V} matches 1 run data modify entity @e[type=item_display,tag=wl.new,distance=..2,limit=1] Rotation set value [90f,0f]
     tag @e[type=item_display,tag=wl.new,distance=..2] remove wl.new
@@ -36,11 +36,13 @@ def build(B):
     """)
     fn("bench/tick", f"""
     execute if block ~ ~.5 ~ minecraft:jukebox run function wl:bench/older
+    execute unless entity @s[tag=wl.b] if block ~ ~.5 ~ minecraft:barrel[open=true] run return run function wl:bench/retire
     execute if entity @s[tag=wl.b_workbench] run return run execute unless block ~ ~.5 ~ minecraft:crafting_table run function wl:bench/broken
     execute unless block ~ ~.5 ~ minecraft:barrel run return run function wl:bench/broken
     execute if block ~ ~.5 ~ minecraft:barrel[open=false] unless entity @s[tag=wl.open] run return 0
     execute if block ~ ~.5 ~ minecraft:barrel[open=false] positioned ~ ~.5 ~ run return run function wl:ui/close
     """ + lines(f"execute if entity @s[{me(k)}] positioned ~ ~.5 ~ run return run function wl:ui/{k}/tick" for k in U.SLOTS))
+    fn("bench/retire", f"# a Gunsmithing Bench from before there were walls for it. What is in it falls out, and the wall with it\nsetblock ~ ~.5 ~ minecraft:air destroy\nexecute as @a[distance=..{REACH}] run title @s actionbar {T(gunwall.OLD, 'yellow')}\nfunction wl:bench/broken")
     fn("bench/older", "# benches from before 0.9 were a block that only opened a menu\ndata merge entity @s {width:0f,height:0f,response:false}\ndata remove entity @s interaction\ndata remove entity @s attack\n" + lines(f"execute if entity @s[{me(k)}] run setblock ~ ~.5 ~ {block(k)}" for k in BENCHES))
     fn("bench/broken", f"""
     execute as @e[type=item,distance=..3] if items entity @s contents *[{SHOWN}] run kill @s
@@ -49,7 +51,7 @@ def build(B):
     execute if entity @s[tag=wl.b_workbench] run kill @e[type=item,distance=..2,limit=1,sort=nearest,nbt={{Item:{{id:"minecraft:crafting_table"}}}}]
     execute positioned ~ ~1.01 ~ run kill @e[type=item_display,tag=wl.bench_model,distance=..0.4]
     {lines(f"execute if entity @s[tag=wl.b_{k}] run {drop(k)}" for k in own)}
-    execute unless entity @s[tag=wl.b] run {drop("gun_bench")}
+    execute unless entity @s[tag=wl.b] run {drop("gun_wall")}
     playsound minecraft:block.anvil.break block @a ~ ~ ~ .5 1.4
     kill @s
     """)

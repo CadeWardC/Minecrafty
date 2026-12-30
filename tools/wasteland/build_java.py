@@ -51,7 +51,7 @@ def gun_comps(g, s, ammo=0, m="none", u="none", more=(), kind="none"):
     c.update(guns.trigger(m))
     if s not in guns.GLASS: c.update({"minecraft:consumable": {"consume_seconds": 100000, "animation": "none", "has_consume_particles": False}, "!minecraft:jukebox_playable": {}})
     return c
-# a bench item is a spawn egg that "spawns" a marker; the marker then turns into the bench. The Gunsmithing Bench has no tag of its own: it came first
+# a bench item is a spawn egg that "spawns" a marker; the marker then turns into the bench. The Gunsmithing Bench has no tag of its own: it came first, and goes on a wall now
 BENCH_ID = "minecraft:bat_spawn_egg"
 import benches
 BENCH_COMPS = {"minecraft:item_name": {"text": BENCHES["gun_bench"]["name"]}, "minecraft:item_model": f"{NS}:gun_bench", "minecraft:lore": [{"text": BENCHES["gun_bench"]["tip"], "color": "gray", "italic": False}, {"text": benches.PICK_UP["java"], "color": "gray", "italic": False}], "minecraft:rarity": "common",
@@ -126,6 +126,7 @@ function wl:gad/load
 function wl:foe/load
 function wl:belt/load
 function wl:gw/load
+function wl:gun/slow_load
 function wl:tower/load
 """)
 fn("tick", """
@@ -134,6 +135,7 @@ execute as @a[scores={wl.use=900..949}] at @s run function wl:boss/click
 execute as @a[scores={wl.use=200..899}] at @s run function wl:trade/click
 execute as @a[scores={wl.use=1..}] at @s run function wl:bench/click
 function wl:gun/tick
+function wl:gun/slow_tick
 function wl:undead/tick
 function wl:foe/tick
 function wl:power/tick
@@ -153,8 +155,9 @@ function wl:gad/tick
 fn("joined", f'''
 tellraw @s ["",{T("Wasteland","gold",bold=True)},{T(": make ","gray")},{T("steel","white")},{T(" by smelting iron mixed with coal, or bundles of scrap. Then craft a ","gray")},{T(BENCHES["workbench"]["name"],"yellow")},{T(" from scrap: every other bench is made there. Your recipe book has the recipes.","gray")}]
 tellraw @s [{T("You get better at what you do. See your ","gray")},{J({"text":"[Skills]","color":"yellow","click_event":{"action":"run_command","command":"trigger wl.skills"}})},{T(" any time with /trigger wl.skills. Dying costs you levels.","gray")}]
+tellraw @s [{T("Your view turns too fast while you aim? Try ","gray")},{J({"text":"[Slow aim]","color":"yellow","click_event":{"action":"run_command","command":"trigger wl.slow_aim"}})},{T(", or /trigger wl.slow_aim. The same again turns it off.","gray")}]
 ''')
-fn("kit", "# testing: hands you every bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(**{k: 1 for k in BENCHES}, gun_wall=1, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
+fn("kit", "# testing: hands you every bench and enough material to try everything\n" + "\n".join(f"give @s {arg(k)} {n}" for k, n in dict(**{k: 1 for k in BENCHES if k != "gun_bench"}, gun_wall=1, steel=64, scrap=64, fat=16, empty_can=4, crude_oil=4, gunpowder=32).items()))
 for t, f in (("load", "load"), ("tick", "tick")): w(DP, f"data/minecraft/tags/function/{t}.json", {"values": [f"{NS}:{f}"]})
 
 sneak = {"entity": "this", "predicate": {"minecraft:flags": {"is_sneaking": True}}}
@@ -206,6 +209,7 @@ for i, (_, r, n, c) in mine:
     """)
 import java_bench; java_bench.build(globals())
 import java_gunwall; java_gunwall.build(globals())
+import java_slow; java_slow.build(globals())
 import java_guns; java_guns.build(globals())
 import java_undead; java_undead.build(globals())
 import java_beasts; java_beasts.build(globals())

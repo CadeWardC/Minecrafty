@@ -109,14 +109,18 @@
               0.38,
               0.7,
               0.75
-            ]
+            ],
+            "third_person_camera_radius": 12,
+            "camera_relax_distance_smoothing": 6
           },
           {
             "position": [
               -0.38,
               0.7,
               0.75
-            ]
+            ],
+            "third_person_camera_radius": 12,
+            "camera_relax_distance_smoothing": 6
           }
         ]
       }

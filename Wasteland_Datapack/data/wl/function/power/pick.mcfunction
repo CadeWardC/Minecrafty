@@ -37,4 +37,7 @@ execute if entity @s[tag=wl.d_oil_pump] run return run function wl:dev/mined_oil
 execute if entity @s[tag=wl.d_altar] run return run function wl:dev/mined_altar
 execute if entity @s[tag=wl.d_conveyor] run return run function wl:dev/mined_conveyor
 execute if entity @s[tag=wl.d_elevator] run return run function wl:dev/mined_elevator
+execute if entity @s[tag=wl.d_sorter] run return run function wl:dev/mined_sorter
+execute if entity @s[tag=wl.d_sorter_pro] run return run function wl:dev/mined_sorter_pro
+execute if entity @s[tag=wl.d_unloader] run return run function wl:dev/mined_unloader
 execute if entity @s[tag=wl.d_keypad] run return run function wl:dev/mined_keypad

@@ -68,6 +68,12 @@ execute if entity @s[tag=wl.d_conveyor] if score @s wl.hp matches ..29 run score
 execute if entity @s[tag=wl.d_conveyor] run scoreboard players set @s wl.hp 30
 execute if entity @s[tag=wl.d_elevator] if score @s wl.hp matches ..39 run scoreboard players set #fixed wl.v 1
 execute if entity @s[tag=wl.d_elevator] run scoreboard players set @s wl.hp 40
+execute if entity @s[tag=wl.d_sorter] if score @s wl.hp matches ..59 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_sorter] run scoreboard players set @s wl.hp 60
+execute if entity @s[tag=wl.d_sorter_pro] if score @s wl.hp matches ..59 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_sorter_pro] run scoreboard players set @s wl.hp 60
+execute if entity @s[tag=wl.d_unloader] if score @s wl.hp matches ..59 run scoreboard players set #fixed wl.v 1
+execute if entity @s[tag=wl.d_unloader] run scoreboard players set @s wl.hp 60
 execute if entity @s[tag=wl.d_keypad] if score @s wl.hp matches ..199 run scoreboard players set #fixed wl.v 1
 execute if entity @s[tag=wl.d_keypad] run scoreboard players set @s wl.hp 200
 function wl:dev/check

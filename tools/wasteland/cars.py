@@ -5,35 +5,35 @@ from PIL import Image
 
 # Speeds are in 1/1000 block per tick (900 = 18 blocks a second = 65 km/h). ram = damage at 1000. can = blocks one Fuel Can lasts.
 # Seats and trunks are (left, up, forward) in blocks. The first seat is the driver's. grow = how many times its real size the Java model is drawn.
-# zoom = how much farther back the view from behind is (Java)
+# zoom = how many blocks farther back the view from behind is than on foot, where it is 4
 # accel, lift and pull are the most a speed or the nose changes in a tick: every change builds up and fades out (see ease in scripts/cars.js and car/ease on Java)
 # Aircraft: climb = up and down, lift = how fast that builds up, pull = the same for a plane's nose at a speed of 1000, stall = a plane slower than this drops, turn = how fast the nose comes around
 CARS = {
-    "bike": dict(kind="car", name="Dirt Bike", tip="2 seats, quickest and thirsts for little", hp=80, max=1150, accel=19, brake=44, turn=64, ram=12, can=2000, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
+    "bike": dict(zoom=2, kind="car", name="Dirt Bike", tip="2 seats, quickest and thirsts for little", hp=80, max=1150, accel=19, brake=44, turn=64, ram=12, can=2000, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
                  seats=[(0, .82, 0), (0, .92, -.62)], trunks=[], trunk_turn=0),
-    "buggy": dict(kind="car", name="Scrap Buggy", tip="2 seats, fast and light", hp=150, max=950, accel=13, brake=40, turn=48, ram=24, can=1200, cans=2, hull=2.0, box=(2.1, 2.0), nose=1.7, grow=2,
+    "buggy": dict(zoom=3, kind="car", name="Scrap Buggy", tip="2 seats, fast and light", hp=150, max=950, accel=13, brake=40, turn=48, ram=24, can=1200, cans=2, hull=2.0, box=(2.1, 2.0), nose=1.7, grow=2,
                   seats=[(.32, .69, .06), (-.32, .69, .06)], trunks=[(0, .25, -1.0)], trunk_turn=0),
-    "muscle": dict(kind="car", name="Muscle Car", tip="4 seats, fast and loud", hp=220, max=1100, accel=16, brake=42, turn=42, ram=34, can=900, cans=3, hull=2.1, box=(2.3, 1.9), nose=2.1, grow=2,
+    "muscle": dict(zoom=4, kind="car", name="Muscle Car", tip="4 seats, fast and loud", hp=220, max=1100, accel=16, brake=42, turn=42, ram=34, can=900, cans=3, hull=2.1, box=(2.3, 1.9), nose=2.1, grow=2,
                    seats=[(.4, .56, .22), (-.4, .56, .22), (.4, .56, -.5), (-.4, .56, -.5)], trunks=[(0, .2, -1.5)], trunk_turn=0),
-    "truck": dict(kind="car", name="Pickup Truck", tip="4 seats, tough, big trunk", hp=350, max=750, accel=9, brake=34, turn=36, ram=48, can=800, cans=4, hull=2.2, box=(2.3, 2.3), nose=2.15, grow=2,
+    "truck": dict(zoom=4, kind="car", name="Pickup Truck", tip="4 seats, tough, big trunk", hp=350, max=750, accel=9, brake=34, turn=36, ram=48, can=800, cans=4, hull=2.2, box=(2.3, 2.3), nose=2.15, grow=2,
                   seats=[(.45, .81, .42), (-.45, .81, .42), (.45, .81, -.28), (-.45, .81, -.28)], trunks=[(.45, .4, -1.35), (-.45, .4, -1.35)], trunk_turn=90),
-    "van": dict(zoom=2, kind="car", name="Camper Van", tip="4 seats, room for everything you own", hp=300, max=700, accel=8, brake=32, turn=34, ram=44, can=850, cans=4, hull=2.2, box=(2.4, 2.7), nose=2.6, grow=2,
+    "van": dict(zoom=6, kind="car", name="Camper Van", tip="4 seats, room for everything you own", hp=300, max=700, accel=8, brake=32, turn=34, ram=44, can=850, cans=4, hull=2.2, box=(2.4, 2.7), nose=2.6, grow=2,
                 seats=[(.48, .95, 1.1), (-.48, .95, 1.1), (.48, .95, .2), (-.48, .95, .2)], trunks=[(.45, .5, -1.0), (-.45, .5, -1.0), (.45, .5, -1.8), (-.45, .5, -1.8)], trunk_turn=0),
-    "armored": dict(zoom=2, kind="car", name="Armored Truck", tip="6 seats, slow, crushes anything", hp=700, max=580, accel=6, brake=30, turn=30, ram=90, can=500, cans=5, hull=2.4, box=(2.6, 2.8), nose=2.75, grow=2.6,
+    "armored": dict(zoom=6, kind="car", name="Armored Truck", tip="6 seats, slow, crushes anything", hp=700, max=580, accel=6, brake=30, turn=30, ram=90, can=500, cans=5, hull=2.4, box=(2.6, 2.8), nose=2.75, grow=2.6,
                     seats=[(.52, 1.05, 1.15), (-.52, 1.05, 1.15), (.52, 1.05, .25), (-.52, 1.05, .25), (.52, 1.05, -.6), (-.52, 1.05, -.6)], trunks=[(.45, .6, -1.75), (-.45, .6, -1.75)], trunk_turn=0),
-    "miner": dict(kind="car", name="Drill Rig", tip="2 seats and a drill. Drives through solid rock", drill=True, hp=200, max=360, accel=9, brake=40, turn=46, ram=30, can=900, cans=2, hull=2.0, box=(2.2, 2.3), nose=1.75, grow=2,
+    "miner": dict(zoom=4, kind="car", name="Drill Rig", tip="2 seats and a drill. Drives through solid rock", drill=True, hp=200, max=360, accel=9, brake=40, turn=46, ram=30, can=900, cans=2, hull=2.0, box=(2.2, 2.3), nose=1.75, grow=2,
                   seats=[(.36, .8, .02), (-.36, .8, .02)], trunks=[(0, .5, 1.0 - 2.0)], trunk_turn=0),
-    "ebike": dict(kind="car", name="Electric Dirt Bike", tip="2 seats, quiet and quick off the line. Charge it", electric=True, hp=80, max=1050, accel=24, brake=46, turn=64, ram=12, can=900, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
+    "ebike": dict(zoom=2, kind="car", name="Electric Dirt Bike", tip="2 seats, quiet and quick off the line. Charge it", electric=True, hp=80, max=1050, accel=24, brake=46, turn=64, ram=12, can=900, cans=1, hull=1.3, box=(1.5, 1.7), nose=1.3, grow=2,
                   seats=[(0, .82, 0), (0, .92, -.62)], trunks=[], trunk_turn=0),
-    "ecar": dict(kind="car", name="Electric Car", tip="4 seats, quiet and quick off the line. Charge it", electric=True, hp=220, max=950, accel=20, brake=44, turn=44, ram=30, can=1500, cans=1, hull=2.1, box=(2.3, 2.1), nose=2.1, grow=2,
+    "ecar": dict(zoom=4, kind="car", name="Electric Car", tip="4 seats, quiet and quick off the line. Charge it", electric=True, hp=220, max=950, accel=20, brake=44, turn=44, ram=30, can=1500, cans=1, hull=2.1, box=(2.3, 2.1), nose=2.1, grow=2,
                  seats=[(.4, .62, .3), (-.4, .62, .3), (.4, .62, -.45), (-.4, .62, -.45)], trunks=[(0, .3, -1.35)], trunk_turn=0),
-    "heli": dict(zoom=4, kind="heli", name="Scout Helicopter", tip="2 seats, lands anywhere", hp=180, max=950, accel=14, brake=30, turn=60, ram=10, can=1000, cans=3, climb=380, lift=12, hull=2.0, box=(2.4, 2.6), nose=2.1, grow=2.8,
+    "heli": dict(zoom=8, kind="heli", name="Scout Helicopter", tip="2 seats, lands anywhere", hp=180, max=950, accel=14, brake=30, turn=60, ram=10, can=1000, cans=3, climb=380, lift=12, hull=2.0, box=(2.4, 2.6), nose=2.1, grow=2.8,
                  seats=[(.38, .85, .75), (-.38, .85, .75)], trunks=[(0, .65, -1.2)], trunk_turn=0),
-    "chopper": dict(zoom=7, kind="heli", name="Transport Helicopter", tip="6 seats, tough, carries a lot", hp=380, max=780, accel=9, brake=24, turn=40, ram=16, can=650, cans=5, climb=300, lift=8, hull=2.3, box=(2.8, 3), nose=3.0, grow=3.8,
+    "chopper": dict(zoom=12, kind="heli", name="Transport Helicopter", tip="6 seats, tough, carries a lot", hp=380, max=780, accel=9, brake=24, turn=40, ram=16, can=650, cans=5, climb=300, lift=8, hull=2.3, box=(2.8, 3), nose=3.0, grow=3.8,
                     seats=[(.48, .95, 1.75), (-.48, .95, 1.75), (.55, .95, .55), (-.55, .95, .55), (.55, .95, -.35), (-.55, .95, -.35)], trunks=[(.45, .6, -1.35), (-.45, .6, -1.35)], trunk_turn=0),
-    "plane": dict(zoom=4, kind="plane", name="Scrap Plane", tip="2 seats, the fastest way to travel", hp=160, max=1400, accel=10, brake=26, turn=30, ram=16, can=2200, cans=2, stall=520, pull=6, hull=2.0, box=(2.2, 2.3), nose=3.0, grow=3,
+    "plane": dict(zoom=9, kind="plane", name="Scrap Plane", tip="2 seats, the fastest way to travel", hp=160, max=1400, accel=10, brake=26, turn=30, ram=16, can=2200, cans=2, stall=520, pull=6, hull=2.0, box=(2.2, 2.3), nose=3.0, grow=3,
                   seats=[(0, .8, .25), (0, .8, -.85)], trunks=[(0, .5, -1.75)], trunk_turn=0),
-    "cargo": dict(zoom=10, kind="plane", name="Cargo Plane", tip="6 seats, carries a whole base", hp=420, max=1200, accel=7, brake=20, turn=19, ram=30, can=1200, cans=5, stall=560, pull=5, hull=2.4, box=(3, 3.2), nose=4.8, grow=4.6,
+    "cargo": dict(zoom=16, kind="plane", name="Cargo Plane", tip="6 seats, carries a whole base", hp=420, max=1200, accel=7, brake=20, turn=19, ram=30, can=1200, cans=5, stall=560, pull=5, hull=2.4, box=(3, 3.2), nose=4.8, grow=4.6,
                   seats=[(.5, 1.0, 3.2), (-.5, 1.0, 3.2), (.6, 1.0, 1.8), (-.6, 1.0, 1.8), (.6, 1.0, .7), (-.6, 1.0, .7)], trunks=[(.48, .7, -.7), (-.48, .7, -.7), (.48, .7, -1.6), (-.48, .7, -1.6)], trunk_turn=0),
 }
 for d in CARS.values(): d["jerk"] = math.ceil(d["accel"] / 12)      # how fast the acceleration itself builds up

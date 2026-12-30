@@ -1,0 +1,7 @@
+tag @s remove wl.full
+scoreboard players set #ok wl.v 0
+execute if score #ok wl.v matches 0 rotated as @s positioned ^ ^ ^-1 if block ~ ~ ~ #wl:boxes unless entity @e[type=minecraft:interaction,tag=wl.bench,distance=..0.6] unless entity @e[type=minecraft:item_display,tag=wl.d_turret,distance=..0.1,limit=1] run function wl:sort/take
+execute if score #ok wl.v matches 0 rotated as @s positioned ^ ^-1 ^ if block ~ ~ ~ #wl:boxes unless entity @e[type=minecraft:interaction,tag=wl.bench,distance=..0.6] unless entity @e[type=minecraft:item_display,tag=wl.d_turret,distance=..0.1,limit=1] run function wl:sort/take
+execute if score #ok wl.v matches 0 rotated as @s positioned ^ ^1 ^ if block ~ ~ ~ #wl:boxes unless entity @e[type=minecraft:interaction,tag=wl.bench,distance=..0.6] unless entity @e[type=minecraft:item_display,tag=wl.d_turret,distance=..0.1,limit=1] run function wl:sort/take
+execute if score #ok wl.v matches 0 rotated as @s positioned ^1 ^ ^ if block ~ ~ ~ #wl:boxes unless entity @e[type=minecraft:interaction,tag=wl.bench,distance=..0.6] unless entity @e[type=minecraft:item_display,tag=wl.d_turret,distance=..0.1,limit=1] run function wl:sort/take
+execute if score #ok wl.v matches 0 rotated as @s positioned ^-1 ^ ^ if block ~ ~ ~ #wl:boxes unless entity @e[type=minecraft:interaction,tag=wl.bench,distance=..0.6] unless entity @e[type=minecraft:item_display,tag=wl.d_turret,distance=..0.1,limit=1] run function wl:sort/take

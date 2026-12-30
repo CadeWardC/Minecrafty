@@ -14,7 +14,6 @@ BACK = 600                  # a network that ran dry comes back once its banks h
 NOISE = dict(range=32, every=10, most=3)          # a running generator: every 10 seconds up to 3 zombies this close go after whoever is near
 FENCE = dict(damage=3, range=1.35, stun=40)        # once a second for each zombie. Stun in ticks
 LIGHT = dict(middle=8, range=7)                   # the spotlight slows what is in a ball this far in front of it, this wide
-BOOST = dict(damage=6, range=24)                  # a turret on power, which also shoots twice as fast
 TREAD = dict(last=600, range=.95)                 # a zombie that steps on a treadmill is stuck there and runs for this many seconds
 # When there is not enough power, a fuse box gives it out group by group. Tapping it changes the order
 GROUPS = dict(guard="defenses", light="lamps", work="machines")
@@ -24,6 +23,9 @@ ALARM = dict(range=48, lead=30, near=24, every=5) # it calls hordes this many se
 SENSE = dict(range=12, hold=10)                       # a motion sensor sees this far. Sensors let power through for this many seconds after the last zombie
 SENSORS = ("tripwire", "motion")
 BELTS = ("conveyor", "elevator"); BELT = dict(speed=.2, lift=.25, look=40)      # blocks a tick along and up. Players who look down this far go down
+# Sorters: every side is a way in until something is told to go out there. How many different items each kind can tell apart
+SORTS = dict(sorter=3, sorter_pro=9); FEEDS = ("unloader",)
+SIDES = ("south", "west", "north", "east"); OUT = ((0, 1), (-1, 0), (0, -1), (1, 0))      # the same order as the way a belt faces
 AMMO = dict(range=8, times=2)                     # what a powered bench this close does for the Ammo tab
 LIFT = dict(range=5, fix=3, pump=10)              # health a second for a vehicle that stands still, and seconds it takes to pump a can
 CHARGER = dict(range=5, time=180)                 # fills an empty battery in this many seconds, whatever is parked this close
@@ -70,9 +72,12 @@ MACHINES = {
     "altar":     M("Soul Altar", "Trade Human Souls for a fight with a boss. The more you call, the harder they get", 200, "waxed_copper_grate", turn=2, hook=1.2),
     "conveyor":  M("Conveyor Belt", "Carries players, mobs and items the way you look when you place it. Tap to turn it, tap it with another one to go on", 30, "petrified_oak_slab", box=(1.02, .53), hook=.55, turn=4),
     "elevator":  M("Elevator", "Stand in it to go up. Look down or sneak to go down. Tap it with another one to stack it, tap it to send items up or down", 40, "light[level=0]", hook=.9, turn=4),
+    "sorter":    M("Sorter", "Use an item on one of its 4 sides and it goes out there. Tells 3 items apart. An empty hand picks the side for all the rest. Uses 10 W", 60, "waxed_copper_grate", use=10),
+    "sorter_pro": M("Advanced Sorter", "Use an item on one of its 4 sides and it goes out there. Tells 9 items apart. An empty hand picks the side for all the rest. Uses 20 W", 60, "waxed_copper_grate", use=20),
+    "unloader":  M("Chest Unloader", "Takes items out of a chest or barrel next to it and puts them on a belt, into a Sorter or another chest. Uses 10 W", 60, "waxed_copper_grate", use=10, turn=4),
     "keypad":    M("Keypad", "Opens a locked bunker for whoever knows the code", 200, "bedrock", turn=2),
 }
-TURRET = dict(use=20, hook=.95, group="guard")                    # a turret takes power too once it has a cable
+TURRET = dict(use=20, hook=.95, group="guard")                    # a turret does nothing without power
 
 # belts move: arrows that wander one way, in frames under each other
 ANIM = {"belt_run": 16, "belt_up": 8, "belt_down": 8}
@@ -205,7 +210,16 @@ def machine(k, on):
     if k == "elevator": return [((x, 0, z), (x + 1.6, 16, z + 1.6), "hazard") for x in (0, 14.4) for z in (0, 14.4)] + [((x, 0, 4), (x + .8, 16, 12), "belt_down" if on else "belt_up") for x in (0, 15.2)] + [((x, 0, 1.6), (x + 1, 1, 14.4), "gate") for x in (0, 15)] + [((1.6, 15.2, 0), (14.4, 16, .8), "live")]
     if k == "oil_pump": return [(*FULL, "vat"), ((1, 2, -1), (15, 5, 0), "hazard"), ((4, 7, -.8), (12, 14, 0), "gauge_on" if on else "gauge"), ((12, 16, 2), (14.4, 25, 4.4), "dark"), ((-.8, 3, 4), (0, 13, 12), "plate"), ((16, 3, 4), (16.8, 13, 12), "plate")]
     if k == "altar": return [((0, 0, 0), (16, 3, 16), "box"), ((2, 3, 2), (14, 11, 14), "dark"), ((1, 11, 1), (15, 14, 15), "box"), ((4, 14, 4), (12, 14.4, 12), "live")] + [((x, 14, z), (x + 2, 18, z + 2), "white") for x in (1, 13) for z in (1, 13)] + [((x + .5, 18, z + .5), (x + 1.5, 19.5, z + 1.5), "live") for x in (1, 13) for z in (1, 13)] + [((5, 5, 1.6), (11, 10, 2), "white"), ((6, 7, 1.4), (7.5, 8.5, 1.6), "live"), ((8.5, 7, 1.4), (10, 8.5, 1.6), "live")]
+    if k in SORTS: return [((.8, 0, .8), (15.2, 16, 15.2), "box" if k == "sorter" else "gate")] + [((x, 0, z), (x + 2, 16.1, z + 2), "hazard" if k == "sorter" else "copper") for x in (-.05, 14.05) for z in (-.05, 14.05)] + [((4, 16, 4), (12, 17, 12), "dark"), ((6, 17, 6), (10, 18, 10), "green" if on else "red")]
+    if k == "unloader": return [(*FULL, "vat"), ((2, 2, -.6), (14, 14, 0), "hazard"), ((4, 4, -.8), (12, 12, -.6), "dark"), ((3, 3, 16), (13, 13, 17), "copper"), ((5, 16, 5), (11, 17, 11), "dark"), ((7, 17, 7), (9, 18, 9), "green" if on else "red")]
     if k == "keypad": return [(*FULL, "box"), ((3, 2, -1), (13, 14, 0), "keys_on" if on else "keys")]
+def port(side, state):
+    """One side of a sorter, south, west, north or east: 0 shut (things come in there), 1 a way out for what was picked, 2 the way for all the rest."""
+    boxes = [((2.5, 2.5, 0), (13.5, 13.5, .8), "plate")] if state == 0 else [((2, 2, -.3), (14, 14, .8), "hazard" if state == 1 else "live"), ((3, 3, -.5), (13, 13, -.3), "rubber")]
+    def turn(x, z): return {2: (x, z), 0: (16 - x, 16 - z), 3: (16 - z, x), 1: (z, 16 - x)}[side]
+    out = []
+    for a, b, t in boxes: p, q = turn(a[0], a[2]), turn(b[0], b[2]); out.append(((min(p[0], q[0]), a[1], min(p[1], q[1])), (max(p[0], q[0]), b[1], max(p[1], q[1])), t))
+    return out
 SHAPES = {k: machine(k, False) for k in MACHINES}
 # The moving part of the oil pump, in pixels around the point it rocks on: UP blocks above the floor of the machine and AWAY blocks behind it. The well is at low z
 JACK = dict(away=3, up=3.25, tilt=14, time=80, head=-48, tail=47.7)      # degrees it tips either way, and ticks for up and down again

@@ -36,6 +36,9 @@ execute if entity @s[tag=wl.d_oil_pump] unless block ~ ~ ~ minecraft:bedrock run
 execute if entity @s[tag=wl.d_altar] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_altar
 execute if entity @s[tag=wl.d_conveyor] unless block ~ ~ ~ minecraft:petrified_oak_slab run return run function wl:dev/mined_conveyor
 execute if entity @s[tag=wl.d_elevator] unless block ~ ~ ~ minecraft:light[level=0] run return run function wl:dev/mined_elevator
+execute if entity @s[tag=wl.d_sorter] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_sorter
+execute if entity @s[tag=wl.d_sorter_pro] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_sorter_pro
+execute if entity @s[tag=wl.d_unloader] unless block ~ ~ ~ minecraft:waxed_copper_grate run return run function wl:dev/mined_unloader
 execute if entity @s[tag=wl.d_keypad] unless block ~ ~ ~ minecraft:bedrock run return run function wl:dev/mined_keypad
 scoreboard players remove @s[scores={wl.pw=1..}] wl.pw 1
 execute if score @s wl.pw matches 1.. run return 0

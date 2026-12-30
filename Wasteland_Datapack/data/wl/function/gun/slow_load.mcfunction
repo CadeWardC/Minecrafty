@@ -1,0 +1,11 @@
+scoreboard objectives add wl.slow_aim trigger
+scoreboard objectives add wl.slow dummy
+scoreboard objectives add wl.slw dummy
+scoreboard objectives add wl.slx dummy
+scoreboard objectives add wl.ssx dummy
+scoreboard objectives add wl.scx dummy
+scoreboard objectives add wl.srx dummy
+scoreboard objectives add wl.sly dummy
+scoreboard objectives add wl.ssy dummy
+scoreboard objectives add wl.scy dummy
+scoreboard objectives add wl.sry dummy

@@ -1,0 +1,556 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "wl:sorter_pro",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "wl:hurt": {
+          "values": {
+            "min": 0,
+            "max": 9
+          }
+        },
+        "wl:on": [
+          0,
+          1
+        ],
+        "wl:s0": [
+          0,
+          1,
+          2
+        ],
+        "wl:s1": [
+          0,
+          1,
+          2
+        ],
+        "wl:s2": [
+          0,
+          1,
+          2
+        ],
+        "wl:s3": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.wl:sorter_pro.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.wl_sorter_pro",
+        "bone_visibility": {
+          "s0_0": "q.block_state('wl:s0') == 0",
+          "s0_1": "q.block_state('wl:s0') == 1",
+          "s0_2": "q.block_state('wl:s0') == 2",
+          "s1_0": "q.block_state('wl:s1') == 0",
+          "s1_1": "q.block_state('wl:s1') == 1",
+          "s1_2": "q.block_state('wl:s1') == 2",
+          "s2_0": "q.block_state('wl:s2') == 0",
+          "s2_1": "q.block_state('wl:s2') == 1",
+          "s2_2": "q.block_state('wl:s2') == 2",
+          "s3_0": "q.block_state('wl:s3') == 0",
+          "s3_1": "q.block_state('wl:s3') == 1",
+          "s3_2": "q.block_state('wl:s3') == 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "wl_gate",
+          "render_method": "opaque"
+        },
+        "gate": {
+          "texture": "wl_gate",
+          "render_method": "opaque"
+        },
+        "copper": {
+          "texture": "wl_copper",
+          "render_method": "opaque"
+        },
+        "dark": {
+          "texture": "wl_dark",
+          "render_method": "opaque"
+        },
+        "red": {
+          "texture": "wl_red",
+          "render_method": "opaque"
+        },
+        "plate": {
+          "texture": "wl_plate",
+          "render_method": "opaque"
+        },
+        "hazard": {
+          "texture": "wl_hazard",
+          "render_method": "opaque"
+        },
+        "rubber": {
+          "texture": "wl_rubber",
+          "render_method": "opaque"
+        },
+        "live": {
+          "texture": "wl_live",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#b98a35",
+      "wl:machine": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 3 && q.block_state('wl:hurt') < 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.wl_sorter_pro",
+            "bone_visibility": {
+              "s0_0": "q.block_state('wl:s0') == 0",
+              "s0_1": "q.block_state('wl:s0') == 1",
+              "s0_2": "q.block_state('wl:s0') == 2",
+              "s1_0": "q.block_state('wl:s1') == 0",
+              "s1_1": "q.block_state('wl:s1') == 1",
+              "s1_2": "q.block_state('wl:s1') == 2",
+              "s2_0": "q.block_state('wl:s2') == 0",
+              "s2_1": "q.block_state('wl:s2') == 1",
+              "s2_2": "q.block_state('wl:s2') == 2",
+              "s3_0": "q.block_state('wl:s3') == 0",
+              "s3_1": "q.block_state('wl:s3') == 1",
+              "s3_2": "q.block_state('wl:s3') == 2"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gate_1",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_1",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_1",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            },
+            "plate": {
+              "texture": "wl_plate_1",
+              "render_method": "opaque"
+            },
+            "hazard": {
+              "texture": "wl_hazard_1",
+              "render_method": "opaque"
+            },
+            "rubber": {
+              "texture": "wl_rubber_1",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_1",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 5 && q.block_state('wl:hurt') < 8",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.wl_sorter_pro",
+            "bone_visibility": {
+              "s0_0": "q.block_state('wl:s0') == 0",
+              "s0_1": "q.block_state('wl:s0') == 1",
+              "s0_2": "q.block_state('wl:s0') == 2",
+              "s1_0": "q.block_state('wl:s1') == 0",
+              "s1_1": "q.block_state('wl:s1') == 1",
+              "s1_2": "q.block_state('wl:s1') == 2",
+              "s2_0": "q.block_state('wl:s2') == 0",
+              "s2_1": "q.block_state('wl:s2') == 1",
+              "s2_2": "q.block_state('wl:s2') == 2",
+              "s3_0": "q.block_state('wl:s3') == 0",
+              "s3_1": "q.block_state('wl:s3') == 1",
+              "s3_2": "q.block_state('wl:s3') == 2"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gate_2",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_2",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_2",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            },
+            "plate": {
+              "texture": "wl_plate_2",
+              "render_method": "opaque"
+            },
+            "hazard": {
+              "texture": "wl_hazard_2",
+              "render_method": "opaque"
+            },
+            "rubber": {
+              "texture": "wl_rubber_2",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_2",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 0 && q.block_state('wl:hurt') >= 8 && q.block_state('wl:hurt') < 10",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.wl_sorter_pro",
+            "bone_visibility": {
+              "s0_0": "q.block_state('wl:s0') == 0",
+              "s0_1": "q.block_state('wl:s0') == 1",
+              "s0_2": "q.block_state('wl:s0') == 2",
+              "s1_0": "q.block_state('wl:s1') == 0",
+              "s1_1": "q.block_state('wl:s1') == 1",
+              "s1_2": "q.block_state('wl:s1') == 2",
+              "s2_0": "q.block_state('wl:s2') == 0",
+              "s2_1": "q.block_state('wl:s2') == 1",
+              "s2_2": "q.block_state('wl:s2') == 2",
+              "s3_0": "q.block_state('wl:s3') == 0",
+              "s3_1": "q.block_state('wl:s3') == 1",
+              "s3_2": "q.block_state('wl:s3') == 2"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gate_3",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_3",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_3",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "red": {
+              "texture": "wl_red",
+              "render_method": "opaque"
+            },
+            "plate": {
+              "texture": "wl_plate_3",
+              "render_method": "opaque"
+            },
+            "hazard": {
+              "texture": "wl_hazard_3",
+              "render_method": "opaque"
+            },
+            "rubber": {
+              "texture": "wl_rubber_3",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_3",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 0 && q.block_state('wl:hurt') < 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.wl_sorter_pro_on",
+            "bone_visibility": {
+              "s0_0": "q.block_state('wl:s0') == 0",
+              "s0_1": "q.block_state('wl:s0') == 1",
+              "s0_2": "q.block_state('wl:s0') == 2",
+              "s1_0": "q.block_state('wl:s1') == 0",
+              "s1_1": "q.block_state('wl:s1') == 1",
+              "s1_2": "q.block_state('wl:s1') == 2",
+              "s2_0": "q.block_state('wl:s2') == 0",
+              "s2_1": "q.block_state('wl:s2') == 1",
+              "s2_2": "q.block_state('wl:s2') == 2",
+              "s3_0": "q.block_state('wl:s3') == 0",
+              "s3_1": "q.block_state('wl:s3') == 1",
+              "s3_2": "q.block_state('wl:s3') == 2"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gate",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "green": {
+              "texture": "wl_green",
+              "render_method": "opaque"
+            },
+            "plate": {
+              "texture": "wl_plate",
+              "render_method": "opaque"
+            },
+            "hazard": {
+              "texture": "wl_hazard",
+              "render_method": "opaque"
+            },
+            "rubber": {
+              "texture": "wl_rubber",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 3 && q.block_state('wl:hurt') < 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.wl_sorter_pro_on",
+            "bone_visibility": {
+              "s0_0": "q.block_state('wl:s0') == 0",
+              "s0_1": "q.block_state('wl:s0') == 1",
+              "s0_2": "q.block_state('wl:s0') == 2",
+              "s1_0": "q.block_state('wl:s1') == 0",
+              "s1_1": "q.block_state('wl:s1') == 1",
+              "s1_2": "q.block_state('wl:s1') == 2",
+              "s2_0": "q.block_state('wl:s2') == 0",
+              "s2_1": "q.block_state('wl:s2') == 1",
+              "s2_2": "q.block_state('wl:s2') == 2",
+              "s3_0": "q.block_state('wl:s3') == 0",
+              "s3_1": "q.block_state('wl:s3') == 1",
+              "s3_2": "q.block_state('wl:s3') == 2"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gate_1",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_1",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_1",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "green": {
+              "texture": "wl_green_1",
+              "render_method": "opaque"
+            },
+            "plate": {
+              "texture": "wl_plate_1",
+              "render_method": "opaque"
+            },
+            "hazard": {
+              "texture": "wl_hazard_1",
+              "render_method": "opaque"
+            },
+            "rubber": {
+              "texture": "wl_rubber_1",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_1",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 5 && q.block_state('wl:hurt') < 8",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.wl_sorter_pro_on",
+            "bone_visibility": {
+              "s0_0": "q.block_state('wl:s0') == 0",
+              "s0_1": "q.block_state('wl:s0') == 1",
+              "s0_2": "q.block_state('wl:s0') == 2",
+              "s1_0": "q.block_state('wl:s1') == 0",
+              "s1_1": "q.block_state('wl:s1') == 1",
+              "s1_2": "q.block_state('wl:s1') == 2",
+              "s2_0": "q.block_state('wl:s2') == 0",
+              "s2_1": "q.block_state('wl:s2') == 1",
+              "s2_2": "q.block_state('wl:s2') == 2",
+              "s3_0": "q.block_state('wl:s3') == 0",
+              "s3_1": "q.block_state('wl:s3') == 1",
+              "s3_2": "q.block_state('wl:s3') == 2"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gate_2",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_2",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_2",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "green": {
+              "texture": "wl_green_2",
+              "render_method": "opaque"
+            },
+            "plate": {
+              "texture": "wl_plate_2",
+              "render_method": "opaque"
+            },
+            "hazard": {
+              "texture": "wl_hazard_2",
+              "render_method": "opaque"
+            },
+            "rubber": {
+              "texture": "wl_rubber_2",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_2",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:on') == 1 && q.block_state('wl:hurt') >= 8 && q.block_state('wl:hurt') < 10",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.wl_sorter_pro_on",
+            "bone_visibility": {
+              "s0_0": "q.block_state('wl:s0') == 0",
+              "s0_1": "q.block_state('wl:s0') == 1",
+              "s0_2": "q.block_state('wl:s0') == 2",
+              "s1_0": "q.block_state('wl:s1') == 0",
+              "s1_1": "q.block_state('wl:s1') == 1",
+              "s1_2": "q.block_state('wl:s1') == 2",
+              "s2_0": "q.block_state('wl:s2') == 0",
+              "s2_1": "q.block_state('wl:s2') == 1",
+              "s2_2": "q.block_state('wl:s2') == 2",
+              "s3_0": "q.block_state('wl:s3') == 0",
+              "s3_1": "q.block_state('wl:s3') == 1",
+              "s3_2": "q.block_state('wl:s3') == 2"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gate_3",
+              "render_method": "opaque"
+            },
+            "gate": {
+              "texture": "wl_gate_3",
+              "render_method": "opaque"
+            },
+            "copper": {
+              "texture": "wl_copper_3",
+              "render_method": "opaque"
+            },
+            "dark": {
+              "texture": "wl_dark",
+              "render_method": "opaque"
+            },
+            "green": {
+              "texture": "wl_green_3",
+              "render_method": "opaque"
+            },
+            "plate": {
+              "texture": "wl_plate_3",
+              "render_method": "opaque"
+            },
+            "hazard": {
+              "texture": "wl_hazard_3",
+              "render_method": "opaque"
+            },
+            "rubber": {
+              "texture": "wl_rubber_3",
+              "render_method": "opaque"
+            },
+            "live": {
+              "texture": "wl_live_3",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

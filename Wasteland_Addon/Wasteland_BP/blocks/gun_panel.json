@@ -214,147 +214,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 8",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_8",
-              "render_method": "opaque"
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 9",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_9",
-              "render_method": "opaque"
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 10",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_10",
-              "render_method": "opaque"
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 11",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_11",
-              "render_method": "opaque"
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 12",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_12",
-              "render_method": "opaque"
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 13",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_13",
-              "render_method": "opaque"
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 14",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_14",
-              "render_method": "opaque"
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 5 && q.block_state('wl:shows') == 1",
+        "condition": "q.block_state('wl:cell') == 0 && q.block_state('wl:shows') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_part",
           "minecraft:material_instances": {
@@ -367,7 +227,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_5",
+              "texture": "wl_gun_wall_0",
               "render_method": "opaque"
             },
             "item": {
@@ -380,7 +240,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 5 && q.block_state('wl:shows') == 2",
+        "condition": "q.block_state('wl:cell') == 0 && q.block_state('wl:shows') == 2",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_part",
           "minecraft:material_instances": {
@@ -393,11 +253,37 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_5",
+              "texture": "wl_gun_wall_0",
               "render_method": "opaque"
             },
             "item": {
               "texture": "wl_on_wall_rifled_barrel",
+              "render_method": "alpha_test",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:cell') == 1 && q.block_state('wl:shows') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.wl_gun_panel_part",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gun_bench_metal",
+              "render_method": "opaque"
+            },
+            "edge": {
+              "texture": "wl_gun_bench_metal",
+              "render_method": "opaque"
+            },
+            "board": {
+              "texture": "wl_gun_wall_1",
+              "render_method": "opaque"
+            },
+            "item": {
+              "texture": "wl_on_wall_bolt",
               "render_method": "alpha_test",
               "face_dimming": false,
               "ambient_occlusion": false
@@ -423,32 +309,6 @@
               "render_method": "opaque"
             },
             "item": {
-              "texture": "wl_on_wall_bolt",
-              "render_method": "alpha_test",
-              "face_dimming": false,
-              "ambient_occlusion": false
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 1",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel_part",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_7",
-              "render_method": "opaque"
-            },
-            "item": {
               "texture": "wl_on_wall_receiver",
               "render_method": "alpha_test",
               "face_dimming": false,
@@ -458,7 +318,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 12 && q.block_state('wl:shows') == 1",
+        "condition": "q.block_state('wl:cell') == 5 && q.block_state('wl:shows') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_part",
           "minecraft:material_instances": {
@@ -471,7 +331,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_12",
+              "texture": "wl_gun_wall_5",
               "render_method": "opaque"
             },
             "item": {
@@ -484,7 +344,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 13 && q.block_state('wl:shows') == 1",
+        "condition": "q.block_state('wl:cell') == 6 && q.block_state('wl:shows') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_part",
           "minecraft:material_instances": {
@@ -497,37 +357,11 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_13",
+              "texture": "wl_gun_wall_6",
               "render_method": "opaque"
             },
             "item": {
               "texture": "wl_on_wall_trigger",
-              "render_method": "alpha_test",
-              "face_dimming": false,
-              "ambient_occlusion": false
-            }
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('wl:cell') == 8 && q.block_state('wl:shows') == 1",
-        "components": {
-          "minecraft:geometry": "geometry.wl_gun_panel_part",
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "edge": {
-              "texture": "wl_gun_bench_metal",
-              "render_method": "opaque"
-            },
-            "board": {
-              "texture": "wl_gun_wall_8",
-              "render_method": "opaque"
-            },
-            "item": {
-              "texture": "wl_on_wall_stock",
               "render_method": "alpha_test",
               "face_dimming": false,
               "ambient_occlusion": false
@@ -553,7 +387,7 @@
               "render_method": "opaque"
             },
             "item": {
-              "texture": "wl_on_wall_steel",
+              "texture": "wl_on_wall_stock",
               "render_method": "alpha_test",
               "face_dimming": false,
               "ambient_occlusion": false
@@ -562,7 +396,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 3 && q.block_state('wl:shows') == 2",
+        "condition": "q.block_state('wl:cell') == 4 && q.block_state('wl:shows') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_part",
           "minecraft:material_instances": {
@@ -575,7 +409,33 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_3",
+              "texture": "wl_gun_wall_4",
+              "render_method": "opaque"
+            },
+            "item": {
+              "texture": "wl_on_wall_steel",
+              "render_method": "alpha_test",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('wl:cell') == 4 && q.block_state('wl:shows') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.wl_gun_panel_part",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wl_gun_bench_metal",
+              "render_method": "opaque"
+            },
+            "edge": {
+              "texture": "wl_gun_bench_metal",
+              "render_method": "opaque"
+            },
+            "board": {
+              "texture": "wl_gun_wall_4",
               "render_method": "opaque"
             },
             "item": {
@@ -588,7 +448,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 1 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 1 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -601,7 +461,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -614,7 +474,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 1 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 1 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -627,7 +487,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -640,7 +500,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 2 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 2 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -653,7 +513,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -666,7 +526,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 2 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 2 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -679,7 +539,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -692,7 +552,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 3 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 3 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -705,7 +565,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -718,7 +578,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 3 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 3 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -731,7 +591,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -744,7 +604,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 4 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 4 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -757,7 +617,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -770,7 +630,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 4 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 4 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -783,7 +643,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -796,7 +656,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 5 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 5 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -809,7 +669,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -822,7 +682,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 5 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 5 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -835,7 +695,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -848,7 +708,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 6 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 6 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -861,7 +721,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -874,7 +734,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 6 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 6 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -887,7 +747,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -900,7 +760,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 7 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 7 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -913,7 +773,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -926,7 +786,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 7 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 7 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -939,7 +799,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -952,7 +812,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 8 && q.block_state('wl:ready') == 0",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 8 && q.block_state('wl:ready') == 0",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -965,7 +825,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {
@@ -978,7 +838,7 @@
         }
       },
       {
-        "condition": "q.block_state('wl:cell') == 9 && q.block_state('wl:shows') == 8 && q.block_state('wl:ready') == 1",
+        "condition": "q.block_state('wl:cell') == 7 && q.block_state('wl:shows') == 8 && q.block_state('wl:ready') == 1",
         "components": {
           "minecraft:geometry": "geometry.wl_gun_panel_gun",
           "minecraft:material_instances": {
@@ -991,7 +851,7 @@
               "render_method": "opaque"
             },
             "board": {
-              "texture": "wl_gun_wall_9",
+              "texture": "wl_gun_wall_7",
               "render_method": "opaque"
             },
             "item": {

@@ -27,6 +27,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **13. Six benches, city themes with subways, titanium, radiation, a reactor and locked bunkers**
 - [x] **14. Gadgets: RC car bomb, drone, zip lines, security cameras, nine more gun accessories**
 - [x] **15. Bandit camps, human souls and bosses, zombie towers, Roper, Drill Rig, belts and elevators, Gunsmithing Wall**
+- [x] **16. Sorters and chest unloaders, guns built in front of your eyes, turrets that need power**
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -85,13 +86,14 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 | Electrical Bench | 4 Copper Ingot, 1 Redstone, 3 Steel Ingot | Cables, lights, generators and machines |
 | Aircraft Bench | 5 Steel Ingot, 1 Circuit Board, 2 Scrap Metal | Planes and helicopters |
 
-**The Gunsmithing Wall** goes on a wall 5 blocks wide and 3 high, with free space in front. Every gun part has its own frame, like an item frame:
+**The Gunsmithing Wall** replaces the Gunsmithing Bench. Hold it and right-click a wall 4 blocks wide and 2 high, with free space in front. Every gun part has its own frame, like an item frame:
 1. Tap a frame with a part to put it in. Tap it with an empty hand to take it out.
-2. Or tap the red book and pick a gun: the parts you have go in by themselves.
-3. When all are in, tap the gun on the right to build it.
-4. Take it down with sneak and punch (Java) or by mining it (Bedrock). It comes down by itself if the wall behind it breaks. All that was in it drops.
+2. Or tap the last frame, the one with the red book, and pick a gun: the parts you have go in by themselves.
+3. When the last part is in, you build the gun: the parts fly together, a hammer comes down on them, and it lands in your hand. That takes about 4 seconds. Walk off and the parts stay in the frames.
+4. A Pistol, Pump Shotgun or Assault Rifle could still become a bigger gun with more parts. If you put the parts in by hand, those three wait until you tap the gun.
+5. Take the wall down with sneak and punch (Java) or by mining it (Bedrock). It comes down by itself if the wall behind it breaks. All that was in it drops.
 
-Old Gunsmithing Benches still work.
+An old Gunsmithing Bench in your bag goes on a wall the same way. One that stands in your world comes off when you open or mine it: you get the wall and everything that was in it. The first walls, 5 wide and 3 high, come down by themselves with everything in them.
 
 All five are made at the Workbench. The other four have a slot for every part, with a faint picture of what goes in:
 1. Put the parts in. When they fit, the finished thing shows up on the right.
@@ -133,6 +135,7 @@ Bullets don't hurt other players.
 | Sniper Scope | x0.1 | x0.7 | x2.0 | 10x on Java, 8x on Bedrock |
 
 - **Java sniper scope:** hold right-click to look through it, let go to fire.
+- **Slow aim (Java):** `/trigger wl.slow_aim` makes your view turn 40% slower while you aim. The same again turns it off. A pack can’t change the mouse sensitivity itself, so this turns the view back a little 20 times a second, and that can look shaky. It is off until you turn it on. The two strongest scopes are slower without it. Bedrock gives add-ons no way to do this: use the sensitivity in its settings.
 - **Java zoom** needs *FOV Effects* at 100% (Options > Accessibility). Aiming also slows you down, because that is how the zoom works.
 - **Bedrock:** guns show as flat items in the hand and scopes zoom without a scope circle. Recoil is a camera shake.
 
@@ -196,10 +199,11 @@ Build defenses at the Workbench:
 | Spike Trap x2 | 1 Steel Ingot, 4 Scrap Metal | 4 damage every half second, about 120 uses |
 | Barbed Wire x3 | 1 Steel Ingot, 2 Scrap Metal | Slows zombies a lot and does 1 damage a second. Zombies, their blasts included, can't break it or the block it lies on |
 | Land Mine x2 | 1 Steel Ingot, 4 Gunpowder, 1 Redstone | 30 damage to everything within 3.5 blocks, once. Blocks are safe |
-| Auto Turret x1 | 1 Gun Barrel, 1 Gun Receiver, 4 Steel Ingot, 2 Redstone, 1 Trigger Group | 4 damage, 2 shots a second, 16 blocks. Uses Pistol Ammo |
+| Auto Turret x1 | 1 Gun Barrel, 1 Gun Receiver, 4 Steel Ingot, 2 Redstone, 1 Trigger Group | 6 damage, 4 shots a second, 24 blocks. **Needs 20 W** and Pistol Ammo |
 
 - **Pick up:** just mine it. On Bedrock, sneak and punch the turret.
 - **Repair** barricades and turrets with a Repair Kit. Java: look at it and hold right-click for a second (sneak for the turret). Bedrock: right-click it.
+- **Turrets only work with power.** Run a Power Cable from a generator, solar panel or battery to it. No cable, a switch that is off, an empty tank or a battery at 0%: it hangs its guns and does not shoot. Its name says so. Turrets that ran without a cable before need one now.
 - **Load the turret:** open it like a chest and put Pistol Ammo in. A hopper works too.
 - Traps and turrets don't hurt players, but stand back from a mine when it goes off. Turret kills don't count as yours, so on Java they give no scrap.
 
@@ -249,7 +253,7 @@ Build it at the Electrical Bench. It works in a world you already have: nothing 
 - **Chemistry Station:** tap it for its own menu. It makes everything in the table below, and only while it has power.
 - **Gas Pumps** stand at gas stations and can’t be moved. Bring 10 W to one, then tap it with an Empty Can or park within 4 blocks. A new can comes up every 3 minutes, up to 8.
 - **Not enough power?** Without a Fuse Box, everything on that network goes dark until there is. Tap any machine to see what is made, needed and stored.
-- **Turrets** on a cable use 20 W, shoot twice as fast, do 6 damage and reach 24 blocks. They still need ammo.
+- **Turrets** use 20 W each and do nothing without it. After a battery ran empty, they start again once it has charged for a moment.
 
 | At the Chemistry Station | Made from | |
 |---|---|---|
@@ -328,14 +332,28 @@ Raiders at supply drops carry a soul now and then too: 15%, heavy ones 40%.
 
 The numbers are in `tools/wasteland/foes.py`.
 
-## Belts and elevators
+## Belts, elevators and sorters
 
-Made at the Electrical Bench. They need no power.
+Made at the Electrical Bench. Belts and elevators need no power, the other three do.
 
 | | Cost | What it does |
 |---|---|---|
 | Conveyor Belt x8 | 3 Rubber, 3 Steel Ingot, 1 Electric Motor | Carries players, mobs and items 4 blocks a second, the way you look when you place it. Tap it to turn it, tap it with another one to go on |
 | Elevator x8 | 2 Rope, 4 Steel Ingot, 1 Electric Motor | Stand in it to go up, 5 blocks a second. Look down or sneak to go down. Tap it with another one to stack it |
+| Sorter x1 | 3 Steel Ingot, 1 Electric Motor, 1 Circuit Board, 2 Copper Wire | Sends up to 3 kinds of items out of the sides you pick. Uses 10 W |
+| Advanced Sorter x1 | 1 Sorter, 2 Circuit Board, 1 Optic Lens, 4 Copper Wire | The same for 9 kinds. Uses 20 W |
+| Chest Unloader x1 | 3 Steel Ingot, 1 Electric Motor, 2 Copper Wire | Takes a stack a second out of the chest behind it and puts it out in front. Uses 10 W |
+
+**Sorters** stand at the end of a belt, or you throw things on top:
+1. Tap a side with an item. That side opens, and this item goes out there. Up to 3 kinds, 9 in an Advanced Sorter, on any of the 4 sides.
+2. Tap with an item that is already sorted to take it off.
+3. Tap a shut side with an empty hand: everything else goes out there. There is one such side.
+4. Tap an open side with an empty hand to shut it. What it sorted is forgotten.
+5. An item with nowhere to go jams the belt, and everything behind it waits. So does a full chest, or no power. Make a way for it and it goes on.
+
+- **What can stand at a side:** a belt, a chest, barrel, hopper or shulker box, another sorter, a turret (it only takes its ammo), or nothing: then it drops out.
+- **Look at a sorter** to see what each side does.
+- **Chest Unloader:** place it against a chest. Things come out of the yellow side. Tap it to turn it. It waits while there is no room.
 
 At the top an elevator pushes you out the way it faces. Items go up. Tap the shaft with an empty hand to send them down. Rope drops from Ropers.
 
@@ -503,7 +521,7 @@ Getting in, fuel, repairs, the trunk and picking it up all work like with cars.
 - **Out of fuel** a helicopter drops fast and gets damaged. A plane can still glide.
 - **Crashing** costs far more health than in a car. At 0 health it falls, blows up and hurts everyone inside. The wreck stays and can be repaired.
 - **Highest point:** about y 300.
-- **Java:** the view from behind (F5) moves back for the big ones.
+- **The view from behind** is farther away in every vehicle, and farthest in the big ones: 6 blocks on a bike, 20 in the Cargo Plane. On foot it is 4.
 
 ## Module 8: how it works
 

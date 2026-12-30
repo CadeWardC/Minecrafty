@@ -1,4 +1,5 @@
 """Java side of gunwall.py. The board, its frames and the gun are displays, the clicks go to interactions in front of them. Everything finds everything else by where it is."""
+import math
 import gunwall as G, skills
 from data import RECIPES, TABS, name
 import art
@@ -8,17 +9,20 @@ def build(B):
     bar = lambda text, col: f"title @a[tag=wl.who] actionbar {T(text, col)}"
     sound = lambda s, vol, pitch: f"playsound minecraft:{s} block @a ~ ~ ~ {vol} {pitch}"
     # seen from the board, which looks out of the wall: its left is the reader's right
-    at = {s: (c - 2, 1 - r) for s, (c, r) in G.CELLS.items()}; far = .05
+    mid = lambda c, r: (c - (G.COLS - 1) / 2, (G.ROWS - 1) / 2 - r); at = {s: mid(*q) for s, q in G.CELLS.items()}; far = .05
     spot = lambda s: f"positioned ^{at[s][0]} ^{at[s][1]} ^{far}"; slot = lambda s: f"@e[type=minecraft:item_display,tag=wl.gs_{s},distance=..0.3,limit=1]"
-    BOARD = "@e[type=minecraft:item_display,tag=wl.gwb,distance=..0.4,limit=1]"; all_cells = [(x, y) for y in (1, 0, -1) for x in range(-2, 3)]
+    BOARD = "@e[type=minecraft:item_display,tag=wl.gwb,distance=..0.4,limit=1]"; all_cells = [mid(c, r) for r in range(G.ROWS) for c in range(G.COLS)]; NEW = "wl.gw2"
 
-    fn("gw/load", f"scoreboard players set #walls {V} 0")
+    fn("gw/load", f"scoreboard objectives add wl.gt dummy\nscoreboard objectives add wl.gid dummy\nscoreboard players set #walls {V} 0")
     fn("gw/tick", f"""
     execute as @e[type=minecraft:marker,tag=wl.gwput] at @s align xyz positioned ~.5 ~.5 ~.5 run function wl:gw/place
     execute if score #bench {V} matches 4 run function wl:gw/second
     execute if score #walls {V} matches 1.. at @a as @e[type=minecraft:interaction,tag=wl.gwi,distance=..7] at @s run function wl:gw/click
+    execute if score #walls {V} matches 1.. as @e[type=minecraft:item_display,tag=wl.gwbusy] at @s run function wl:gw/anim
     """)
-    fn("gw/second", f"execute store result score #walls {V} if entity @e[type=minecraft:item_display,tag=wl.gwb]\nexecute if score #walls {V} matches 1.. as @e[type=minecraft:item_display,tag=wl.gwb] at @s run function wl:gw/check")
+    fn("gw/second", f"execute store result score #walls {V} if entity @e[type=minecraft:item_display,tag=wl.gwb]\nexecute if score #walls {V} matches 1.. as @e[type=minecraft:item_display,tag=wl.gwb,tag=!{NEW}] at @s run function wl:gw/older\nexecute if score #walls {V} matches 1.. as @e[type=minecraft:item_display,tag=wl.gwb] at @s run function wl:gw/check")
+    # the first ones were five wide and three high: they come down, with everything that was on them
+    fn("gw/older", f"kill @e[type=minecraft:item_display,tag=wl.gs_result,tag=!{NEW},distance=..2.5]\nexecute as @e[type=minecraft:item_display,tag=wl.gws,tag=!{NEW},distance=..2.5] at @s run function wl:gw/spill\nkill @e[type=minecraft:item_display,tag=wl.gws,tag=!{NEW},distance=..2.5]\nkill @e[type=minecraft:interaction,tag=wl.gwi,tag=!{NEW},distance=..2.7]\nkill @e[type=minecraft:text_display,tag=wl.gwt,tag=!{NEW},distance=..2.7]\nexecute positioned ^ ^ ^.5 run summon minecraft:item ~ ~ ~ {{PickupDelay:5,Item:{J(stack('gun_wall'))}}}\nkill @s")
 
     # ------------------------------------------------------------ putting it up: the wall is where the player looks. The block they clicked only has to be a part of it
     drop = f"summon minecraft:item ~ ~ ~ {{PickupDelay:5,Item:{J(stack('gun_wall'))}}}"
@@ -36,22 +40,24 @@ def build(B):
     fn("gw/room", lines(lambda q: f"execute positioned ^{q[0]} ^{q[1]} ^ unless block ~ ~ ~ {free} run return fail\nexecute positioned ^{q[0]} ^{q[1]} ^ if block ^ ^ ^1 {free} run return fail\nexecute positioned ^{q[0]} ^{q[1]} ^ if entity @e[type=minecraft:interaction,tag=wl.gwi,distance=..0.7] run return fail", all_cells) + "\nreturn 1")
     disp = lambda tags, item, scale, how: f'{{Tags:[{tags}],{item}item_display:"{how}",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[{scale}]}}}}'
     fn("gw/make", f"""
-    execute positioned ^ ^ ^-.46 run summon minecraft:item_display ~ ~ ~ {disp('"wl.gwb","wl.new"', f'item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"{NS}:gun_board"}}}},', '5f,3f,1f', 'none')}
-    """ + lines(lambda s: f"execute positioned ^{at[s][0]} ^{at[s][1]} ^{-.46 + far} run summon minecraft:item_display ~ ~ ~ " + disp(f'"wl.gws","wl.gs_{s}","wl.new"', "", ".78f,.78f,.78f" if s == "result" else ".56f,.56f,.56f", "fixed"), [*S, "result"]) + "\n"
+    execute positioned ^ ^ ^-.46 run summon minecraft:item_display ~ ~ ~ {disp('"wl.gwb","wl.new"', f'item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"{NS}:gun_board"}}}},', f'{G.COLS}f,{G.ROWS}f,1f', 'none')}
+    """ + lines(lambda s: f"execute positioned ^{at[s][0]} ^{at[s][1]} ^{-.46 + far} run summon minecraft:item_display ~ ~ ~ " + disp(f'"wl.gws","wl.gs_{s}","wl.new"', "", ".62f,.62f,.62f" if s == "result" else ".56f,.56f,.56f", "fixed"), [*S, "result"]) + "\n"
       + lines(lambda s: f'execute positioned ^{at[s][0]} ^{at[s][1] - .45} ^-.3 run summon minecraft:interaction ~ ~ ~ {{width:.9f,height:.9f,response:true,Tags:["wl.gwi","wl.gi_{s}","wl.new"]}}', at) + f"""
-    execute positioned ^{G.NOTE[0] - 2} ^{1 - G.NOTE[1] - .42} ^-.4 run summon minecraft:text_display ~ ~ ~ {{Tags:["wl.gwt","wl.new"],line_width:140,background:0,transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[.3f,.3f,.3f]}}}}
+    execute positioned ^ ^-.08 ^-.4 run summon minecraft:text_display ~ ~ ~ {{Tags:["wl.gwt","wl.new"],line_width:480,background:0,transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[.3f,.3f,.3f]}}}}
+    tag @e[tag=wl.new,distance=..4] add {NEW}
     execute as @e[tag=wl.new,distance=..4] positioned as @s run tp @s ~ ~ ~ ~ ~
     scoreboard players set @e[type=minecraft:item_display,tag=wl.gwb,tag=wl.new,distance=..1] wl.made -1
     scoreboard players set @e[type=minecraft:item_display,tag=wl.gwb,tag=wl.new,distance=..1] wl.want -1
     tag @e[tag=wl.new,distance=..4] remove wl.new
     scoreboard players set #walls {V} 1
+    title @p[distance=..12] actionbar {T("Put gun parts into the frames. The last frame has the list", "yellow")}
     {sound("block.anvil.place", ".5", "1.4")}
     """)
     # the wall behind it went, or somebody takes it down
     fn("gw/check", lines(lambda q: f"execute if block ^{q[0]} ^{q[1]} ^-.4 {free} run return run function wl:gw/gone", all_cells))
     fn("gw/gone", lines(lambda s: f"execute {spot(s)} as {slot(s)} at @s run function wl:gw/spill", S) + f"\nexecute at {WHO} run {drop.replace(chr(80) + 'ickupDelay:5', 'PickupDelay:0')}\nexecute unless entity {WHO} positioned ^ ^ ^.5 run {drop}\n"
        + lines(lambda s: f"execute positioned ^{at[s][0]} ^{at[s][1] - .45} ^.16 run kill @e[type=minecraft:interaction,tag=wl.gwi,distance=..0.3]", at) + "\n" + lines(lambda s: f"execute {spot(s)} run kill {slot(s)}", [*S, "result"])
-       + f"\nexecute positioned ^{G.NOTE[0] - 2} ^{1 - G.NOTE[1] - .42} ^.06 run kill @e[type=minecraft:text_display,tag=wl.gwt,distance=..0.3]\n{sound('block.anvil.break', '.5', '1.4')}\nkill @s")
+       + f"\nexecute positioned ^ ^-.08 ^.06 run kill @e[type=minecraft:text_display,tag=wl.gwt,distance=..0.3]\nexecute if entity @s[tag=wl.gwbusy] run function wl:gw/clear\n{sound('block.anvil.break', '.5', '1.4')}\nkill @s")
 
     # ------------------------------------------------------------ clicks
     fn("gw/click", "execute if data entity @s interaction run return run function wl:gw/tapped\nexecute if data entity @s attack run function wl:gw/punched")
@@ -59,10 +65,12 @@ def build(B):
     board = lambda s, f: f"execute if entity @s[tag=wl.gi_{s}] rotated as @s positioned ^{-at[s][0]} ^{-at[s][1] + .45:.2f} ^-.16 as {BOARD} at @s run function wl:gw/{f}"
     fn("gw/tapped", who("target", "data remove entity @s interaction\n" + lines(lambda s: board(s, f"tap_{s}"), at)))
     fn("gw/punched", who("attacker", f"data remove entity @s attack\nexecute unless entity @a[tag=wl.who,predicate=wl:sneaking] run {bar('Sneak and punch to pick it up', 'yellow')}\nexecute if entity @a[tag=wl.who,predicate=wl:sneaking] run function wl:gw/pick"))
-    fn("gw/pick", lines(lambda s: board(s, "gone"), at))
+    fn("gw/pick", lines(lambda s: board(s, "off"), at))
+    busy = f"execute if entity @s[tag=wl.gwbusy] run return run {bar(G.BUSY, 'yellow')}"
+    fn("gw/off", f"{busy}\nfunction wl:gw/gone")
     for s, (label, _, fits) in S.items():
         hint = bar(G.HINT[s], "yellow")
-        fn(f"gw/tap_{s}", f"execute {spot(s)} as {slot(s)} at @s run function wl:gw/use_{s}\nfunction wl:gw/look")
+        fn(f"gw/tap_{s}", f"{busy}\nscoreboard players set #put {V} 0\nexecute {spot(s)} as {slot(s)} at @s run function wl:gw/use_{s}\nfunction wl:gw/look\nexecute if score #put {V} matches 1 if score @s wl.made matches 0.. run function wl:gw/auto")
         fn(f"gw/use_{s}", lines(lambda k: f"execute if items entity {WHO} weapon.mainhand {pred(k)} run return run function wl:gw/in_{k}", fits) + f"\nexecute if items entity {WHO} weapon.mainhand * run return run {hint}\nexecute unless items entity @s contents * run return run {hint}\nfunction wl:gw/back\n{sound('entity.item_frame.remove_item', '.8', '1')}")
         for k in fits:
             most = comps(k).get("minecraft:max_stack_size", 64); fn(f"gw/in_{k}", f"""
@@ -80,6 +88,7 @@ def build(B):
             execute store result storage wl:gw n int 1 run scoreboard players get #n {V}
             execute as {WHO} run function wl:gw/pay_{k} with storage wl:gw
             title @a[tag=wl.who] actionbar [{{"text":"{name(k)} x","color":"green"}},{{"score":{{"name":"#m","objective":"{V}"}},"color":"green"}}]
+            scoreboard players set #put {V} 1
             {sound("entity.item_frame.add_item", ".8", "1")}
             """)
             fn(f"gw/pay_{k}", f"$execute if entity @s[gamemode=!creative] run clear @s {pred(k)} $(n)")
@@ -101,13 +110,13 @@ def build(B):
     """ + lines(lambda m: f"execute {' '.join(f'if score #k_{s} {V} matches {S[s][2].index(m[3][s][0]) + 1 if s in m[3] else 0}' for s in S)} run function wl:{ui}/fits_{m[0]}", M) + f"""
     execute unless score @s wl.made = #r {V} run function wl:gw/show
     """)
-    res = f"{spot('result')} as {slot('result')}"; note = f"@e[type=minecraft:text_display,tag=wl.gwt,distance=..3,limit=1,sort=nearest]"
-    here = f"execute positioned ^{G.NOTE[0] - 2} ^{1 - G.NOTE[1] - .42} ^.06 run data modify entity @e[type=minecraft:text_display,tag=wl.gwt,distance=..0.3,limit=1] text set value "
+    res = f"{spot('result')} as {slot('result')}"; sure = [m[0] for m in M if m[1] in G.SURE]
+    here = f"execute positioned ^ ^-.08 ^.06 run data modify entity @e[type=minecraft:text_display,tag=wl.gwt,distance=..0.3,limit=1] text set value "
     fn("gw/show", f"scoreboard players operation @s wl.made = #r {V}\nexecute {res} run item replace entity @s contents with minecraft:air\nexecute {res} run data remove entity @s brightness\n{here}\"\"\n" + lines(lambda m: f"execute if score #r {V} matches {m[0]} run function wl:gw/show_{m[0]}\nexecute if score #r {V} matches {-m[0] - 2} run function wl:gw/more_{m[0]}", M))
     for i, r, n, p in M:
-        needs = [{"text": f"\n{x} {name(k)}", "color": "white"} for k, x in p.values()]
-        fn(f"gw/show_{i}", f"execute {res} run item replace entity @s contents with {arg(r)}\n{here}{J([{'text': name(r), 'color': 'green'}, {'text': chr(10) + 'Tap it to build it', 'color': 'white'}])}\n{sound('block.note_block.hat', '.5', '1.6')}")
-        fn(f"gw/more_{i}", f"execute {res} run item replace entity @s contents with {arg(r)}\nexecute {res} run data modify entity @s brightness set value {{sky:0,block:1}}\n{here}{J([{'text': name(r) + ' needs', 'color': 'red'}, *needs])}")
+        needs = {"text": "  " + ", ".join(f"{x} {name(k)}" for k, x in p.values()), "color": "white"}
+        fn(f"gw/show_{i}", f"execute {res} run item replace entity @s contents with {arg(r)}\n{here}{J([{'text': name(r), 'color': 'green'}, {'text': '  Tap it to build it', 'color': 'white'}])}\n{sound('block.note_block.hat', '.5', '1.6')}")
+        fn(f"gw/more_{i}", f"execute {res} run item replace entity @s contents with {arg(r)}\nexecute {res} run data modify entity @s brightness set value {{sky:0,block:1}}\n{here}{J([{'text': name(r) + ' needs', 'color': 'red'}, needs])}")
         saves = skills.TAB_SKILL.get(TABS[RECIPES[i][0]][0], "mechanics") == "mechanics"
         fn(f"gw/build_{i}", f"execute as {WHO} at @s run function wl:{ui}/give_{i}\n" + (f"execute if score #lucky {V} matches 1 run return 0\n" if saves else "") + "scoreboard players set @s wl.want -1\n"
            + lines(lambda s: f"scoreboard players remove #n_{s} {V} {p[s][1]}\nexecute if score #n_{s} {V} matches ..0 {spot(s)} run item replace entity {slot(s)} contents with minecraft:air\nexecute if score #n_{s} {V} matches 1.. {spot(s)} store result entity {slot(s)} item.count int 1 run scoreboard players get #n_{s} {V}", p))
@@ -124,17 +133,59 @@ def build(B):
             """)
     for s, (_, _, fits) in S.items():
         for k in fits: fn(f"gw/pull_{k}", f"$execute store result score #n {V} run clear {WHO} {pred(k)} $(n)\nexecute if score #n {V} matches ..0 run return 0\nexecute if score #m {V} matches 0 run item replace entity @s contents with {arg(k)}\nscoreboard players operation #m {V} += #n {V}\nexecute store result entity @s item.count int 1 run scoreboard players get #m {V}")
-    fn("gw/tap_result", f"function wl:gw/look\nexecute if score @s wl.made matches -1 run return run {bar('Put gun parts into the frames, or tap the book', 'yellow')}\nexecute if score @s wl.made matches ..-2 run return run {bar('Something is missing', 'yellow')}\n"
-       + lines(lambda m: f"execute if score @s wl.made matches {m[0]} run function wl:gw/build_{m[0]}", M) + "\nscoreboard players set @s wl.made -99\nfunction wl:gw/look")
+    fn("gw/tap_result", f"{busy}\nfunction wl:gw/look\nexecute if entity {WHO[:-1]},predicate=wl:sneaking] run return run function wl:gw/tap_book\nexecute if score @s wl.made matches 0.. run return run function wl:gw/start\nfunction wl:gw/tap_book")
+    fn("gw/auto", f"# nothing else could still come out of these parts, or it was picked in the list\nexecute if score @s wl.want = @s wl.made run return run function wl:gw/start\n" + lines(lambda i: f"execute if score @s wl.made matches {i} run return run function wl:gw/start", sure))
+    # ------------------------------------------------------------ building it. Nothing is used up before the gun is done, so nothing can get lost on the way
+    fn("gw/start", f"tag @s add wl.gwbusy\nscoreboard players set @s wl.gt 0\nscoreboard players add #gid {V} 1\nscoreboard players operation @s wl.gid = #gid {V}\nscoreboard players operation {WHO} wl.gid = #gid {V}\nexecute positioned ^ ^-.08 ^.06 run data modify entity @e[type=minecraft:text_display,tag=wl.gwt,distance=..0.3,limit=1] text set value \"\"")
+    fn("gw/anim", f"""
+    scoreboard players add @s wl.gt 1
+    scoreboard players operation #g {V} = @s wl.gid
+    scoreboard players set #near {V} 0
+    execute as @a[distance=..12] if score @s wl.gid = #g {V} run scoreboard players set #near {V} 1
+    execute if score #near {V} matches 0 run return run function wl:gw/stop
+    """ + lines(lambda m: f"execute if score @s wl.made matches {m[0]} run return run function wl:gw/anim_{m[0]}", M) + "\nfunction wl:gw/stop")
+    hide = lambda n: lines(lambda s: f"execute {spot(s)} as {slot(s)} run data modify entity @s view_range set value {n}f", [*S, "result"]); X = "@e[type=minecraft:item_display,tag=wl.gwx,distance=..1.9"
+    fn("gw/clear", f"scoreboard players operation #g {V} = @s wl.gid\nexecute positioned ^ ^ ^{G.OUT} run kill {X}]\nexecute as @e[type=minecraft:item_display,tag=wl.gwg] if score @s wl.gid = #g {V} run kill @s")
+    fn("gw/stop", f"tag @s remove wl.gwbusy\nfunction wl:gw/clear\n{hide(1)}\nscoreboard players set @s wl.made -99\nfunction wl:gw/look")
+    fn("gw/done", f"scoreboard players operation #i {V} = @s wl.made\nfunction wl:gw/stop\nexecute unless score @s wl.made = #i {V} run return 0\nexecute as @a[distance=..12] if score @s wl.gid = #g {V} run tag @s add wl.who\n" + lines(lambda m: f"execute if score @s wl.made matches {m[0]} run function wl:gw/build_{m[0]}", M) + "\ntag @a[tag=wl.who] remove wl.who\nscoreboard players set @s wl.made -99\nfunction wl:gw/look")
+    swing = f"execute as @a[distance=..12] if score @s wl.gid = #g {V} run swing @s mainhand"; mid_ = f"positioned ^ ^ ^{G.OUT}"
+    quat = lambda deg: (lambda a: f"[0f,0f,{math.sin(a):.4f}f,{math.cos(a):.4f}f]")(math.radians(deg) / 2)
+    piece = lambda tag, item, scale, dur, rot=0: f'summon minecraft:item_display ~ ~ ~ {{Tags:["wl.gwx","{tag}","wl.new"],{item}item_display:"fixed",teleport_duration:{dur},brightness:{{sky:15,block:12}},transformation:{{left_rotation:{quat(rot)},right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[{scale}f,{scale}f,{scale}f]}}}}'
+    fresh = "execute as @e[type=minecraft:item_display,tag=wl.new,distance=..4] positioned as @s run tp @s ~ ~ ~ ~ ~\ntag @e[type=minecraft:item_display,tag=wl.new,distance=..4] remove wl.new"
+    move = lambda tag, dur, scale, rot=0: f"execute {mid_} as @e[type=minecraft:item_display,tag={tag},distance=..1.9] run data merge entity @s {{start_interpolation:0,interpolation_duration:{dur},transformation:{{left_rotation:{quat(rot)},scale:[{scale}f,{scale}f,{scale}f]}}}}"
+    for i, r, n, p in M:
+        order = [s for s in G.ORDER if s in p]; t = G.times(order); out = []; on = lambda k, *l: out.extend(f"execute if score @s wl.gt matches {k} run {x}" for x in l); f = f"gw/anim_{i}"
+        for j, s in enumerate(order):
+            fn(f"{f}_{s}", f"""
+            execute {spot(s)} positioned ^ ^ ^.05 run {piece("wl.gx_" + s, f"item:{{id:{J(stack(p[s][0])['id'])},count:1,components:{J(stack(p[s][0])['components'])}}},", .56, G.FLY)}
+            {fresh}
+            execute {spot(s)} as {slot(s)} run data modify entity @s view_range set value 0f
+            {sound("entity.item_frame.remove_item", ".7", "1.2")}
+            """)
+            x, y = G.SPOT[s]; there = f"positioned ^{x} ^{y} ^{G.OUT + .01 * j:.2f}"
+            on(t["parts"][j], f"function wl:{f}_{s}"); on(t["parts"][j] + 1, f"execute {there} run tp @e[type=minecraft:item_display,tag=wl.gx_{s},distance=..3] ~ ~ ~")
+            fn(f"{f}_{s}_in", f"{swing}\n{sound('item.armor.equip_iron', '.8', f'{1 + .08 * j:.2f}')}\nexecute {there} run particle minecraft:crit ~ ~ ~ .06 .06 .06 .15 5"); on(t["parts"][j] + 1 + G.FLY, f"function wl:{f}_{s}_in")
+        up, down = 35, -40
+        fn(f"{f}_hammer", f"execute positioned ^.3 ^.42 ^{G.OUT + .12:.2f} run {piece('wl.gwh', 'item:{id:' + chr(34) + 'minecraft:music_disc_5' + chr(34) + ',count:1,components:{' + chr(34) + 'minecraft:item_model' + chr(34) + ':' + chr(34) + NS + ':gun_hammer' + chr(34) + '}},', .7, 1, up)}\n{fresh}"); on(t["hits"][0] - 5, f"function wl:{f}_hammer")
+        for j, h in enumerate(t["hits"]):
+            on(h - 2, f"function wl:gw/swing"); on(h, f"function wl:gw/hit_{j}")
+        fn(f"{f}_gun", f"execute {mid_} run kill {X}]\nexecute {mid_} run {piece('wl.gwg', f'item:{{id:{J(stack(r)["id"])},count:1,components:{J(stack(r)["components"])}}},', .3, 1)}\nscoreboard players operation @e[type=minecraft:item_display,tag=wl.gwg,tag=wl.new,distance=..4] wl.gid = @s wl.gid\n{fresh}\n{swing}\n{sound('block.smithing_table.use', '1', '1')}\n{sound('block.note_block.chime', '.7', '1.5')}\nexecute {mid_} run particle minecraft:end_rod ~ ~ ~ .3 .2 .3 .04 14")
+        on(t["gun"], f"function wl:{f}_gun"); on(t["gun"] + 1, move("wl.gwg", 5, 1.3))
+        on(f"{t['turn']}..{t['turn'] + G.TURN - 1}", f"execute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] at @s run tp @s ~ ~ ~ ~{360 / G.TURN} ~")
+        on(t["go"], "function wl:gw/fly"); on(f"{t['done']}..", "function wl:gw/done"); fn(f, "\n".join(out))
+    fn("gw/swing", f"{move('wl.gwh', 2, .7, -40)}\n{swing}")
+    for j in range(G.HITS): fn(f"gw/hit_{j}", f"{move('wl.gwh', 3, .7, 35)}\n{sound('block.anvil.use', '.35', ('1.3', '1.45', '1.6')[j])}\nexecute {mid_} run particle minecraft:lava ~ ~.05 ~ .1 .05 .1 0 2\nexecute {mid_} run particle minecraft:electric_spark ~ ~.05 ~ .15 .08 .15 .4 9\n" + lines(lambda s: f"execute {mid_} positioned ^{G.SPOT[s][0] * (.75, .5, .3)[j]:.3f} ^{G.SPOT[s][1] * (.75, .5, .3)[j]:.3f} ^{.01 * G.ORDER.index(s):.2f} run tp @e[type=minecraft:item_display,tag=wl.gx_{s},distance=..1] ~ ~ ~", S))
+    fn("gw/fly", f"execute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] run data merge entity @s {{teleport_duration:{G.HAND},start_interpolation:0,interpolation_duration:{G.HAND},transformation:{{scale:[.35f,.35f,.35f]}}}}\nexecute as @a[distance=..12] if score @s wl.gid = #g {V} run tag @s add wl.gwto\nexecute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] at @a[tag=wl.gwto,limit=1] anchored eyes positioned ^ ^-.35 ^.4 run tp @s ~ ~ ~\ntag @a[tag=wl.gwto] remove wl.gwto\n{sound('entity.item.pickup', '.6', '.8')}")
     # the list of the bench, with what is on the wall counted in. A click in it comes back through wl:bench/clicked
     parts = {k: s for s, (_, _, a) in S.items() for k in a}
     fn("gw/tap_book", "data remove storage wl:ui d\n" + lines(lambda k: f"execute store result score #{k} {V} run clear {WHO} {pred(k)} 0\nscoreboard players set #m {V} 0\nexecute {spot(parts[k])} if items entity {slot(parts[k])} contents {pred(k)} store result score #m {V} if items entity {slot(parts[k])} contents *\nexecute store result storage wl:ui d.{k} int 1 run scoreboard players operation #{k} {V} += #m {V}", parts) + "\n"
        + lines(lambda m: f'data modify storage wl:ui d.c{m[0]} set value "gray"\nexecute {" ".join(f"if score #{k} {V} matches {x}.." for k, x in m[3].values())} run data modify storage wl:ui d.c{m[0]} set value "green"', M) + f"\nexecute as {WHO} run function wl:{ui}/list_show with storage wl:ui d")
     fn("gw/picked", f"tag @s add wl.who\nexecute as @e[type=minecraft:item_display,tag=wl.gwb,distance=..8,limit=1,sort=nearest] at @s run function wl:gw/fill\ntag @s remove wl.who")
-    fn("gw/fill", lines(lambda m: f"execute if score #use {V} matches {CODE + m[0]} run function wl:gw/fill_{m[0]}", M) + f"\nscoreboard players set @s wl.made -99\nfunction wl:gw/look\n{sound('entity.item_frame.add_item', '.8', '1')}")
+    fn("gw/fill", busy + "\n" + lines(lambda m: f"execute if score #use {V} matches {CODE + m[0]} run function wl:gw/fill_{m[0]}", M) + f"\nscoreboard players set @s wl.made -99\nfunction wl:gw/look\nexecute if score @s wl.made matches 0.. run function wl:gw/auto\n{sound('entity.item_frame.add_item', '.8', '1')}")
 
     # ------------------------------------------------------------ resource pack
     w(RP, f"assets/{NS}/textures/block/gun_board.png", G.board(art.items()))
+    w(RP, f"assets/{NS}/textures/item/gun_hammer.png", G.hammer()); w(RP, f"assets/{NS}/models/item/gun_hammer.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/gun_hammer"}}); w(RP, f"assets/{NS}/items/gun_hammer.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/gun_hammer"}})
     edge = {"texture": "#edge", "uv": [0, 0, 16, 1]}
     w(RP, f"assets/{NS}/models/block/gun_board.json", {"textures": {"particle": f"{NS}:block/gun_bench_metal", "edge": f"{NS}:block/gun_bench_metal", "board": f"{NS}:block/gun_board"}, "elements": [{"from": [0, 0, 7.5], "to": [16, 16, 8.5], "faces": {"north": {"texture": "#board", "uv": [0, 0, 16, 16]}, **{f: edge for f in ("south", "east", "west", "up", "down")}}}]})
     w(RP, f"assets/{NS}/items/gun_board.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/gun_board"}})

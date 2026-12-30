@@ -18,6 +18,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Full auto, burst or single for the SMG, Assault Rifle and LMG (0.12.1)
 - [x] Four kinds of supply drops with crashed aircraft, survivors in the cities, meat from rotten flesh, barbed wire zombies can't break (0.13.0)
 - [x] Bandit camps, human souls and five bosses, zombie towers, Roper, zombies that swim and dive, Drill Rig, conveyor belts and elevators, Gunsmithing Wall, sneak + aim + fire for the fire mode (0.14.0)
+- [x] Sorter, Advanced Sorter, Chest Unloader, turrets that need power, Gunsmithing Wall of 4 by 2 with a building animation, view from farther behind in vehicles, slow aim on Java (0.15.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
@@ -29,7 +30,7 @@ Every step is a finished update: Java and Bedrock, tested, with the wiki and new
 - [x] Materials: copper wire, rubber, silicon, battery acid, circuit boards
 - [x] Wire spool and poles: tap one thing, then the next. Zombies chew cables they can reach
 - [x] Fuel generator (loud), solar panel, battery, switch
-- [x] Lamp, spotlight, electric fence, turret boost
+- [x] Lamp, spotlight, electric fence, power for turrets
 
 **3. A working base** (done)
 - [x] Zombie treadmill, fuse box, electric gate, alarm

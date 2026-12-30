@@ -2,6 +2,7 @@ import { CommandPermissionLevel, CustomCommandStatus, system, world } from "@min
 import { startBenches } from "./bench.js";
 import { panelComponent, startWalls } from "./gunwall.js";
 import { startBelts } from "./belts.js";
+import { startSorters } from "./sort.js";
 import { startBosses } from "./boss.js";
 import { startPlaces } from "./places.js";
 import { startGadgets } from "./gadgets.js";
@@ -25,7 +26,7 @@ import { bringHorde, startUndead } from "./undead.js";
 import { spotComponent, startWorld } from "./world.js";
 import { give } from "./util.js";
 
-const KIT = { ...Object.fromEntries(Object.keys(BENCHES).map(k => [k, 1])), steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
+const KIT = { ...Object.fromEntries(Object.keys(BENCHES).map(k => [k === "gun_bench" ? "gun_wall" : k, 1])), steel: 64, scrap: 64, fat: 16, empty_can: 4, crude_oil: 4, gunpowder: 32 };
 const plain = Object.values(GUNS).filter(g => g.scope === "none" && g.muz === "none" && g.rail === "none"), bare = plain.filter(g => !FOUND.includes(g.base)), rare = plain.filter(g => FOUND.includes(g.base));
 const KIT_FOUND = Object.fromEntries([...rare.map(g => [g.base, 1]), ...rare.map(g => [g.ammo, 64])]);
 const KIT_GUNS = Object.fromEntries([...bare.map(g => [g.base, 1]), ...bare.map(g => [g.ammo, 128]), ...[...Object.keys(SCOPES), ...Object.keys(PARTS)].map(s => [s, 3]), ["grenade", 16]]);
@@ -100,7 +101,7 @@ startGear();
 startUndead();
 startBeasts();
 startDefense();
-startPower(); startBelts(); startWalls();
+startPower(); startBelts(); startSorters(); startWalls();
 startCars();
 startFlying();
 startSkills();

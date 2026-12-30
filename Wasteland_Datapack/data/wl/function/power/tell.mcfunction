@@ -6,7 +6,9 @@ scoreboard players add #min wl.v 59
 scoreboard players operation #min wl.v /= #60 wl.v
 scoreboard players operation #full wl.v = #store wl.v
 execute if score #banks wl.v matches 1.. run scoreboard players operation #full wl.v /= #banks wl.v
+# rounded up: 0% is really empty
 scoreboard players set #k wl.v 120
+scoreboard players add #full wl.v 119
 scoreboard players operation #full wl.v /= #k wl.v
 scoreboard players set #dark wl.v 0
 execute if score #make wl.v < #use wl.v run scoreboard players set #dark wl.v 1

@@ -5,17 +5,32 @@ import { gain, lucky } from "./skills.js";
 import { count, give, take, wall as ray } from "./util.js";
 
 // Guns are put together on a wall: every part has a frame of its own there. Which parts and which guns is the same as on the old bench.
-const PANEL = "wl:gun_panel", ITEM = "wl:gun_wall", OUT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }, KEEP = "wl:gw:";
+// the Gunsmithing Bench of earlier versions goes on a wall as well
+const PANEL = "wl:gun_panel", HANGS = new Set(["wl:gun_wall", "wl:gun_bench"]), OUT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }, KEEP = "wl:gw2:", FIRST = "wl:gw:", BIT = "wl:gun_bit";
 const attempt = (f, fallback) => { try { return f(); } catch { return fallback; } };
 const say = (p, text) => p.onScreenDisplay.setActionBar(text), hand = p => p.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
 const slots = UI.gun_bench.slots, makes = UI.gun_bench.makes, SLOT = Object.fromEntries(Object.entries(G.cells).map(([s, [c, r]]) => [r * G.cols + c, s]));
-const walls = new Map();                // "dimension,x,y,z" of the cell in the middle -> { key, dim, at, front, has: { slot: [item, how many] }, want }
+const walls = new Map();                // "dimension,x,y,z" of the second cell in the top row -> { key, dim, at, front, has: { slot: [item, how many] }, want, busy }
 const parse = key => { const [dim, x, y, z] = key.split(","); return { dim, at: { x: +x, y: +y, z: +z } }; };
 const save = g => world.setDynamicProperty(KEEP + g.key, JSON.stringify([g.front, g.has, g.want]));
-export function loadWalls() { for (const id of world.getDynamicPropertyIds()) if (id.startsWith(KEEP)) attempt(() => { const key = id.slice(KEEP.length), [front, has, want] = JSON.parse(world.getDynamicProperty(id)); walls.set(key, { key, ...parse(key), front, has, want }); }); }
+export function loadWalls() { for (const id of world.getDynamicPropertyIds()) if (id.startsWith(KEEP)) attempt(() => { const key = id.slice(KEEP.length), [front, has, want] = JSON.parse(world.getDynamicProperty(id)); walls.set(key, { key, ...parse(key), front, has, want }); }); older(); }
+/** The first ones were five wide and three high: they come down, with everything that was on them. */
+function older() {
+  for (const id of world.getDynamicPropertyIds()) if (id.startsWith(FIRST)) attempt(() => {
+    const { dim: name, at } = parse(id.slice(FIRST.length)), [front, has] = JSON.parse(world.getDynamicProperty(id)), dim = world.getDimension(name), [x, z] = OUT[front], all = [];
+    for (let c = -2; c < 3; c++) for (let y = -1; y < 2; y++) all.push(dim.getBlock({ x: at.x + z * c, y: at.y + y, z: at.z - x * c }));
+    if (all.some(b => !b)) return;                                         // not loaded
+    world.setDynamicProperty(id, undefined);
+    for (const b of all) if (b.typeId === PANEL) b.setType("minecraft:air");
+    for (const [k, n] of [...Object.values(has), ["gun_wall", 1]]) lay(dim, { x: at.x + 0.5 + x * 0.2, y: at.y + 0.5, z: at.z + 0.5 + z * 0.2 }, k, n);
+  });
+}
+function lay(dim, at, k, n) { const id = IDS[k][0], most = new ItemStack(id).maxAmount; for (; n > 0; n -= most) dim.spawnItem(new ItemStack(id, Math.min(n, most)), at); }
 
 /** Where cell i is. Columns count from the reader's left, who looks the other way than the board does. */
-function place(at, front, i) { const [x, z] = OUT[front], c = i % G.cols - (G.cols - 1) / 2, r = Math.floor(i / G.cols) - 1; return { x: at.x + z * c, y: at.y - r, z: at.z - x * c }; }
+function place(at, front, i) { const [x, z] = OUT[front], c = i % G.cols - 1, r = Math.floor(i / G.cols); return { x: at.x + z * c, y: at.y - r, z: at.z - x * c }; }
+/** A point in front of it: how far right and up of its middle, and how far out of the wall. */
+function point(g, right, up, out) { const [x, z] = OUT[g.front], c = right + 0.5, o = out - 0.44; return { x: g.at.x + 0.5 + z * c + x * o, y: g.at.y + up, z: g.at.z + 0.5 - x * c + z * o }; }
 const CELLS = Array.from({ length: G.cols * G.rows }, (_, i) => i);
 const blockAt = (g, i) => attempt(() => world.getDimension(g.dim).getBlock(place(g.at, g.front, i)));
 function wallOf(block) {
@@ -31,13 +46,15 @@ function putUp(p, block, face) {
   const front = flat ?? ["north", "east", "south", "west"][Math.round((yaw + 360) / 90) % 4];
   const step = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], West: [-1, 0, 0], East: [1, 0, 0] }[face], at = { x: block.x + step[0], y: block.y + step[1], z: block.z + step[2] };
   // the block they tapped only has to be a part of it
-  const tries = CELLS.map(i => place(at, front, i)).sort((a, b) => far(a, at) - far(b, at)).filter(c => CELLS.every(i => { const q = place(c, front, i); return attempt(() => dim.getBlock(q).isAir, false) && backed(dim, q, front); }));
+  const tries = CELLS.map(i => { const q = place(at, front, i); return { x: 2 * at.x - q.x, y: 2 * at.y - q.y, z: 2 * at.z - q.z }; }).sort((a, b) => far(a, at) - far(b, at)).filter(c => CELLS.every(i => { const q = place(c, front, i); return attempt(() => dim.getBlock(q).isAir, false) && backed(dim, q, front); }));
   if (!tries.length) return say(p, "§e" + G.room);
-  if (hand(p)?.typeId !== ITEM) return;
-  if (p.getGameMode() !== "Creative") take(p, "gun_wall", 1);
+  const it = hand(p);
+  if (!HANGS.has(it?.typeId)) return;
+  if (p.getGameMode() !== "Creative") { const e = p.getComponent("minecraft:equippable"); if (it.amount > 1) { it.amount--; e.setEquipment("Mainhand", it); } else e.setEquipment("Mainhand"); }
   for (const i of CELLS) dim.getBlock(place(tries[0], front, i)).setPermutation(BlockPermutation.resolve(PANEL, { "wl:cell": i, "wl:front": front }));
   const g = wallOf(dim.getBlock(tries[0])); g.has = {}; g.want = undefined; save(g);
   dim.playSound("random.anvil_land", at, { volume: 0.5, pitch: 1.4 });
+  say(p, "§ePut gun parts into the frames. The last frame has the list");
 }
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
@@ -45,9 +62,10 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 function takeDown(g, p) {
   if (!walls.delete(g.key)) return;
   world.setDynamicProperty(KEEP + g.key, undefined);
+  g.busy?.end();
   const dim = world.getDimension(g.dim), [x, z] = OUT[g.front], at = { x: g.at.x + 0.5 + x * 0.2, y: g.at.y + 0.5, z: g.at.z + 0.5 + z * 0.2 };
   for (const i of CELLS) { const b = blockAt(g, i); if (b?.typeId === PANEL) b.setType("minecraft:air"); }
-  const out = (k, n) => { if (p) return give(p, k, n); const id = IDS[k][0], most = new ItemStack(id).maxAmount; for (; n > 0; n -= most) dim.spawnItem(new ItemStack(id, Math.min(n, most)), at); };
+  const out = (k, n) => { if (p) return give(p, k, n); lay(dim, at, k, n); };
   for (const [k, n] of Object.values(g.has)) out(k, n);
   out("gun_wall", 1);
 }
@@ -63,8 +81,9 @@ function show(g) {
   for (const i of CELLS) {
     const s = SLOT[i], b = blockAt(g, i);
     if (!s || b?.typeId !== PANEL) continue;
+    if (b.permutation.getState("wl:cell") !== i) continue;
     const n = s === "result" ? makes.indexOf(m) + 1 : g.has[s] ? slots.find(q => q.id === s).fits.indexOf(g.has[s][0]) + 1 : 0, on = +(s === "result" && ready);
-    if (s !== "book" && (b.permutation.getState("wl:shows") !== n || b.permutation.getState("wl:ready") !== on)) b.setPermutation(b.permutation.withState("wl:shows", n).withState("wl:ready", on));
+    if (b.permutation.getState("wl:shows") !== n || b.permutation.getState("wl:ready") !== on) b.setPermutation(b.permutation.withState("wl:shows", n).withState("wl:ready", on));
   }
   save(g);
   return { m, ready };
@@ -77,10 +96,10 @@ export function tapWall(p, block) {
   // holding the button down counts once
   const last = used.get(p.id) ?? -99; used.set(p.id, system.currentTick);
   if (system.currentTick - last < 6) return;
+  if (!SLOT[block.permutation.getState("wl:cell")]) return void block.setType("minecraft:air");        // from the first kind of wall
   const g = wallOf(block), s = SLOT[block.permutation.getState("wl:cell")], held = hand(p);
-  if (!s) return say(p, "§eTap a frame with a gun part, or the book for the list");
-  if (s === "book") return void openList(g, p).catch(e => console.error("gun wall: " + e));
-  if (s === "result") return build(g, p);
+  if (g.busy) return say(p, "§e" + G.busy);
+  if (s === "result") return !p.isSneaking && result(g).ready ? build(g, p) : void openList(g, p).catch(e => console.error("gun wall: " + e));
   const slot = slots.find(q => q.id === s), k = held && slot.fits.find(q => IDS[q].includes(held.typeId));
   if (!k && (held || !g.has[s])) return say(p, "§e" + G.hint[s]);
   if (!k) { back(g, p, s); sound(g, "block.itemframe.remove_item"); show(g); return; }
@@ -91,12 +110,50 @@ export function tapWall(p, block) {
   g.has[s] = [k, there + n];
   sound(g, "block.itemframe.add_item");
   const { m, ready } = show(g);
-  say(p, `§a${NAMES[k]} x${there + n}` + (!m ? "" : ready ? `§f. ${NAMES[m.item]} is ready` : `§f. ${NAMES[m.item]} still needs ${missing(g, m)}`));
+  if (ready && (g.want === m.item || G.sure.includes(m.item))) return build(g, p);       // nothing else could still come out of these parts, or it was picked in the list
+  say(p, `§a${NAMES[k]} x${there + n}` + (!m ? "" : ready ? `§f. ${NAMES[m.item]} is ready, tap it to build it` : `§f. ${NAMES[m.item]} still needs ${missing(g, m)}`));
 }
+/** The parts fly together in front of the wall, a hammer comes down on them, and there is the gun. Nothing is used up before it is done, so nothing can get lost on the way. */
 function build(g, p) {
   const { m, ready } = result(g);
-  if (!m) return say(p, "§ePut gun parts into the frames, or tap the book");
-  if (!ready) return say(p, `§e${NAMES[m.item]} still needs ${missing(g, m)}`);
+  if (!ready || g.busy) return;
+  const T = G.times[m.item], dim = world.getDimension(g.dim), [ox, oz] = OUT[g.front], yaw = Math.atan2(-ox, oz) * 180 / Math.PI, parts = G.order.filter(s => m.parts[s]), bits = new Map(), moves = [];
+  const spawn = (id, k, at) => { const e = dim.spawnEntity(BIT, at, { initialRotation: yaw }); e.setProperty("wl:bit", G.bits[k]); e.setRotation({ x: 0, y: yaw }); bits.set(id, e); return e; };
+  const fly = (id, to, ticks) => { const e = bits.get(id); if (e?.isValid) moves.push({ e, from: { ...e.location }, to, t: 0, ticks }); }, drop = id => { const e = bits.get(id); bits.delete(id); if (e?.isValid) e.remove(); };
+  const hide = s => { const i = Object.entries(SLOT).find(([, q]) => q === s)[0], b = blockAt(g, +i); if (b?.typeId === PANEL) b.setPermutation(b.permutation.withState("wl:shows", 0).withState("wl:ready", 0)); };
+  const pose = on => attempt(() => p.playAnimation(on ? "animation.wl.arms.build" : "animation.wl.arms.still", { controller: "wl.arms", blendOutTime: 0.15, ...(on ? { stopExpression: `query.anim_time >= ${(T.gun / 20).toFixed(2)}` } : {}) }));
+  let t = 0;
+  const run = system.runInterval(() => {
+    try { tick(); } catch (e) { console.error("gun wall: " + e); end(); attempt(() => show(g)); }
+  }, 1);
+  const end = () => { system.clearRun(run); for (const id of [...bits.keys()]) attempt(() => drop(id)); g.busy = undefined; attempt(() => pose(false)); };
+  g.busy = { end, bits }; g.want = m.item; pose(true); say(p, `§eBuilding: ${NAMES[m.item]}`); hide("result");
+  function tick() {
+    if (!p.isValid || p.dimension.id !== dim.id || far(p.location, g.at) > 12) { end(); show(g); return; }
+    t++;
+    parts.forEach((s, j) => {
+      const i = +Object.entries(SLOT).find(([, q]) => q === s)[0], c = i % G.cols - (G.cols - 1) / 2, r = (G.rows - 1) / 2 - Math.floor(i / G.cols), to = point(g, ...G.spot[s], G.out + 0.01 * j);
+      if (t === T.parts[j]) { spawn(s, m.parts[s][0], point(g, c, r, 0.12)); hide(s); fly(s, to, G.fly); sound(g, "block.itemframe.remove_item", 1.2); }
+      if (t === T.parts[j] + G.fly + 1) { sound(g, "armor.equip_iron", 1 + 0.08 * j); attempt(() => dim.spawnParticle("minecraft:basic_crit_particle", to)); }
+    });
+    if (t === T.hits[0] - G.gap / 2) spawn("hammer", "hammer", point(g, 0.3, 0.42, G.out + 0.12));
+    const j = T.hits.indexOf(t);
+    if (j >= 0) {
+      const at = point(g, 0, 0.05, G.out); sound(g, "random.anvil_use", 1.3 + 0.15 * j);
+      attempt(() => { dim.spawnParticle("minecraft:lava_particle", at); dim.spawnParticle("minecraft:critical_hit_emitter", at); });
+      parts.forEach((s, i) => fly(s, point(g, ...G.spot[s].map(q => q * [0.75, 0.5, 0.3][j]), G.out + 0.01 * i), 3));
+    }
+    if (t === T.gun) { for (const s of [...parts, "hammer"]) drop(s); const at = point(g, 0, 0, G.out); spawn("gun", m.item, at); sound(g, "smithing_table.use"); sound(g, "note.chime", 1.5); attempt(() => dim.spawnParticle("minecraft:totem_particle", at)); }
+    if (t === T.go) { bits.get("gun")?.setProperty("wl:away", 1); const h = p.getHeadLocation(), v = p.getViewDirection(); fly("gun", { x: h.x + v.x * 0.4, y: h.y - 0.35, z: h.z + v.z * 0.4 }, G.hand); }
+    for (const q of [...moves]) {
+      if (!q.e.isValid) { moves.splice(moves.indexOf(q), 1); continue; }
+      const a = ++q.t / q.ticks, f = a * a * (3 - 2 * a); q.e.teleport({ x: q.from.x + (q.to.x - q.from.x) * f, y: q.from.y + (q.to.y - q.from.y) * f, z: q.from.z + (q.to.z - q.from.z) * f }, { rotation: { x: 0, y: yaw } });
+      if (q.t >= q.ticks) moves.splice(moves.indexOf(q), 1);
+    }
+    if (t >= T.done) { end(); if (result(g).ready && result(g).m === m) finish(g, p, m); else show(g); }
+  }
+}
+function finish(g, p, m) {
   const good = lucky(p, m.skill === "mechanics" ? "save" : "double"), keeps = good && m.skill === "mechanics";
   if (!keeps) { for (const [s, [, n]] of Object.entries(m.parts)) if ((g.has[s][1] -= n) <= 0) delete g.has[s]; g.want = undefined; }
   give(p, m.item, m.n * (good && !keeps ? 2 : 1));
@@ -117,6 +174,7 @@ export function fillWall(g, p, m) {
   g.want = m.item;
   const { ready } = show(g);
   sound(g, "block.itemframe.add_item");
+  if (ready) return build(g, p);
   say(p, ready ? `§a${NAMES[m.item]} is ready. Tap it to build it` : `§e${NAMES[m.item]} still needs ${missing(g, m)}`);
 }
 async function openList(g, p) {
@@ -124,14 +182,14 @@ async function openList(g, p) {
   for (const m of makes) form.button(`${Object.values(m.parts).every(([k, n]) => has(k) >= n) ? "§2" : "§8"}${NAMES[m.item]}\n§8${Object.values(m.parts).map(([k, n]) => `${Math.min(has(k), 99)}/${n} ${NAMES[k]}`).join(", ")}`, m.icon);
   let res;
   for (let i = 0; i < 40; i++) { res = await form.show(p); if (res.cancelationReason !== FormCancelationReason.UserBusy) break; await system.waitTicks(5); }
-  if (!res.canceled && p.isValid && walls.get(g.key) === g && far(p.location, g.at) < 10) fillWall(g, p, makes[res.selection]);
+  if (!res.canceled && p.isValid && walls.get(g.key) === g && !g.busy && far(p.location, g.at) < 10) fillWall(g, p, makes[res.selection]);
 }
 export const gunWalls = () => walls;
 export const panelComponent = { onPlayerInteract({ block, player }) { if (player) attempt(() => tapWall(player, block)); } };
 export function startWalls() {
   system.run(loadWalls);
   world.beforeEvents.playerInteractWithBlock.subscribe(e => {
-    if (e.itemStack?.typeId !== ITEM) return;
+    if (!HANGS.has(e.itemStack?.typeId)) return;
     if (e.block.typeId === PANEL) return;
     e.cancel = true;
     if (e.isFirstEvent) { const { player, block, blockFace } = e; system.run(() => attempt(() => putUp(player, block, blockFace))); }
@@ -139,10 +197,11 @@ export function startWalls() {
   world.beforeEvents.playerBreakBlock.subscribe(e => {
     if (e.block.typeId !== PANEL) return;
     e.cancel = true;
-    const { player, block } = e; system.run(() => attempt(() => { if (block.typeId === PANEL) takeDown(wallOf(block), player); }));
+    const { player, block } = e; system.run(() => attempt(() => { if (block.typeId !== PANEL) return; if (!SLOT[block.permutation.getState("wl:cell")]) return void block.setType("minecraft:air"); const g = wallOf(block); if (g.busy) return say(player, "§e" + G.busy); takeDown(g, player); }));
   });
   // without the wall behind it, it comes down
   system.runInterval(() => {
+    older();
     for (const g of [...walls.values()]) attempt(() => {
       const dim = world.getDimension(g.dim), all = CELLS.map(i => blockAt(g, i));
       if (all.some(b => !b)) return;                                          // not loaded

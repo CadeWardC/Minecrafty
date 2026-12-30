@@ -18,7 +18,7 @@ SLOTS = {
         "blades": ("Propeller or Rotor", (0, 1), ["propeller", "rotor"]), "engine": ("Engine", (1, 1), ["engine", "turbine"]), "controls": ("Controls", (2, 1), ["control_panel"]), "frame": ("Frame", (3, 1), ["chassis"]),
         "wings": ("Wings", (3, 0), ["wing"]), "gear": ("Landing Gear", (3, 2), ["landing_gear"]), "battery": ("Battery", (4, 1), ["battery"]), "body": ("Body", (5, 0), ["steel"]), "extra": ("Armor", (5, 2), ["titanium"])},
     "elec_bench": {
-        "casing": ("Casing", (1, 1), ["steel", "plastic"]), "wires": ("Wires", (3, 0), ["copper_wire"]), "circuit": ("Circuit", (3, 1), ["circuit", "control_panel"]), "power": ("Power", (3, 2), ["battery", "transformer"]),
+        "casing": ("Casing", (1, 1), ["steel", "plastic", "sorter"]), "wires": ("Wires", (3, 0), ["copper_wire"]), "circuit": ("Circuit", (3, 1), ["circuit", "control_panel"]), "power": ("Power", (3, 2), ["battery", "transformer"]),
         "motor": ("Motor", (5, 1), ["motor", "engine"]), "extra": ("Material", (1, 0), ["glass", "rubber", "redstone", "scrap", "titanium", "stick", "acid", "gunpowder", "medkit"]), "extra2": ("Extra", (5, 2), ["wheel", "lens", "rope", "silicon"])},
     "attach_bench": {
         "gun": ("Your Gun", (3, 1), []), "scope": ("Scope", (3, 0), [*guns.SCOPES]), "mz": ("Muzzle", (1, 1), []), "rail": ("Under the barrel", (2, 2), []), "mg": ("Magazine", (3, 2), []), "tr": ("Trigger", (4, 2), []), "ch": ("Charm", (5, 1), [])},

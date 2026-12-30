@@ -13,10 +13,13 @@ def build(B):
     for n in P.ANIM:
         w(RP, f"assets/wl/textures/block/{n}.png", P.strip(n)); w(RP, f"assets/wl/textures/block/{n}.png.mcmeta", {"animation": {"frametime": 1}})
 
-    fn("belt/load", "scoreboard objectives add wl.bt dummy\nscoreboard objectives add wl.face dummy\nscoreboard objectives add wl.ls dummy\n" + f"scoreboard players set #1000 {V} 1000\nscoreboard players set #aim {V} 0")
+    fn("belt/load", "scoreboard objectives add wl.bt dummy\nscoreboard objectives add wl.face dummy\nscoreboard objectives add wl.ls dummy\n" + f"scoreboard players set #1000 {V} 1000\nscoreboard players set #aim {V} 0\nscoreboard players set #4 {V} 4\nscoreboard players set #20 {V} 20\nfunction wl:sort/load")
     fn("belt/tick", f"""
     scoreboard players add #beat {V} 1
     execute as @e[type=minecraft:item_display,tag=wl.belt] at @s run function wl:belt/run
+    scoreboard players operation #q {V} = #beat {V}
+    scoreboard players operation #q {V} %= #4 {V}
+    execute if score #q {V} matches 0 run function wl:sort/tick
     execute as @a[tag=wl.inlift] unless score @s wl.bt = #beat {V} run function wl:belt/out
     """)
     fn("belt/run", f"""
@@ -36,12 +39,22 @@ def build(B):
     execute if entity @s[type=minecraft:player] run return run function wl:belt/walk
     {face("conveyor")}
     data modify storage wl:belt m set value [0d,0d,0d]
-    function wl:belt/ahead
+    execute if entity @s[type=minecraft:item] run function wl:belt/queue
+    execute unless entity @s[tag=wl.stuck] run function wl:belt/ahead
     execute if score #d {V} matches 0 run function wl:belt/mid_x
     execute if score #d {V} matches 2 run function wl:belt/mid_x
     execute if score #d {V} matches 1 run function wl:belt/mid_z
     execute if score #d {V} matches 3 run function wl:belt/mid_z
     data modify entity @s Motion set from storage wl:belt m
+    """)
+    # nothing gets on at the end: what comes next waits behind it, and nothing on a belt that stands still rots away
+    fn("belt/queue", f"""
+    tag @s remove wl.stuck
+    tag @s remove wl.jam
+    execute unless block ^ ^ ^.25 {free} unless block ^ ^ ^.25 {SLAB} run tag @s add wl.jam
+    execute if entity @s[tag=!wl.jam] positioned ^ ^ ^.35 if entity @e[type=minecraft:item,tag=wl.jam,distance=..0.25] run tag @s add wl.stuck
+    execute if entity @s[tag=wl.stuck] run tag @s add wl.jam
+    execute if entity @s[tag=wl.jam] run data modify entity @s Age set value 0s
     """)
     # 0 south, 1 west, 2 north, 3 east
     fn("belt/ahead", lines(lambda q: f"execute if score #d {V} matches {q[0]} run data modify storage wl:belt m[{q[1]}] set value {q[2] * b['speed']}d", ((0, 2, 1), (1, 0, -1), (2, 2, -1), (3, 0, 1))))

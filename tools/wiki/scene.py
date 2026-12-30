@@ -30,6 +30,8 @@ class Scene:
         for arr, val in ((self.col, c), (self.z, tn), (self.pos, o + self.fwd * tn[..., None]), (self.norm, n), (self.glow, np.full(tn.shape, tex in BRIGHT))): arr[y0:y1, x0:x1][hit] = val[hit]
     def device(self, k, x, y, z, turn=0, on=True):
         for a, b, t in (P.machine(k, on) if k in P.MACHINES else U.SHAPES[k]): self.box(a, b, t, turn, (x, y, z))
+        for s, n in zip(range(4), (0, 0, 1, 2) if k in P.SORTS else ()):                        # a sorter with one way out and one for the rest
+            for a, b, t in P.port(s, n): self.box(a, b, t, turn, (x, y, z))
         if k == "lamp" and on: self.lamps.append((x + .5, y + .5, z + .5, 5.5))
     def turret(self, x, y, z, turn):
         self.box((1, 0, 1), (15, 14, 15), "crate", 0, (x, y, z))

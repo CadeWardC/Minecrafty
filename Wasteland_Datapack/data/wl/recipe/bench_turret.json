@@ -23,7 +23,7 @@
       "minecraft:item_model": "wl:turret_item",
       "minecraft:lore": [
         {
-          "text": "Shoots zombies. Open it and put in Pistol Ammo",
+          "text": "Shoots zombies. Needs 20 W: run a cable to it. Open it and put in Pistol Ammo",
           "color": "gray",
           "italic": false
         }

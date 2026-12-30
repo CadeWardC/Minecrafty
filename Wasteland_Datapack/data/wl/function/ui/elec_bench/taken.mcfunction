@@ -34,3 +34,6 @@ execute if score #r wl.v matches 134 run return run function wl:ui/elec_bench/bu
 execute if score #r wl.v matches 135 run return run function wl:ui/elec_bench/build_135
 execute if score #r wl.v matches 136 run return run function wl:ui/elec_bench/build_136
 execute if score #r wl.v matches 137 run return run function wl:ui/elec_bench/build_137
+execute if score #r wl.v matches 138 run return run function wl:ui/elec_bench/build_138
+execute if score #r wl.v matches 139 run return run function wl:ui/elec_bench/build_139
+execute if score #r wl.v matches 140 run return run function wl:ui/elec_bench/build_140

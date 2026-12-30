@@ -21,7 +21,7 @@
       "minecraft:item_model": "wl:gun_wall",
       "minecraft:lore": [
         {
-          "text": "Goes on a wall 5 blocks wide and 3 high. Every part of a gun has a frame there",
+          "text": "Right-click a wall 4 blocks wide and 2 high. Every part of a gun has a frame there",
           "color": "gray",
           "italic": false
         }

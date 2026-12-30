@@ -1,7 +1,12 @@
 execute if entity @s[tag=wl.belt] if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"cable"}] run return run title @a[tag=wl.who] actionbar {"text": "It needs no power", "color": "yellow"}
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"cable"}] run return run function wl:power/cable
 execute if entity @s[tag=wl.d_turret] run return 0
+# a Repair Kit can be sorted too, when there is nothing to repair
+execute if entity @s[tag=wl.d_sorter] if score @s wl.hp matches 60.. run return run function wl:sort/tap
+execute if entity @s[tag=wl.d_sorter_pro] if score @s wl.hp matches 60.. run return run function wl:sort/tap
 execute if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"repair_kit"}] run return run function wl:power/repair
+execute if entity @s[tag=wl.sorts] run return run function wl:sort/tap
+execute if entity @s[tag=wl.d_unloader] run return run function wl:sort/turn
 execute if entity @s[tag=wl.d_pole] if items entity @a[tag=wl.who,limit=1] weapon.mainhand *[minecraft:custom_data~{wl:"zip_line"}] run return run function wl:zip/tap
 execute if entity @s[tag=wl.d_pole] if entity @e[type=minecraft:marker,tag=wl.ze,distance=..0.4] unless items entity @a[tag=wl.who,limit=1] weapon.mainhand * run return run function wl:zip/ride
 execute if entity @s[tag=wl.d_pole] if items entity @a[tag=wl.who,limit=1] weapon.mainhand minecraft:bat_spawn_egg[minecraft:custom_data~{wl:"pole"}] run return run function wl:power/stack_pole

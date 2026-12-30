@@ -1,0 +1,18 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wl_gun_bit.be": {
+      "loop": true,
+      "bones": {
+        "bit": {
+          "scale": "(q.property('wl:bit') == 17 ? 0.7 : (q.property('wl:bit') >= 9 ? (0.3 + 1.0 * math.clamp(q.life_time / 0.25, 0.0, 1.0) * (1.0 - 0.75 * q.property('wl:away'))) : 0.56))",
+          "rotation": [
+            0,
+            "(q.property('wl:bit') == 17 ? 0.0 : (q.property('wl:bit') >= 9 ? (360.0 * math.clamp((q.life_time - 0.3) / 0.8, 0.0, 1.0)) : 0.0))",
+            "(q.property('wl:bit') == 17 ? (35.0 + -75.0 * math.pow(math.abs(math.sin(q.life_time * 600.0)), 3.0)) : (q.property('wl:bit') >= 9 ? 0.0 : 0.0))"
+          ]
+        }
+      }
+    }
+  }
+}

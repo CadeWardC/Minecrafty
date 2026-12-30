@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "wl:block/live",
+    "live": "wl:block/live",
+    "rubber": "wl:block/rubber"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        -0.3
+      ],
+      "to": [
+        14,
+        14,
+        0.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#live",
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#live",
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#live",
+          "uv": [
+            0,
+            0,
+            1.1,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#live",
+          "uv": [
+            0,
+            0,
+            1.1,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#live",
+          "uv": [
+            0,
+            0,
+            12,
+            1.1
+          ]
+        },
+        "down": {
+          "texture": "#live",
+          "uv": [
+            0,
+            0,
+            12,
+            1.1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        -0.5
+      ],
+      "to": [
+        13,
+        13,
+        -0.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rubber",
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#rubber",
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#rubber",
+          "uv": [
+            0,
+            0,
+            1,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#rubber",
+          "uv": [
+            0,
+            0,
+            1,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#rubber",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#rubber",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

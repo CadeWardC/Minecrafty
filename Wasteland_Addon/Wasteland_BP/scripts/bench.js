@@ -1,6 +1,6 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
-import { BENCHES, CHEM, GRID, GUNS, IDS, NAMES, PARTS, POWER, SCOPES, TABS, UI } from "./config.js";
+import { BENCHES, CHEM, GRID, GUNS, GUNWALL, IDS, NAMES, PARTS, POWER, SCOPES, TABS, UI } from "./config.js";
 import { makeGun, partsOf, refit } from "./guns.js";
 import { gain, lucky } from "./skills.js";
 import { benchNear, powered } from "./power.js";
@@ -243,12 +243,22 @@ export function renew(block) {
   const c = box(block);
   for (const [i, it] of inside) if (c) c.setItem(i, it); else block.dimension.spawnItem(it, block.center());
 }
+export function retire(block, player) {
+  if (block.typeId !== "wl:gun_bench") return;
+  const at = block.center(), dim = block.dimension, c = box(block), out = [new ItemStack("wl:gun_wall")];
+  for (let i = 0; i < (c?.size ?? 0); i++) { const it = c.getItem(i); if (it && !markOf(it)) out.push(it); c.setItem(i); }
+  open.delete(keyOf(block)); block.setType("minecraft:air");
+  for (const it of out) dim.spawnItem(it, at);
+  player.onScreenDisplay.setActionBar("§e" + GUNWALL.old);
+}
 export function startBenches() {
   world.beforeEvents.playerInteractWithBlock.subscribe(e => {
     const { block, player, isFirstEvent } = e;
     if (block.typeId === "wl:workbench") return isFirstEvent && void system.run(() => attempt(() => sitDown(player, block)));
     working.delete(player.id);
     if (!UI[kindOf(block)]) return;
+    // a Gunsmithing Bench from before there were walls for it: what is in it falls out, and the wall with it
+    if (block.typeId === "wl:gun_bench") { e.cancel = true; if (isFirstEvent) system.run(() => attempt(() => retire(block, player))); return; }
     if (player.isSneaking && kindOf(block) !== "attach_bench" && !player.getComponent("minecraft:equippable").getEquipment("Mainhand")) { e.cancel = true; if (isFirstEvent) system.run(() => openList(block, player).catch(x => console.error("bench: " + x))); return; }
     // a bench from before 0.9 has no slots yet: it is put down anew
     // and one from before 0.9.1 has fewer of them. What lies in it stays

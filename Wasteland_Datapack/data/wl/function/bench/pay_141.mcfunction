@@ -1,3 +1,3 @@
-clear @s *[minecraft:custom_data~{wl:"fat"}] 4
-clear @s minecraft:gunpowder 2
-clear @s *[minecraft:custom_data~{wl:"plastic"}] 1
+clear @s *[minecraft:custom_data~{wl:"steel"}] 2
+clear @s minecraft:gunpowder 3
+clear @s *[minecraft:custom_data~{wl:"fat"}] 2
