@@ -273,7 +273,8 @@ export function randomKind() {
 const REACH = 42;
 
 /** How many more zombies fit, here and in the whole world, before it gets too much for the server. */
-export const room = (dim, at) => Math.min(RULES.limit.near - (at ? all("wl_undead").filter(e => e.dimension.id === dim.id && dist(e.location, at) < 64).length : 0), RULES.limit.all - all("wl_undead").length);
+let made = { at: -1, n: 0 };              // who came this very moment is not on the lists yet
+export const room = (dim, at) => Math.min(RULES.limit.near - (at ? all("wl_undead").filter(e => e.dimension.id === dim.id && dist(e.location, at) < 64).length : 0), RULES.limit.all - all("wl_undead").length) - (made.at === system.currentTick ? made.n : 0);
 
 /** Brings n zombies in from a random side and points them at the player. Returns how many found ground to stand on. */
 export function gather(p, n, far, calm = false) {
@@ -293,6 +294,8 @@ export function gather(p, n, far, calm = false) {
       x: top.location.x + 0.5, y: top.location.y + 1, z: top.location.z + 0.5 });
     e.addTag(MADE);
     came++;
+    if (made.at !== system.currentTick) made = { at: system.currentTick, n: 0 };
+    made.n++;
     if (!calm) system.runTimeout(() => attempt(() => hunt(e, RULES.chase * 2)), 2);
   });
   return came;

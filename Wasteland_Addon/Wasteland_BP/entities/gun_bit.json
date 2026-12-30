@@ -10,16 +10,16 @@
           "type": "int",
           "range": [
             0,
-            17
+            18
           ],
           "default": 0,
           "client_sync": true
         },
-        "wl:away": {
+        "wl:move": {
           "type": "int",
           "range": [
             0,
-            1
+            2
           ],
           "default": 0,
           "client_sync": true

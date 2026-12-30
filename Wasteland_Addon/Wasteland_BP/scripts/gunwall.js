@@ -113,15 +113,19 @@ export function tapWall(p, block) {
   if (ready && (g.want === m.item || G.sure.includes(m.item))) return build(g, p);       // nothing else could still come out of these parts, or it was picked in the list
   say(p, `§a${NAMES[k]} x${there + n}` + (!m ? "" : ready ? `§f. ${NAMES[m.item]} is ready, tap it to build it` : `§f. ${NAMES[m.item]} still needs ${missing(g, m)}`));
 }
-/** The parts fly together in front of the wall, a hammer comes down on them, and there is the gun. Nothing is used up before it is done, so nothing can get lost on the way. */
+/** Two gloved hands put it together: the right one takes one part after the other out of its frame and pushes it on, the left one holds the gun. Nothing is used up before it is done, so nothing can get lost on the way. */
 function build(g, p) {
   const { m, ready } = result(g);
   if (!ready || g.busy) return;
-  const T = G.times[m.item], dim = world.getDimension(g.dim), [ox, oz] = OUT[g.front], yaw = Math.atan2(-ox, oz) * 180 / Math.PI, parts = G.order.filter(s => m.parts[s]), bits = new Map(), moves = [];
+  const T = G.times[m.item], L = G.leg, dim = world.getDimension(g.dim), [ox, oz] = OUT[g.front], yaw = Math.atan2(-ox, oz) * 180 / Math.PI, parts = G.order.filter(s => m.parts[s]), bits = new Map(), moves = new Map();
   const spawn = (id, k, at) => { const e = dim.spawnEntity(BIT, at, { initialRotation: yaw }); e.setProperty("wl:bit", G.bits[k]); e.setRotation({ x: 0, y: yaw }); bits.set(id, e); return e; };
-  const fly = (id, to, ticks) => { const e = bits.get(id); if (e?.isValid) moves.push({ e, from: { ...e.location }, to, t: 0, ticks }); }, drop = id => { const e = bits.get(id); bits.delete(id); if (e?.isValid) e.remove(); };
-  const hide = s => { const i = Object.entries(SLOT).find(([, q]) => q === s)[0], b = blockAt(g, +i); if (b?.typeId === PANEL) b.setPermutation(b.permutation.withState("wl:shows", 0).withState("wl:ready", 0)); };
-  const pose = on => attempt(() => p.playAnimation(on ? "animation.wl.arms.build" : "animation.wl.arms.still", { controller: "wl.arms", blendOutTime: 0.15, ...(on ? { stopExpression: `query.anim_time >= ${(T.gun / 20).toFixed(2)}` } : {}) }));
+  const fly = (id, to) => { const e = bits.get(id); if (e?.isValid) moves.set(id, { e, from: { ...e.location }, to, t: 0 }); }, drop = id => { const e = bits.get(id); bits.delete(id); moves.delete(id); if (e?.isValid) e.remove(); };
+  const act = (id, n) => { const e = bits.get(id); if (e?.isValid) e.setProperty("wl:move", n); };
+  const cellOf = s => +Object.entries(SLOT).find(([, q]) => q === s)[0];
+  const hide = s => { const b = blockAt(g, cellOf(s)); if (b?.typeId === PANEL) b.setPermutation(b.permutation.withState("wl:shows", 0).withState("wl:ready", 0)); };
+  const pose = on => attempt(() => p.playAnimation(on ? "animation.wl.arms.build" : "animation.wl.arms.still", { controller: "wl.arms", blendOutTime: 0.15, ...(on ? { stopExpression: `query.anim_time >= ${(T.go / 20).toFixed(2)}` } : {}) }));
+  // right, up and out of the middle of the gun
+  const spot = (q, d = [0, 0, 0]) => point(g, q[0] + d[0], q[1] + d[1], G.out + (q[2] ?? 0) + d[2]), hand = (h, q, d) => fly("arm_" + h, spot(q, d));
   let t = 0;
   const run = system.runInterval(() => {
     try { tick(); } catch (e) { console.error("gun wall: " + e); end(); attempt(() => show(g)); }
@@ -131,24 +135,26 @@ function build(g, p) {
   function tick() {
     if (!p.isValid || p.dimension.id !== dim.id || far(p.location, g.at) > 12) { end(); show(g); return; }
     t++;
+    if (t === 1) for (const h of ["r", "l"]) spawn("arm_" + h, "arm_" + h, spot(G.come[h]));
+    if (t === 2) { hand("l", G.hold, [-0.15, -0.25, 0.1]); hand("r", G.rest, [0.15, -0.2, 0.1]); }
     parts.forEach((s, j) => {
-      const i = +Object.entries(SLOT).find(([, q]) => q === s)[0], c = i % G.cols - (G.cols - 1) / 2, r = (G.rows - 1) / 2 - Math.floor(i / G.cols), to = point(g, ...G.spot[s], G.out + 0.01 * j);
-      if (t === T.parts[j]) { spawn(s, m.parts[s][0], point(g, c, r, 0.12)); hide(s); fly(s, to, G.fly); sound(g, "block.itemframe.remove_item", 1.2); }
-      if (t === T.parts[j] + G.fly + 1) { sound(g, "armor.equip_iron", 1 + 0.08 * j); attempt(() => dim.spawnParticle("minecraft:basic_crit_particle", to)); }
+      const i = cellOf(s), a = T.parts[j], frame = [i % G.cols - (G.cols - 1) / 2, (G.rows - 1) / 2 - Math.floor(i / G.cols), 0.12 - G.out];
+      if (t === a) hand("r", frame, G.grip);
+      if (t === a + L) { spawn(s, m.parts[s][0], spot(frame)); hide(s); sound(g, "block.itemframe.remove_item", 1.2); }
+      if (t === a + L + 1) { fly(s, spot(G.near[s], [0, 0, 0.02 * j])); hand("r", G.near[s], G.grip); if (G.turn[s]) act(s, 1); }
+      if (t === a + 2 * L + 1) { fly(s, spot(G.spot[s], [0, 0, 0.012 * j])); hand("r", G.spot[s], G.grip); act("arm_r", 1); if (!j) hand("l", G.hold); }
+      if (t === a + G.each) { act("arm_r", 0); sound(g, "armor.equip_iron", 1 + 0.08 * j); sound(g, "close.iron_trapdoor", 1.5 + 0.06 * j); attempt(() => dim.spawnParticle("minecraft:basic_crit_particle", spot(G.spot[s], [0, 0, 0.05]))); }
     });
-    if (t === T.hits[0] - G.gap / 2) spawn("hammer", "hammer", point(g, 0.3, 0.42, G.out + 0.12));
-    const j = T.hits.indexOf(t);
-    if (j >= 0) {
-      const at = point(g, 0, 0.05, G.out); sound(g, "random.anvil_use", 1.3 + 0.15 * j);
-      attempt(() => { dim.spawnParticle("minecraft:lava_particle", at); dim.spawnParticle("minecraft:critical_hit_emitter", at); });
-      parts.forEach((s, i) => fly(s, point(g, ...G.spot[s].map(q => q * [0.75, 0.5, 0.3][j]), G.out + 0.01 * i), 3));
-    }
-    if (t === T.gun) { for (const s of [...parts, "hammer"]) drop(s); const at = point(g, 0, 0, G.out); spawn("gun", m.item, at); sound(g, "smithing_table.use"); sound(g, "note.chime", 1.5); attempt(() => dim.spawnParticle("minecraft:totem_particle", at)); }
-    if (t === T.go) { bits.get("gun")?.setProperty("wl:away", 1); const h = p.getHeadLocation(), v = p.getViewDirection(); fly("gun", { x: h.x + v.x * 0.4, y: h.y - 0.35, z: h.z + v.z * 0.4 }, G.hand); }
-    for (const q of [...moves]) {
-      if (!q.e.isValid) { moves.splice(moves.indexOf(q), 1); continue; }
-      const a = ++q.t / q.ticks, f = a * a * (3 - 2 * a); q.e.teleport({ x: q.from.x + (q.to.x - q.from.x) * f, y: q.from.y + (q.to.y - q.from.y) * f, z: q.from.z + (q.to.z - q.from.z) * f }, { rotation: { x: 0, y: yaw } });
-      if (q.t >= q.ticks) moves.splice(moves.indexOf(q), 1);
+    if (t === T.on) hand("r", G.rest);
+    if (t === T.gun) { for (const s of parts) drop(s); spawn("gun", m.item, spot([0, 0])); sound(g, "armor.equip_iron", 0.8); }
+    if (t === T.back) { hand("r", G.rack); sound(g, "open.iron_trapdoor", 1.7); }
+    if (t === T.shut) { hand("r", G.rest); sound(g, "close.iron_trapdoor", 1.9); sound(g, "smithing_table.use", 1.2); }
+    if (t === T.look) { const up = [0, 0.16, 0.1]; fly("gun", spot(up)); hand("l", G.hold, up); hand("r", G.rest, up); act("gun", 1); sound(g, "note.chime", 1.5); attempt(() => dim.spawnParticle("minecraft:totem_particle", spot(up))); }
+    if (t === T.go) { const h = p.getHeadLocation(), v = p.getViewDirection(); act("gun", 2); fly("gun", { x: h.x + v.x * 0.4, y: h.y - 0.35, z: h.z + v.z * 0.4 }); for (const q of ["r", "l"]) { act("arm_" + q, 2); hand(q, G.come[q]); } }
+    for (const [id, q] of [...moves]) {
+      if (!q.e.isValid) { moves.delete(id); continue; }
+      const a = ++q.t / L, f = a * a * (3 - 2 * a); q.e.teleport({ x: q.from.x + (q.to.x - q.from.x) * f, y: q.from.y + (q.to.y - q.from.y) * f, z: q.from.z + (q.to.z - q.from.z) * f }, { rotation: { x: 0, y: yaw } });
+      if (q.t >= L) moves.delete(id);
     }
     if (t >= T.done) { end(); if (result(g).ready && result(g).m === m) finish(g, p, m); else show(g); }
   }

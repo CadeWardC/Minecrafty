@@ -1,3 +1,4 @@
+execute if predicate wl:wet run tag @s add wl.wet
 execute if entity @s[tag=wl.asleep] run return run function wl:mob/doze
 # it runs to a pipe bomb that beeps
 execute if entity @s[tag=wl.lured] at @s if entity @e[type=minecraft:bat,tag=wl.lure,distance=..40] run return 0
@@ -18,9 +19,11 @@ execute if entity @s[tag=wl.tank] run function wl:mob/tank
 execute if entity @s[tag=wl.screamer] run function wl:mob/screamer
 execute if entity @s[tag=wl.roper] run function wl:mob/roper
 execute if entity @s[tag=wl.boss] run function wl:boss/think
-execute store result score #x wl.v run data get entity @s Pos[0] 10
-execute store result score #y wl.v run data get entity @s Pos[1] 10
-execute store result score #z wl.v run data get entity @s Pos[2] 10
+# asking an entity for anything makes the game write all of it down, so only once
+data modify storage wl:mob p set from entity @s Pos
+execute store result score #x wl.v run data get storage wl:mob p[0] 10
+execute store result score #y wl.v run data get storage wl:mob p[1] 10
+execute store result score #z wl.v run data get storage wl:mob p[2] 10
 scoreboard players operation @s wl.x -= #x wl.v
 scoreboard players operation @s wl.y -= #y wl.v
 scoreboard players operation @s wl.z -= #z wl.v

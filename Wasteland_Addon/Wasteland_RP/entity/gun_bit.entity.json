@@ -25,7 +25,8 @@
         "t14": "textures/items/wl/rifle",
         "t15": "textures/items/wl/hunting",
         "t16": "textures/items/wl/lmg",
-        "t17": "textures/entity/wl/gun_hammer"
+        "t17": "textures/entity/wl/gun_arm",
+        "t18": "textures/entity/wl/gun_arm"
       },
       "geometry": {
         "default": "geometry.wl_gun_bit"
@@ -34,6 +35,14 @@
         "be": "animation.wl_gun_bit.be"
       },
       "scripts": {
+        "initialize": [
+          "v.p = 0.0;",
+          "v.g = 0.0;"
+        ],
+        "pre_animation": [
+          "v.p = math.lerp(v.p, q.property('wl:move') == 1 ? 1.0 : 0.0, math.min(1.0, q.delta_time * 14.0));",
+          "v.g = math.lerp(v.g, q.property('wl:move') == 2 ? 1.0 : 0.0, math.min(1.0, q.delta_time * 14.0));"
+        ],
         "animate": [
           "be"
         ]

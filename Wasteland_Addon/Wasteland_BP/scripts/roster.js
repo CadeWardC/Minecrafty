@@ -2,6 +2,7 @@ import { GameMode, system, world } from "@minecraft/server";
 import { safe } from "./havens.js";
 
 // Who is out there. Searching the whole world is slow on a busy server, so every list is kept for half a second and shared.
+const SHORT = new Set(["bullet", "slug", "spit", "rock", "pool", "rope", "bolt", "grenade", "pipe_bomb", "molotov", "missile", "tracer", "gun_bit"].map(k => "wl:" + k));
 const KEEP = 10, lists = new Map();
 
 function list(family) {
@@ -10,7 +11,9 @@ function list(family) {
   if (!l || now - l.at >= KEEP) {
     const dims = new Map(world.getAllPlayers().map(p => [p.dimension.id, p.dimension])).values(), who = [...dims].flatMap(d => d.getEntities({ families: [family] }));
     // everyone gets one tick out of ten, by the last digit of its id
-    lists.set(family, l = { at: now, who, turns: Array.from({ length: 10 }, (_, i) => who.filter(e => +e.id.slice(-1) === i)) });
+    const turns = Array.from({ length: 10 }, () => []);
+    for (const e of who) turns[+e.id.slice(-1)].push(e);
+    lists.set(family, l = { at: now, who, turns });
   }
   return l;
 }
@@ -28,6 +31,6 @@ export function playersNear(dim, at, r) {
 }
 
 export function startRoster() {
-  // a new car, turret or zombie counts at once
-  world.afterEvents.entitySpawn.subscribe(({ entity }) => { try { if (entity.typeId.startsWith("wl:")) lists.clear(); } catch { /* already gone */ } });
+  // a new car, turret or zombie counts at once. Not everything that flies: with guns and spitters about, the lists would never last
+  world.afterEvents.entitySpawn.subscribe(({ entity }) => { try { const id = entity.typeId; if (id.startsWith("wl:") && !SHORT.has(id)) lists.clear(); } catch { /* already gone */ } });
 }

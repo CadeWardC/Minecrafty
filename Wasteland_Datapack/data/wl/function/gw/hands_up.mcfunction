@@ -1,0 +1,4 @@
+execute positioned ^ ^ ^0.5 as @e[type=minecraft:item_display,tag=wl.gw_r,distance=..3] if score @s wl.gid = #g wl.v run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0.4288f,0.1869f,-0.0911f,0.8792f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+execute positioned ^ ^ ^0.5 as @e[type=minecraft:item_display,tag=wl.gw_l,distance=..3] if score @s wl.gid = #g wl.v run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{left_rotation:[0.4288f,-0.1869f,0.0911f,0.8792f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+execute positioned ^-0.350 ^-0.410 ^0.760 as @e[type=minecraft:item_display,tag=wl.gw_l,distance=..3] if score @s wl.gid = #g wl.v run tp @s ~ ~ ~
+execute positioned ^0.320 ^-0.340 ^0.760 as @e[type=minecraft:item_display,tag=wl.gw_r,distance=..3] if score @s wl.gid = #g wl.v run tp @s ~ ~ ~

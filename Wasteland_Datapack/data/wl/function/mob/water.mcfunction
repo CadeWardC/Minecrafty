@@ -1,4 +1,4 @@
-execute unless predicate wl:wet run return 0
+execute unless predicate wl:wet run return run tag @s remove wl.wet
 scoreboard players set #deep wl.v 0
 execute positioned ~ ~1.2 ~ if predicate wl:wet run scoreboard players set #deep wl.v 1
 execute positioned ~ ~-.7 ~ if predicate wl:wet run scoreboard players set #deep wl.v 1

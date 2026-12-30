@@ -6,7 +6,7 @@
       "bones": {
         "rightArm": {
           "rotation": [
-            "-75.0 + 45.0 * math.pow(math.abs(math.sin(q.anim_time * 600.0)), 2.0)",
+            "-75.0 + 45.0 * math.pow(math.abs(math.sin(q.anim_time * 276.9)), 2.0)",
             -12,
             0
           ]

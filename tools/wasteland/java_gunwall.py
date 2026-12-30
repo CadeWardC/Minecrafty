@@ -41,7 +41,7 @@ def build(B):
     disp = lambda tags, item, scale, how: f'{{Tags:[{tags}],{item}item_display:"{how}",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[{scale}]}}}}'
     fn("gw/make", f"""
     execute positioned ^ ^ ^-.46 run summon minecraft:item_display ~ ~ ~ {disp('"wl.gwb","wl.new"', f'item:{{id:"minecraft:music_disc_5",count:1,components:{{"minecraft:item_model":"{NS}:gun_board"}}}},', f'{G.COLS}f,{G.ROWS}f,1f', 'none')}
-    """ + lines(lambda s: f"execute positioned ^{at[s][0]} ^{at[s][1]} ^{-.46 + far} run summon minecraft:item_display ~ ~ ~ " + disp(f'"wl.gws","wl.gs_{s}","wl.new"', "", ".62f,.62f,.62f" if s == "result" else ".56f,.56f,.56f", "fixed"), [*S, "result"]) + "\n"
+    """ + lines(lambda s: f"execute positioned ^{at[s][0]} ^{at[s][1]} ^{-.46 + far} run summon minecraft:item_display ~ ~ ~ " + disp(f'"wl.gws","wl.gs_{s}","wl.new"', "", ".62f,.62f,.62f" if s == "result" else ".56f,.56f,.56f", "fixed").replace("left_rotation:[0f,0f,0f,1f]", "left_rotation:[0f,1f,0f,0f]" if s == "result" else "left_rotation:[0f,0f,0f,1f]"), [*S, "result"]) + "\n"
       + lines(lambda s: f'execute positioned ^{at[s][0]} ^{at[s][1] - .45} ^-.3 run summon minecraft:interaction ~ ~ ~ {{width:.9f,height:.9f,response:true,Tags:["wl.gwi","wl.gi_{s}","wl.new"]}}', at) + f"""
     execute positioned ^ ^-.08 ^-.4 run summon minecraft:text_display ~ ~ ~ {{Tags:["wl.gwt","wl.new"],line_width:480,background:0,transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[.3f,.3f,.3f]}}}}
     tag @e[tag=wl.new,distance=..4] add {NEW}
@@ -144,38 +144,51 @@ def build(B):
     execute as @a[distance=..12] if score @s wl.gid = #g {V} run scoreboard players set #near {V} 1
     execute if score #near {V} matches 0 run return run function wl:gw/stop
     """ + lines(lambda m: f"execute if score @s wl.made matches {m[0]} run return run function wl:gw/anim_{m[0]}", M) + "\nfunction wl:gw/stop")
-    hide = lambda n: lines(lambda s: f"execute {spot(s)} as {slot(s)} run data modify entity @s view_range set value {n}f", [*S, "result"]); X = "@e[type=minecraft:item_display,tag=wl.gwx,distance=..1.9"
-    fn("gw/clear", f"scoreboard players operation #g {V} = @s wl.gid\nexecute positioned ^ ^ ^{G.OUT} run kill {X}]\nexecute as @e[type=minecraft:item_display,tag=wl.gwg] if score @s wl.gid = #g {V} run kill @s")
+    hide = lambda n: lines(lambda s: f"execute {spot(s)} as {slot(s)} run data modify entity @s view_range set value {n}f", [*S, "result"]); X = "@e[type=minecraft:item_display,tag=wl.gwx,distance=..3"
+    fn("gw/clear", f"scoreboard players operation #g {V} = @s wl.gid\nexecute as @e[type=minecraft:item_display,tag=wl.gwx] if score @s wl.gid = #g {V} run kill @s")
     fn("gw/stop", f"tag @s remove wl.gwbusy\nfunction wl:gw/clear\n{hide(1)}\nscoreboard players set @s wl.made -99\nfunction wl:gw/look")
     fn("gw/done", f"scoreboard players operation #i {V} = @s wl.made\nfunction wl:gw/stop\nexecute unless score @s wl.made = #i {V} run return 0\nexecute as @a[distance=..12] if score @s wl.gid = #g {V} run tag @s add wl.who\n" + lines(lambda m: f"execute if score @s wl.made matches {m[0]} run function wl:gw/build_{m[0]}", M) + "\ntag @a[tag=wl.who] remove wl.who\nscoreboard players set @s wl.made -99\nfunction wl:gw/look")
     swing = f"execute as @a[distance=..12] if score @s wl.gid = #g {V} run swing @s mainhand"; mid_ = f"positioned ^ ^ ^{G.OUT}"
-    quat = lambda deg: (lambda a: f"[0f,0f,{math.sin(a):.4f}f,{math.cos(a):.4f}f]")(math.radians(deg) / 2)
-    piece = lambda tag, item, scale, dur, rot=0: f'summon minecraft:item_display ~ ~ ~ {{Tags:["wl.gwx","{tag}","wl.new"],{item}item_display:"fixed",teleport_duration:{dur},brightness:{{sky:15,block:12}},transformation:{{left_rotation:{quat(rot)},right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[{scale}f,{scale}f,{scale}f]}}}}'
-    fresh = "execute as @e[type=minecraft:item_display,tag=wl.new,distance=..4] positioned as @s run tp @s ~ ~ ~ ~ ~\ntag @e[type=minecraft:item_display,tag=wl.new,distance=..4] remove wl.new"
-    move = lambda tag, dur, scale, rot=0: f"execute {mid_} as @e[type=minecraft:item_display,tag={tag},distance=..1.9] run data merge entity @s {{start_interpolation:0,interpolation_duration:{dur},transformation:{{left_rotation:{quat(rot)},scale:[{scale}f,{scale}f,{scale}f]}}}}"
+    def quat(lean, side=0):
+        a, b = math.radians(lean) / 2, math.radians(side) / 2; return f"[{math.cos(b) * math.sin(a):.4f}f,{math.sin(b) * math.cos(a):.4f}f,{-math.sin(b) * math.sin(a):.4f}f,{math.cos(b) * math.cos(a):.4f}f]"
+    roll = lambda deg: f"[0f,0f,{-math.sin(math.radians(deg) / 2):.4f}f,{math.cos(math.radians(deg) / 2):.4f}f]"
+    held = lambda deg: f"[{math.sin(math.radians(deg) / 2):.4f}f,{math.cos(math.radians(deg) / 2):.4f}f,0f,0f]"        # a gun: its muzzle points left, like the drawing on the board
+    form = lambda scale, rot="[0f,0f,0f,1f]": f"transformation:{{left_rotation:{rot},right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[{scale}f,{scale}f,{scale}f]}}"
+    piece = lambda tag, item, scale, rot="[0f,0f,0f,1f]": f'summon minecraft:item_display ~ ~ ~ {{Tags:["wl.gwx","{tag}","wl.new"],{item}item_display:"fixed",teleport_duration:{G.LEG},brightness:{{sky:15,block:12}},{form(scale, rot)}}}'
+    mine = f"if score @s wl.gid = #g {V}"      # the wall next to it may be busy too
+    fresh = f"scoreboard players operation @e[type=minecraft:item_display,tag=wl.new,distance=..4] wl.gid = #g {V}\nexecute as @e[type=minecraft:item_display,tag=wl.new,distance=..4] positioned as @s run tp @s ~ ~ ~ ~ ~\ntag @e[type=minecraft:item_display,tag=wl.new,distance=..4] remove wl.new"
+    to = lambda q, out=0: f"positioned ^{q[0]:.3f} ^{q[1]:.3f} ^{G.OUT + (q[2] if len(q) > 2 else 0) + out:.3f}"
+    go = lambda tag, q, out=0: f"execute {to(q, out)} as @e[type=minecraft:item_display,tag={tag},distance=..3] {mine} run tp @s ~ ~ ~"; plus = lambda q, d: tuple(a + b for a, b in zip((*q, 0)[:3], d))
+    side = {"r": G.SIDE, "l": -G.SIDE}
+    bend = lambda h, lean, scale=G.ARM_SIZE: f"execute {mid_} as @e[type=minecraft:item_display,tag=wl.gw_{h},distance=..3] {mine} run data merge entity @s {{start_interpolation:0,interpolation_duration:{G.LEG},{form(scale, quat(lean, side[h]))}}}"
+    glove = lambda h: f"item:{{id:\"minecraft:music_disc_5\",count:1,components:{{\"minecraft:item_model\":\"{NS}:gun_arm_{h}\"}}}},"
+    fn("gw/hands", f"# they come up from where the player stands\n" + lines(lambda h: f"execute {to(G.FROM[h])} run {piece('wl.gw_' + h, glove(h), .1, quat(G.LEAN, side[h]))}", "rl") + f"\n{fresh}")
+    fn("gw/hands_up", lines(lambda h: bend(h, G.LEAN), "rl") + "\n" + go("wl.gw_l", plus(G.HOLD, (-.15, -.25, .1))) + "\n" + go("wl.gw_r", plus(G.REST, (.15, -.2, .1))))
     for i, r, n, p in M:
         order = [s for s in G.ORDER if s in p]; t = G.times(order); out = []; on = lambda k, *l: out.extend(f"execute if score @s wl.gt matches {k} run {x}" for x in l); f = f"gw/anim_{i}"
+        on(1, "function wl:gw/hands"); on(2, "function wl:gw/hands_up")
         for j, s in enumerate(order):
+            fr = (at[s][0], at[s][1], .12 - G.OUT); a = t["parts"][j]; L = G.LEG
+            on(a, go("wl.gw_r", plus(fr, G.GRIP)))
             fn(f"{f}_{s}", f"""
-            execute {spot(s)} positioned ^ ^ ^.05 run {piece("wl.gx_" + s, f"item:{{id:{J(stack(p[s][0])['id'])},count:1,components:{J(stack(p[s][0])['components'])}}},", .56, G.FLY)}
+            execute {spot(s)} positioned ^ ^ ^.07 run {piece("wl.gx_" + s, f"item:{{id:{J(stack(p[s][0])['id'])},count:1,components:{J(stack(p[s][0])['components'])}}},", .56)}
             {fresh}
             execute {spot(s)} as {slot(s)} run data modify entity @s view_range set value 0f
             {sound("entity.item_frame.remove_item", ".7", "1.2")}
-            """)
-            x, y = G.SPOT[s]; there = f"positioned ^{x} ^{y} ^{G.OUT + .01 * j:.2f}"
-            on(t["parts"][j], f"function wl:{f}_{s}"); on(t["parts"][j] + 1, f"execute {there} run tp @e[type=minecraft:item_display,tag=wl.gx_{s},distance=..3] ~ ~ ~")
-            fn(f"{f}_{s}_in", f"{swing}\n{sound('item.armor.equip_iron', '.8', f'{1 + .08 * j:.2f}')}\nexecute {there} run particle minecraft:crit ~ ~ ~ .06 .06 .06 .15 5"); on(t["parts"][j] + 1 + G.FLY, f"function wl:{f}_{s}_in")
-        up, down = 35, -40
-        fn(f"{f}_hammer", f"execute positioned ^.3 ^.42 ^{G.OUT + .12:.2f} run {piece('wl.gwh', 'item:{id:' + chr(34) + 'minecraft:music_disc_5' + chr(34) + ',count:1,components:{' + chr(34) + 'minecraft:item_model' + chr(34) + ':' + chr(34) + NS + ':gun_hammer' + chr(34) + '}},', .7, 1, up)}\n{fresh}"); on(t["hits"][0] - 5, f"function wl:{f}_hammer")
-        for j, h in enumerate(t["hits"]):
-            on(h - 2, f"function wl:gw/swing"); on(h, f"function wl:gw/hit_{j}")
-        fn(f"{f}_gun", f"execute {mid_} run kill {X}]\nexecute {mid_} run {piece('wl.gwg', f'item:{{id:{J(stack(r)["id"])},count:1,components:{J(stack(r)["components"])}}},', .3, 1)}\nscoreboard players operation @e[type=minecraft:item_display,tag=wl.gwg,tag=wl.new,distance=..4] wl.gid = @s wl.gid\n{fresh}\n{swing}\n{sound('block.smithing_table.use', '1', '1')}\n{sound('block.note_block.chime', '.7', '1.5')}\nexecute {mid_} run particle minecraft:end_rod ~ ~ ~ .3 .2 .3 .04 14")
-        on(t["gun"], f"function wl:{f}_gun"); on(t["gun"] + 1, move("wl.gwg", 5, 1.3))
-        on(f"{t['turn']}..{t['turn'] + G.TURN - 1}", f"execute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] at @s run tp @s ~ ~ ~ ~{360 / G.TURN} ~")
-        on(t["go"], "function wl:gw/fly"); on(f"{t['done']}..", "function wl:gw/done"); fn(f, "\n".join(out))
-    fn("gw/swing", f"{move('wl.gwh', 2, .7, -40)}\n{swing}")
-    for j in range(G.HITS): fn(f"gw/hit_{j}", f"{move('wl.gwh', 3, .7, 35)}\n{sound('block.anvil.use', '.35', ('1.3', '1.45', '1.6')[j])}\nexecute {mid_} run particle minecraft:lava ~ ~.05 ~ .1 .05 .1 0 2\nexecute {mid_} run particle minecraft:electric_spark ~ ~.05 ~ .15 .08 .15 .4 9\n" + lines(lambda s: f"execute {mid_} positioned ^{G.SPOT[s][0] * (.75, .5, .3)[j]:.3f} ^{G.SPOT[s][1] * (.75, .5, .3)[j]:.3f} ^{.01 * G.ORDER.index(s):.2f} run tp @e[type=minecraft:item_display,tag=wl.gx_{s},distance=..1] ~ ~ ~", S))
-    fn("gw/fly", f"execute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] run data merge entity @s {{teleport_duration:{G.HAND},start_interpolation:0,interpolation_duration:{G.HAND},transformation:{{scale:[.35f,.35f,.35f]}}}}\nexecute as @a[distance=..12] if score @s wl.gid = #g {V} run tag @s add wl.gwto\nexecute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] at @a[tag=wl.gwto,limit=1] anchored eyes positioned ^ ^-.35 ^.4 run tp @s ~ ~ ~\ntag @a[tag=wl.gwto] remove wl.gwto\n{sound('entity.item.pickup', '.6', '.8')}")
+            """); on(a + L, f"function wl:{f}_{s}")
+            on(a + L + 1, go("wl.gx_" + s, G.near(s), .02 * j), go("wl.gw_r", plus(G.near(s), G.GRIP)))
+            if s in G.TURN: on(a + L + 1, f"execute {mid_} as @e[type=minecraft:item_display,tag=wl.gx_{s},distance=..3] {mine} run data merge entity @s {{start_interpolation:0,interpolation_duration:{L},{form(.56, roll(G.TURN[s]))}}}")
+            on(a + 2 * L + 1, go("wl.gx_" + s, G.SPOT[s], .012 * j), go("wl.gw_r", plus(G.SPOT[s], G.GRIP)), bend("r", G.PUSH)); 
+            if not j: on(a + 2 * L + 1, go("wl.gw_l", G.HOLD))
+            fn(f"{f}_{s}_in", f"{swing}\n{bend('r', G.LEAN)}\n{sound('item.armor.equip_iron', '.8', f'{1 + .08 * j:.2f}')}\n{sound('block.iron_trapdoor.close', '.35', f'{1.5 + .06 * j:.2f}')}\nexecute {to(G.SPOT[s], .05)} run particle minecraft:crit ~ ~ ~ .05 .05 .05 .15 5"); on(a + G.EACH, f"function wl:{f}_{s}_in")
+        on(t["on"], go("wl.gw_r", G.REST))
+        fn(f"{f}_gun", lines(lambda s: f"execute {mid_} as {X.replace('wl.gwx', 'wl.gx_' + s)}] {mine} run kill @s", order) + f"\nexecute {mid_} run {piece('wl.gwg', f'item:{{id:{J(stack(r)["id"])},count:1,components:{J(stack(r)["components"])}}},', 1.2, held(0))}\n{fresh}\n{sound('item.armor.equip_iron', '1', '.8')}")
+        on(t["gun"], f"function wl:{f}_gun"); on(t["back"], "function wl:gw/rack"); on(t["shut"], "function wl:gw/shut"); on(t["look"], "function wl:gw/raise"); on(t["go"], "function wl:gw/fly"); on(f"{t['done']}..", "function wl:gw/done"); fn(f, "\n".join(out))
+    gun = f"execute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] {mine} run data merge entity @s"
+    fn("gw/rack", f"# the bolt goes back\n{go('wl.gw_r', G.RACK)}\n{swing}\n{sound('block.piston.contract', '.35', '1.9')}\n{sound('block.iron_trapdoor.open', '.6', '1.7')}")
+    fn("gw/shut", f"# and forward\n{go('wl.gw_r', G.REST)}\n{swing}\n{sound('block.iron_trapdoor.close', '.7', '1.9')}\n{sound('block.smithing_table.use', '.8', '1.2')}")
+    up = (0, .16, .1); fn("gw/raise", f"{go('wl.gwg', up)}\n{go('wl.gw_l', plus(G.HOLD, up))}\n{go('wl.gw_r', plus(G.REST, up))}\n{gun} {{start_interpolation:0,interpolation_duration:{G.LEG},{form(1.35, held(10))}}}\n{sound('block.note_block.chime', '.7', '1.5')}\nexecute {to(up)} run particle minecraft:end_rod ~ ~ ~ .3 .15 .3 .03 12")
+    fn("gw/fly", f"{gun} {{start_interpolation:0,interpolation_duration:{G.LEG},{form(.35, held(0))}}}\n" + lines(lambda h: bend(h, G.LEAN, .1) + "\n" + go("wl.gw_" + h, G.FROM[h]), "rl") + f"\nexecute as @a[distance=..12] if score @s wl.gid = #g {V} run tag @s add wl.gwto\nexecute {mid_} as @e[type=minecraft:item_display,tag=wl.gwg,distance=..1.9] {mine} at @a[tag=wl.gwto,limit=1] anchored eyes positioned ^ ^-.35 ^.4 run tp @s ~ ~ ~\ntag @a[tag=wl.gwto] remove wl.gwto\n{sound('entity.item.pickup', '.6', '.8')}")
     # the list of the bench, with what is on the wall counted in. A click in it comes back through wl:bench/clicked
     parts = {k: s for s, (_, _, a) in S.items() for k in a}
     fn("gw/tap_book", "data remove storage wl:ui d\n" + lines(lambda k: f"execute store result score #{k} {V} run clear {WHO} {pred(k)} 0\nscoreboard players set #m {V} 0\nexecute {spot(parts[k])} if items entity {slot(parts[k])} contents {pred(k)} store result score #m {V} if items entity {slot(parts[k])} contents *\nexecute store result storage wl:ui d.{k} int 1 run scoreboard players operation #{k} {V} += #m {V}", parts) + "\n"
@@ -185,7 +198,11 @@ def build(B):
 
     # ------------------------------------------------------------ resource pack
     w(RP, f"assets/{NS}/textures/block/gun_board.png", G.board(art.items()))
-    w(RP, f"assets/{NS}/textures/item/gun_hammer.png", G.hammer()); w(RP, f"assets/{NS}/models/item/gun_hammer.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/gun_hammer"}}); w(RP, f"assets/{NS}/items/gun_hammer.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/gun_hammer"}})
+    w(RP, f"assets/{NS}/textures/item/gun_arm.png", G.glove())
+    for h in "rl":
+        boxes = []      # a display is seen from the north: right is west there
+        for (a, b), (c, d), (o, q), k in G.arm(h): boxes.append({"from": [8 - b, 8 + c, 8 - q], "to": [8 - a, 8 + d, 8 - o], "faces": {x: {"uv": list(G.ARM_UV[k]), "texture": "#arm"} for x in ("north", "south", "east", "west", "up", "down")}})
+        w(RP, f"assets/{NS}/models/item/gun_arm_{h}.json", {"textures": {"arm": f"{NS}:item/gun_arm", "particle": f"{NS}:item/gun_arm"}, "elements": boxes}); w(RP, f"assets/{NS}/items/gun_arm_{h}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/gun_arm_{h}"}})
     edge = {"texture": "#edge", "uv": [0, 0, 16, 1]}
     w(RP, f"assets/{NS}/models/block/gun_board.json", {"textures": {"particle": f"{NS}:block/gun_bench_metal", "edge": f"{NS}:block/gun_bench_metal", "board": f"{NS}:block/gun_board"}, "elements": [{"from": [0, 0, 7.5], "to": [16, 16, 8.5], "faces": {"north": {"texture": "#board", "uv": [0, 0, 16, 16]}, **{f: edge for f in ("south", "east", "west", "up", "down")}}}]})
     w(RP, f"assets/{NS}/items/gun_board.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/gun_board"}})

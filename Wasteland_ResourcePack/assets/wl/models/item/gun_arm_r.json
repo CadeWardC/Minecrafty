@@ -1,0 +1,280 @@
+{
+  "textures": {
+    "arm": "wl:item/gun_arm",
+    "particle": "wl:item/gun_arm"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        5.5,
+        6
+      ],
+      "to": [
+        10.5,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#arm"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#arm"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#arm"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#arm"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#arm"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#arm"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        7,
+        7.5
+      ],
+      "to": [
+        11.5,
+        9.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            11,
+            4
+          ],
+          "texture": "#arm"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            11,
+            4
+          ],
+          "texture": "#arm"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            11,
+            4
+          ],
+          "texture": "#arm"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            11,
+            4
+          ],
+          "texture": "#arm"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            11,
+            4
+          ],
+          "texture": "#arm"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            11,
+            4
+          ],
+          "texture": "#arm"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        4
+      ],
+      "to": [
+        11,
+        10.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            4,
+            16,
+            7
+          ],
+          "texture": "#arm"
+        },
+        "south": {
+          "uv": [
+            8,
+            4,
+            16,
+            7
+          ],
+          "texture": "#arm"
+        },
+        "east": {
+          "uv": [
+            8,
+            4,
+            16,
+            7
+          ],
+          "texture": "#arm"
+        },
+        "west": {
+          "uv": [
+            8,
+            4,
+            16,
+            7
+          ],
+          "texture": "#arm"
+        },
+        "up": {
+          "uv": [
+            8,
+            4,
+            16,
+            7
+          ],
+          "texture": "#arm"
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            16,
+            7
+          ],
+          "texture": "#arm"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        -5
+      ],
+      "to": [
+        10,
+        10,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#arm"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#arm"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#arm"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#arm"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#arm"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "texture": "#arm"
+        }
+      }
+    }
+  ]
+}

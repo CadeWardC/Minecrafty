@@ -13,15 +13,23 @@ BUSY = "Something is being built here"
 OLD = "The Gunsmithing Bench goes on a wall now: 4 blocks wide and 2 high"
 HINT = {s: f"{label}: " + " or ".join(name(k) for k in fits) for s, (label, _, fits) in SLOTS.items()}
 
-# ---------------------------------------------------------------- building: the parts fly together in front of the wall, a hammer comes down three times, and there is the gun
+# ---------------------------------------------------------------- building: two gloved hands do it. The right one takes one part after the other out of its frame and pushes it on, the left one holds the gun
 ORDER = ["receiver", "barrel", "bolt", "trigger", "magazine", "stock", "extra"]
-SPOT = {"barrel": (-.5, .04), "bolt": (-.12, .16), "receiver": (0, 0), "stock": (.5, -.02), "magazine": (-.12, -.3), "trigger": (.16, -.24), "extra": (-.3, -.1)}      # (right, up) for whoever stands in front of it
+SPOT = {"barrel": (-.42, .05), "bolt": (-.06, .13), "receiver": (0, 0), "stock": (.42, -.03), "magazine": (-.1, -.25), "trigger": (.13, -.2), "extra": (-.24, -.07)}      # (right, up) for whoever stands in front of it
 assert {*ORDER} == {*SLOTS} == {*SPOT}
-FIRST, EACH, FLY, HITS, GAP, TURN, HAND, OUT = 2, 6, 5, 3, 6, 16, 5, .5      # ticks: the first part, every next one, how long it flies. OUT = blocks in front of the wall
+FIRST, LEG, OUT = 6, 4, .5                    # ticks before the first part, and for every move of a hand. OUT = blocks in front of the wall
+EACH = 3 * LEG + 1                            # to the frame, back with the part, push it on
+def near(s):
+    """Where a part is before it is pushed on: a little away from the gun."""
+    x, y = SPOT[s]; q = max(abs(x), abs(y)); return (x, y + .2) if q < .05 else (x * (1 + .22 / q), y * (1 + .22 / q))
+GRIP = (.1, -.06, .14)                        # the hand is right of, below and in front of the part it holds
+HOLD, REST, FROM = (-.2, -.16, .16), (.17, -.14, .16), {"r": (.6, -1, .5), "l": (-.6, -1, .5)}      # the left hand on the gun, the right one on its grip, and where they come from
+TURN = {"barrel": 45}                         # degrees clockwise: lies slanted in its frame, but straight on the gun
+RACK = (.4, .02, .16)
 def times(parts):
-    """When what happens, in ticks: the parts, the hits, the gun, its turn, off to the player, done."""
-    start = [FIRST + EACH * i for i in range(len(parts))]; hits = [start[-1] + FLY + 4 + GAP * i for i in range(HITS)]; gun = hits[-1] + 3; turn = gun + 6; go = turn + TURN + 3
-    return dict(parts=start, hits=hits, gun=gun, turn=turn, go=go, done=go + HAND)
+    """When what happens, in ticks: every part (to its frame, out of it, on the gun), the whole gun, the bolt goes back and forward, up for a look, off to the player, done."""
+    start = [FIRST + EACH * i for i in range(len(parts))]; on = start[-1] + EACH; gun = on + LEG; back = gun + 4; shut = back + LEG + 1; look = shut + LEG; go = look + 14
+    return dict(parts=start, on=on, gun=gun, back=back, shut=shut, look=look, go=go, done=go + LEG + 1)
 def kinds(p): return {(s, k) for s, (k, _) in p.items()}
 # guns that nothing else could still become: they are built as soon as the last part is in. The others wait for a tap, or were picked in the list
 SURE = [r for _, r, _, p in MAKES if not any(kinds(p) < kinds(q) for _, _, _, q in MAKES)]
@@ -48,8 +56,16 @@ def cell(im, i): c, r = i % COLS, i // COLS; return im.crop((c * PX, r * PX, (c 
 def dim(im):
     """A gun that is not ready: only its shadow."""
     im = im.convert("RGBA"); r, g, b, a = im.split(); return Image.merge("RGBA", [q.point(lambda v: int(v * .3 + 18)) for q in (r, g, b)] + [a])
-def hammer():
-    """The hammer that comes down on it, head at the top."""
-    im = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(im); R = lambda x0, y0, x1, y1, c: d.rectangle((x0, y0, x1, y1), c + (255,))
-    R(7, 5, 8, 15, (138, 94, 56)); R(7, 5, 7, 15, (100, 66, 38)); R(7, 13, 8, 15, (46, 50, 58)); R(3, 1, 12, 5, (104, 116, 132)); R(3, 1, 12, 1, (205, 216, 228)); R(3, 5, 12, 5, (62, 70, 82)); R(3, 1, 4, 5, (150, 163, 180)); R(11, 1, 12, 5, (70, 76, 86))
+# an arm in a work glove, in pixels from the middle of the fist: right, up, and out of the wall. This is the right one, the left one is its mirror image
+ARM = [((-2.5, 2.5), (-2.5, 2), (-3, 2), "glove"), ((-3.5, -2.5), (-1, 1.5), (-3.5, .5), "thumb"), ((-3, 3), (-3, 2.5), (2, 4), "cuff"), ((-2, 2), (-2, 2), (4, 13), "sleeve")]
+ARM_UV = {"glove": (0, 0, 8, 8), "thumb": (8, 0, 11, 4), "cuff": (8, 4, 16, 7), "sleeve": (0, 8, 16, 16)}; ARM_SIZE = .8
+LEAN, SIDE, PUSH = 52, 24, 34                 # degrees: how far the arm hangs down, how far it goes out to the side, how far it hangs down while it pushes
+def arm(side): return [((a, b) if side == "r" else (-b, -a), u, t, k) for (a, b), u, t, k in ARM]
+def glove():
+    im = Image.new("RGBA", (16, 16), (92, 62, 36, 255)); d = ImageDraw.Draw(im); R = lambda x0, y0, x1, y1, c: d.rectangle((x0, y0, x1, y1), c + (255,))
+    R(0, 0, 7, 7, (158, 112, 62)); R(0, 0, 7, 0, (184, 136, 80)); R(0, 5, 7, 7, (140, 96, 52))
+    for x in (1, 3, 5): R(x, 0, x, 3, (104, 70, 40))                                       # fingers
+    R(1, 4, 5, 4, (122, 84, 46)); R(8, 0, 10, 3, (148, 104, 58)); R(8, 0, 10, 0, (178, 130, 76))
+    R(8, 4, 15, 6, (74, 50, 32)); R(8, 4, 15, 4, (112, 78, 48))
+    R(0, 8, 15, 15, (70, 82, 66)); [R(x, 8, x, 15, (60, 71, 57)) for x in (3, 8, 13)]; [R(0, y, 15, y, (80, 93, 75)) for y in (10, 14)]
     return im

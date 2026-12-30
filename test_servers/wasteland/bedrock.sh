@@ -10,7 +10,7 @@ if [ ! -d $D ] && [ -z "$NEW" ] && [ "$(uname)" != Linux ]; then echo "no folder
 if [ ! -d $D ]; then cp -r ../bedrock $D; rm -rf $D/behavior_packs/BedWars_BP $D/resource_packs/BedWars_RP; fi
 rm -rf $D/worlds $D/behavior_packs/Wasteland_BP $D/resource_packs/Wasteland_RP $D/out.txt; cp -r ../bedrock/worlds $D/worlds; rm -rf "$D/worlds/Bedrock level/db"; cp -r $R/Wasteland_BP $D/behavior_packs/; cp -r $R/Wasteland_RP $D/resource_packs/
 [ $s = oil ] && { mkdir -p old; [ -s old/old_rig.mcstructure ] || git show a192a13:Wasteland_Addon/Wasteland_BP/structures/wl/oil_rig.mcstructure > old/old_rig.mcstructure; cp old/old_rig.mcstructure $D/behavior_packs/Wasteland_BP/structures/wl/; }      # a rig from before there were pumps
-[ ${s%2} = world ] || rm -rf $D/behavior_packs/Wasteland_BP/{biomes,feature_rules,worldgen}
+[ ${s%2} = world -o $s = worldlag ] || rm -rf $D/behavior_packs/Wasteland_BP/{biomes,feature_rules,worldgen}
 sed -i "s/^server-port=.*/server-port=$((${PORT:-19588}+i*2))/;s/^server-portv6=.*/server-portv6=$((${PORT:-19588}+1+i*2))/" $D/server.properties
 python - $D $s <<'P'
 import sys,struct,json; sys.path.insert(0,'../../tools/wasteland'); from data import *
@@ -31,6 +31,7 @@ if sys.argv[2]=='bench':
     import glob
     for f in glob.glob(B+'recipes/bench_*.json'): t=open(f).read(); open(f,'w').write(t.replace('"wl_workbench"','"wl_workbench", "crafting_table"'))      # crafters only know this one
 open(B+'scripts/test.js','w',encoding='utf8').write((open('bedrock_test.js',encoding='utf8').read()+open('bedrock_test2.js',encoding='utf8').read()).replace('__CASES__',json.dumps(c)).replace('__SCN__',sys.argv[2])); open(B+'scripts/main.js','a').write('\nimport "./test.js";\n')
+if sys.argv[2] in ('lag','worldlag'): m=open(B+'scripts/main.js',encoding='utf8').read(); open(B+'scripts/main.js','w',encoding='utf8').write('import "./lag_meter.js";\n'+m); open(B+'scripts/lag_meter.js','w').write(open('lag_meter.js').read())
 P
 (cd $D; { for k in $(seq $((${LIMIT:-125}-20))); do sleep 1; grep -q "T RESULT" out.txt 2>/dev/null && break; done; echo stop; sleep 2; } | LD_LIBRARY_PATH=. timeout ${LIMIT:-125} ./bedrock_server$([ "$(uname)" = Linux ] || echo .exe) > out.txt 2>&1) & done; wait
 for q in world world2; do [ -n "$(echo " ${*} " | grep " $q ")" ] && grep -qa "T MAP" run_bedrock_$q/out.txt && python - $q <<'P'

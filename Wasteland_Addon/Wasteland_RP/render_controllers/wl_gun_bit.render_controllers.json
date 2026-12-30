@@ -22,7 +22,8 @@
             "Texture.t14",
             "Texture.t15",
             "Texture.t16",
-            "Texture.t17"
+            "Texture.t17",
+            "Texture.t18"
           ]
         }
       },
@@ -34,6 +35,20 @@
       ],
       "textures": [
         "Array.bits[q.property('wl:bit')]"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "bit": "q.property('wl:bit') < 17"
+        },
+        {
+          "arm_r": "q.property('wl:bit') == 17"
+        },
+        {
+          "arm_l": "q.property('wl:bit') == 18"
+        }
       ]
     }
   }

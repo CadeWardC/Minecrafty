@@ -1,3 +1,4 @@
+function wl:mob/turn
 tag @s add wl.z
 scoreboard players set @s wl.dig 1
 scoreboard players add @s wl.chase 0

@@ -5,11 +5,27 @@
       "loop": true,
       "bones": {
         "bit": {
-          "scale": "(q.property('wl:bit') == 17 ? 0.7 : (q.property('wl:bit') >= 9 ? (0.3 + 1.0 * math.clamp(q.life_time / 0.25, 0.0, 1.0) * (1.0 - 0.75 * q.property('wl:away'))) : 0.56))",
+          "scale": "(q.property('wl:bit') < 9 ? 0.56 : (1.2 + 0.15 * v.p - 0.95 * v.g))",
           "rotation": [
             0,
-            "(q.property('wl:bit') == 17 ? 0.0 : (q.property('wl:bit') >= 9 ? (360.0 * math.clamp((q.life_time - 0.3) / 0.8, 0.0, 1.0)) : 0.0))",
-            "(q.property('wl:bit') == 17 ? (35.0 + -75.0 * math.pow(math.abs(math.sin(q.life_time * 600.0)), 3.0)) : (q.property('wl:bit') >= 9 ? 0.0 : 0.0))"
+            0,
+            "q.property('wl:bit') < 9 ? 45.0 * v.p : -28.0 + 10.0 * v.p"
+          ]
+        },
+        "arm_r": {
+          "scale": "(0.8 * math.clamp(q.life_time / 0.2, 0.0, 1.0) * (1.0 - 0.9 * v.g))",
+          "rotation": [
+            "52.0 - 18.0 * v.p",
+            -24,
+            0
+          ]
+        },
+        "arm_l": {
+          "scale": "(0.8 * math.clamp(q.life_time / 0.2, 0.0, 1.0) * (1.0 - 0.9 * v.g))",
+          "rotation": [
+            "52.0 - 18.0 * v.p",
+            24,
+            0
           ]
         }
       }

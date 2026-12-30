@@ -16,6 +16,8 @@ def build(B):
     fn("undead/load", "\n".join(f"scoreboard objectives add wl.{o} dummy" for o in ("hp", "max", "chase", "pw", "x", "y", "z", "dig", "age")) + f"""
     scoreboard objectives add wl.dewire minecraft.mined:minecraft.gray_carpet
     scoreboard players add #tick {V} 0
+    scoreboard objectives add wl.turn dummy
+    scoreboard players add #turns {V} 0
     function wl:rope/load
     execute unless score #horde {V} matches 1.. store result score #horde {V} run random value {HORDE['low']}..{HORDE['high']}
     """)
@@ -26,11 +28,16 @@ def build(B):
     execute as @e[type=minecraft:item_display,tag=wl.fusebox] run function wl:mob/fusebox
     execute as @e[type=minecraft:item_display,tag=wl.shot] at @s run function wl:mob/shot
     execute if entity @e[type=minecraft:item_display,tag=wl.rope,limit=1] run function wl:rope/all
-    execute as @e[type=#wl:diggers,tag=wl.z,tag=!wl.asleep,tag=!wl.tread] at @s if predicate wl:wet run function wl:mob/water
+    execute as @e[type=#wl:diggers,tag=wl.wet,tag=!wl.asleep,tag=!wl.tread] at @s run function wl:mob/water
     execute as @e[type=minecraft:item_display,tag=wl.bomb] at @s run function wl:bomb/tick
     execute as @e[type=minecraft:marker,tag=wl.put] at @s align xyz positioned ~.5 ~ ~.5 run function wl:dev/place
     scoreboard players add #tick {V} 1
     execute if score #tick {V} matches 20.. run scoreboard players set #tick {V} 0
+    # every zombie thinks twice a second, a tenth of them each tick. All at once took 20 ms with a hundred of them
+    scoreboard players operation #turn {V} = #tick {V}
+    scoreboard players set #10 {V} 10
+    scoreboard players operation #turn {V} %= #10 {V}
+    execute as @e[type=#wl:diggers,tag=wl.z] if score @s wl.turn = #turn {V} at @s run function wl:mob/think
     execute if score #tick {V} matches 0 run function wl:undead/second
     execute if score #tick {V} matches 5 run function wl:undead/half
     execute if score #tick {V} matches 15 run function wl:undead/half
@@ -47,7 +54,7 @@ def build(B):
     """)
     fn("undead/half", f"""
     execute store result score #grief {V} run gamerule mob_griefing
-    execute as @e[type=#wl:diggers,tag=wl.z] at @s run function wl:mob/think
+    execute as @e[type=#wl:diggers,tag=wl.z] unless score @s wl.turn matches 0.. run function wl:mob/turn
     execute as @e[type=minecraft:marker,tag=wl.pool] at @s run function wl:mob/pool
     execute as @e[type=minecraft:marker,tag=wl.fire] at @s run function wl:bomb/burn
     execute as @e[type=minecraft:bat,tag=wl.lure] at @s unless entity @e[type=minecraft:item_display,tag=wl.bomb,distance=..3] run tp @s ~ -600 ~
@@ -61,7 +68,9 @@ def build(B):
     for k, m in MOBS.items():
         if k != "walker": rolls.append(f"execute if score #r {V} matches {lo}..{lo + m['weight'] - 1} {'unless entity @s[tag=wl.horde] ' if k == 'sleeper' else ''}run function wl:mob/make/{k}")
         lo += m["weight"]
+    fn("mob/turn", f"scoreboard players add #turns {V} 1\nexecute if score #turns {V} matches 10.. run scoreboard players set #turns {V} 0\nscoreboard players operation @s wl.turn = #turns {V}")
     fn("mob/new", f"""
+    function wl:mob/turn
     tag @s add wl.z
     scoreboard players set @s wl.dig 1
     scoreboard players add @s wl.chase 0
@@ -193,6 +202,7 @@ def build(B):
     execute at @s run playsound wl:zap hostile @a ~ ~ ~ .7 1
     """)
     fn("mob/think", f"""
+    execute if predicate wl:wet run tag @s add wl.wet
     execute if entity @s[tag=wl.asleep] run return run function wl:mob/doze
     # it runs to a pipe bomb that beeps
     execute if entity @s[tag=wl.lured] at @s if entity @e[type=minecraft:bat,tag=wl.lure,distance=..40] run return 0
@@ -209,9 +219,11 @@ def build(B):
     scoreboard players remove @s wl.chase 1
     scoreboard players remove @s[scores={{wl.pw=1..}}] wl.pw 1
     """ + "\n".join(f"execute if entity @s[tag=wl.{k}] run function wl:{'boss/think' if k == 'boss' else 'mob/' + k}" for k in ("spitter", "tank", "screamer", "roper", "boss")) + f"""
-    execute store result score #x {V} run data get entity @s Pos[0] 10
-    execute store result score #y {V} run data get entity @s Pos[1] 10
-    execute store result score #z {V} run data get entity @s Pos[2] 10
+    # asking an entity for anything makes the game write all of it down, so only once
+    data modify storage wl:mob p set from entity @s Pos
+    execute store result score #x {V} run data get storage wl:mob p[0] 10
+    execute store result score #y {V} run data get storage wl:mob p[1] 10
+    execute store result score #z {V} run data get storage wl:mob p[2] 10
     scoreboard players operation @s wl.x -= #x {V}
     scoreboard players operation @s wl.y -= #y {V}
     scoreboard players operation @s wl.z -= #z {V}

@@ -89,7 +89,7 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 **The Gunsmithing Wall** replaces the Gunsmithing Bench. Hold it and right-click a wall 4 blocks wide and 2 high, with free space in front. Every gun part has its own frame, like an item frame:
 1. Tap a frame with a part to put it in. Tap it with an empty hand to take it out.
 2. Or tap the last frame, the one with the red book, and pick a gun: the parts you have go in by themselves.
-3. When the last part is in, you build the gun: the parts fly together, a hammer comes down on them, and it lands in your hand. That takes about 4 seconds. Walk off and the parts stay in the frames.
+3. When the last part is in, you build the gun: two gloved hands take one part after the other out of its frame and push it on, until the gun is done and yours. That takes 5 to 7 seconds. Walk off and the parts stay in the frames.
 4. A Pistol, Pump Shotgun or Assault Rifle could still become a bigger gun with more parts. If you put the parts in by hand, those three wait until you tap the gun.
 5. Take the wall down with sneak and punch (Java) or by mining it (Bedrock). It comes down by itself if the wall behind it breaks. All that was in it drops.
 
@@ -184,7 +184,7 @@ Zombies no longer burn in daylight. By day one or two at a time wander by, never
 
 **Nights:** from sunset to sunrise (about 8 minutes) zombies are 20% faster and notice you from 48 blocks, not 28. About half are special kinds instead of 42%, hordes are 40% bigger, and kills give double Scavenging XP. Chat warns you when the sun goes down. The numbers are `NIGHT` and `HORDE` in `tools/wasteland/undead.py`.
 
-To keep servers fast, hordes and screamers add no zombies once there are 60 around a player or 250 in the world.
+To keep servers fast, hordes and screamers add no zombies once there are 40 around a player or 150 in the world.
 
 **Base damage:** zombies break blocks only when they are after a player and stuck. They dig through walls, up at towers and down into bunkers. They keep at it for about 45 seconds after losing sight of you, 90 in a horde.
 - Leaves, wool and glass take 4 hits, wood and dirt 12, stone 24, metal and deepslate 48. One zombie hits twice a second, and several add up.
