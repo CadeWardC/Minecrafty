@@ -65,6 +65,7 @@ const spotName = b => WORLD.spots[b.permutation.getState("wl:kind") + 16 * (b.pe
 learnSpots(spotName);
 export const spotComponent = {
   onTick({ block }) {
+    if (block.typeId !== "wl:spot") return;                                                // turned into something else earlier in this same tick, like the door of a tower
     const dim = block.dimension, at = block.bottomCenter(), own = spotName(block);
     if (FOES.holders.includes(own)) { if (dim.getPlayers({ location: at, maxDistance: 60, closest: 1 }).length) claim(own, block); return; }
     if (FOES.posts.includes(own)) return;                                                  // the place it belongs to collects it

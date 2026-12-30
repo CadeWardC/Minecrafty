@@ -52,7 +52,8 @@ def ruins():
         save(fit(ruin(ps, 6, turn=2), 1300, 1000), "city_" + t)
     save(fit(ruin([(piece("crash", "crash_1"), 0, 0)], 11), 1000, 900), "crash"); save(fit(ruin([(piece("reactor", "reactor"), 0, 0)], 9), 1000, 900), "reactor_ruin")
     a = piece("airfield", "airfield_1"); save(fit(ruin([(a, 0, 0)], 8), 1300, 900), "airfield")
-    for n, pool, k, deep, turn in (("farm", "farm", "farm_1", 0, 0), ("gas_station", "gas_station", "gas_station_1", 0, 0), ("oil_rig", "oil_rig", "oil_rig", 0, 0), ("radio_tower", "radio_tower", "radio_tower", 0, 0), ("camp", "camp", "camp_1", 0, 0), ("safe_zone", "camp", "haven", 0, 0)): save(fit(ruin([(piece(pool, k), 0, 0)], 12, deep, turn), 1000, 900), n)
+    for n, pool, k, deep, turn in (("farm", "farm", "farm_1", 0, 0), ("gas_station", "gas_station", "gas_station_1", 0, 0), ("oil_rig", "oil_rig", "oil_rig", 0, 0), ("bandit_camp", "bandit_camp", "bandit_camp_1", 0, 0), ("radio_tower", "radio_tower", "radio_tower", 0, 0), ("camp", "camp", "camp_1", 0, 0), ("safe_zone", "camp", "haven", 0, 0)): save(fit(ruin([(piece(pool, k), 0, 0)], 12, deep, turn), 1000, 900), n)
+    save(fit(ruin([(piece("zombie_tower", "zombie_tower"), 0, 0)], 8), 800, 1100), "zombie_tower")
     save(fit(ruin([(piece("bunker", "bunker_1"), 0, 0)], 12, cut=4), 1000, 900), "bunker")      # without its roof
 # ---------------------------------------------------------------- guns, from the side
 def gun(g, s=22):
@@ -83,6 +84,7 @@ def icons():
     for k in benches.BENCHES: shutil.copy(f"{R}/Wasteland_ResourcePack/assets/wl/textures/block/{k}_front.png", f"{OUT}/i/{k}.png")
     for k, (pal, rows) in ART.items():
         pal = {q[0]: tuple(int(q[i:i + 2], 16) for i in (2, 4, 6)) + (255,) for q in pal.split()}; im = Image.new("RGBA", (8, 8)); [im.putpixel((x, y), pal[c]) for y, r in enumerate(rows.split("|")) for x, c in enumerate(r) if c != "."]; im.save(f"{OUT}/i/{k}.png")
+    shutil.copy(f"{OUT}/i/gun_wall.png", f"{OUT}/i/gun_bench.png")
 def upgrades():
     import cars as V, numpy as np; a = np.asarray(V.view("truck", 38, 20, 7, more=True)).copy(); a[(a[..., :3] == (196, 184, 160)).all(-1)] = 0; im = Image.fromarray(a); save(im.crop(im.getbbox()), "upgrades")
 def models():

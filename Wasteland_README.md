@@ -26,6 +26,7 @@ Co-op survival in a ruined world, built one module at a time.
 - [x] **12. Refinery and chemistry, special ammo, bombs, armor, gun accessories, riot zombies and sleepwalkers**
 - [x] **13. Six benches, city themes with subways, titanium, radiation, a reactor and locked bunkers**
 - [x] **14. Gadgets: RC car bomb, drone, zip lines, security cameras, nine more gun accessories**
+- [x] **15. Bandit camps, human souls and bosses, zombie towers, Roper, Drill Rig, belts and elevators, Gunsmithing Wall**
 
 **Start a new world.** The wasteland replaces the whole Overworld. In a world you already have, new areas would turn into wasteland right next to the old land, so keep the pack out of worlds you want to keep.
 
@@ -36,16 +37,16 @@ Co-op survival in a ruined world, built one module at a time.
 3. Leave the world type on Default and create the world. If Minecraft warns about experimental settings, go ahead (the pack brings its own world and bullet damage).
    A gold "Wasteland" message in chat means it works.
 
-To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_power`, `/function wl:kit_cars`, `/function wl:kit_upgrades`, `/function wl:kit_air`, `/function wl:kit_oil`, `/function wl:kit_nuke`, `/function wl:kit_gadgets` and `/function wl:kit_skills`.
-For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screamer`, `riot`, `sleeper`, `walker`) and `/function wl:horde/start`.
+To try everything at once, run `/function wl:kit`, `/function wl:kit_guns`, `/function wl:kit_defense`, `/function wl:kit_power`, `/function wl:kit_cars`, `/function wl:kit_upgrades`, `/function wl:kit_air`, `/function wl:kit_oil`, `/function wl:kit_nuke`, `/function wl:kit_gadgets`, `/function wl:kit_souls` and `/function wl:kit_skills`.
+For zombies: `/function wl:spawn/tank` (or `runner`, `spitter`, `bomber`, `screamer`, `riot`, `sleeper`, `roper`, `walker`, the bandits `bandit`, `swordsman`, `warlord`, the bosses `butcher`, `brood`, `jugger`, `storm`, `overlord`) and `/function wl:horde/start`.
 
 ## Install: Bedrock
 
 1. Double-click `Wasteland_Addon/Wasteland.mcaddon`.
 2. Create a **new** world with cheats on and turn on **Wasteland (Behavior)** under Behavior Packs. The resource pack comes with it.
 
-To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_power`, `/wl:kit_cars`, `/wl:kit_upgrades`, `/wl:kit_air`, `/wl:kit_oil`, `/wl:kit_nuke`, `/wl:kit_gadgets` and `/wl:kit_skills`.
-For zombies: `/summon wl:tank` (or `runner`, `spitter`, `bomber`, `screamer`, `riot`, `sleeper`, `walker`) and `/wl:horde`.
+To try everything at once, run `/wl:kit`, `/wl:kit_guns`, `/wl:kit_defense`, `/wl:kit_power`, `/wl:kit_cars`, `/wl:kit_upgrades`, `/wl:kit_air`, `/wl:kit_oil`, `/wl:kit_nuke`, `/wl:kit_gadgets`, `/wl:kit_souls` and `/wl:kit_skills`.
+For zombies: `/summon wl:tank` (or any of the names above) and `/wl:horde`.
 
 ## Put it on a server
 
@@ -78,13 +79,21 @@ After changing a pack, run `python tools/server_zips.py` to make the zips again.
 
 | Bench | Cost | What it makes |
 |---|---|---|
-| Gunsmithing Bench | 3 Steel Ingot, 3 Scrap Metal, 2 Stick | Guns |
+| Gunsmithing Wall | 3 Steel Ingot, 3 Scrap Metal, 2 Stick | Guns |
 | Attachment Bench | 2 Steel Ingot, 1 Optic Lens, 5 Stick | Puts scopes and accessories on your gun |
 | Garage Bench | 5 Steel Ingot, 3 Scrap Metal | Cars, bikes and car upgrades |
 | Electrical Bench | 4 Copper Ingot, 1 Redstone, 3 Steel Ingot | Cables, lights, generators and machines |
 | Aircraft Bench | 5 Steel Ingot, 1 Circuit Board, 2 Scrap Metal | Planes and helicopters |
 
-Those five are made at the Workbench. They have a slot for every part, with a faint picture of what goes in:
+**The Gunsmithing Wall** goes on a wall 5 blocks wide and 3 high, with free space in front. Every gun part has its own frame, like an item frame:
+1. Tap a frame with a part to put it in. Tap it with an empty hand to take it out.
+2. Or tap the red book and pick a gun: the parts you have go in by themselves.
+3. When all are in, tap the gun on the right to build it.
+4. Take it down with sneak and punch (Java) or by mining it (Bedrock). It comes down by itself if the wall behind it breaks. All that was in it drops.
+
+Old Gunsmithing Benches still work.
+
+All five are made at the Workbench. The other four have a slot for every part, with a faint picture of what goes in:
 1. Put the parts in. When they fit, the finished thing shows up on the right.
 2. Take it. That uses the parts.
 3. Tap the red book for a list. Pick something, and the parts you have go in by themselves.
@@ -99,9 +108,9 @@ Mine a bench to pick it up. What was in it drops too. Benches from before 0.9 ch
 | Fire | Left-click | Hit |
 | Aim | Right-click, once more to stop | Use, once more to stop |
 | Reload | F (swap hands), or fire an empty gun | Sneak twice quickly, or fire an empty gun |
-| Auto, burst or single (SMG, Assault Rifle, LMG) | Right-click twice in a row | Use (the Aim button) twice in a row |
+| Auto, burst or single (SMG, Assault Rifle, LMG) | Sneak, then left-click and right-click at the same time | Sneak, then Hit and Use at the same time |
 
-Make gun parts, ammo, scopes and accessories at the Workbench, and put guns together at the Gunsmithing Bench. Guns come empty. To put a scope or accessory on, open the Attachment Bench, put the gun in the middle and the part next to it. Take the part out to get it off.
+Make gun parts, ammo, scopes and accessories at the Workbench, and put guns together at the Gunsmithing Wall. Guns come empty. To put a scope or accessory on, open the Attachment Bench, put the gun in the middle and the part next to it. Take the part out to get it off.
 
 | Gun | Damage | Magazine | Fire | Range | Ammo | Scopes |
 |---|---|---|---|---|---|---|
@@ -156,18 +165,21 @@ Zombies no longer burn in daylight. By day one or two at a time wander by, never
 
 | Zombie | Chance | Health | What it does |
 |---|---|---|---|
-| Walker | 62% | 20 | The usual one |
+| Walker | 58.5% | 20 | The usual one |
 | Runner | 14% | 14 | Fast, but weak |
 | Spitter | 6% | 18 | Spits acid that leaves a burning puddle for 6 seconds |
 | Bomber | 5% | 12 | Hisses for a second next to you or your wall, then blows a hole. Shot from afar it only hurts what is close, other zombies too |
 | Screamer | 3.5% | 16 | Screams for 2.5 seconds, then 6 more zombies come. Kill it first |
 | Riot Zombie | 3.5% | 34 | Its shield stops bullets from the front. Get behind it, blow it up, or use shock or piercing rounds |
+| Roper | 3.5% | 30 | Throws a rope from up to 16 blocks away and slowly pulls you in. You can still shoot. Kill it, or get something solid between you |
 | Sleepwalker | 4.5% | 26 | Leaves you alone until you hit it or shine a light on it. Then it runs. Never in hordes |
 | Tank | 1.5% | 200 | Throws rocks and smashes walls 8 times as fast |
 
+**Water** doesn't stop them: they swim after you and dive, a little slower than you swim.
+
 **Hordes:** every 10 to 20 minutes, 10 to 18 zombies gather 40 blocks (Bedrock: about 32) from a random player and attack. You hear them first. Not on Peaceful. With more than 4 players online there is one horde for every 4, in different places. Every friend within 96 blocks of you brings 5 more.
 
-**Nights:** from sunset to sunrise (about 8 minutes) zombies are 20% faster and notice you from 48 blocks, not 28. About half are special kinds instead of 38%, hordes are 40% bigger, and kills give double Scavenging XP. Chat warns you when the sun goes down. The numbers are `NIGHT` and `HORDE` in `tools/wasteland/undead.py`.
+**Nights:** from sunset to sunrise (about 8 minutes) zombies are 20% faster and notice you from 48 blocks, not 28. About half are special kinds instead of 42%, hordes are 40% bigger, and kills give double Scavenging XP. Chat warns you when the sun goes down. The numbers are `NIGHT` and `HORDE` in `tools/wasteland/undead.py`.
 
 To keep servers fast, hordes and screamers add no zombies once there are 60 around a player or 250 in the world.
 
@@ -285,9 +297,51 @@ The numbers are in `tools/wasteland/power.py`.
 
 Your body stays where it is. If a zombie gets close, you wake up. A Charging Station fills gadgets you carry. They reach 64 blocks.
 
+## Bandits, souls, bosses and towers
+
+**Bandit camps** are walled, with four towers, tents, turrets and a big hall. A camp wakes up when you come close. Once 8 of them are left, more come through the gate. When all are dead, two barrels with their stash show up in the hall. After an hour the camp is back.
+
+| Who | Health | Fights with | Has a Human Soul |
+|---|---|---|---|
+| Bandit | 30 | Assault Rifle | 45% |
+| Bandit Swordsman | 50 | Sword. Its plates keep off 45% of the damage | 60% |
+| Bandit Warlord | 200 | LMG. Armor keeps off 35% | 100%, 3 to 5 of them |
+| Bandit Turret | 80 | Shoots people up to 28 blocks away. Shoot it to pieces | no |
+
+Raiders at supply drops carry a soul now and then too: 15%, heavy ones 40%.
+
+**Soul Altar:** 5 Steel Ingot, 2 Bone Meal, 1 Human Soul, at the Workbench. Place it outside with 6 blocks of air above it, tap it and pick a boss.
+
+| Boss | Souls | Health | What it does | Dead Heart | A gun nobody can build |
+|---|---|---|---|---|---|
+| The Butcher | 3 | 300 | Throws a hook, pulls you in, then charges | 35% | 20% |
+| The Broodmother | 6 | 400 | Never alone. Spits acid three ways | 50% | 35% |
+| The Juggernaut | 10 | 600 | Shakes the ground and throws half a house at you | 70% | 50% |
+| The Stormcaller | 15 | 500 | Calls lightning down on you, then stands behind you | 85% | 70% |
+| The Overlord | 25 | 800 | All of them in one. Bring everybody | 100% | 100% |
+
+- **Every boss makes the next one harder**, no matter who summoned it: 6% more health (up to 30%) and 6% more damage (up to 96%) each time. After 4 and 9 bosses their skin gets tougher. After 2, 5 and 9 they get one, two and three special powers: burning, healing, armored, fast, poisonous or pack leader.
+- **What you get:** titanium, steel, special ammo, engines, diamonds and more, and one more thing for every 3 bosses. Everybody close by gets Gunplay XP.
+- **Dead Heart:** eat it for 2 more hearts, for good. The first 5 count.
+
+**Zombie towers** have eight floors. The door upstairs opens once everything on a floor is dead, and a barrel shows up. One of the first four bosses waits on the roof. Beat it for two barrels with the best loot. The tower fills up again after two hours.
+
+The numbers are in `tools/wasteland/foes.py`.
+
+## Belts and elevators
+
+Made at the Electrical Bench. They need no power.
+
+| | Cost | What it does |
+|---|---|---|
+| Conveyor Belt x8 | 3 Rubber, 3 Steel Ingot, 1 Electric Motor | Carries players, mobs and items 4 blocks a second, the way you look when you place it. Tap it to turn it, tap it with another one to go on |
+| Elevator x8 | 2 Rope, 4 Steel Ingot, 1 Electric Motor | Stand in it to go up, 5 blocks a second. Look down or sneak to go down. Tap it with another one to stack it |
+
+At the top an elevator pushes you out the way it faces. Items go up. Tap the shaft with an empty hand to send them down. Rope drops from Ropers.
+
 ## Car upgrades
 
-Make them at the Garage Bench, hold one and use it on the car. It stays on, even when you pick the car up. They fit every car, but no aircraft.
+Make them at the Garage Bench, hold one and use it on the car. It stays on, even when you pick the car up. They fit every car, but no aircraft. The Drill Rig only takes Armor Plates.
 
 | Upgrade | Cost | What it does |
 |---|---|---|
@@ -310,6 +364,9 @@ Build cars and their parts at the Garage Bench. Place the car like a block, then
 | Pickup Truck | 4 | 54 km/h | 350 | 36 | 4 cans, 800 blocks each | 54 slots | 2 Chassis, 2 Engine, 1 Gearbox, 1 Suspension, 4 Wheel, 1 Car Battery, 8 Steel Ingot, 4 Scrap Metal |
 | Camper Van | 4 | 50 km/h | 300 | 30 | 4 cans, 850 blocks each | 108 slots (Bedrock 54) | 2 Chassis, 1 Engine, 1 Gearbox, 1 Suspension, 4 Wheel, 1 Car Battery, 12 Steel Ingot, 4 Glass |
 | Armored Truck | 6 | 42 km/h | 700 | 52 | 5 cans, 500 blocks each | 54 slots | 3 Chassis, 2 V8 Engine, 2 Gearbox, 2 Suspension, 6 Wheel, 2 Car Battery, 12 Steel Ingot, 1 Armor Plates |
+| Drill Rig | 2 | 26 km/h | 200 | 11 | 2 cans, 900 blocks each | 27 slots | 1 Chassis, 1 Engine, 1 Gearbox, 4 Wheel, 1 Car Battery, 14 Steel Ingot, 3 Titanium |
+
+**Drill Rig:** drive it into rock and it leaves a tunnel 3 wide and 3 high. Look up or down while you drive to dig that way. What it digs goes to the driver, then into the trunk, then onto the ground. The drill wears out: 1 health for every 6 blocks of rock. At 0 it stops until you repair it. It only digs rock, ore and earth, not what you built.
 
 ### Electric ones
 
@@ -390,6 +447,8 @@ About every 250 blocks there is one of these:
 | **Plane crash** | A torn airliner. The quickest way to titanium |
 | **Ruined reactor** | Uranium ore, and radiation. Bring a full Hazard Suit |
 | **Locked bunker** | Only the Radio tells you where one is |
+| **Bandit camp** | Walls, towers, turrets and armed bandits. Their stash is worth it |
+| **Zombie tower** | Eight floors of zombies, a boss on the roof |
 | **Safe zone** | Rare. Three traders and no monsters, see module 8 |
 
 Car wrecks and broken walls with a barrel or two lie in between.
@@ -401,7 +460,7 @@ Car wrecks and broken walls with a barrel or two lie in between.
 - **Zombies** wait inside the ruins and stay there until you come.
 - **Medicine:** a Bandage heals 4 hearts and a First Aid Kit 10. Hold right-click. Clinics have them, or craft 2 Bandages from 2 String and 2 Paper.
 - **Water** is rare on the surface. Look for farm wells, city parks and caves.
-- **Find a place:** `/locate structure wl:city` (or `town`, `airfield`, `farm`, `gas_station`, `bunker`, `oil_rig`, `radio_tower`, `camp`, `crash`, `reactor`, `city_burned`, `city_overgrown`, `city_military`). This needs cheats.
+- **Find a place:** `/locate structure wl:city` (or `town`, `airfield`, `farm`, `gas_station`, `bunker`, `oil_rig`, `radio_tower`, `camp`, `crash`, `reactor`, `city_burned`, `city_overgrown`, `city_military`, `bandit_camp`, `zombie_tower`). This needs cheats.
 
 ## Module 7: how it works
 

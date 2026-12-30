@@ -17,6 +17,7 @@ A running list. Nothing here is in the game until it is ticked off.
 - [x] Real oil pumps to rebuild, fuel from coal in the refinery, barrels are looted once (0.12.0)
 - [x] Full auto, burst or single for the SMG, Assault Rifle and LMG (0.12.1)
 - [x] Four kinds of supply drops with crashed aircraft, survivors in the cities, meat from rotten flesh, barbed wire zombies can't break (0.13.0)
+- [x] Bandit camps, human souls and five bosses, zombie towers, Roper, zombies that swim and dive, Drill Rig, conveyor belts and elevators, Gunsmithing Wall, sneak + aim + fire for the fire mode (0.14.0)
 
 ## The plan
 Every step is a finished update: Java and Bedrock, tested, with the wiki and new zips.
