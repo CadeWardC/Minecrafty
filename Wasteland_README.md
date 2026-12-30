@@ -110,7 +110,7 @@ Mine a bench to pick it up. What was in it drops too. Benches from before 0.9 ch
 | Fire | Left-click | Hit |
 | Aim | Right-click, once more to stop | Use, once more to stop |
 | Reload | F (swap hands), or fire an empty gun | Sneak twice quickly, or fire an empty gun |
-| Auto, burst or single (SMG, Assault Rifle, LMG) | Sneak, then left-click and right-click at the same time | Sneak, then Hit and Use at the same time |
+| Auto, burst or single (SMG, Assault Rifle, LMG) | Hold right-click to aim, then sneak. Again: let go of sneak and press it once more | Hold Use to aim, then sneak. Again: let go of sneak and press it once more |
 
 Make gun parts, ammo, scopes and accessories at the Workbench, and put guns together at the Gunsmithing Wall. Guns come empty. To put a scope or accessory on, open the Attachment Bench, put the gun in the middle and the part next to it. Take the part out to get it off.
 
@@ -135,7 +135,7 @@ Bullets don't hurt other players.
 | Sniper Scope | x0.1 | x0.7 | x2.0 | 10x on Java, 8x on Bedrock |
 
 - **Java sniper scope:** hold right-click to look through it, let go to fire.
-- **Slow aim (Bedrock):** `/wl:slow_aim` makes your view turn 33% slower while you aim, again makes it 50%, once more turns it off. No add-on can change the sensitivity itself, so this holds your view still for one tick out of every three or two. It can look a little choppy. It works without cheats and is off until you turn it on.
+- **Slow aim (Bedrock):** your view turns 50% slower while you aim. `/wl:slow_aim` turns that off, and on again. No add-on can change the sensitivity itself, so this holds your view still every other tick. The command works without cheats.
 - **Slow aim (Java):** `/trigger wl.slow_aim` makes your view turn 40% slower while you aim. The same again turns it off. A pack can’t change the mouse sensitivity itself, so this turns the view back a little 20 times a second, and that can look shaky. It is off until you turn it on. The two strongest scopes are slower without it.
 - **Java zoom** needs *FOV Effects* at 100% (Options > Accessibility). Aiming also slows you down, because that is how the zoom works.
 - **Bedrock:** guns show as flat items in the hand and scopes zoom without a scope circle. Recoil is a camera shake.

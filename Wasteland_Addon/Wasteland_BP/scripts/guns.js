@@ -39,7 +39,7 @@ function newState(p, item) {
   if (up(item)) { raise(item, false); inventory(p).setItem(p.selectedSlotIndex, item); }        // it was dropped or put away while aiming
   // every gun has a number of its own, so two of the same kind are never mixed up
   if (!no) { no = Math.random().toString(36).slice(2); item.setDynamicProperty(GUN, no); inventory(p).setItem(p.selectedSlotIndex, item); }
-  return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0, pressAt: -99, chordAt: -99, was: false };
+  return { id: item.typeId, no, slot: p.selectedSlotIndex, gun, more, mag: gun.mag, ...inside(item), saved: !unsaved.has(no), next: 0, using: false, reloadAt: 0, aiming: false, aimAt: 0, hudAt: 0, held: 0, maybe: false, low: p.isSneaking };
 }
 
 /** Rounds are counted here while shooting and written to the item afterwards, because changing the item stops the trigger. */
@@ -85,17 +85,17 @@ function setAim(p, st, on) {
 function useGun(p, st) {
   const now = system.currentTick, since = now - (st.usedAt ?? -99);
   st.usedAt = now;
-  if (since < 7) return;       // the game says so twice, and every 4 ticks or so while the button is held
-  if (p.isSneaking && switches(st)) {
-    st.was = st.aiming;
-    if (now - (st.hitAt ?? -99) <= OWN.chord[1]) return nextMode(p, st);
-    st.pressAt = now;
-    if (!st.aiming && (st.gun.rail === "launcher" || st.gun.rail === "flashlight")) { st.railAt = now + OWN.chord[0]; return; }      // unless this is about to be both buttons
+  if (since < OWN.hold) {      // the game says so twice, and every 4 ticks or so while the button is held
+    if (since > 1 && ++st.held > 1) tells.add(p.id);
+    if (since > 1 && st.maybe && p.isSneaking) nextMode(p, st);
+    return;
   }
+  st.held = 0;
+  st.maybe = false;
   underneath(p, st) || aimOrLoad(p, st);
 }
-function underneath(p, st, late) {
-  if (!(late || p.isSneaking) || st.aiming) return false;
+function underneath(p, st) {
+  if (!p.isSneaking || st.aiming) return false;
   if (st.gun.rail === "launcher") { launch(p, st); return true; }
   if (st.gun.rail === "flashlight") { st.hudAt = system.currentTick + 30; switchLight(p); return true; }
   return false;
@@ -109,14 +109,19 @@ function aimOrLoad(p, st) {
 /** Guns that keep firing do it in three ways: 0 = until the next hit, 1 = a few shots for every hit, 2 = one shot for every hit. Everybody has their own choice for each kind of gun. */
 const switches = st => st.gun.auto && !st.gun.own;
 const modeOf = (p, st) => switches(st) ? p.getDynamicProperty(`wl:mode_${st.gun.base}`) ?? 0 : 0;
-/** Aim and fire at once while sneaking: the gun fires another way, and is where it was before. */
+/** Is the aim button down? */
+const holding = st => system.currentTick - (st.usedAt ?? -99) <= OWN.hold;
+const tells = new Set();      // players whose game was heard to repeat a button that is held down
+/** Somebody starts to sneak. With the aim button held down that picks another way to fire. A quick tap and then a crouch is not meant for this: where the game tells about holding, it waits for that, and nowhere does it count after a tap that took the gun down. */
+function crouch(p, st) {
+  if (!switches(st) || !holding(st)) return;
+  if (st.held || (st.aiming && !tells.has(p.id))) nextMode(p, st); else st.maybe = true;
+}
+/** The gun fires another way. It stays up at the eyes, or gets there. */
 function nextMode(p, st) {
   p.setDynamicProperty(`wl:mode_${st.gun.base}`, (modeOf(p, st) + 1) % OWN.modes.length);
-  st.pressAt = st.hitAt = -99;
-  st.chordAt = system.currentTick;
-  st.railAt = 0;
-  st.using = st.queued = false;
-  if (st.aiming !== st.was) setAim(p, st, st.was);
+  st.maybe = st.using = st.queued = false;
+  if (!st.aiming && !st.reloadAt) setAim(p, st, true);
   p.playSound("wl.dry", { volume: 0.7, pitch: 1.3 });
   hud(p, st);
 }
@@ -124,8 +129,6 @@ function nextMode(p, st) {
 function hit(p, st, digging) {
   const now = system.currentTick, since = now - (st.hitAt ?? -99);
   if (since <= 1) return;                                                    // the game tells about one hit in two ways
-  if (now - st.chordAt < 8) { st.chordAt = now; return; }                    // still the hit that picked another way to fire
-  if (p.isSneaking && switches(st) && now - st.pressAt <= OWN.chord[0]) return nextMode(p, st);
   st.hitAt = now;
   const near = st.gun.stab && inReach(p);
   if (near) attempt(() => stab(p, st, near));
@@ -370,6 +373,7 @@ function tickPlayer(p) {
   if (!st) states.set(p.id, st = newState(p, item));
   const now = system.currentTick;
   if (st.reloadAt && now >= st.reloadAt) finishReload(p, st);
+  if (p.isSneaking !== st.low) { st.low = p.isSneaking; if (st.low) crouch(p, st); }
   // every hit makes the gun wait a moment, and that tells about hits nothing else tells about: into the air on a phone
   const wait = attempt(() => p.getItemCooldown("wl_trigger")) ?? 0;
   if (wait > (st.wait ?? 0)) hit(p, st, false);
@@ -378,7 +382,6 @@ function tickPlayer(p) {
   else if (st.queued && now >= st.next) pullTrigger(p, st, true);
   if (!st.using && !st.reloadAt && !st.saved && now > st.next + 4) save(p, st);
   if (st.aiming && now >= st.lensAt) { st.lensAt = Infinity; if (OWN.screens[st.gun.scope]) lens(p, OWN.screens[st.gun.scope], 72000); }
-  if (st.railAt && now >= st.railAt) { st.railAt = 0; underneath(p, st, true); }
   if (now >= st.hudAt) hud(p, st);
 }
 
@@ -391,12 +394,11 @@ export function tapped(p, id) {
   system.runTimeout(() => attempt(() => { if (states.get(p.id) === st && Math.max(st.usedAt ?? -99, st.hitAt ?? -99, st.openAt ?? -99) < at - 1) hit(p, st, false); }), 3);
 }
 
+/** The game says that somebody uses a gun. */
+export function used(p, id) { const st = states.get(p.id); if (st?.id === id) useGun(p, st); }
+
 export function startGuns() {
-  const use = ({ source, itemStack }) => {
-    if (!GUNS[itemStack?.typeId]) return;
-    const st = states.get(source.id);
-    if (st?.id === itemStack.typeId) useGun(source, st);
-  };
+  const use = ({ source, itemStack }) => { if (GUNS[itemStack?.typeId]) used(source, itemStack.typeId); };
   world.afterEvents.itemStartUse.subscribe(use);
   world.afterEvents.itemUse.subscribe(use);
   // hitting is shooting, so a gun digs nothing
@@ -416,6 +418,7 @@ export function startGuns() {
   world.afterEvents.playerButtonInput.subscribe(({ player: p, button, newButtonState }) => attempt(() => {
     const st = states.get(p.id), now = system.currentTick;
     if (!st || button !== InputButton.Sneak || newButtonState !== ButtonState.Pressed) return;
+    if (switches(st) && holding(st)) { st.sneakAt = -99; return; }              // that is another way to fire, see crouch()
     if (now - (st.sneakAt ?? -99) <= 9) { st.sneakAt = -99; startReload(p); } else st.sneakAt = now;
   }));
   // an empty gun loads whatever it hits, even when the swing itself went unnoticed
@@ -427,7 +430,7 @@ export function startGuns() {
     const st = p.typeId === "minecraft:player" && states.get(p.id);
     if (st?.gun.stab && e.isValid && e.typeId !== "wl:turret") stab(p, st, e);
   }));
-  world.beforeEvents.playerLeave.subscribe(({ player }) => { const st = states.get(player.id); if (st) attempt(() => save(player, st)); states.delete(player.id); });
+  world.beforeEvents.playerLeave.subscribe(({ player }) => { const st = states.get(player.id); if (st) attempt(() => save(player, st)); states.delete(player.id); tells.delete(player.id); });
   system.runInterval(() => { for (const p of world.getAllPlayers()) attempt(() => tickPlayer(p)); });
 }
 

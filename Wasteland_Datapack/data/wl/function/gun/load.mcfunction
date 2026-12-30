@@ -22,9 +22,7 @@ scoreboard objectives add wl.rf dummy
 scoreboard objectives add wl.rk dummy
 scoreboard objectives add wl.back dummy
 scoreboard objectives add wl.q dummy
-scoreboard objectives add wl.tap dummy
-scoreboard objectives add wl.shot dummy
-scoreboard objectives add wl.was dummy
+scoreboard objectives add wl.low dummy
 scoreboard objectives add wl.held dummy
 scoreboard objectives add wl.rmbt dummy
 scoreboard objectives add wl.m_smg dummy

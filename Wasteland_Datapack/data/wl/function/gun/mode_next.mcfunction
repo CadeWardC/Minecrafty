@@ -1,7 +1,5 @@
-# aim and fire at once while sneaking: the gun fires another way, and is where it was before
-scoreboard players operation @s wl.eye = @s wl.was
-scoreboard players set @s wl.tap 0
-scoreboard players set @s wl.shot 0
+# the gun fires another way. It stays up at the eyes, or gets there
+execute unless score @s wl.rl matches 1.. run scoreboard players set @s wl.eye 1
 scoreboard players set @s wl.auto 0
 function wl:gun/mode_get
 scoreboard players add #mode wl.v 1

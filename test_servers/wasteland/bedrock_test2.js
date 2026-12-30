@@ -7,7 +7,7 @@ import { hurt as shot } from "./guns.js";
 import { FOES, GUNWALL } from "./config.js";
 import { wall as ray } from "./util.js";
 import { retire } from "./bench.js";
-import { nextSlow } from "./slow.js";
+import { switchSlow } from "./slow.js";
 import { fillWall, gunWalls, loadWalls, tapWall } from "./gunwall.js";
 const vel = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), f2 = n => n.toFixed(2);
 const spot3 = l => `${f2(l.x)} ${f2(l.y)} ${f2(l.z)}`;
@@ -83,8 +83,10 @@ const NEW = {
     const { p, tough } = await yard(); tough(); p.selectedSlotIndex = 0; inventory(p).setItem(0, makeGun("wl:rifle", 40)); await W(30); const t0 = system.currentTick, log = [], at = n => log.push(n + "@" + (system.currentTick - t0) + (p.isSneaking ? "s" : ""));
     world.afterEvents.playerSwingStart.subscribe(e => at("swing " + e.swingSource)); world.afterEvents.itemStartUse.subscribe(() => at("start")); world.afterEvents.itemUse.subscribe(() => at("use")); world.afterEvents.playerButtonInput.subscribe(e => at("button " + e.button + e.newButtonState));
     const show = n => { ok(true, n + ": " + log.join(", ") + ` mode ${p.getDynamicProperty("wl:mode_rifle")} aim ${aiming(p)} ammo ${loadedIn(p)}`); log.length = 0; };
-    // it can't hit within half a second of a use, so the hit comes in the way a phone's tap does
-    p.isSneaking = true; await W(2); at("go"); await tap(p); await W(1); tapped(p, "minecraft:stone"); await W(20); show("aim, fire"); const one = p.getDynamicProperty("wl:mode_rifle"); at("go"); tapped(p, "minecraft:stone"); await W(4); await tap(p); await W(20); show("fire, aim"); ok(one === 1 && p.getDynamicProperty("wl:mode_rifle") === 2, "both ways switch"); p.isSneaking = false;
+    const down = async n => { for (let i = 0; i < n; i += 4) { used(p, "wl:rifle"); await W(4); } };
+    // a phone that says nothing about a button held down: aim, then sneak within a moment
+    at("go"); await tap(p); await W(3); p.isSneaking = true; await W(20); show("aim, sneak"); const one = p.getDynamicProperty("wl:mode_rifle"); p.isSneaking = false; await aimTo(p, false); await W(10);
+    at("go"); await down(20); p.isSneaking = true; await down(8); show("hold, sneak"); ok(aiming(p), "still up"); ok(one === 1 && p.getDynamicProperty("wl:mode_rifle") === 2, "both switch"); p.isSneaking = false; await W(12); await aimTo(p, false); await W(12); await aimTo(p, true); await W(12); await tap(p); await W(2); p.isSneaking = true; await W(14); ok(!aiming(p) && p.getDynamicProperty("wl:mode_rifle") === 2, "taking it down and crouching right away: nothing"); p.isSneaking = false;
   },
   async wall() {
     const { d, p, clean, tough, until, inv } = await yard(); await clean(); clearItems(); tough(); const B = (x, y, z) => d.getBlock({ x, y, z }), held = (k, n = 1) => { inv.clearAll(); p.selectedSlotIndex = 0; if (k) inv.setItem(0, new ItemStack("wl:" + k, n)); };
@@ -167,11 +169,11 @@ const NEW = {
     const { p, clean } = await yard(); await clean(); const inv = p.getComponent("minecraft:inventory").container, free = () => p.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Camera);
     const share = async () => { let n = 0, run = 0, most = 0; for (let i = 0; i < 60; i++) { await W(1); if (free()) run = 0; else { n++; most = Math.max(most, ++run); } } return [n, most]; };
     const start = async () => { inv.clearAll(); await W(3); p.selectedSlotIndex = 0; inv.setItem(0, makeGun("wl:rifle", 30)); await W(6); };
-    p.setDynamicProperty("wl:slow_aim", undefined); await start(); await aimTo(p, true); await W(4); let r = await share(); ok(aiming(p) && r[0] === 0, "off at first: " + r);
-    nextSlow(p); r = await share(); ok(r[0] === 20 && r[1] === 1, "a third slower: held " + r[0] + " of 60 ticks, at most " + r[1] + " at once"); nextSlow(p); r = await share(); ok(r[0] === 30 && r[1] === 1, "half as fast: " + r);
+    p.setDynamicProperty("wl:slow_aim", undefined); await start(); await aimTo(p, true); await W(4); let r = await share(); ok(aiming(p) && r[0] === 30 && r[1] === 1, "half as fast from the start: held " + r[0] + " of 60 ticks, at most " + r[1] + " at once");
+    switchSlow(p); await W(2); r = await share(); ok(aiming(p) && r[0] === 0, "off: " + r); switchSlow(p); r = await share(); ok(r[0] === 30, "on again: " + r);
     await aimTo(p, false); await W(3); r = await share(); ok(!aiming(p) && r[0] === 0, "nothing without aiming: " + r); await aimTo(p, true); await W(4); r = await share(); ok(r[0] === 30, "aiming again: " + r);
     inv.setItem(0); await W(3); r = await share(); ok(r[0] === 0, "the gun is gone, the view is free: " + r); await start(); await aimTo(p, true); await W(5); p.kill(); await W(5); ok(free(), "dead, the view is free"); p.respawn(); await W(20); r = await share(); ok(r[0] === 0, "and after that: " + r);
-    await start(); await aimTo(p, true); await W(4); nextSlow(p); await W(2); r = await share(); ok(r[0] === 0 && free(), "off again: " + r); inv.clearAll(); await clean();
+    await start(); await aimTo(p, true); await W(4); switchSlow(p); await W(2); r = await share(); ok(r[0] === 0 && free(), "off again: " + r); switchSlow(p); inv.clearAll(); await clean();
   },
   async belt() {
     const { d, p, clean, tough, until } = await yard(); await clean(); clearItems(); tough(); const B = (x, y, z) => d.getBlock({ x, y, z }), tap = async (x, y, z, k) => { p.getComponent("minecraft:equippable").setEquipment("Mainhand", k ? new ItemStack("wl:" + k, 16) : undefined); await W(10); tapMachine(p, B(x, y, z)); await W(2); };

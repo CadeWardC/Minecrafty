@@ -7,12 +7,11 @@ scoreboard players add @a wl.auto 0
 scoreboard players add @a wl.rf 0
 scoreboard players add @a wl.back 0
 scoreboard players add @a wl.q 0
+scoreboard players add @a wl.low 0
 scoreboard players remove @a[scores={wl.cd=1..}] wl.cd 1
 scoreboard players remove @a[scores={wl.hold=1..}] wl.hold 1
 scoreboard players remove @a[scores={wl.loud=1..}] wl.loud 1
 scoreboard players remove @a[scores={wl.th=1..}] wl.th 1
-scoreboard players remove @a[scores={wl.tap=1..}] wl.tap 1
-scoreboard players remove @a[scores={wl.shot=1..}] wl.shot 1
 execute as @a[scores={wl.gl=1..}] at @s run function wl:gun/next_grenade
 execute as @a unless score @s wl.pid matches 1.. run function wl:gun/number
 scoreboard players add #even wl.v 1
