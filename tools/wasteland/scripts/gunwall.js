@@ -126,11 +126,12 @@ function build(g, p) {
   const pose = on => attempt(() => p.playAnimation(on ? "animation.wl.arms.build" : "animation.wl.arms.still", { controller: "wl.arms", blendOutTime: 0.15, ...(on ? { stopExpression: `query.anim_time >= ${(T.go / 20).toFixed(2)}` } : {}) }));
   // right, up and out of the middle of the gun
   const spot = (q, d = [0, 0, 0]) => point(g, q[0] + d[0], q[1] + d[1], G.out + (q[2] ?? 0) + d[2]), hand = (h, q, d) => fly("arm_" + h, spot(q, d));
-  let t = 0;
+  let t = 0, over = false;
   const run = system.runInterval(() => {
+    if (over) return;                      // stopped in this very tick, by somebody whose turn came first
     try { tick(); } catch (e) { console.error("gun wall: " + e); end(); attempt(() => show(g)); }
   }, 1);
-  const end = () => { system.clearRun(run); for (const id of [...bits.keys()]) attempt(() => drop(id)); g.busy = undefined; attempt(() => pose(false)); };
+  const end = () => { over = true; system.clearRun(run); for (const id of [...bits.keys()]) attempt(() => drop(id)); g.busy = undefined; attempt(() => pose(false)); };
   g.busy = { end, bits }; g.want = m.item; pose(true); say(p, `§eBuilding: ${NAMES[m.item]}`); hide("result");
   function tick() {
     if (!p.isValid || p.dimension.id !== dim.id || far(p.location, g.at) > 12) { end(); show(g); return; }

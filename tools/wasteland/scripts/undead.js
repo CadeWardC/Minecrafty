@@ -197,7 +197,7 @@ export function clockwork() {
     said = part;
   }
   for (const e of all("wl_undead")) if (changed.get(e.id) !== dark) attempt(() => {
-    if (asleep(e)) return;
+    if (asleep(e) || mind.get(e.id)?.roping) return;         // a Roper with somebody on its rope stands still. Its turn comes when the rope is off
     e.getComponent("minecraft:movement").setCurrentValue(speedNow(e));
     if (!mind.get(e.id)?.hunting) calm(e);
     changed.set(e.id, dark);

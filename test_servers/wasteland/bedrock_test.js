@@ -646,7 +646,7 @@ async function runRaid() {
   // one raider
   const r = d.spawnEntity("wl:raider", { x: 0.5, y: 100, z: 12.5 }); let shots = 0; const see = world.afterEvents.entitySpawn.subscribe(({ entity: e }) => { try { if (e.typeId === "wl:bullet") shots++; } catch {} }); const h0 = h.currentValue; for (let i = 0; i < 300 && h.currentValue === h0; i++) await W(1);
   ok(shots > 0 && h.currentValue < h0, "a raider shoots you: " + shots + " shots, health " + h.currentValue); const buddy = d.spawnEntity("wl:raider", { x: 3.5, y: 100, z: 12.5 }); await W(2); const bh = buddy.getComponent("minecraft:health"); buddy.applyDamage(5, { cause: EntityDamageCause.entityAttack, damagingEntity: r }); await W(2); ok(bh.currentValue === bh.effectiveMax, "raiders don't hurt each other");
-  await W(100); ok(d.getEntities({ type: "wl:bullet" }).length < 12, "bullets don't pile up: " + d.getEntities({ type: "wl:bullet" }).length); r.remove(); buddy.remove(); await W(5);
+  full(); await W(100); p.runCommand("effect @s clear"); ok(d.getEntities({ type: "wl:bullet" }).length < 12, "bullets don't pile up: " + d.getEntities({ type: "wl:bullet" }).length); r.remove(); buddy.remove(); await W(5);
   { h.resetToMaxValue(); const me = p.location, q = d.spawnEntity("wl:raider", { x: me.x, y: 100, z: me.z + 1.1 }); let hits = 0; for (let i = 0; i < 60 && !hits; i++) { await W(4); if (h.currentValue < 20) hits++; else if (q.isValid) p.teleport({ x: q.location.x, y: 100, z: q.location.z - 1 }); } ok(hits > 0, "a raider hits somebody who stands right next to him: " + h.currentValue); q.remove(); await W(5); h.resetToMaxValue(); }
   full();
   // air drop

@@ -4,7 +4,7 @@ cd "$(dirname "$0")"; R=../../Wasteland_Addon
 # only when something in tools/wasteland changed since the last time
 if [ -n "$(find ../../tools/wasteland -type f \( -name '*.py' -o -name '*.js' -o -name '*.json' \) -newer $R/Wasteland_BP/manifest.json | head -1)" ]; then python ../../tools/wasteland/build_bedrock.py || exit 2; fi
  i=0
-for s in ${@:-base guns}; do D=run_bedrock_$s; i=$((i+1))
+for s in ${@:-base guns}; do D=run_bedrock_$s$SFX; i=$((i+1))
 # Windows asks about its firewall once for every folder a server runs in, so new ones are only made with NEW=1
 if [ ! -d $D ] && [ -z "$NEW" ] && [ "$(uname)" != Linux ]; then echo "no folder $D. Use an existing one, or NEW=1 (brings up a firewall question)"; exit 3; fi
 if [ ! -d $D ]; then cp -r ../bedrock $D; rm -rf $D/behavior_packs/BedWars_BP $D/resource_packs/BedWars_RP; fi
@@ -41,4 +41,4 @@ C={**W.COLORS,'sand':(219,207,163),'grass_block':(110,130,60),'tuff':(108,109,10
 im=Image.new('RGB',(len(rows[0]),len(rows))); [im.putpixel((x,z),C.get(key.get(c,'?'),(255,0,255) if c=='?' else (150,140,130))) for z,r in enumerate(rows) for x,c in enumerate(r) if x<im.width]; im.resize((im.width*4,im.height*4),0).save(f'run_bedrock_{sys.argv[1]}/map.png')
 P
 done
-for s in ${@:-base guns}; do D=run_bedrock_$s; echo "##### Bedrock $s"; grep -aE "Scripting|ERROR|WARN|T " $D/out.txt | grep -avE "T MAP|T KEY|ALLOW|TELEM|====|Allow list" | sed -E 's/^\[[^]]*\] *(\[Scripting\])? *//' | cut -c1-600; done
+for s in ${@:-base guns}; do D=run_bedrock_$s$SFX; echo "##### Bedrock $s"; grep -aE "Scripting|ERROR|WARN|T " $D/out.txt | grep -avE "T MAP|T KEY|ALLOW|TELEM|====|Allow list" | sed -E 's/^\[[^]]*\] *(\[Scripting\])? *//' | cut -c1-600; done
